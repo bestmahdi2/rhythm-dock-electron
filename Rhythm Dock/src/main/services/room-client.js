@@ -129,7 +129,7 @@ class RoomClient {
         return {code: this.roomCode};
     }
 
-    connect({role, name}) {
+    connect({role, name}, {retry = false} = {}) {
         return new Promise((resolve, reject) => {
             clearTimeout(this.reconnectTimer);
             for (const stream of this.activeStreams.values()) stream.cancelled = true;
@@ -143,7 +143,10 @@ class RoomClient {
             this._pendingHello = {role, name};
             let welcomed = false;
             const handshake = setTimeout(() => {
-                this.shouldReconnect = false;
+                if (this.socket !== socket) return;
+                // An automatic reconnect may hit a temporarily slow CDN/server.
+                // Keep retrying it; initial joins still report a bounded failure.
+                if (!retry) this.shouldReconnect = false;
                 reject(new Error('The room connection timed out. Check the server address.'));
                 socket.terminate();
             }, 10000);
@@ -214,7 +217,7 @@ class RoomClient {
         clearTimeout(this.reconnectTimer);
         this.reconnectTimer = setTimeout(() => {
             this.emit('room:reconnecting', {});
-            this.connect(this._pendingHello).catch(() => { if (this.shouldReconnect) this._scheduleReconnect(); });
+            this.connect(this._pendingHello, {retry: true}).catch(() => { if (this.shouldReconnect) this._scheduleReconnect(); });
         }, this.reconnectDelay);
         this.reconnectDelay = Math.min(this.reconnectDelay * 2, 15000);
     }

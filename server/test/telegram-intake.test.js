@@ -58,6 +58,23 @@ const {TelegramIntake} = require('../src/telegram');
         const restarted = new TelegramIntake({token: 'test', registry, statePath, request,
             onLink: async () => assert.fail('processed update must not repeat')});
         assert.equal(restarted.offset, 6);
+        let attempts = 0;
+        const transient = new TelegramIntake({token: 'private-fixture', registry, request: async () => {
+            if (++attempts === 1) throw new Error('must not expose https://api.telegram.org/botprivate-fixture');
+            return {ok: true, json: async () => ({ok: true, result: {id: 1}})};
+        }});
+        assert.equal((await transient.call('getMe', {})).id, 1); assert.equal(attempts, 2);
+        const stalled = new TelegramIntake({token: 'private-fixture', registry, requestTimeoutMs: 20,
+            request: async (_url, options) => ({ok: true, json: () => new Promise((_resolve, reject) => {
+                options.signal.addEventListener('abort', () => reject(new Error('body stalled')), {once: true});
+            })})});
+        await assert.rejects(stalled.call('getMe', {}), error => !error.message.includes('private-fixture') && /unavailable/.test(error.message));
+        const abort = new AbortController(); abort.abort();
+        let cancelledRequests = 0;
+        const cancelled = new TelegramIntake({token: 'private-fixture', registry,
+            request: async (_url, options) => { cancelledRequests++; assert.ok(options.signal.aborted); throw new Error('aborted'); }});
+        await assert.rejects(cancelled.call('getUpdates', {}, abort.signal));
+        assert.equal(cancelledRequests, 1, 'stopped polling must not retry');
         await restarted.handleUpdate({update_id: 5, message: {chat, text: 'https://example.com/song.mp3'}});
         console.log('PASS: Telegram queue positions, links, duplicate updates and persisted restart offset');
     } finally { fs.rmSync(scratch, {recursive: true, force: true}); }

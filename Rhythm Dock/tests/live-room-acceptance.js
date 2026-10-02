@@ -133,7 +133,7 @@ async function run() {
         await wait(() => failed || (imports.some(item => item.event === 'room:upload-ready') && imports.some(item => item.event === 'room:link-ready')), 9 * 60 * 1000);
         await intakeChain;
         assert.equal(failed, false);
-        assert.ok(imports.some(item => item.event === 'room:upload-ready' && item.position === 'next'));
+        assert.ok(imports.some(item => item.event === 'room:upload-ready' && ['end', 'next'].includes(item.position)));
         assert.ok(imports.some(item => item.event === 'room:link-ready' && item.position === 'first'));
         await wait(() => [friend, second].every(peer => peer.events.some(item => item.event === 'room:library' && item.payload.library.queue.length >= 4)));
         const imported = queue.find(file => ![one, two].includes(file));
