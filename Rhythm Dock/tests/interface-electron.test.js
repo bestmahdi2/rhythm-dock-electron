@@ -31,6 +31,11 @@ app.whenReady().then(async()=>{try{await Promise.race([ready,delay(20000).then((
     await win.webContents.executeJavaScript(`document.getElementById('roadmap-dialog').close();setActiveTab('player');document.getElementById('app-dropdown-btn').focus()`);
     win.webContents.sendInputEvent({type:'keyDown',keyCode:'Down'});await delay(20);assert.ok(await win.webContents.executeJavaScript('document.getElementById("app-dropdown-menu").contains(document.activeElement)'),'menu trigger Down should enter the menu');
     win.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'});await delay(20);assert.equal(await win.webContents.executeJavaScript('document.activeElement.id'),'app-dropdown-btn');
+    await win.webContents.executeJavaScript(`document.getElementById('volume-btn').focus()`);win.webContents.sendInputEvent({type:'keyDown',keyCode:'Tab'});await delay(20);
+    assert.equal(await win.webContents.executeJavaScript('document.activeElement.id'),'volume-slider','keyboard focus must reveal and enter the volume slider');
+    await win.webContents.executeJavaScript(`setActiveTab('settings');document.getElementById('app-dropdown-btn').focus()`);win.webContents.sendInputEvent({type:'keyDown',keyCode:'Down'});await delay(20);
+    assert.equal(await win.webContents.executeJavaScript('document.activeElement.getAttribute("role")'),'menuitem');win.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'});await delay(20);
+    assert.equal(await win.webContents.executeJavaScript('activeTab'),'settings','closing a menu must not also close its containing tab');
     await win.webContents.executeJavaScript(`document.querySelector('[data-tab=player]').focus()`);win.webContents.sendInputEvent({type:'keyDown',keyCode:'Right'});await delay(30);
     assert.equal(await win.webContents.executeJavaScript('activeTab'),['fa','ar'].includes(locale)?'settings':'playlist');
     await win.webContents.executeJavaScript(`setActiveTab('settings');const field=document.createElement('textarea');field.id='typing-acceptance';field.setAttribute('aria-label','Typing test');document.getElementById('tab-settings').append(field);field.focus();window.__transportClicks=0;document.getElementById('play-pause-btn').addEventListener('click',()=>window.__transportClicks++);`);

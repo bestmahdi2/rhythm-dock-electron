@@ -4585,7 +4585,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const menu = document.getElementById(menuId);
         if (!toggleBtn || !menu) return;
         toggleBtn.setAttribute('aria-haspopup','menu');toggleBtn.setAttribute('aria-controls',menuId);toggleBtn.setAttribute('aria-expanded','false');
-        menu.setAttribute('role','menu');for(const item of menuItems(menu))if(!item.hasAttribute('role'))item.setAttribute('role','menuitem');
+        menu.setAttribute('role','menu');menu.setAttribute('aria-labelledby',btnId);
+        for(const item of menu.querySelectorAll('.dropdown-item:not(.version-display)'))if(!item.hasAttribute('role'))item.setAttribute('role','menuitem');
         toggleBtn.addEventListener('keydown',event=>{
             if(!['ArrowDown','ArrowUp'].includes(event.key))return;event.preventDefault();closeAllMenus();openMenu(menu,toggleBtn);
             const items=menuItems(menu);(event.key==='ArrowDown'?items[0]:items.at(-1))?.focus();
@@ -4620,6 +4621,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 event.preventDefault();
                 items[items.length - 1].focus();
             } else if (event.key === 'Escape' || event.key === 'Tab') {
+                if(event.key==='Escape')event.preventDefault();
                 closeAllMenus();
                 toggleBtn.focus();
             }

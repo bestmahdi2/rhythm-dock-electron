@@ -1156,6 +1156,7 @@ label,
    slider held focus until something else took it -- so the popup sat over the UI
    until an unrelated click. A drag latch closes on pointerup instead. */
 .volume-control-wrapper:hover .volume-slider-popup,
+.volume-control-wrapper:has(:focus-visible) .volume-slider-popup,
 .volume-control-wrapper.dragging .volume-slider-popup {
     display: block;
 }
