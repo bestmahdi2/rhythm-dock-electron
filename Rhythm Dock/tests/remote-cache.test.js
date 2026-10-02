@@ -35,7 +35,8 @@ const cache = require('../src/main/services/remote-cache');
     } finally {
         const resolved=path.resolve(scratch),temporaryRoot=path.resolve(os.tmpdir())+path.sep;
         assert.ok(resolved.startsWith(temporaryRoot)&&path.basename(resolved).startsWith('rhythm-remote-test-'),'cleanup must stay inside its own temporary fixture');
-        fs.rmSync(resolved, {recursive: true, force: true, maxRetries:5, retryDelay:100});
+        // Allow pending stream/OS callbacks to run between retries on Windows.
+        await fs.promises.rm(resolved, {recursive: true, force: true, maxRetries:10, retryDelay:100});
     }
     console.log('PASS: direct audio cache is bounded, reusable, expiring, and saveable');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
