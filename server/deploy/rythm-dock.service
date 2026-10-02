@@ -1,0 +1,36 @@
+[Unit]
+Description=Rhythm Dock shared listening and Telegram intake
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=parez
+Group=parez
+WorkingDirectory=/opt/prod/rythm_dock/server
+EnvironmentFile=/opt/prod/rythm_dock/.env
+ExecStart=/usr/bin/node src/index.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+LockPersonality=true
+ReadWritePaths=/opt/prod/rythm_dock/state /opt/prod/rythm_dock/tmp
+MemoryMax=512M
+TasksMax=64
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=rythm-dock
+
+[Install]
+WantedBy=multi-user.target
