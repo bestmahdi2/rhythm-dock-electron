@@ -92,6 +92,16 @@ function install(actions) {
                 }else if(view.value==='history'){
                     for(const r of await call('history'))button(`${new Date(r.playedAt).toLocaleString()} · ${r.title||r.filePath.split(/[\\/]/).pop()} · ${r.outcome}`,()=>actions.playPaths([r.filePath]),list);
                 }else if(view.value==='duplicates'){
+                    const audio=row(list),result=el('div');list.append(result);
+                    const compare=button('Compare selected audio',async()=>{
+                        compare.disabled=true;result.textContent='Comparing audio…';
+                        try{const report=await call('fingerprintScan',paths());result.replaceChildren(el('p',`${report.analysed} songs compared. ${report.pairs.length} possible audio matches. Review before deleting.`));
+                            for(const pair of report.pairs){result.append(el('h3','Possible audio match'));for(const p of pair)button(p,()=>api.showFileInFolder(p),result);}
+                            for(const error of report.errors)result.append(el('p',`${error.filePath}: ${error.error}`));
+                        }catch(error){result.textContent=error.message;}finally{compare.disabled=false;}
+                    },audio);
+                    button('Cancel comparison',()=>call('fingerprintCancel'),audio);
+                    list.append(el('p','Select 2–50 songs in Songs, then compare here. Requires the optional Chromaprint fpcalc tool selected in Accounts.'));
                     list.append(el('p','Candidates share title, artist and rounded duration. Review the files before deleting anything.'));
                     for(const group of await call('duplicates')){list.append(el('h3',group[0].title));for(const r of group)button(r.filePath,()=>api.showFileInFolder(r.filePath),list);}
                 }else if(view.value==='smart'){

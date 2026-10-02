@@ -233,6 +233,9 @@ const MIGRATIONS = [
         CREATE TABLE delivery_jobs (id INTEGER PRIMARY KEY, provider TEXT NOT NULL, payload TEXT NOT NULL,
             attempts INTEGER NOT NULL DEFAULT 0, nextAttempt INTEGER NOT NULL DEFAULT 0, createdAt TEXT NOT NULL);`);
     },
+    // 13 -> 14: derived audio fingerprints; invalidated when file size or time changes.
+    db=>db.exec(`CREATE TABLE audio_fingerprints (filePath TEXT PRIMARY KEY,
+        fileSize INTEGER NOT NULL, fileMtimeMs REAL NOT NULL, fingerprint TEXT NOT NULL)`),
 ];
 
 const TARGET_VERSION = MIGRATIONS.length;

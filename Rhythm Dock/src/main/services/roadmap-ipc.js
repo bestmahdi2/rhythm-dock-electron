@@ -45,7 +45,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         const read=tags.read(newPath); if(read.ok) libraryStore.updateTrackMetadata(newPath,{...read.tags,durationSeconds:read.durationSeconds});
         updated(oldPath,newPath);
     }});
-    let lastfmToken=null,waveAbort=null;
+    let lastfmToken=null,waveAbort=null,fingerprintAbort=null;
     let reporting=false;
     const reportCrash=async()=>{
         const config=store().get('crashReporting',{});
@@ -67,6 +67,13 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         discordSave:value=>{const result=require('./discord-presence').config(value);store().set('discordPresence',result);discordPresence.configure();return result;},
         catalog:libraryTools.catalog, smartList:libraryTools.smartList, smartSave:libraryTools.saveSmart,smartDelete:libraryTools.deleteSmart,
         groups:libraryTools.groups,folders:libraryTools.folders,history:libraryTools.history,duplicates:libraryTools.duplicates,
+        fingerprintScan:async files=>{
+            if(fingerprintAbort)throw new Error('An audio comparison is already running.');
+            fingerprintAbort=new AbortController();
+            try{return await require('./audio-fingerprints').scan(files,{db:database.handle(),executable:store().get('fpcalcPath','')||'fpcalc',signal:fingerprintAbort.signal});}
+            finally{fingerprintAbort=null;}
+        },
+        fingerprintCancel:()=>{fingerprintAbort?.abort();return true;},
         folderChildren:libraryTools.folderChildren,
         bookmark:libraryTools.bookmark,bookmarks:libraryTools.bookmarks,bookmarkDelete:libraryTools.deleteBookmark,
         playlistReorder:libraryTools.reorderPlaylist,

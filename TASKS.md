@@ -135,7 +135,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Encrypted desktop host credential and explicit Resume hosted room action; fresh-client host reclaim tested. Explicit Leave forgets the credential. Requires OS secure storage and optional server persistence.
 - [x] Configure `ROOM_STATE_FILE` and seven-day retention on the VPS; public health confirms persistence and healthy storage. Corrected restored host-token HTTP authentication for Telegram pairing and guest-file download/acknowledgement; actual local server-process restart regression passes.
 - [x] Accept real VPS/systemd recovery with the host and two actual Windows desktop room clients: durable queue, paused welcome, all-client reconnect, restored HTTP host authorization and original-byte relay passed. The automatic verifier checks process owner, exact project cwd/entry point and restart policy before signalling only Rhythm Dock. Pending uploads and Telegram pairing remain temporary; pair again after server restart.
-- [ ] Audio-fingerprint duplicate matching and a full catalog/grid performance acceptance budget; current duplicates are candidates, not audio identity proof.
+- [x] Optional local Chromaprint duplicate comparison for 2–50 selected library songs; bounded cancellable execution, unchanged-file cache and conservative duration/alignment matching. Real WSL fpcalc tests pass for WAV/MP3 matches, unrelated audio and constant-tone rejection. Results remain review candidates.
+- [ ] Full catalog/grid performance acceptance budget across supported devices.
 
 ### Phase 12 — tags and files
 
