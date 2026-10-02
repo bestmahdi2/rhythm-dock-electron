@@ -336,8 +336,7 @@ function install(actions) {
     async function settingsPage(){
         button('Export preferences',async()=>{if(await call('settingsExport'))status.textContent='Preferences exported. Accounts and device routing were excluded.';},body);
         button('Import preferences',async()=>{if(await call('settingsImport'))status.textContent='Preferences imported. Restart Rhythm Dock to apply all changes.';},body);
-        const login=field('Start at login (installed Windows/macOS app)','checkbox','');login.checked=await call('loginGet');
-        login.disabled=/Linux/i.test(navigator.platform);
+        const login=field('Start at login (installed app)','checkbox','');login.checked=await call('loginGet');
         login.addEventListener('change',async()=>{try{login.checked=await call('loginSet',login.checked);}catch(e){login.checked=!login.checked;status.textContent=e.message;}});
         const notifications=field('Show track-change notifications','checkbox','');notifications.checked=Boolean(await api.getStoreValue('trackNotifications'));
         notifications.addEventListener('change',()=>api.setStoreValue('trackNotifications',notifications.checked));

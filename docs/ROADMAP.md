@@ -242,7 +242,7 @@ gaps rather than additions.
 | **MPRIS (Linux)** | M | Without it there are no media-key or desktop-widget controls on Linux at all. You ship `.deb` and `.rpm`, so this is a real gap, not a nicety. | [ ] Native MPRIS needs implementation |
 | **macOS Now Playing** | M | `MPNowPlayingInfoCenter` integration — Control Centre, lock screen, AirPods controls. Same gap, other platform. | [ ] Native MPNowPlayingInfoCenter needs implementation |
 | Auto-update | M | `electron-updater` against your existing GitHub Releases. Given that an update once wiped the database, do this only with the Phase 7 migration path proven. | [ ] Code + installer upgrade gate remain |
-| Launch at login | S | Per-OS, via `app.setLoginItemSettings`. | [x] Installed Windows/macOS preference; Linux autostart open |
+| Launch at login | S | Windows/macOS login settings; managed Linux desktop entry. | [x] Installed preference implemented on all three platforms; packaged desktop-login acceptance remains open |
 | CLI arguments | S | `rhythm-dock /path/to/song.mp3 --play`. Also what makes "Open With" reliable. | [x] Multi-file --play/--enqueue/--hidden |
 | Portable mode | S | Detect a marker file and keep all data beside the executable. | [x] Packaged marker + isolated data; installed test pending |
 | Rich notifications | S | Track-change toasts with art and inline transport buttons. | [x] Opt-in art/toast/click; mac actions untested |

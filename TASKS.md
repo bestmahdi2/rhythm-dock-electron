@@ -156,7 +156,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Installed Windows/macOS launch-at-login preference and packaged-only portable marker/data directory logic.
 - [x] Opt-in silent track notifications with artwork/click-to-restore, macOS notification transport actions and Touch Bar transport code.
 - [ ] Native Linux MPRIS and macOS Now Playing/Control Centre integrations still need code.
-- [ ] Linux desktop-entry autostart still needs code; unsupported login setting is disabled there.
+- [x] Installed Linux desktop-entry autostart, including AppImage path, XDG config directory, quoted executable, background launch and safe removal of only the managed entry. Windows and real Linux filesystem tests pass.
+- [ ] Accept Linux desktop login actually launching the packaged application on a desktop session.
 - [ ] Auto-update still needs implementation after the P0 installer data-safety gate.
 - [ ] Accept installed startup/portable/file association/notification behavior on Windows and macOS; macOS Touch Bar and Wayland positioning need real-platform testing.
 

@@ -120,9 +120,10 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             if(confirm.response!==1)return false;
             for(const [key,value] of Object.entries(values))store().set(key,value); return true;
         },
-        loginGet:()=>['win32','darwin'].includes(process.platform)?app.getLoginItemSettings().openAtLogin:false,
-        loginSet:enabled=>{if(!['win32','darwin'].includes(process.platform))throw new Error('Launch at login currently supports Windows and macOS.');
+        loginGet:()=>process.platform==='linux'?require('./linux-autostart').get():['win32','darwin'].includes(process.platform)?app.getLoginItemSettings().openAtLogin:false,
+        loginSet:enabled=>{if(!['win32','darwin','linux'].includes(process.platform))throw new Error('Launch at login is unavailable on this platform.');
             if(!app.isPackaged) throw new Error('Launch at login is available in the installed app.');
+            if(process.platform==='linux')return require('./linux-autostart').set(Boolean(enabled),process.env.APPIMAGE||app.getPath('exe'));
             app.setLoginItemSettings({openAtLogin:Boolean(enabled),args:['--hidden']});return app.getLoginItemSettings().openAtLogin;},
         folderPick:async()=>{const r=await dialog.showOpenDialog(getWindow(),{properties:['openDirectory']});return r.canceled?null:r.filePaths[0];},
         filePreview:async options=>{
