@@ -34,7 +34,8 @@
     "test:media-integration": "node tests/media-tools-integration.test.js",
     "test:roadmap": "node tests/roadmap-logic.test.js && npm run test:db-migration && npm run test:ui-smoke",
     "i18n:build": "node scripts/build-translations.js",
-    "test:interface": "electron tests/interface-electron.test.js"
+    "test:interface": "electron tests/interface-electron.test.js",
+    "test:profile": "electron tests/performance-profile.js"
   },
   "keywords": [],
   "author": {

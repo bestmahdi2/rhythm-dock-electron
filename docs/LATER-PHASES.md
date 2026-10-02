@@ -373,3 +373,21 @@ triggers or background execution. Delete a pack to revoke its palette actions.
 seconds; `seekRelative` is ±600 seconds and clamps to song bounds; final `transport`
 accepts prev/next/play-pause. Names and labels are user content. Packs survive ordinary
 settings backups; private preference import/export intentionally excludes them.
+
+Opt-in resource profiling uses isolated temporary app data and a synthetic catalog:
+
+```powershell
+$env:RHYTHM_PROFILE_SECONDS = '600'
+$env:RHYTHM_PROFILE_TRACKS = '20000'
+$env:RHYTHM_PROFILE_VISIBLE = '1'
+npm run test:profile
+```
+
+The default is 60 seconds, 20,000 tracks and a hidden window. Supported duration is
+10–3600 seconds; track count is 1–100,000. The JSON report in `.tmp/performance-<platform>.json`
+contains per-process CPU/memory samples, mean/p95 CPU, source-main startup and catalog
+window size. Setup occurs before startup timing. It excludes Electron bootstrap,
+migration, real scanning/artwork/playback; synthetic hidden results must not be reported
+as real-library, packaged or long-session acceptance. Use actual libraries separately
+for those remaining gates. The 20-second Windows fixture used 40 rows and 584 ms source
+startup; mean idle CPU was 0.094%, with private memory 251→234 MiB.
