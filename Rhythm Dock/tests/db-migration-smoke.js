@@ -33,6 +33,14 @@ app.whenReady().then(async () => {
     try {
         const handle = database.initialize();
         assert.equal(database.getLyrics('test-song'), 'keep these lyrics');
+        database.saveLyricsPrefs('partial-prefs',{sidecarPath:'fixture.lrc'});
+        assert.equal(database.getLyricsPrefs('partial-prefs').offsetMs,0,'new partial preferences get the default offset');
+        database.saveLyricsPrefs('partial-prefs',{offsetMs:250});
+        database.saveLyricsPrefs('partial-prefs',{source:'sidecar'});
+        assert.equal(database.getLyricsPrefs('partial-prefs').offsetMs,250,'omitting offset preserves the existing adjustment');
+        assert.equal(database.getLyricsPrefs('partial-prefs').sidecarPath,'fixture.lrc');
+        database.saveLyricsPrefs('partial-prefs',{offsetMs:0});
+        assert.equal(database.getLyricsPrefs('partial-prefs').offsetMs,0,'explicit zero resets the offset');
         const lyricsService=require('../src/main/services/lyrics');
         const lyricFile=path.join(scratch,'album','song.mp3');fs.mkdirSync(path.dirname(lyricFile));fs.writeFileSync(lyricFile,'fixture');
         const sidecar=lyricsService.writeSidecar(lyricFile,'[00:01.00]Hello world',path.join(scratch,'lyrics'));

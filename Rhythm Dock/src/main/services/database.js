@@ -545,8 +545,8 @@ function saveLyricsPrefs(songKey, prefs = {}) {
     try {
         db.prepare(
             `INSERT INTO lyrics_prefs (songKey, offsetMs, source, sidecarPath, lastUpdated)
-             VALUES (?, ?, ?, ?, datetime('now'))
-             ON CONFLICT(songKey) DO UPDATE SET offsetMs    = COALESCE(excluded.offsetMs, lyrics_prefs.offsetMs),
+             VALUES (?, COALESCE(?, 0), ?, ?, datetime('now'))
+             ON CONFLICT(songKey) DO UPDATE SET offsetMs    = COALESCE(?, lyrics_prefs.offsetMs),
                                                 source      = COALESCE(excluded.source, lyrics_prefs.source),
                                                 sidecarPath = COALESCE(excluded.sidecarPath, lyrics_prefs.sidecarPath),
                                                 lastUpdated = excluded.lastUpdated`
@@ -554,7 +554,8 @@ function saveLyricsPrefs(songKey, prefs = {}) {
             songKey,
             Number.isFinite(prefs.offsetMs) ? Math.round(prefs.offsetMs) : null,
             prefs.source || null,
-            prefs.sidecarPath || null
+            prefs.sidecarPath || null,
+            Number.isFinite(prefs.offsetMs) ? Math.round(prefs.offsetMs) : null
         );
     } catch (error) {
         console.error('[db] Failed to save lyric preferences:', error);
