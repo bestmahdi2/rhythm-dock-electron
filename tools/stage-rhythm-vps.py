@@ -59,7 +59,7 @@ token = json.load(sys.stdin)['token']
 assert '\n' not in token and '\r' not in token
 for name in ('state', 'tmp'):
     (root / name).mkdir(mode=0o700, exist_ok=True)
-values = dict(NODE_ENV='production', HOST='127.0.0.1', PORT='8420', MAX_ROOMS='50',
+values = dict(NODE_ENV='production', HOST='127.0.0.1', PORT='8111', MAX_ROOMS='50',
     CREATE_SECRET=secrets.token_hex(32), TELEGRAM_BOT_TOKEN=token,
     TELEGRAM_STATE_FILE=str(root / 'state/telegram-offset.json'),
     ROOM_STATE_FILE=str(root / 'state/rooms.json'), ROOM_RETENTION_DAYS='7',

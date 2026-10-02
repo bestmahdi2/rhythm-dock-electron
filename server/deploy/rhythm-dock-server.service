@@ -20,7 +20,7 @@ WorkingDirectory=/opt/rhythm-dock/server
 ExecStart=/usr/bin/node src/index.js
 
 Environment=NODE_ENV=production
-Environment=PORT=8420
+Environment=PORT=8111
 Environment=HOST=127.0.0.1
 # Put CREATE_SECRET in this file rather than here, so it stays out of `systemctl show`.
 EnvironmentFile=/etc/rhythm-dock.env

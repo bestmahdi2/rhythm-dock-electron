@@ -7,7 +7,7 @@ services:
     # Bound to localhost only: nginx terminates TLS and proxies in. Publishing this
     # directly would expose an unencrypted WebSocket to the internet.
     ports:
-      - "127.0.0.1:8420:8420"
+      - "127.0.0.1:${RHYTHM_HTTP_PORT:-8307}:8420"
 
     environment:
       PORT: 8420

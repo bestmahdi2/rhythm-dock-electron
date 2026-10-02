@@ -14,9 +14,12 @@ LINK=/etc/nginx/sites-enabled/Prod__DK__Lyrion.nginx
 [[ -d "$ROOT/server/node_modules/express" && -d "$ROOT/server/node_modules/ws" ]]
 grep -q '^CREATE_SECRET=.' "$ROOT/.env"
 grep -q '^HOST=127.0.0.1$' "$ROOT/.env"
+grep -q '^PORT=8111$' "$ROOT/.env" || { echo 'Align the existing installation with deploy/align-vps-ports.py --apply first.'; exit 1; }
 # Refuse to take another service's listener or overwrite an unrelated unit.
-if ss -H -ltn 'sport = :8420' | grep -q .; then
-    systemctl is-active --quiet rythm-dock.service || { echo 'Port 8420 belongs to another process.'; exit 1; }
+if ss -H -ltn 'sport = :8111' | grep -q .; then
+    systemctl is-active --quiet rythm-dock.service || { echo 'Port 8111 belongs to another process.'; exit 1; }
+    PID=$(systemctl show rythm-dock.service -p MainPID --value)
+    ss -H -ltnp 'sport = :8111' | grep -Fq "pid=$PID," || { echo 'Port 8111 belongs to another process.'; exit 1; }
 fi
 if [[ -e "$UNIT" ]]; then
     grep -q 'WorkingDirectory=/opt/prod/rythm_dock/server' "$UNIT" || { echo 'Unit name is already used.'; exit 1; }
@@ -64,7 +67,7 @@ systemctl daemon-reload
 systemctl enable rythm-dock.service
 systemctl restart rythm-dock.service
 for attempt in $(seq 1 20); do
-    if curl -fsS --max-time 2 http://127.0.0.1:8420/healthz > "$BACKUP/health.json" 2>/dev/null; then break; fi
+    if curl -fsS --max-time 2 http://127.0.0.1:8111/healthz > "$BACKUP/health.json" 2>/dev/null; then break; fi
     sleep 1
 done
 python3 - "$BACKUP/health.json" <<'PY'
