@@ -214,7 +214,7 @@ app.whenReady().then(async () => {
             engine.setRate(1.5); engine.setPreservePitch(true);
             const pitch = engine.element.preservesPitch && engine.element.playbackRate === 1.5;
             await engine.setPitch(7);
-            await sleep(50);
+            await wait(()=>engine.pitchNode?.parameters.get('semitones').value===7);
             const livePitch=engine.pitchNode?.parameters.get('semitones').value===7&&engine.element.playbackRate===1.5;
             await engine.setPitch(0);
             engine.setPrimaryDelay(180);
