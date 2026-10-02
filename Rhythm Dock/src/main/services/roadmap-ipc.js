@@ -1,5 +1,5 @@
 'use strict';
-const {ipcMain,dialog,app,safeStorage,shell,BrowserWindow} = require('electron');
+const {ipcMain,dialog,app,safeStorage,shell,BrowserWindow,Notification} = require('electron');
 const fs=require('node:fs');
 const path=require('node:path');
 const database=require('./database');
@@ -28,6 +28,12 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
     const spotify=new spotifyModule.Spotify({getConfig:()=>credentials().spotify||{},saveConfig:value=>{const c=credentials();c.spotify=value;saveCredentials(c);},openExternal:url=>shell.openExternal(url)});
     const casting=new (require('./dlna-casting').Casting)();
     const nativeOutput=new (require('./native-output').NativeOutput)({getExecutable:()=>store().get('mpvPath','')||'mpv'});
+    const updatePolicy=require('./update-policy.json');
+    const updates=new (require('./updates').Updates)({policy:updatePolicy,currentVersion:app.getVersion(),root:path.join(paths.getDataRoot(),'updates'),packaged:app.isPackaged,
+        portable:require('../core/launch-options').dataRoot({packaged:app.isPackaged,exePath:app.getPath('exe'),portableDir:process.env.PORTABLE_EXECUTABLE_DIR,appData:app.getPath('appData')}).portable,
+        backup:async()=>{const root=path.join(paths.getBackupDir(),'pre-update-'+Date.now());fs.mkdirSync(root,{recursive:true,mode:0o700});
+            await database.handle().backup(path.join(root,'lyrics.db'));fs.writeFileSync(path.join(root,'settings.json'),JSON.stringify(store().store),{flag:'wx',mode:0o600});},
+        openInstaller:async file=>{const error=await shell.openPath(file);if(error)throw new Error('Could not open the verified installer.');if(process.platform==='win32')app.quit();}});
     const hlsRequests=new Map();
     const lan=new (require('./lan-listening').LanListening)({entry:app.isPackaged?path.join(process.resourcesPath,'lan-server','src','index.js'):undefined});
     let fileTools;
@@ -73,6 +79,8 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         }catch(_){return false;}finally{reporting=false;}
     };
     const handlers={
+        updateStatus:()=>({...updates.status(),automatic:Boolean(store().get('automaticUpdateChecks',false))}),updateCheck:()=>updates.check(),updateDownload:()=>updates.download(),updateCancel:()=>updates.cancel(),updateInstall:()=>updates.install(),
+        updateAutomatic:enabled=>{if(enabled&&!updates.status().installAllowed)throw new Error('Automatic updates remain disabled until installer safety acceptance.');store().set('automaticUpdateChecks',Boolean(enabled));return Boolean(enabled);},
         nativeSettings:()=>({executable:store().get('mpvPath','')||'mpv',...nativeOutput.status()}),nativeDevices:()=>nativeOutput.devices(),nativePlay:value=>nativeOutput.play(value),nativeControl:value=>nativeOutput.control(value),
         nativePick:async()=>{const result=await dialog.showOpenDialog(getWindow(),{properties:['openFile']});if(!result.canceled){await nativeOutput.close();store().set('mpvPath',result.filePaths[0]);}return !result.canceled;},
         spotifyStatus:()=>spotify.status(),spotifyConfigure:clientId=>spotify.configure(clientId),spotifyConnect:()=>spotify.start(),spotifyDisconnect:()=>spotify.disconnect(),
@@ -266,7 +274,12 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             return {ok:true,data:await handlers[operation](value)};}catch(error){return {ok:false,error:error.message||'Could not complete this action.'};}
     });
     const timer=setInterval(()=>{if(database.handle()&&store())scrobbler.flush().catch(()=>{});},60000);timer.unref();
-    app.on('before-quit',()=>{nativeOutput.close();spotify.close();casting.stop();lan.stop();waveAbort?.abort();fingerprintAbort?.abort();featureAbort?.abort();for(const controller of hlsRequests.values())controller.abort();youtube.close();clearInterval(timer);});
+    let notifiedVersion='';const updateTimer=setInterval(()=>{if(store()?.get('automaticUpdateChecks',false)&&updates.status().installAllowed&&updates.status().configured&&!updates.busy)updates.check().then(value=>{
+        if(!value.availableVersion||value.availableVersion===notifiedVersion)return;notifiedVersion=value.availableVersion;
+        if(Notification.isSupported()){const notice=new Notification({title:'Rhythm Dock update available',body:`Version ${value.availableVersion} is ready. Open Settings & logs to review and download it.`,silent:true});
+            notice.on('click',()=>{const window=getWindow();if(window){window.show();window.focus();}});notice.show();}
+    }).catch(()=>{});},30*60000);updateTimer.unref();
+    app.on('before-quit',()=>{updates.cancel();clearInterval(updateTimer);nativeOutput.close();spotify.close();casting.stop();lan.stop();waveAbort?.abort();fingerprintAbort?.abort();featureAbort?.abort();for(const controller of hlsRequests.values())controller.abort();youtube.close();clearInterval(timer);});
     return {scrobbler,reportCrash};
 }
 module.exports={install};

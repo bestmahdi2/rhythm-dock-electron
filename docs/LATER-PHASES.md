@@ -245,6 +245,20 @@ uses [UPnP AVTransport](https://upnp.org/specs/av/UPnP-av-AVTransport-v3-Service
 
 ## Reproduce local verification
 
+Updates use `src/main/services/update-policy.json`, bundled with empty publishing
+configuration and all installer acceptance gates false. Set the public HTTPS manifest
+URL and Ed25519 public key when publishing a release. Each unsigned payload has stable
+`version`, millisecond `issuedAt`/`expiresAt` (up to 31 days apart) and `files` keyed by
+`win32-x64`, `darwin-arm64`, etc., containing HTTPS `url`, byte `size` and `sha256`.
+Supported installers are EXE, DMG and AppImage. Sign offline with
+`node scripts/sign-release.js unsigned.json private-key.pem release.json`; keep the
+private key offline. The app verifies signature, version, expiry, size and hash before
+offering a downloaded installer. Installation rechecks the hash and backs up SQLite
+plus settings. Set a platform's `installerSafety` true only after its actual upgrade/
+restore test passes. Automatic checking/notification is opt-in after that gate; opening
+an installer is explicit. Portable builds never install updates. No update server,
+private signing key or installer acceptance is provisioned by these source changes.
+
 Practice also offers an optional mpv native player. Choose an installed executable,
 find WASAPI/CoreAudio/ALSA devices, then play the current local song. The source and
 negotiated output formats are visible through Refresh native format. Native output

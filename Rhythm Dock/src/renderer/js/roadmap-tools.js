@@ -462,6 +462,16 @@ function install(actions) {
             button('Delete',async()=>{await call('layoutDelete',p.name);open('Layouts');},r);}
     }
     async function settingsPage(){
+        body.append(el('h3','Application updates'));
+        const updateInfo=el('p');body.append(updateInfo);const updateState=await call('updateStatus');
+        const showUpdate=value=>{updateInfo.textContent=!value.configured?'Release publishing is not configured for this build.':value.availableVersion?`Version ${value.availableVersion} is available${value.downloaded?' and verified':''}.`:'No newer signed release found.';};showUpdate(updateState);
+        if(!updateState.installAllowed)body.append(el('p','Installation is disabled until this build passes the installer data-safety test. Existing library data must survive an old-to-new upgrade.'));
+        button('Check for updates',async()=>showUpdate(await call('updateCheck')),body);
+        button('Download verified update',async()=>showUpdate(await call('updateDownload')),body);
+        button('Cancel update download',()=>call('updateCancel'),body);
+        const install=button('Back up data and open installer',async()=>{if(!confirm('Back up your library and settings, then open the verified installer?'))return;await call('updateInstall');},body);install.disabled=!updateState.installAllowed;
+        const automatic=field('Check for updates automatically','checkbox','');automatic.checked=updateState.automatic;automatic.disabled=!updateState.installAllowed;
+        automatic.addEventListener('change',async()=>{try{automatic.checked=await call('updateAutomatic',automatic.checked);}catch(error){automatic.checked=false;status.textContent=error.message;}});
         button('Export preferences',async()=>{if(await call('settingsExport'))status.textContent='Preferences exported. Accounts and device routing were excluded.';},body);
         button('Import preferences',async()=>{if(await call('settingsImport'))status.textContent='Preferences imported. Restart Rhythm Dock to apply all changes.';},body);
         const login=field('Start at login (installed app)','checkbox','');login.checked=await call('loginGet');

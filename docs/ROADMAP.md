@@ -22,7 +22,7 @@ estimates to the existing persistent library. Actual Electron/media/server-resta
 tests pass. Local duplicate comparison, rating/ReplayGain sync, companion moves,
 rendered editor preview, Linux autostart/MPRIS, MIDI synthesis, YouTube visible
 playback/playlist discovery and HLS now have implementations and focused tests.
-Complete i18n/accessibility and gated auto-update remain unfinished.
+Complete i18n/accessibility remains unfinished. Signed update code exists behind a disabled installer safety gate.
 
 The 2026-10-02 [VPS deployment](VPS-DEPLOYMENT.md) now provisions private room/bot
 configuration and durable snapshots at `/opt/prod/rythm_dock`, serving

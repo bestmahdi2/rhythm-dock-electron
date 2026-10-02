@@ -1,0 +1,5 @@
+{
+  "manifestUrl": "",
+  "publicKey": "",
+  "installerSafety": {"win32": false, "darwin": false, "linux": false}
+}
