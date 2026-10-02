@@ -2,7 +2,7 @@
 // Development tool: node --expose-internals scripts/interface-inventory.js
 const fs=require('node:fs'),path=require('node:path'),acorn=require('internal/deps/acorn/acorn/dist/acorn');
 const root=path.join(__dirname,'../src'),strings=new Set(),records=[];
-const uiCalls=new Map([['i18nText',0],['el',1],['field',0],['button',0],['select',0],['alert',0],['confirm',0],['prompt',0],['createTextNode',0],['setPlaylistStatus',0],['setLyricsStatus',0]]);
+const uiCalls=new Map([['audioText',0],['i18nText',0],['showToast',0],['el',1],['field',0],['button',0],['select',0],['alert',0],['confirm',0],['prompt',0],['createTextNode',0],['setPlaylistStatus',0],['setLyricsStatus',0]]);
 const properties=new Set(['textContent','innerText','title','placeholder','ariaLabel','alt']);
 const labels=new Set(['label','name','title','message','detail','text','tooltip','error']);
 function literal(node){if(node.type==='Literal'&&typeof node.value==='string')return node.value;

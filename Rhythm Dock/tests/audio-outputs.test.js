@@ -37,6 +37,10 @@ audio._ensureGraph = () => {
 (async () => {
     assert.equal((await audio.addOutput('speakers')).ok, false,
         'system default must not be mirrored to the same physical speakers');
+    const i18n=require('../src/shared/i18n-core');i18n.setLocale('fa');context.window.i18nText=i18n.t;
+    const translated=await audio.addOutput('speakers');assert.equal(translated.ok,false);assert.equal(translated.error,i18n.catalogs.fa['This device is already the main output.']);
+    context.window.i18nText=()=>{throw new Error('translation fixture failure');};await assert.rejects(audio.addOutput('speakers'),/translation fixture failure/);
+    assert.equal(connections.length,0,'a message failure must not route a duplicate output');context.window.i18nText=i18n.t;i18n.setLocale('en');
     assert.equal((await audio.addOutput('buds-a', {delayMs: 120})).ok, true);
     assert.equal((await audio.addOutput('buds-a-alias')).ok, false,
         'two aliases of one physical extra device must not play twice');

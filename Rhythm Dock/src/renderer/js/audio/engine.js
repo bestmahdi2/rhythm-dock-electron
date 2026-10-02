@@ -1,4 +1,6 @@
 'use strict';
+// The engine can also run independently of the full interface (including VM tests).
+const audioText=(key,values={})=>typeof window.i18nText==='function'?window.i18nText(key,values):String(key).replace(/\{(\d+)\}/g,(match,index)=>Object.prototype.hasOwnProperty.call(values,index)?String(values[index]):match);
 
 /**
  * Rhythm Dock audio engine.
@@ -352,10 +354,10 @@ class AudioEngine {
     }
 
     async setPitch(semitones) {
-        if(!Number.isFinite(Number(semitones))||Math.abs(Number(semitones))>12)throw new Error(i18nText("Choose a pitch between -12 and +12 semitones."));
+        if(!Number.isFinite(Number(semitones))||Math.abs(Number(semitones))>12)throw new Error(audioText("Choose a pitch between -12 and +12 semitones."));
         this._ensureGraph();this.pitchSemitones=Number(semitones);
         if(!this.pitchNode&&this.pitchSemitones!==0){
-            if(!this.ctx.audioWorklet)throw new Error(i18nText("Live pitch is unavailable in this audio environment."));
+            if(!this.ctx.audioWorklet)throw new Error(audioText("Live pitch is unavailable in this audio environment."));
             this._pitchLoading ||= this.ctx.audioWorklet.addModule(new URL('js/audio/pitch-worklet.js',document.baseURI).href).then(()=>{
                 this.pitchNode=new AudioWorkletNode(this.ctx,'rhythm-pitch',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});this._rebuildGraph();
             }).catch(error=>{this._pitchLoading=null;throw error;});
@@ -394,27 +396,28 @@ class AudioEngine {
      * @param {{delayMs?: number}} options
      */
     async addOutput(deviceId, {delayMs = 0} = {}) {
-        if (!deviceId) return {ok: false, error: i18nText("No device was given.")};
+        if (!deviceId) return {ok: false, error: audioText("No device was given.")};
         this._ensureGraph();
 
         if (deviceId === this.outputDeviceId) {
-            return {ok: false, error: i18nText("This device is already the main output.")};
+            return {ok: false, error: audioText("This device is already the main output.")};
         }
         // The system-default alias and a concrete device id can name the same
         // speakers. Chromium exposes their shared groupId when available.
-        try {
-            const outputs = (await navigator.mediaDevices.enumerateDevices())
-                .filter((device) => device.kind === 'audiooutput');
+        let outputs=[];
+        try { outputs=(await navigator.mediaDevices.enumerateDevices()).filter(device=>device.kind==='audiooutput'); }
+        catch (_) { /* Routing still works when device enumeration is unavailable. */ }
+        {
             const primary = outputs.find((device) => device.deviceId === (this.outputDeviceId || 'default'));
             const candidate = outputs.find((device) => device.deviceId === deviceId);
             if (primary?.groupId && candidate?.groupId && primary.groupId === candidate.groupId) {
-                return {ok: false, error: i18nText("This device is already the main output.")};
+                return {ok: false, error: audioText("This device is already the main output.")};
             }
             if (candidate?.groupId && [...this.auxOutputs.keys()].some((id) => id !== deviceId &&
                 outputs.find((device) => device.deviceId === id)?.groupId === candidate.groupId)) {
-                return {ok: false, error: i18nText("This physical device is already an extra output.")};
+                return {ok: false, error: audioText("This physical device is already an extra output.")};
             }
-        } catch (_) { /* Routing still works when device enumeration is unavailable. */ }
+        }
 
         if (this.auxOutputs.has(deviceId)) {
             this.setOutputDelay(deviceId, delayMs);
@@ -436,7 +439,7 @@ class AudioEngine {
             element.autoplay = true;
 
             if (typeof element.setSinkId !== 'function') {
-                throw new Error(i18nText("This build cannot route to a chosen device."));
+                throw new Error(audioText("This build cannot route to a chosen device."));
             }
             await element.setSinkId(deviceId);
             // A session restored before the first user gesture can hit the
