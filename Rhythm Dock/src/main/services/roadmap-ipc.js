@@ -131,6 +131,31 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             if(preview.mode==='organise'&&preview.rows.some(r=>database.handle().prepare('SELECT 1 FROM tracks WHERE filePath=?').get(r.target)))
                 throw new Error('A destination has existing library history. Choose another filename pattern.');
             return preview;
+        },
+        ratingExportPreview:async selected=>{
+            if(!Array.isArray(selected)||selected.length<1||selected.length>50)throw new Error('Select 1–50 songs.');
+            return files().preview({files:selected,valuesByFile:Object.fromEntries(selected.map(filePath=>[filePath,{rating:libraryStore.getRating(filePath)}]))});
+        },
+        ratingImportPreview:selected=>{
+            if(!Array.isArray(selected)||selected.length<1||selected.length>50)throw new Error('Select 1–50 songs.');
+            return selected.map(filePath=>{const value=tags.read(filePath);if(!value.ok)throw new Error(value.error);return {filePath,rating:value.tags.rating,before:libraryStore.getRating(filePath)};});
+        },
+        ratingImportApply:rows=>{
+            if(!Array.isArray(rows)||rows.length>50)throw new Error('Select at most 50 songs.');
+            for(const row of rows){const value=tags.read(row.filePath);if(!value.ok||value.tags.rating!==row.rating||libraryStore.getRating(row.filePath)!==row.before)throw new Error('A rating changed after preview. Create a new preview.');}
+            database.handle().transaction(()=>{for(const row of rows)if(row.rating!==null)libraryStore.setRating(row.filePath,row.rating);})();return true;
+        },
+        replayGainPreview:async selected=>{
+            if(!Array.isArray(selected)||selected.length<1||selected.length>50)throw new Error('Select 1–50 analysed songs.');
+            const valuesByFile={};
+            for(const filePath of selected){
+                const value=require('./audio-analysis').get(filePath),stat=fs.statSync(filePath);
+                if(!value||value.fileSize!==stat.size||value.fileMtimeMs!==stat.mtimeMs)throw new Error('Measure loudness for every selected song first. Changed files need a fresh measurement.');
+                // R128 measurement expressed at the common -18 LUFS ReplayGain reference.
+                valuesByFile[filePath]={replayGainTrackGain:-18-value.integratedLufs,replayGainTrackPeak:10**(value.truePeakDb/20)};
+                if(Number.isFinite(value.albumGainDb))valuesByFile[filePath].replayGainAlbumGain=value.albumGainDb+(-18-value.targetLufs);
+            }
+            return files().preview({files:selected,valuesByFile});
         },fileApply:id=>files().apply(id),fileUndo:id=>files().undo(id),fileJournals:()=>files().journals(),
         tagPresetsGet:()=>store().get('tagPresets',[]),
         tagPresetSave:({name,values})=>{name=String(name||'').trim().slice(0,80);if(!name)throw new Error('Name this preset.');

@@ -41,6 +41,22 @@ const WRITABLE_EXTENSIONS = new Set([
 const TEXT_FIELDS = [
     'title', 'album', 'year', 'track', 'trackCount', 'disc', 'genre', 'comment',
 ];
+const GAIN_FIELDS=['replayGainTrackGain','replayGainTrackPeak','replayGainAlbumGain','replayGainAlbumPeak'];
+const RATING_OWNER='rhythm-dock@localhost',RATINGS=[0,1,64,128,196,255];
+function rating(file,lib,value){
+    const id3=file.getTag(lib.TagTypes.Id3v2,false),xiph=file.getTag(lib.TagTypes.Xiph,false);
+    if(id3){
+        const frames=id3.getFramesByClassType(lib.Id3v2FrameClassType.PopularimeterFrame),existing=lib.Id3v2PopularimeterFrame.find(frames,RATING_OWNER);
+        if(value!==undefined){const frame=existing||lib.Id3v2PopularimeterFrame.fromUser(RATING_OWNER);frame.rating=RATINGS[value];if(!existing)id3.addFrame(frame);return value;}
+        const frame=existing||frames[0];return frame?RATINGS.reduce((best,n,i)=>Math.abs(n-frame.rating)<Math.abs(RATINGS[best]-frame.rating)?i:best,0):null;
+    }
+    if(xiph){
+        if(value!==undefined){xiph.setFieldAsStrings('RATING',String(value*20));return value;}
+        const text=xiph.getFieldFirstValue('RATING'),n=Number(text);return text&&Number.isFinite(n)&&n>=0&&n<=100?Math.round(n/20):null;
+    }
+    if(value!==undefined)throw new Error('Rating export requires an ID3v2 or Vorbis-comment tag.');
+    return null;
+}
 
 let taglib = null;
 let loadError = null;
@@ -125,6 +141,8 @@ function read(filePath) {
                 disc: tag.disc ? String(tag.disc) : '',
                 genre: joinValue(tag.genres),
                 comment: joinValue(tag.comment),
+                ...Object.fromEntries(GAIN_FIELDS.map(key=>[key,Number.isFinite(tag[key])?tag[key]:null])),
+                rating:rating(file,lib),
             },
             cover,
             durationSeconds: Math.round(file.properties?.durationMilliseconds / 1000) || 0,
@@ -181,6 +199,18 @@ function write(filePath, tags = {}, cover) {
         if (tags.track !== undefined) tag.track = toNumber(tags.track);
         if (tags.trackCount !== undefined) tag.trackCount = toNumber(tags.trackCount);
         if (tags.disc !== undefined) tag.disc = toNumber(tags.disc);
+        if(tags.rating!==undefined){
+            if(!Number.isInteger(tags.rating)||tags.rating<0||tags.rating>5)throw new Error('Rating must be 0–5 stars.');
+            if(!['.mp3','.flac','.ogg','.opus'].includes(path.extname(filePath).toLowerCase()))throw new Error('Rating export supports MP3, FLAC, OGG and Opus.');
+            if(path.extname(filePath).toLowerCase()==='.mp3')file.getTag(lib.TagTypes.Id3v2,true);
+            rating(file,lib,tags.rating);
+        }
+        for(const key of GAIN_FIELDS)if(tags[key]!==undefined){
+            const value=tags[key];
+            if(!['.mp3','.flac','.ogg','.opus'].includes(path.extname(filePath).toLowerCase()))throw new Error('ReplayGain export supports MP3, FLAC, OGG and Opus.');
+            if(typeof value!=='number'||!Number.isFinite(value)||(key.endsWith('Peak')?(value<0||value>64):Math.abs(value)>60))throw new Error('Invalid ReplayGain value.');
+            tag[key]=value;
+        }
 
         if (cover === null) {
             tag.pictures = [];
@@ -195,6 +225,13 @@ function write(filePath, tags = {}, cover) {
         file.save();
         file.dispose();
         file = null;
+
+        if(tags.rating!==undefined||GAIN_FIELDS.some(key=>tags[key]!==undefined)){
+            file=lib.File.createFromPath(tempPath);
+            if(tags.rating!==undefined&&rating(file,lib)!==tags.rating)throw new Error('This container could not preserve its rating. The original file was preserved.');
+            for(const key of GAIN_FIELDS)if(tags[key]!==undefined&&(!Number.isFinite(file.tag[key])||Math.abs(file.tag[key]-tags[key])>.02))throw new Error('This container could not preserve the ReplayGain tags. The original file was preserved.');
+            file.dispose();file=null;
+        }
 
         // rename() is atomic within a filesystem, which is the case here because
         // the temp file is a sibling of the target.

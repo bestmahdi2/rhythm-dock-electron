@@ -4,6 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const tags = require('../library/tags');
 const FIELDS = ['artist','albumArtist','title','album','genre','comment','year','track','trackCount','disc'];
+const GAIN_FIELDS=['replayGainTrackGain','replayGainTrackPeak','replayGainAlbumGain','replayGainAlbumPeak','rating'];
 function component(value) {
     const clean=String(value || 'Unknown').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[. ]+$/g,'').slice(0,120);
     return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(clean) ? '_'+clean : clean || 'Unknown';
@@ -41,7 +42,7 @@ class FileTools {
         const file=path.join(this.root,journal.id+'.json'),tmp=file+'.tmp';
         fs.writeFileSync(tmp,JSON.stringify(journal)); fs.renameSync(tmp,file);
     }
-    async preview({files,mode='tags',values={},template='%artist% - %title%',destination,cover,companions=false}) {
+    async preview({files,mode='tags',values={},valuesByFile,template='%artist% - %title%',destination,cover,companions=false}) {
         if (!Array.isArray(files) || files.length<1 || files.length>50 || new Set(files).size!==files.length)
             throw new Error('Select between 1 and 50 different songs.');
         if(!['tags','fromFilename','organise'].includes(mode)) throw new Error('Choose a file operation.');
@@ -66,7 +67,7 @@ class FileTools {
                 destinations.add(key);
             } else {
                 row.values=mode==='fromFilename' ? tagsFromFilename(template,filePath) :
-                    Object.fromEntries(Object.entries(values).filter(([key]) => FIELDS.includes(key)));
+                    Object.fromEntries(Object.entries(valuesByFile?.[filePath]||values).filter(([key]) => FIELDS.includes(key)||GAIN_FIELDS.includes(key)));
                 if(cover)row.cover=cover;
                 if(!Object.keys(row.values).length && !cover) throw new Error('Choose at least one tag to change.');
             }

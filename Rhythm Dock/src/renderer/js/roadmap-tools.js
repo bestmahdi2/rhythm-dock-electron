@@ -252,6 +252,12 @@ function install(actions) {
         const presetName=field('Preset name','text','');const values=()=>Object.fromEntries(Object.entries(inputs).filter(([,v])=>v.value!=='').map(([k,v])=>[k,v.value]));
         button('Save tag preset',async()=>{await call('tagPresetSave',{name:presetName.value,values:values()});status.textContent='Preset saved.';},body);
         const preview=el('pre',null,'rd-preview');body.append(preview);let journal=null;
+        button('Preview library ratings into files',async()=>{journal=await call('ratingExportPreview',list);preview.textContent=journal.rows.map(r=>`${r.filePath}: ${r.values.rating} stars`).join('\n');},body);
+        let ratingPreview=null;
+        button('Preview file ratings into library',async()=>{journal=null;ratingPreview=await call('ratingImportPreview',list);preview.textContent=ratingPreview.map(r=>`${r.filePath}: ${r.before} → ${r.rating===null?'No stored rating':r.rating} stars`).join('\n');},body);
+        button('Apply previewed ratings to library',async()=>{if(!ratingPreview)throw new Error('Preview file ratings first.');await call('ratingImportApply',ratingPreview);ratingPreview=null;status.textContent='Library ratings imported; files were preserved.';},body);
+        button('Preview measured ReplayGain tags',async()=>{journal=await call('replayGainPreview',list);
+            preview.textContent=journal.rows.map(r=>`${r.filePath}\n→ ${JSON.stringify(r.values)}`).join('\n\n');status.textContent='Review the loudness tags, then apply this preview. Original bytes are backed up for undo.';},body);
         button('Preview changes',async()=>{journal=await call('filePreview',{files:list,mode:mode.value,values:values(),template:template.value,destination:destination.value,cover,companions:companions.checked});
             preview.textContent=journal.rows.map(r=>`${r.filePath}\n→ ${r.target||JSON.stringify(r.values)}`).join('\n\n');},body);
         const apply=button('Apply this preview',async()=>{if(!journal)throw new Error('Preview the changes first.');apply.disabled=true;

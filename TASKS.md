@@ -147,7 +147,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Multi-cut editor: add/reorder/remove sections, gain/fades, 50-step session undo, selected-section loop preview, optional FFmpeg export/cancel preserving originals.
 - [ ] Configure AcoustID key/fpcalc and accept live metadata/cover lookup. Optional tool/API adapters exist; actual fpcalc execution/live results are not yet accepted.
 - [x] Persisted named audio-editor projects: save/update/load/delete cuts, gain, fades and pitch; validate against measured file duration; follow organizer moves/undo. Limit 100 projects; persistence/reopen and real editor/organizer/recovery tests pass.
-- [ ] Optional rating/ReplayGain tag sync and broader interactive effects/live pitch preview still need code.
+- [x] Optional previewed library↔file rating sync and measured ReplayGain track gain/peak plus valid album gain export for MP3/FLAC/OGG/Opus. Temporary-file verification, backups and guarded undo preserve originals; real MP3/FLAC/OGG round trips pass. MP3 uses a separate Rhythm Dock POPM owner; Vorbis ratings use 0–100. Player-specific interoperability remains an acceptance check.
+- [ ] Broader interactive effects/live independent pitch preview still need code.
 
 ### Phase 13 — desktop integration
 
