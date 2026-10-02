@@ -142,12 +142,12 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 
 - [x] Audio converter, A–B trim/export and chapter/CUE splitting were promoted before Phase 9. FFmpeg is optional, not bundled.
 - [x] Shared batch tags and filename→tag patterns; mandatory preview, preserved-byte backups and hash-guarded undo.
-- [x] Tag→filename/folder organization with collision checks, copy verification, interrupted-copy rollback and library/root/queue path updates. Audio files only; companion LRC/CUE files stay in place.
+- [x] Tag→filename/folder organization with collision checks, copy verification, interrupted-copy rollback and library/root/queue path updates. Optional matching LRC and UTF-8 single-file CUE moves use the same preview/journal/undo; CUE filenames are rewritten and original bytes backed up. Shared or unrelated CUE references are rejected.
 - [x] User-reviewed MusicBrainz recording/release matching, AcoustID/fpcalc adapter, Cover Art Archive fetch/embed and named tag presets.
 - [x] Multi-cut editor: add/reorder/remove sections, gain/fades, 50-step session undo, selected-section loop preview, optional FFmpeg export/cancel preserving originals.
 - [ ] Configure AcoustID key/fpcalc and accept live metadata/cover lookup. Optional tool/API adapters exist; actual fpcalc execution/live results are not yet accepted.
 - [x] Persisted named audio-editor projects: save/update/load/delete cuts, gain, fades and pitch; validate against measured file duration; follow organizer moves/undo. Limit 100 projects; persistence/reopen and real editor/organizer/recovery tests pass.
-- [ ] Optional rating/ReplayGain tag sync, companion-file organization and broader interactive effects/live pitch preview still need code.
+- [ ] Optional rating/ReplayGain tag sync and broader interactive effects/live pitch preview still need code.
 
 ### Phase 13 — desktop integration
 

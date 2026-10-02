@@ -41,7 +41,7 @@ class FileTools {
         const file=path.join(this.root,journal.id+'.json'),tmp=file+'.tmp';
         fs.writeFileSync(tmp,JSON.stringify(journal)); fs.renameSync(tmp,file);
     }
-    async preview({files,mode='tags',values={},template='%artist% - %title%',destination,cover}) {
+    async preview({files,mode='tags',values={},template='%artist% - %title%',destination,cover,companions=false}) {
         if (!Array.isArray(files) || files.length<1 || files.length>50 || new Set(files).size!==files.length)
             throw new Error('Select between 1 and 50 different songs.');
         if(!['tags','fromFilename','organise'].includes(mode)) throw new Error('Choose a file operation.');
@@ -71,6 +71,31 @@ class FileTools {
                 if(!Object.keys(row.values).length && !cover) throw new Error('Choose at least one tag to change.');
             }
             journal.rows.push(row);
+            if(mode==='organise'&&companions){
+                for(const extension of ['.lrc','.cue']){
+                    const sidecar=filePath.slice(0,-path.extname(filePath).length)+extension;
+                    if(!fs.existsSync(sidecar))continue;
+                    const stat=fs.lstatSync(sidecar);
+                    if(!stat.isFile()||stat.size>2*1024*1024)throw new Error('Companion files must be regular files under 2 MB.');
+                    const target=row.target.slice(0,-path.extname(row.target).length)+extension,key=target.toLowerCase();
+                    if(destinations.has(key)||fs.existsSync(target))throw new Error('A companion destination already exists. Change the pattern.');
+                    destinations.add(key);total+=stat.size;
+                    if(total>512*1024*1024)throw new Error('Select a smaller batch (at most 512 MB).');
+                    const companion={filePath:sidecar,target,before:await hash(sidecar),state:'pending',companion:true};
+                    if(extension==='.cue'){
+                        const bytes=fs.readFileSync(sidecar),text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+                        let count=0;
+                        const rewritten=text.replace(/^(\s*FILE\s+)(?:"([^"]+)"|(\S+))(\s+[^\r\n]+)$/gim,(line,prefix,quoted,plain,suffix)=>{
+                            const reference=quoted||plain;
+                            if(path.resolve(path.dirname(sidecar),reference)!==path.resolve(filePath))throw new Error('This CUE sheet references another file. Organize single-file CUE albums separately.');
+                            count++;return prefix+'"'+path.basename(row.target)+'"'+suffix;
+                        });
+                        if(!count)throw new Error('This CUE sheet has no valid FILE reference.');
+                        companion.content=Buffer.from((bytes.subarray(0,3).equals(Buffer.from([239,187,191]))?'\ufeff':'')+rewritten).toString('base64');
+                    }
+                    journal.rows.push(companion);
+                }
+            }
         }
         this.save(journal); return journal;
     }
@@ -85,18 +110,23 @@ class FileTools {
             // Validate the complete batch before touching any file.
             for(const r of j.rows) {
                 if(await hash(r.filePath)!==r.before || (r.target && fs.existsSync(r.target))) throw new Error('A file changed after the preview. Create a new preview.');
-                if(r.target)this.validateTarget(r.target);
+                if(r.target&&!r.companion)this.validateTarget(r.target);
             }
             j.state='applying'; this.save(j);
             for(const [i,r] of j.rows.entries()) {
                 try {
                     if(j.mode==='organise') {
                         fs.mkdirSync(path.dirname(r.target),{recursive:true});
-                        fs.copyFileSync(r.filePath,r.target,fs.constants.COPYFILE_EXCL);
-                        if(await hash(r.target)!==r.before || await hash(r.filePath)!==r.before) throw new Error('A file changed during the move. Both copies were preserved.');
-                        r.after=r.before; r.state='copied'; this.save(j);
+                        if(r.content){
+                            r.backup=path.join(this.root,j.id+'-'+i+path.extname(r.filePath));
+                            fs.copyFileSync(r.filePath,r.backup,fs.constants.COPYFILE_EXCL);
+                            fs.writeFileSync(r.target,Buffer.from(r.content,'base64'),{flag:'wx'});
+                            r.after=crypto.createHash('sha256').update(Buffer.from(r.content,'base64')).digest('hex');
+                        }else{fs.copyFileSync(r.filePath,r.target,fs.constants.COPYFILE_EXCL);r.after=r.before;}
+                        if(await hash(r.target)!==r.after || await hash(r.filePath)!==r.before) throw new Error('A file changed during the move. Both copies were preserved.');
+                        r.state='copied'; this.save(j);
                         fs.unlinkSync(r.filePath); r.state='done'; this.save(j);
-                        this.onChange(r.filePath,r.target);
+                        if(!r.companion)this.onChange(r.filePath,r.target);
                     } else {
                         r.backup=path.join(this.root,j.id+'-'+i+path.extname(r.filePath));
                         fs.copyFileSync(r.filePath,r.backup,fs.constants.COPYFILE_EXCL); r.state='backed-up'; this.save(j);
@@ -120,7 +150,7 @@ class FileTools {
                     if(!fs.existsSync(r.filePath)) {
                         r.state='done';this.save(j);
                     } else {
-                        if(await hash(r.filePath)!==r.before || !fs.existsSync(r.target) || await hash(r.target)!==r.before)
+                        if(await hash(r.filePath)!==r.before || !fs.existsSync(r.target) || await hash(r.target)!==(r.after||r.before))
                             throw new Error('An interrupted move changed. Both copies were preserved for review.');
                         fs.unlinkSync(r.target);r.state='undone';this.save(j);continue;
                     }
@@ -130,9 +160,11 @@ class FileTools {
                 if(!fs.existsSync(current) || await hash(current)!==r.after) throw new Error('A changed file cannot be safely undone. It has been preserved.');
                 if(r.target) {
                     if(fs.existsSync(r.filePath)) throw new Error('The original filename is occupied. Undo stopped without overwriting it.');
-                    fs.copyFileSync(r.target,r.filePath,fs.constants.COPYFILE_EXCL);
+                    const source=r.backup||r.target;
+                    if(await hash(source)!==r.before)throw new Error('The original companion backup changed. Undo stopped.');
+                    fs.copyFileSync(source,r.filePath,fs.constants.COPYFILE_EXCL);
                     if(await hash(r.filePath)!==r.before) throw new Error('Could not verify the restored file. Both copies were preserved.');
-                    fs.unlinkSync(r.target); this.onChange(r.target,r.filePath);
+                    fs.unlinkSync(r.target); if(!r.companion)this.onChange(r.target,r.filePath);
                 } else {
                     if(await hash(r.backup)!==r.before) throw new Error('The backup changed. Undo stopped.');
                     const temp=r.filePath+'.undo-'+j.id;

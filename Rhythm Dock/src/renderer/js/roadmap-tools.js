@@ -233,6 +233,7 @@ function install(actions) {
         const inputs={};const fields=row();for(const key of ['artist','title','album','genre','year','track'])inputs[key]=field(key[0].toUpperCase()+key.slice(1),'text','',fields);
         const template=field('Filename pattern','text','%artist% - %title%'),destination=field('Destination folder','text','');destination.readOnly=true;
         button('Choose destination',async()=>{destination.value=await call('folderPick')||'';},body);
+        const companions=field('Move matching LRC and single-file CUE companions','checkbox','');
         let releaseId='',cover=null;
         const showMatches=results=>{if(!isCurrent(ticket))return;const container=el('div');body.append(container);
             for(const r of results)button(`${r.artist} — ${r.title} (${r.album}, ${r.year||''})`,()=>{
@@ -251,7 +252,7 @@ function install(actions) {
         const presetName=field('Preset name','text','');const values=()=>Object.fromEntries(Object.entries(inputs).filter(([,v])=>v.value!=='').map(([k,v])=>[k,v.value]));
         button('Save tag preset',async()=>{await call('tagPresetSave',{name:presetName.value,values:values()});status.textContent='Preset saved.';},body);
         const preview=el('pre',null,'rd-preview');body.append(preview);let journal=null;
-        button('Preview changes',async()=>{journal=await call('filePreview',{files:list,mode:mode.value,values:values(),template:template.value,destination:destination.value,cover});
+        button('Preview changes',async()=>{journal=await call('filePreview',{files:list,mode:mode.value,values:values(),template:template.value,destination:destination.value,cover,companions:companions.checked});
             preview.textContent=journal.rows.map(r=>`${r.filePath}\n→ ${r.target||JSON.stringify(r.values)}`).join('\n\n');},body);
         const apply=button('Apply this preview',async()=>{if(!journal)throw new Error('Preview the changes first.');apply.disabled=true;
             try{journal=await call('fileApply',journal.id);preview.textContent=JSON.stringify(journal.rows.map(r=>({file:r.filePath,state:r.state,error:r.error})),null,2);
