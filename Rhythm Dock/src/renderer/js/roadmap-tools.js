@@ -221,6 +221,10 @@ function install(actions) {
         button('Choose SoundFont (SF2/SF3)',async()=>{await call('midiPick','soundfont');const value=await call('midiSettings');midiInfo.textContent=`MIDI renderer: ${value.synthesizer} · SoundFont: ${value.soundfont||'Not selected'}`;},body);
         body.append(el('p','MIDI is rendered to cached audio before playback. Use a SoundFont whose license permits your use; no synthesizer or SoundFont is bundled.'));
         body.append(el('p','Use A–B repeat and pitch-preserving speed on the player. Count-in gives four beats before playback.'));
+        const transpose=field('Live pitch (semitones)','number',String(engine.pitchSemitones||0));transpose.min='-12';transpose.max='12';transpose.step='1';
+        button('Apply live pitch',async()=>{await engine.setPitch(Number(transpose.value));status.textContent='Live pitch applied without changing tempo.';},body);
+        button('Reset live pitch',async()=>{await engine.setPitch(0);transpose.value='0';},body);
+        body.append(el('p','Live pitch adds a short processing delay and can color the sound. Use zero to bypass it; rendered export remains available in the editor.'));
         const controls=row(),tempo=field('Tempo (BPM)','number',String(bpm),controls);tempo.min='30';tempo.max='300';
         tempo.addEventListener('change',()=>{bpm=Math.max(30,Math.min(300,Number(tempo.value)||120));tempo.value=bpm;detectedTempo=null;});
         const estimate=el('p','Tempo and key estimates use up to the first 90 seconds. Review them; half/double tempo and changing keys can be ambiguous.');body.append(estimate);let features=null,featurePath=null;

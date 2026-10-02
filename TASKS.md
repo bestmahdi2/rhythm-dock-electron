@@ -152,7 +152,7 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Persisted named audio-editor projects: save/update/load/delete cuts, gain, fades and pitch; validate against measured file duration; follow organizer moves/undo. Limit 100 projects; persistence/reopen and real editor/organizer/recovery tests pass.
 - [x] Optional previewed library↔file rating sync and measured ReplayGain track gain/peak plus valid album gain export for MP3/FLAC/OGG/Opus. Temporary-file verification, backups and guarded undo preserve originals; real MP3/FLAC/OGG round trips pass. MP3 uses a separate Rhythm Dock POPM owner; Vorbis ratings use 0–100. Player-specific interoperability remains an acceptance check.
 - [x] Rendered editor effect preview through optional FFmpeg: cuts, gain, fades and independent pitch before export; bounded to three minutes/100 MB, cancellable and cleaned on close/navigation. Actual render duration/source/cancellation tests and Electron regression suite pass. Preview uses the system default output, separate from the shared-room/multi-output player.
-- [ ] Live independent pitch preview without rendering still needs code.
+- [x] Live +/-12 semitone pitch preview uses a shared AudioWorklet without changing tempo; synthetic frequency/duration/bypass/reset and actual Electron graph tests pass.
 
 ### Phase 13 — desktop integration
 
@@ -201,7 +201,7 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Optional spectrogram visualizer, named bookmark save/jump/delete, Ctrl+Shift+B and backup restore.
 - [x] Up to 16 parametric EQ bands, frequency/Q/gain/preamp controls, response curve, PK/LS/HS AutoEQ text import and graphic-EQ bypass integration.
 - [x] Bounded offline BPM/key estimates through optional FFmpeg plus a worker, cached with source invalidation; silence/uncertainty handling, BPM/key sorting and smart rules. Reviewable detected-tempo application aligns metronome starts and re-aligns after seek/rate changes. Synthetic known-tempo/key, real decode, worker cancellation and SQLite filter/stale-cache tests pass.
-- [ ] Live independent pitch shift still needs code; music-estimate accuracy and audible detected-beat alignment need real-song acceptance.
+- [ ] Accept live pitch sound quality/delay, music-estimate accuracy and audible detected-beat alignment with real songs.
 - [ ] Accept audible metronome alignment, pitch-render sound quality and AutoEQ response with real headphones; native hardware tools remain separate implementations.
 - [x] A–B audio export promoted to the pre-9 work; plugin/script API remains a future scoped decision.
 

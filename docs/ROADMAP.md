@@ -23,7 +23,7 @@ tests pass. Local duplicate comparison, rating/ReplayGain sync, companion moves,
 rendered editor preview, Linux autostart/MPRIS, MIDI synthesis, YouTube visible
 playback/playlist discovery and HLS now have implementations and focused tests.
 Spotify authorization/player, native exclusive output,
-live pitch, complete i18n/accessibility and auto-update remain unfinished.
+complete i18n/accessibility and auto-update remain unfinished.
 
 The 2026-10-02 [VPS deployment](VPS-DEPLOYMENT.md) now provisions private room/bot
 configuration and durable snapshots at `/opt/prod/rythm_dock`, serving
@@ -282,7 +282,7 @@ here.
 | Feature | Effort | Description | Current status (2026-10-02) |
 |---|---|---|---|
 | Practice mode | M | A–B loop + pitch-preserving slowdown + a count-in. Everything needed to learn a solo, in one screen. Depends on Phase 8. | [x] Existing loop/slowdown + four-click count-in |
-| Pitch / key shift | M | Transpose in semitones without changing tempo. For singers and for transposing instruments. | [x] Offline +/-12-semitone export; live shift remains |
+| Pitch / key shift | M | Transpose in semitones without changing tempo. For singers and for transposing instruments. | [x] Offline export and shared live AudioWorklet; audible quality acceptance remains |
 | BPM detection | M | Cached per-track estimate and tempo smart-playlist rules. | [x] Bounded worker analysis, silence/ambiguity handling, SQL filtering and sorting; real-song accuracy acceptance open |
 | Key detection | L | Chroma/key-profile estimate for DJ-style sorting. | [x] Worker chroma analysis, cached estimates and key rules; uncertain results remain unset |
 | Metronome / click track | S | Manual or reviewed detected tempo. | [x] Rate-aware click, estimated beat alignment and seek/rate re-alignment; human listening acceptance open |

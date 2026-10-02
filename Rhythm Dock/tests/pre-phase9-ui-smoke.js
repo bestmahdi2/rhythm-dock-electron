@@ -213,6 +213,10 @@ app.whenReady().then(async () => {
             const resumed = engine.isPlaying();
             engine.setRate(1.5); engine.setPreservePitch(true);
             const pitch = engine.element.preservesPitch && engine.element.playbackRate === 1.5;
+            await engine.setPitch(7);
+            await sleep(50);
+            const livePitch=engine.pitchNode?.parameters.get('semitones').value===7&&engine.element.playbackRate===1.5;
+            await engine.setPitch(0);
             engine.setPrimaryDelay(180);
             const primaryDelay = engine.primaryDelayMs === 180;
             engine.setPrimaryDelay(0);
@@ -241,12 +245,12 @@ app.whenReady().then(async () => {
             await sleep(150);
             const advances = engine.isPlaying() && engine.seek() > 0.05;
             engine.unload();
-            return {replay, resumed, pitch, primaryDelay, loop, gapless, handoff, advances, large};
+            return {replay, resumed, pitch, livePitch, primaryDelay, loop, gapless, handoff, advances, large};
         })()`);
         console.log('[ui-smoke] engine:', engineCheck);
         assert.ok(engineCheck.large.duration > 3599 && engineCheck.large.readyMs < 5000);
         delete engineCheck.large;
-        assert.deepEqual(engineCheck, {replay: true, resumed: true, pitch: true, primaryDelay: true,
+        assert.deepEqual(engineCheck, {replay: true, resumed: true, pitch: true, livePitch: true, primaryDelay: true,
             loop: true, gapless: true, handoff: true, advances: true});
         if (process.env.FFMPEG_TEST_BINARY) {
             const measurement = await window.webContents.executeJavaScript(`window.api.mediaAnalyse([${JSON.stringify(tonePath)}])`);

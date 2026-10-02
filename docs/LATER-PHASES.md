@@ -245,6 +245,14 @@ uses [UPnP AVTransport](https://upnp.org/specs/av/UPnP-av-AVTransport-v3-Service
 
 ## Reproduce local verification
 
+Practice includes live pitch from -12 to +12 semitones. A shared AudioWorklet uses
+overlapping read heads, so the media timeline/speed stays unchanged and all desktop
+outputs receive the effect. Zero bypasses it exactly; loading/seeking clears old audio.
+The granular effect adds up to roughly 180 ms of latency at 48 kHz and can color
+transients or sustained notes. Use the existing rendered editor preview/export when
+offline processing is preferable. Synthetic frequency tests and the real Electron
+worklet/graph pass; real-song listening acceptance remains open.
+
 PowerShell, from the repository root:
 
 ```powershell

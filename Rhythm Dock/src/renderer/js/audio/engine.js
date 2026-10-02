@@ -125,6 +125,9 @@ class AudioEngine {
         this.muted = false;
         this.rate = 1.0;
         this.preservePitch = true;
+        this.pitchSemitones = 0;
+        this.pitchNode = null;
+        this._pitchLoading = null;
 
         // --- Phase 8 output stage -------------------------------------------
         this.crossfadeMs = 0;          // 0 = off
@@ -302,6 +305,7 @@ class AudioEngine {
 
         for (const deck of this.decks) safeDisconnect(deck.gain);
         for (const node of this.insertChain) safeDisconnect(node);
+        safeDisconnect(this.pitchNode);
         safeDisconnect(this.matrixOut);
         safeDisconnect(this.balanceNode);
         safeDisconnect(this.replayGainNode);
@@ -312,15 +316,16 @@ class AudioEngine {
 
         // Both decks feed the head of the shared chain, so the equalizer applies to
         // whichever is audible and survives a deck swap untouched.
-        const head = this.insertChain[0] || this.matrixIn;
+        const chain = this.pitchNode ? [this.pitchNode,...this.insertChain] : this.insertChain;
+        const head = chain[0] || this.matrixIn;
         for (const deck of this.decks) deck.gain.connect(head);
 
         let tail = head;
-        for (let i = 1; i < this.insertChain.length; i++) {
-            tail.connect(this.insertChain[i]);
-            tail = this.insertChain[i];
+        for (let i = 1; i < chain.length; i++) {
+            tail.connect(chain[i]);
+            tail = chain[i];
         }
-        if (this.insertChain.length) tail.connect(this.matrixIn);
+        if (chain.length) tail.connect(this.matrixIn);
 
         this._applyChannelMatrix();
 
@@ -344,6 +349,20 @@ class AudioEngine {
         for (const output of this.auxOutputs.values()) {
             this.gain.connect(output.delay);
         }
+    }
+
+    async setPitch(semitones) {
+        if(!Number.isFinite(Number(semitones))||Math.abs(Number(semitones))>12)throw new Error('Choose a pitch between -12 and +12 semitones.');
+        this._ensureGraph();this.pitchSemitones=Number(semitones);
+        if(!this.pitchNode&&this.pitchSemitones!==0){
+            if(!this.ctx.audioWorklet)throw new Error('Live pitch is unavailable in this audio environment.');
+            this._pitchLoading ||= this.ctx.audioWorklet.addModule(new URL('js/audio/pitch-worklet.js',document.baseURI).href).then(()=>{
+                this.pitchNode=new AudioWorkletNode(this.ctx,'rhythm-pitch',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});this._rebuildGraph();
+            }).catch(error=>{this._pitchLoading=null;throw error;});
+            await this._pitchLoading;
+        }
+        this.pitchNode?.parameters.get('semitones').setValueAtTime(this.pitchSemitones,this.ctx.currentTime);
+        this.emit('pitchchange',{semitones:this.pitchSemitones});return this.pitchSemitones;
     }
 
     // --- Simultaneous outputs ---------------------------------------------------
@@ -772,6 +791,7 @@ class AudioEngine {
             if (!autoplay) this.pause();
             return ticket;
         }
+        this.pitchNode?.port.postMessage('reset');
         this._handoffPath = null;
         this._fadeUntil = 0;
 
@@ -1060,6 +1080,7 @@ class AudioEngine {
     /** Releases both decks without tearing down the graph. */
     unload() {
         this.hls?.destroy();this.hls=null;
+        this.pitchNode?.port.postMessage('reset');
         if (!this.element) return;
         clearTimeout(this._pauseTimer);
         this._handoffPath = null;
@@ -1092,6 +1113,7 @@ class AudioEngine {
         if (seconds === undefined) return this.element.currentTime || 0;
 
         const target = clamp(seconds, 0, this.duration() || 0);
+        this.pitchNode?.port.postMessage('reset');
         try {
             this.element.currentTime = target;
             // Seeking backwards out of a finished track makes it playable again.
