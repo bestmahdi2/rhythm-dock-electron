@@ -75,6 +75,39 @@ const {TelegramIntake} = require('../src/telegram');
             request: async (_url, options) => { cancelledRequests++; assert.ok(options.signal.aborted); throw new Error('aborted'); }});
         await assert.rejects(cancelled.call('getUpdates', {}, abort.signal));
         assert.equal(cancelledRequests, 1, 'stopped polling must not retry');
+        const streamed = new TelegramIntake({token: 'private-fixture', registry, requestTimeoutMs: 10,
+            fileDownloadTimeoutMs: 300, downloadIdleTimeoutMs: 100, request: async () => ({ok: true,
+                body: new ReadableStream({start(controller) {
+                    setTimeout(() => controller.enqueue(Buffer.from('a')), 25);
+                    setTimeout(() => controller.enqueue(Buffer.from('b')), 50);
+                    setTimeout(() => controller.close(), 75);
+                }})})});
+        assert.equal((await streamed.downloadAudio('https://example.test/file')).toString(), 'ab');
+        assert.equal(streamed.status().downloading, false);
+        const idle = new TelegramIntake({token: 'private-fixture', registry, fileDownloadTimeoutMs: 200,
+            downloadIdleTimeoutMs: 20, request: async (_url, options) => ({ok: true,
+                body: new ReadableStream({start(controller) {
+                    controller.enqueue(Buffer.from('a'));
+                    options.signal.addEventListener('abort', () => controller.error(new Error('aborted')), {once: true});
+                }})})});
+        await assert.rejects(idle.downloadAudio('https://example.test/file'), /stalled or failed/);
+        assert.equal(idle.status().downloading, false);
+        const oversized = new TelegramIntake({token: 'private-fixture', registry,
+            request: async () => ({ok: true, body: new ReadableStream({start(controller) {
+                controller.enqueue(Buffer.alloc(20 * 1024 * 1024 + 1)); controller.close();
+            }})})});
+        await assert.rejects(oversized.downloadAudio('https://example.test/file'), /stalled or failed/);
+        assert.equal(oversized.status().downloading, false, 'streaming size rejection resets health');
+        const total = new TelegramIntake({token: 'private-fixture', registry, fileDownloadTimeoutMs: 30,
+            downloadIdleTimeoutMs: 100, request: async (_url, options) => ({ok: true,
+                body: new ReadableStream({start(controller) {
+                    const interval = setInterval(() => controller.enqueue(Buffer.from('a')), 5);
+                    options.signal.addEventListener('abort', () => {
+                        clearInterval(interval); controller.error(new Error('aborted'));
+                    }, {once: true});
+                }})})});
+        await assert.rejects(total.downloadAudio('https://example.test/file'), /stalled or failed/);
+        assert.equal(total.status().downloading, false, 'total deadline bounds continuously progressing transfers');
         await restarted.handleUpdate({update_id: 5, message: {chat, text: 'https://example.com/song.mp3'}});
         console.log('PASS: Telegram queue positions, links, duplicate updates and persisted restart offset');
     } finally { fs.rmSync(scratch, {recursive: true, force: true}); }

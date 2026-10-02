@@ -11,7 +11,8 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024; // Official hosted Bot API getFile limi
 const AUDIO_EXTENSIONS = new Set(['.mp3', '.m4a', '.flac', '.wav', '.ogg', '.opus', '.aac', '.wma', '.aiff']);
 
 class TelegramIntake {
-    constructor({token, registry, onAudio, onLink, request = fetch, statePath = '', requestTimeoutMs = 45000}) {
+    constructor({token, registry, onAudio, onLink, request = fetch, statePath = '', requestTimeoutMs = 45000,
+        fileDownloadTimeoutMs = 300000, downloadIdleTimeoutMs = 60000}) {
         this.token = token;
         this.registry = registry;
         this.onAudio = onAudio;
@@ -19,6 +20,10 @@ class TelegramIntake {
         this.statePath = statePath;
         this.request = request;
         this.requestTimeoutMs = requestTimeoutMs;
+        this.fileDownloadTimeoutMs = fileDownloadTimeoutMs;
+        this.downloadIdleTimeoutMs = downloadIdleTimeoutMs;
+        this.downloading = false;
+        this.lastDownloadProgressAt = 0;
         this.pairCodes = new Map();
         this.chatRooms = new Map();
         this.offset = 0;
@@ -38,7 +43,9 @@ class TelegramIntake {
 
     status() {
         return {enabled: this.enabled, polling: this.running,
-            connected: this.running && !this.pollFailed && this.lastPollAt > Date.now() - 90000,
+            connected: this.running && !this.pollFailed && (this.lastPollAt > Date.now() - 90000 ||
+                this.downloading && this.lastDownloadProgressAt > Date.now() - 60000),
+            downloading: this.downloading,
             storageHealthy: !this.storageFailed};
     }
 
@@ -86,8 +93,36 @@ class TelegramIntake {
         const cancel = () => abort.abort();
         if (parent?.aborted) cancel(); else parent?.addEventListener('abort', cancel, {once: true});
         const timer = setTimeout(cancel, timeoutMs);
-        try { return await read(await this.request(url, {...options, signal: abort.signal})); }
+        try { return await read(await this.request(url, {...options, signal: abort.signal}), abort.signal, cancel); }
         finally { clearTimeout(timer); parent?.removeEventListener('abort', cancel); }
+    }
+
+    async downloadAudio(url) {
+        this.downloading = true;
+        this.lastDownloadProgressAt = Date.now();
+        try {
+            return await this.boundedRequest(url, {}, async (response, _signal, cancel) => {
+                if (!response.ok) throw new Error('Telegram file download failed');
+                if (Number(response.headers?.get('content-length')) > MAX_FILE_BYTES) throw new Error('File exceeds the 20 MB limit');
+                if (!response.body?.getReader) return Buffer.from(await response.arrayBuffer());
+                const reader = response.body.getReader();
+                const chunks = []; let size = 0;
+                let idle = setTimeout(cancel, this.downloadIdleTimeoutMs);
+                try {
+                    while (true) {
+                        const {done, value} = await reader.read();
+                        if (done) break;
+                        size += value.byteLength;
+                        if (size > MAX_FILE_BYTES) { cancel(); throw new Error('File exceeds the 20 MB limit'); }
+                        chunks.push(Buffer.from(value));
+                        this.lastDownloadProgressAt = Date.now();
+                        clearTimeout(idle); idle = setTimeout(cancel, this.downloadIdleTimeoutMs);
+                    }
+                    return Buffer.concat(chunks, size);
+                } finally { clearTimeout(idle); reader.releaseLock(); }
+            }, this.fileDownloadTimeoutMs);
+        } catch (_) { throw new Error('Telegram download stalled or failed. Please try the song again.'); }
+        finally { this.downloading = false; }
     }
 
     async reply(chatId, text) {
@@ -158,10 +193,7 @@ class TelegramIntake {
             const file = await this.call('getFile', {file_id: attachment.file_id});
             if (!file.file_path || file.file_size > MAX_FILE_BYTES)
                 throw new Error('File exceeds the 20 MB limit');
-            const bytes = await this.boundedRequest(`https://api.telegram.org/file/bot${this.token}/${file.file_path}`, {}, async response => {
-                if (!response.ok) throw new Error('Telegram file download failed');
-                return Buffer.from(await response.arrayBuffer());
-            });
+            const bytes = await this.downloadAudio(`https://api.telegram.org/file/bot${this.token}/${file.file_path}`);
             if (!bytes.length || bytes.length > MAX_FILE_BYTES) throw new Error('File exceeds the 20 MB limit');
             await this.onAudio({room, fileName, bytes, chatId, position});
             console.log('[telegram] Audio sent to host.');
