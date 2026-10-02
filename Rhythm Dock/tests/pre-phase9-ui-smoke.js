@@ -391,13 +391,17 @@ app.whenReady().then(async () => {
         })()`);assert.equal(loaded,true,'the real editor must load the saved sections');
         const organizeSource=path.join(scratch,'organize.wav'),organizeDestination=path.join(scratch,'organized');
         fs.writeFileSync(organizeSource,wav);fs.mkdirSync(organizeDestination);
+        const organizeLyrics=path.join(scratch,'organize.lrc');fs.writeFileSync(organizeLyrics,'[00:01]Preserved lyric');
+        require('../src/main/services/database').saveLyricsPrefs('organize-fixture',{offsetMs:0,sidecarPath:organizeLyrics});
+        for(const table of ['audio_fingerprints','music_features'])
+            handle.prepare(`INSERT INTO ${table} VALUES(?,?,?,?)`).run(organizeSource,wav.length,fs.statSync(organizeSource).mtimeMs,'{"fixture":true}');
         handle.prepare(`INSERT INTO tracks(filePath,basename,title,addedAt,lastSeenAt) VALUES(?,?,?,datetime('now'),datetime('now'))`)
             .run(organizeSource,'organize.wav','Organize fixture');
         libraryTools.bookmark({filePath:organizeSource,seconds:1,label:'Preserved bookmark'});
         const linkedProject=await window.webContents.executeJavaScript(`window.api.roadmap('editorProjectSave',{filePath:${JSON.stringify(organizeSource)},name:'Moved draft',pitch:0,sections:[{start:0,end:1}]})`);
         assert.equal(linkedProject.ok,true,linkedProject.error);
         await window.webContents.executeJavaScript(`playlist=[${JSON.stringify(organizeSource)}];originalPlaylist=[...playlist];currentIndex=-1;`);
-        const organize=await window.webContents.executeJavaScript(`window.api.roadmap('filePreview',{files:[${JSON.stringify(organizeSource)}],mode:'organise',destination:${JSON.stringify(organizeDestination)},template:'Moved song'})`);
+        const organize=await window.webContents.executeJavaScript(`window.api.roadmap('filePreview',{files:[${JSON.stringify(organizeSource)}],mode:'organise',destination:${JSON.stringify(organizeDestination)},template:'Moved song',companions:true})`);
         assert.equal(organize.ok,true,organize.error);const movedPath=organize.data.rows[0].target;
         const applied=await window.webContents.executeJavaScript(`window.api.roadmap('fileApply',${JSON.stringify(organize.data.id)})`);
         assert.equal(applied.ok,true,applied.error);assert.equal(applied.data.state,'done');
@@ -406,10 +410,14 @@ app.whenReady().then(async () => {
         assert.equal(libraryTools.bookmarks(movedPath)[0].label,'Preserved bookmark');
         assert.equal((await window.webContents.executeJavaScript(`window.api.roadmap('editorProjects',${JSON.stringify(movedPath)})`)).data[0].id,linkedProject.data.id);
         assert.ok(handle.prepare('SELECT rootId FROM tracks WHERE filePath=?').get(movedPath).rootId);
+        assert.equal(handle.prepare('SELECT sidecarPath FROM lyrics_prefs WHERE songKey=?').get('organize-fixture').sidecarPath,path.join(organizeDestination,'Moved song.lrc'));
+        for(const table of ['audio_fingerprints','music_features'])assert.ok(handle.prepare(`SELECT * FROM ${table} WHERE filePath=?`).get(movedPath));
         const undone=await window.webContents.executeJavaScript(`window.api.roadmap('fileUndo',${JSON.stringify(organize.data.id)})`);
         assert.equal(undone.ok,true,undone.error);assert.deepEqual(fs.readFileSync(organizeSource),wav);
         await new Promise(r=>setTimeout(r,100));
         assert.deepEqual(await window.webContents.executeJavaScript('playlist'),[organizeSource]);
+        assert.equal(handle.prepare('SELECT sidecarPath FROM lyrics_prefs WHERE songKey=?').get('organize-fixture').sidecarPath,organizeLyrics);
+        for(const table of ['audio_fingerprints','music_features'])assert.ok(handle.prepare(`SELECT * FROM ${table} WHERE filePath=?`).get(organizeSource));
         assert.equal(libraryTools.bookmarks(organizeSource)[0].label,'Preserved bookmark');
         assert.equal((await window.webContents.executeJavaScript(`window.api.roadmap('editorProjects',${JSON.stringify(organizeSource)})`)).data[0].id,linkedProject.data.id);
         console.log('PASS: real organizer IPC updates the library root, bookmarks and live queue, and undo restores original audio');

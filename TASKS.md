@@ -142,6 +142,7 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 ### Phase 12 — tags and files
 
 - [x] Audio converter, A–B trim/export and chapter/CUE splitting were promoted before Phase 9. FFmpeg is optional, not bundled.
+- [x] Organizer move/undo also updates saved companion lyric paths and preserves derived fingerprint/tempo/key caches; real database/renderer regression tested.
 - [x] Shared batch tags and filename→tag patterns; mandatory preview, preserved-byte backups and hash-guarded undo.
 - [x] Tag→filename/folder organization with collision checks, copy verification, interrupted-copy rollback and library/root/queue path updates. Optional matching LRC and UTF-8 single-file CUE moves use the same preview/journal/undo; CUE filenames are rewritten and original bytes backed up. Shared or unrelated CUE references are rejected.
 - [x] User-reviewed MusicBrainz recording/release matching, AcoustID/fpcalc adapter, Cover Art Archive fetch/embed and named tag presets.

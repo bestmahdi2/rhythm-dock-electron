@@ -34,8 +34,8 @@ async function hash(file) {
     const h=crypto.createHash('sha256'); for await(const chunk of fs.createReadStream(file)) h.update(chunk); return h.digest('hex');
 }
 class FileTools {
-    constructor(root,{read=tags.read,write=tags.write,onChange=()=>{},validateTarget=()=>{}}={}) {
-        this.root=root; this.read=read; this.write=write; this.onChange=onChange; this.validateTarget=validateTarget; this.busy=false;
+    constructor(root,{read=tags.read,write=tags.write,onChange=()=>{},onCompanionChange=()=>{},validateTarget=()=>{}}={}) {
+        this.root=root; this.read=read; this.write=write; this.onChange=onChange; this.onCompanionChange=onCompanionChange; this.validateTarget=validateTarget; this.busy=false;
         fs.mkdirSync(root,{recursive:true});
     }
     save(journal) {
@@ -127,7 +127,7 @@ class FileTools {
                         if(await hash(r.target)!==r.after || await hash(r.filePath)!==r.before) throw new Error('A file changed during the move. Both copies were preserved.');
                         r.state='copied'; this.save(j);
                         fs.unlinkSync(r.filePath); r.state='done'; this.save(j);
-                        if(!r.companion)this.onChange(r.filePath,r.target);
+                        if(r.companion)this.onCompanionChange(r.filePath,r.target);else this.onChange(r.filePath,r.target);
                     } else {
                         r.backup=path.join(this.root,j.id+'-'+i+path.extname(r.filePath));
                         fs.copyFileSync(r.filePath,r.backup,fs.constants.COPYFILE_EXCL); r.state='backed-up'; this.save(j);
@@ -165,7 +165,7 @@ class FileTools {
                     if(await hash(source)!==r.before)throw new Error('The original companion backup changed. Undo stopped.');
                     fs.copyFileSync(source,r.filePath,fs.constants.COPYFILE_EXCL);
                     if(await hash(r.filePath)!==r.before) throw new Error('Could not verify the restored file. Both copies were preserved.');
-                    fs.unlinkSync(r.target); if(!r.companion)this.onChange(r.target,r.filePath);
+                    fs.unlinkSync(r.target); if(r.companion)this.onCompanionChange(r.target,r.filePath);else this.onChange(r.target,r.filePath);
                 } else {
                     if(await hash(r.backup)!==r.before) throw new Error('The backup changed. Undo stopped.');
                     const temp=r.filePath+'.undo-'+j.id;

@@ -32,6 +32,8 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             for(const table of ['tracks','track_stats','track_ratings','track_preferences','book_positions','bookmarks','playlist_items','play_history'])
                 if(database.handle().prepare(`SELECT 1 FROM ${table} WHERE filePath=? LIMIT 1`).get(target))
                     throw new Error('A destination has existing library history. Choose another filename pattern.');
+        },onCompanionChange:(oldPath,newPath)=>{
+            database.handle().prepare('UPDATE lyrics_prefs SET sidecarPath=? WHERE sidecarPath=?').run(newPath,oldPath);
         },onChange:(oldPath,newPath)=>{
         if(oldPath!==newPath) {
             projects().move(oldPath,newPath);
@@ -39,6 +41,11 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             db.transaction(()=>{
                 for(const table of ['tracks','track_stats','track_ratings','track_preferences','book_positions','bookmarks','playlist_items','play_history'])
                     db.prepare(`UPDATE OR IGNORE ${table} SET filePath=? WHERE filePath=?`).run(newPath,oldPath);
+                // These are disposable derived caches, unlike user library history.
+                for(const table of ['audio_fingerprints','music_features']) {
+                    db.prepare(`DELETE FROM ${table} WHERE filePath=?`).run(newPath);
+                    db.prepare(`UPDATE ${table} SET filePath=? WHERE filePath=?`).run(newPath,oldPath);
+                }
                 const root=libraryStore.listRoots().sort((a,b)=>b.path.length-a.path.length).find(r=>{
                     const relative=path.relative(r.path,newPath);return !relative.startsWith('..')&&!path.isAbsolute(relative);
                 })||libraryStore.addRoot(path.dirname(newPath));
