@@ -160,7 +160,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Opt-in silent track notifications with artwork/click-to-restore, macOS notification transport actions and Touch Bar transport code.
 - [x] Native Linux MPRIS metadata, playback status/position, transport, seek, rate, volume and raise controls; stale-track seeks rejected, renderer lock respected. Real isolated WSL session-bus calls and Electron regression tests pass.
 - [ ] Accept MPRIS controls in packaged Linux desktop widgets and media-key environments.
-- [ ] macOS Now Playing/Control Centre integration still needs code.
+- [x] macOS Now Playing native helper, bounded private stdin/stdout bridge, seek/rate commands and architecture-specific packaging hook implemented; Windows protocol tests pass.
+- [ ] Compile/sign the helper on a Mac and accept Control Centre metadata, artwork and transport in the packaged application.
 - [x] Installed Linux desktop-entry autostart, including AppImage path, XDG config directory, quoted executable, background launch and safe removal of only the managed entry. Windows and real Linux filesystem tests pass.
 - [ ] Accept Linux desktop login actually launching the packaged application on a desktop session.
 - [ ] Auto-update still needs implementation after the P0 installer data-safety gate.

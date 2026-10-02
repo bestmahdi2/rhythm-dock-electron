@@ -224,7 +224,12 @@ Track notifications are disabled by default; macOS action buttons and Touch Bar
 transport code are present but untested on a real Mac. Linux MPRIS now publishes
 metadata/status/position and accepts transport, seek, rate, volume and raise;
 real isolated WSL session-bus tests pass, packaged desktop acceptance remains open.
-macOS Now Playing,
+macOS Now Playing has a Swift MediaPlayer helper and bounded metadata/command bridge.
+Mac builds compile the helper with Xcode command-line tools for x64 or arm64 and include
+it in the signing binary list. Bridge tests run on Windows; native compilation and
+Control Centre behavior still require a Mac. LAN rooms can now start an owned local
+server from Sharing setup without a VPS, and direct HTTPS files can play progressively
+from Online music. Packaged LAN/firewall/phone acceptance remains open.
 Wayland acceptance and automatic updating remain open. Preference import uses an
 allowlist and confirmation, preserving accounts/device routing/queue; restart to
 apply everything. Interface i18n and a full assistive-technology audit are unfinished.

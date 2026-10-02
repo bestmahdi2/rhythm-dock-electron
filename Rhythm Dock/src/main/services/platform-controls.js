@@ -2,8 +2,10 @@
 function create({electron,getStore,getWindow,send}) {
     let notification=null,lastTrack=null;
     const mpris=process.platform==='linux'?require('./linux-mpris').create({send,raise:()=>{const w=getWindow();if(w){if(w.isMinimized())w.restore();w.show();w.focus();}}}):null;
+    const nowPlaying=process.platform==='darwin'?require('./mac-now-playing').create({send}):null;
     function update(state){
         mpris?.update(state);
+        nowPlaying?.update(state);
         const identity=state.trackId||`${state.artist||''}:${state.title||''}`;
         if(!state.isPlaying||!state.title||identity===lastTrack)return;
         lastTrack=identity;
@@ -25,6 +27,6 @@ function create({electron,getStore,getWindow,send}) {
             new TouchBarButton({label:'Play / Pause',click:()=>send('media-key-event','play-pause')}),
             new TouchBarButton({label:'Next',click:()=>send('media-key-event','next')})]}));
     }
-    return {update,touchBar,position:value=>mpris?.update(value),close:()=>{mpris?.close();notification?.close();}};
+    return {update,touchBar,position:value=>{mpris?.update(value);nowPlaying?.update(value);},close:()=>{mpris?.close();nowPlaying?.close();notification?.close();}};
 }
 module.exports={create};

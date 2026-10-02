@@ -22,7 +22,7 @@ estimates to the existing persistent library. Actual Electron/media/server-resta
 tests pass. Local duplicate comparison, rating/ReplayGain sync, companion moves,
 rendered editor preview, Linux autostart/MPRIS, MIDI synthesis, YouTube visible
 playback/playlist discovery and HLS now have implementations and focused tests.
-macOS Now Playing, Spotify authorization/player, casting, native exclusive output,
+Spotify authorization/player, casting, native exclusive output,
 live pitch, complete i18n/accessibility and auto-update remain unfinished.
 
 The 2026-10-02 [VPS deployment](VPS-DEPLOYMENT.md) now provisions private room/bot
@@ -243,7 +243,7 @@ gaps rather than additions.
 | Feature | Effort | Description | Current status (2026-10-02) |
 |---|---|---|---|
 | **MPRIS (Linux)** | M | Native desktop-widget transport, metadata, position, seek, rate and volume. | [x] Implemented and tested over a real WSL session bus; packaged desktop acceptance remains open |
-| **macOS Now Playing** | M | `MPNowPlayingInfoCenter` integration — Control Centre, lock screen, AirPods controls. Same gap, other platform. | [ ] Native MPNowPlayingInfoCenter needs implementation |
+| **macOS Now Playing** | M | Native helper publishes metadata/artwork/status and accepts transport, seek and speed commands. | [x] Source, protocol tests and Mac build hook implemented; Mac compilation and Control Centre acceptance pending |
 | Auto-update | M | `electron-updater` against your existing GitHub Releases. Given that an update once wiped the database, do this only with the Phase 7 migration path proven. | [ ] Code + installer upgrade gate remain |
 | Launch at login | S | Windows/macOS login settings; managed Linux desktop entry. | [x] Installed preference implemented on all three platforms; packaged desktop-login acceptance remains open |
 | CLI arguments | S | `rhythm-dock /path/to/song.mp3 --play`. Also what makes "Open With" reliable. | [x] Multi-file --play/--enqueue/--hidden |
