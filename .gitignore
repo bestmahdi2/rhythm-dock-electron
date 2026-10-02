@@ -57,3 +57,9 @@
 **/dist/**
 **/build/**
 Project_Backup.zip
+
+# Generated, isolated interface/media profiling fixtures (keep other .tmp files visible).
+/.tmp/interface-*.png
+/.tmp/interface-strings.json
+/.tmp/performance-*.json
+/.tmp/hls-fixture/

@@ -230,9 +230,10 @@ it in the signing binary list. Bridge tests run on Windows; native compilation a
 Control Centre behavior still require a Mac. LAN rooms can now start an owned local
 server from Sharing setup without a VPS, and direct HTTPS files can play progressively
 from Online music. Packaged LAN/firewall/phone acceptance remains open.
-Wayland acceptance and automatic updating remain open. Preference import uses an
+Wayland acceptance and signed-release publishing/installer acceptance remain open. Preference import uses an
 allowlist and confirmation, preserving accounts/device routing/queue; restart to
-apply everything. Interface i18n and a full assistive-technology audit are unfinished.
+apply everything. Desktop interface i18n and keyboard/accessibility code checks are
+implemented; real assistive-technology and visual translation acceptance remain open.
 
 Online music now offers DLNA speaker discovery on a trusted private IPv4 network.
 Select a local song, find speakers and choose Play on the desired device. Pause,
