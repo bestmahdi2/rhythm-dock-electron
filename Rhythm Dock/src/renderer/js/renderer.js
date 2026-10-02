@@ -268,7 +268,7 @@ function renderTransport() {
  * Updates the speed control label and the tick beside the active preset.
  */
 function updateSpeedUI() {
-    if (speedLabel) speedLabel.textContent = `${playbackRate.toFixed(2).replace(/0$/, '')}x`;
+    if (speedLabel) speedLabel.textContent = i18nText("{0}x",{0:(playbackRate.toFixed(2).replace(/0$/, ''))});
     if (speedBtn) speedBtn.classList.toggle('active', playbackRate !== 1.0);
     if (!speedMenu) return;
     speedMenu.querySelectorAll('[data-rate]').forEach((item) => {
@@ -551,7 +551,7 @@ function renderLyricsSettings() {
     const typography = lyricsConfig.typography || {};
 
     if (lyricsFontSizeEl) lyricsFontSizeEl.value = typography.fontSize ?? 15;
-    if (lyricsFontSizeValueEl) lyricsFontSizeValueEl.textContent = `${typography.fontSize ?? 15}px`;
+    if (lyricsFontSizeValueEl) lyricsFontSizeValueEl.textContent = i18nText("{0}px",{0:(typography.fontSize ?? 15)});
     if (lyricsLineHeightEl) lyricsLineHeightEl.value = typography.lineHeight ?? 1.4;
     if (lyricsLineHeightValueEl) lyricsLineHeightValueEl.textContent = String(typography.lineHeight ?? 1.4);
     if (lyricsFontWeightEl) lyricsFontWeightEl.value = String(typography.fontWeight ?? 600);
@@ -834,8 +834,8 @@ function tapSyncCurrentLine() {
     renderEditorLines();
     setEditorStatus(
         editorCursor >= editorLines.length
-            ? 'Every line is timed. Save when you are happy with it.'
-            : `${editorCursor} of ${editorLines.length} lines timed.`
+            ? i18nText("Every line is timed. Save when you are happy with it.")
+            : i18nText("{0} of {1} lines timed.",{0:(editorCursor),1:(editorLines.length)})
     );
 }
 
@@ -853,7 +853,7 @@ function undoLastTap() {
     line.time = null;
 
     renderEditorLines();
-    setEditorStatus(`${editorCursor} of ${editorLines.length} lines timed.`);
+    setEditorStatus(i18nText("{0} of {1} lines timed.",{0:(editorCursor),1:(editorLines.length)}));
 }
 
 /** Text mode -> sync mode keeps stamps for lines whose text has not changed. */
@@ -911,8 +911,8 @@ async function openLyricsEditor() {
     if (lyricsEditorWriteLrcEl) lyricsEditorWriteLrcEl.checked = Boolean(lyricsConfig?.autoSaveLrc);
 
     setEditorStatus(editorLines.length
-        ? `${editorLines.filter((l) => l.time != null).length} of ${editorLines.length} lines timed.`
-        : 'Paste the lyrics to get started.');
+        ? i18nText("{0} of {1} lines timed.",{0:(editorLines.filter((l) => l.time != null).length),1:(editorLines.length)})
+        : i18nText("Paste the lyrics to get started."));
     setEditorMode(editorLines.length ? 'sync' : 'text');
 
     lyricsEditorEl.classList.remove('hidden');
@@ -947,12 +947,12 @@ async function closeLyricsEditor() {
 async function saveLyricsFromEditor() {
     if (editorMode === 'text') syncEditorModelFromTextarea();
     if (!editorLines.length) {
-        setEditorStatus('There is nothing to save.', 'error');
+        setEditorStatus(i18nText("There is nothing to save."), 'error');
         return;
     }
 
     const text = editorLinesToLrc(editorLines);
-    setEditorStatus('Saving...');
+    setEditorStatus(i18nText("Saving..."));
 
     try {
         const result = await window.api.lyricsSave({
@@ -984,7 +984,7 @@ async function saveLyricsFromEditor() {
         publishRoomLyrics();
 
         setEditorStatus(
-            failures.length ? `Saved, but ${failures.join('; ')}` : 'Saved.',
+            failures.length ? i18nText("Saved, but {0}",{0:(failures.join('; '))}) : i18nText("Saved."),
             failures.length ? 'error' : 'success'
         );
     } catch (error) {
@@ -2000,7 +2000,7 @@ async function renderExtraOutputs() {
 
         const readout = document.createElement('span');
         readout.className = 'settings-value';
-        readout.textContent = `${delay.value} ms`;
+        readout.textContent = i18nText("{0} ms",{0:(delay.value)});
 
         checkbox.addEventListener('change', async () => {
             if (checkbox.checked) {
@@ -2019,7 +2019,7 @@ async function renderExtraOutputs() {
         });
 
         delay.addEventListener('input', () => {
-            readout.textContent = `${delay.value} ms`;
+            readout.textContent = i18nText("{0} ms",{0:(delay.value)});
             audio.setOutputDelay(device.deviceId, Number(delay.value));
         });
         delay.addEventListener('change', persistExtraOutputs);
@@ -2109,7 +2109,7 @@ function initAudioPanel() {
     if (crossfade) {
         const render = () => {
             const ms = Number(crossfade.value);
-            if (crossfadeValue) crossfadeValue.textContent = ms < 120 ? i18nText("Off") : `${(ms / 1000).toFixed(1)}s`;
+            if (crossfadeValue) crossfadeValue.textContent = ms < 120 ? i18nText("Off") : i18nText("{0}s",{0:((ms / 1000).toFixed(1))});
         };
         crossfade.addEventListener('input', () => {
             audio.setCrossfade(Number(crossfade.value));
@@ -2365,15 +2365,15 @@ async function renderLibraryPanel() {
 async function rescanLibrary(rootId) {
     const cancelButton = document.getElementById('library-cancel-scan');
     if (cancelButton) cancelButton.disabled = false;
-    setLibraryStatus('Scanning...');
+    setLibraryStatus(i18nText("Scanning..."));
     let result;
     try { result = await window.api.libraryRescan(rootId); }
     finally { if (cancelButton) cancelButton.disabled = true; }
     await renderLibraryPanel();
     setLibraryStatus(
-        result?.cancelled ? 'Scan cancelled. Your existing library is unchanged.' : result?.restored
-            ? `Scan finished. ${result.restored} missing track(s) came back.`
-            : 'Scan finished.',
+        result?.cancelled ? i18nText("Scan cancelled. Your existing library is unchanged.") : result?.restored
+            ? i18nText("Scan finished. {0} missing track(s) came back.",{0:(result.restored)})
+            : i18nText("Scan finished."),
         'ok'
     );
 }
@@ -2384,12 +2384,12 @@ function initLibraryPanel() {
     document.getElementById('library-add-root')?.addEventListener('click', async () => {
         const cancelButton = document.getElementById('library-cancel-scan');
         if (cancelButton) cancelButton.disabled = false;
-        setLibraryStatus('Scanning...');
+        setLibraryStatus(i18nText("Scanning..."));
         let result;
         try { result = await window.api.libraryAddRoot(); }
         finally { if (cancelButton) cancelButton.disabled = true; }
         await renderLibraryPanel();
-        setLibraryStatus(result?.cancelled ? 'Scan cancelled. You can rescan this folder later.' : 'Folder added.', 'ok');
+        setLibraryStatus(result?.cancelled ? i18nText("Scan cancelled. You can rescan this folder later.") : i18nText("Folder added."), 'ok');
     });
 
     document.getElementById('library-rescan-all')?.addEventListener('click', () => rescanLibrary(null));
@@ -2398,7 +2398,7 @@ function initLibraryPanel() {
         const restored = await window.api.libraryRecheckMissing();
         await renderLibraryPanel();
         setLibraryStatus(
-            restored ? `${restored} track(s) found again.` : 'No missing tracks were found.',
+            restored ? i18nText("{0} track(s) found again.",{0:(restored)}) : i18nText("No missing tracks were found."),
             restored ? 'ok' : ''
         );
     });
@@ -2407,7 +2407,7 @@ function initLibraryPanel() {
         const result = await window.api.libraryExport();
         if (!result) return;
         setLibraryStatus(
-            result.ok ? `Exported ${result.tracks} tracks.` : (result.error || 'Export failed.'),
+            result.ok ? i18nText("Exported {0} tracks.",{0:(result.tracks)}) : (result.error || 'Export failed.'),
             result.ok ? 'ok' : 'error'
         );
     });
@@ -2417,7 +2417,7 @@ function initLibraryPanel() {
         if (!result) return;
         await renderLibraryPanel();
         setLibraryStatus(
-            result.ok ? `Merged ${result.imported} tracks.` : (result.error || 'Import failed.'),
+            result.ok ? i18nText("Merged {0} tracks.",{0:(result.imported)}) : (result.error || 'Import failed.'),
             result.ok ? 'ok' : 'error'
         );
     });
@@ -2426,7 +2426,7 @@ function initLibraryPanel() {
         renderLibraryPanel();
         setLibraryStatus(
             `${total} files · ${reparsed} re-read`
-            + (missing ? ` · ${missing} now missing` : ''),
+            + (missing ? i18nText(" · {0} now missing",{0:(missing)}) : ''),
             'ok'
         );
     });
@@ -2528,7 +2528,7 @@ async function loadTagsForCurrentTrack() {
         return;
     }
 
-    setTagsStatus('Reading...');
+    setTagsStatus(i18nText("Reading..."));
     const result = await window.api.readTags(filePath);
 
     tagsLoadedPath = filePath;
@@ -2565,7 +2565,7 @@ async function loadTagsForCurrentTrack() {
     } else {
         // Read-only formats still display, so the user can see what is stored
         // rather than being told nothing at all.
-        setTagsStatus('This format is read-only in Rhythm Dock.', 'error');
+        setTagsStatus(i18nText("This format is read-only in Rhythm Dock."), 'error');
         if (tagsSaveBtn) tagsSaveBtn.disabled = true;
     }
 }
@@ -2580,7 +2580,7 @@ async function saveTags() {
         if (input) values[key] = input.value.trim();
     });
 
-    setTagsStatus('Saving...');
+    setTagsStatus(i18nText("Saving..."));
     const result = await window.api.writeTags({
         filePath: tagsLoadedPath,
         tags: values,
@@ -2595,7 +2595,7 @@ async function saveTags() {
     tagsOriginal = {...values};
     pendingCover = undefined;
     refreshTagsDirtyState();
-    setTagsStatus('Saved.', 'ok');
+    setTagsStatus(i18nText("Saved."), 'ok');
 
     // The header still shows the old title until the player re-reads the file.
     if (currentSongData && currentSongData.filePath === tagsLoadedPath) {
@@ -2618,7 +2618,7 @@ function revertTags() {
     if (tagsCover) {
         tagsCover.src = currentSongData?.cover || '../assets/images/placeholder.png';
     }
-    setTagsStatus('Reverted.', '');
+    setTagsStatus(i18nText("Reverted."), '');
 }
 
 /** Wires the editor. Called once from the DOM-ready block. */
@@ -2638,14 +2638,14 @@ function initTagEditor() {
         pendingCover = {data: picked.data, mimeType: picked.mimeType};
         if (tagsCover) tagsCover.src = picked.dataUrl;
         refreshTagsDirtyState();
-        setTagsStatus('Artwork replaced — press Save to write it.', '');
+        setTagsStatus(i18nText("Artwork replaced — press Save to write it."), '');
     });
 
     tagsClearCoverBtn?.addEventListener('click', () => {
         pendingCover = null;
         if (tagsCover) tagsCover.src = '../assets/images/placeholder.png';
         refreshTagsDirtyState();
-        setTagsStatus('Artwork will be removed on Save.', '');
+        setTagsStatus(i18nText("Artwork will be removed on Save."), '');
     });
 
     refreshTagsDirtyState();
@@ -4531,7 +4531,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         editorLines.forEach((line) => { line.time = null; });
         editorCursor = 0;
         renderEditorLines();
-        setEditorStatus('Timestamps cleared.');
+        setEditorStatus(i18nText("Timestamps cleared."));
     });
     lyricsEditorSaveBtn?.addEventListener('click', () => saveLyricsFromEditor());
 
@@ -4838,7 +4838,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // it is live. The write behind it is debounced in updateLyricsTypography.
     lyricsFontSizeEl?.addEventListener('input', () => {
         const fontSize = Number(lyricsFontSizeEl.value);
-        if (lyricsFontSizeValueEl) lyricsFontSizeValueEl.textContent = `${fontSize}px`;
+        if (lyricsFontSizeValueEl) lyricsFontSizeValueEl.textContent = i18nText("{0}px",{0:(fontSize)});
         updateLyricsTypography({fontSize});
     });
     lyricsLineHeightEl?.addEventListener('input', () => {

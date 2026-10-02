@@ -463,7 +463,7 @@ function install(actions) {
     }
     async function settingsPage(){
         body.append(el('h3',i18nText('Interface language')));
-        const language=select(i18nText('Interface language'),[['en','English'],['fa','فارسی'],['fr','Français'],['ar','العربية']]);language.value=window.RhythmI18n.getLocale();
+        const language=select(i18nText('Interface language'),[['en',i18nText("English")],['fa','فارسی'],['fr',i18nText("Français")],['ar','العربية']]);language.value=window.RhythmI18n.getLocale();
         button(i18nText('Save interface language'),async()=>{await api.setStoreValue('interfaceLanguage',language.value);status.textContent=i18nText('Language saved. Restart the app to apply it.');},body);
         body.append(el('h3',i18nText("Application updates")));
         const updateInfo=el('p');body.append(updateInfo);const updateState=await call('updateStatus');
@@ -514,7 +514,7 @@ function install(actions) {
         }catch(_) {}}
     document.getElementById('album-art')?.addEventListener('load',updateArtAccent);
     wave.addEventListener('click',e=>{if(actions.isLocked()||!actions.canControl())return;engine.seek((e.clientX-wave.getBoundingClientRect().left)/wave.clientWidth*engine.duration());});
-    wave.addEventListener('keydown',e=>{if(!['ArrowLeft',i18nText("ArrowRight")].includes(e.key)||actions.isLocked()||!actions.canControl())return;
+    wave.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key)||actions.isLocked()||!actions.canControl())return;
         e.preventDefault();engine.seek(Math.max(0,engine.seek()+(e.key==='ArrowLeft'?-5:5)));});
     function drawVisual(canvas,mode){
         const ctx=canvas.getContext('2d'),a=engine.analyser;if(!a)return;const w=canvas.width,h=canvas.height;

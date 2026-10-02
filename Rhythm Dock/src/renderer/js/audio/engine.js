@@ -394,11 +394,11 @@ class AudioEngine {
      * @param {{delayMs?: number}} options
      */
     async addOutput(deviceId, {delayMs = 0} = {}) {
-        if (!deviceId) return {ok: false, error: 'No device was given.'};
+        if (!deviceId) return {ok: false, error: i18nText("No device was given.")};
         this._ensureGraph();
 
         if (deviceId === this.outputDeviceId) {
-            return {ok: false, error: 'This device is already the main output.'};
+            return {ok: false, error: i18nText("This device is already the main output.")};
         }
         // The system-default alias and a concrete device id can name the same
         // speakers. Chromium exposes their shared groupId when available.
@@ -408,11 +408,11 @@ class AudioEngine {
             const primary = outputs.find((device) => device.deviceId === (this.outputDeviceId || 'default'));
             const candidate = outputs.find((device) => device.deviceId === deviceId);
             if (primary?.groupId && candidate?.groupId && primary.groupId === candidate.groupId) {
-                return {ok: false, error: 'This device is already the main output.'};
+                return {ok: false, error: i18nText("This device is already the main output.")};
             }
             if (candidate?.groupId && [...this.auxOutputs.keys()].some((id) => id !== deviceId &&
                 outputs.find((device) => device.deviceId === id)?.groupId === candidate.groupId)) {
-                return {ok: false, error: 'This physical device is already an extra output.'};
+                return {ok: false, error: i18nText("This physical device is already an extra output.")};
             }
         } catch (_) { /* Routing still works when device enumeration is unavailable. */ }
 

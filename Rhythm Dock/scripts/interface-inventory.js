@@ -13,14 +13,14 @@ function walk(node,parent,ancestors,source,file){
     const value=literal(node);let ui=false;
     if(value!==null&&parent){
         if(parent.type==='CallExpression'){const name=parent.callee.property?.name||parent.callee.name;
-            ui=parent.arguments[uiCalls.get(name)]===node;
+            ui=parent.arguments[uiCalls.get(name)]===node||/^set\w*Status$/.test(name)&&parent.arguments[0]===node;
             if(name==='setAttribute')ui=parent.arguments[1]===node&&['title','aria-label','placeholder','alt'].includes(parent.arguments[0]?.value);}
         if(parent.type==='AssignmentExpression'&&parent.right===node)ui=properties.has(parent.left.property?.name);
         if(parent.type==='Property'&&parent.value===node)ui=labels.has(parent.key.name||parent.key.value);
         if(parent.type==='ArrayExpression'&&parent.elements[1]===node&&parent.elements.length===2&&parent.elements[0]?.type==='Literal')ui=true;
         if(parent.type==='NewExpression'&&parent.callee.name==='Error')ui=true;
         // Human branches of a displayed conditional are separate catalog entries.
-        if(parent.type==='ConditionalExpression'&&parent.test!==node)ui=ancestors.some(a=>a.type==='AssignmentExpression'&&properties.has(a.left.property?.name)||a.type==='CallExpression'&&uiCalls.has(a.callee.name));
+        if(parent.type==='ConditionalExpression'&&parent.test!==node)ui=ancestors.some(a=>a.type==='AssignmentExpression'&&properties.has(a.left.property?.name)||a.type==='CallExpression'&&(uiCalls.has(a.callee.name)||/^set\w*Status$/.test(a.callee.name)));
         if(ui&&add(value)&&!(parent.type==='CallExpression'&&parent.callee.name==='i18nText'))records.push({file,start:node.start,end:node.end,key:value,expressions:node.expressions?.map(expression=>({start:expression.start,end:expression.end}))});
     }
     for(const [key,child] of Object.entries(node)){if(['start','end','type','loc'].includes(key))continue;

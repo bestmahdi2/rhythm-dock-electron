@@ -1216,3 +1216,27 @@ Choose a supported interface language.|زبان پشتیبانی‌شدهٔ را
 of|از|sur|من
 ms|میلی‌ثانیه|ms|مللي ثانية
 semitones|نیم‌پرده|demi-tons|أنصاف درجات
+Timestamps cleared.|زمان‌ها پاک شدند.|Horodatages effacés.|تم مسح التوقيتات.
+Artwork will be removed on Save.|تصویر جلد هنگام ذخیره حذف می‌شود.|La pochette sera supprimée à l’enregistrement.|سيُحذف الغلاف عند الحفظ.
+Artwork replaced — press Save to write it.|تصویر جلد عوض شد — برای ثبت، ذخیره را بزنید.|Pochette remplacée — cliquez sur Enregistrer.|تم استبدال الغلاف — اضغط حفظ لكتابته.
+Reverted.|بازگردانی شد.|Modifications annulées.|تم التراجع.
+Saved.|ذخیره شد.|Enregistré.|تم الحفظ.
+Saving...|در حال ذخیره…|Enregistrement…|جارٍ الحفظ…
+This format is read-only in Rhythm Dock.|این قالب در Rhythm Dock فقط خواندنی است.|Ce format est en lecture seule dans Rhythm Dock.|هذا التنسيق للقراءة فقط في Rhythm Dock.
+Reading...|در حال خواندن…|Lecture…|جارٍ القراءة…
+ · {0} now missing| · {0} اکنون مفقود| · {0} désormais absents| · {0} مفقودة الآن
+Merged {0} tracks.|{0} آهنگ ادغام شد.|{0} morceaux fusionnés.|تم دمج {0} أغاني.
+Exported {0} tracks.|{0} آهنگ خروجی گرفته شد.|{0} morceaux exportés.|تم تصدير {0} أغاني.
+No missing tracks were found.|آهنگ مفقودی پیدا نشد.|Aucun morceau manquant trouvé.|لم يُعثر على أغاني مفقودة.
+{0} track(s) found again.|{0} آهنگ دوباره پیدا شد.|{0} morceaux retrouvés.|تم العثور مجدداً على {0} أغاني.
+Folder added.|پوشه اضافه شد.|Dossier ajouté.|تمت إضافة المجلد.
+Scan cancelled. You can rescan this folder later.|بررسی لغو شد. بعداً می‌توانید پوشه را دوباره بررسی کنید.|Analyse annulée. Vous pourrez relancer l’analyse plus tard.|تم إلغاء الفحص. يمكنك فحص المجلد لاحقاً.
+Scanning...|در حال بررسی…|Analyse…|جارٍ الفحص…
+Scan finished.|بررسی تمام شد.|Analyse terminée.|اكتمل الفحص.
+Scan finished. {0} missing track(s) came back.|بررسی تمام شد. {0} آهنگ مفقود بازگشت.|Analyse terminée. {0} morceaux manquants retrouvés.|اكتمل الفحص. عادت {0} أغاني مفقودة.
+Scan cancelled. Your existing library is unchanged.|بررسی لغو شد. کتابخانهٔ موجود تغییر نکرد.|Analyse annulée. Votre bibliothèque reste inchangée.|تم إلغاء الفحص. لم تتغير مكتبتك الحالية.
+Saved, but {0}|ذخیره شد، اما {0}|Enregistré, mais {0}|تم الحفظ، لكن {0}
+There is nothing to save.|چیزی برای ذخیره وجود ندارد.|Il n’y a rien à enregistrer.|لا يوجد شيء للحفظ.
+Paste the lyrics to get started.|برای شروع، متن ترانه را بچسبانید.|Collez les paroles pour commencer.|الصق الكلمات للبدء.
+{0} of {1} lines timed.|{0} از {1} خط زمان‌بندی شده است.|{0} lignes sur {1} synchronisées.|تم توقيت {0} من {1} أسطر.
+Every line is timed. Save when you are happy with it.|همهٔ خط‌ها زمان‌بندی شده‌اند. اگر راضی هستید ذخیره کنید.|Toutes les lignes sont synchronisées. Enregistrez quand cela vous convient.|تم توقيت كل الأسطر. احفظ عندما تكون راضياً.
