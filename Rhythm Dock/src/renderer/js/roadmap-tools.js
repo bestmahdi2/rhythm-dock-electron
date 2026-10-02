@@ -38,7 +38,7 @@ function install(actions) {
     function paths(){const list=[...selected];return list.length?list:actions.track()?.filePath?[actions.track().filePath]:[];}
     const pages={Library:library,Appearance:appearancePage,Practice:practice,Editor:editor,Broadcasts:broadcasts,Files:filePage,Accounts:accounts,Setup:setup,Layouts:layouts,Settings:settingsPage};
     async function library(ticket) {
-        const controls=row();const query=field('Search','search','',controls),sort=select('Sort',[['title','Title'],['artist','Artist'],['album','Album'],['rating','Rating'],['added','Added'],['played','Played'],['duration','Duration']],controls);
+        const controls=row();const query=field('Search','search','',controls),sort=select('Sort',[['title','Title'],['artist','Artist'],['album','Album'],['rating','Rating'],['added','Added'],['played','Played'],['duration','Duration'],['bpm','Estimated tempo'],['key','Estimated key']],controls);
         const view=select('Browse',[['tracks','Songs'],['artist','Artists'],['album','Albums'],['folders','Folders'],['history','History'],['duplicates','Possible duplicates'],['smart','Smart playlists'],['playlists','Saved playlists']],controls);
         const desc=button('Reverse order',()=>{descending=!descending;refresh();},controls);let descending=false,rules={},folder='',total=0,ticketQuery=0;
         const bulk=row();button('Play selection',()=>actions.playPaths(paths()),bulk);button('Queue selection',async()=>{for(const p of paths())await actions.enqueue(p);},bulk);
@@ -106,7 +106,9 @@ function install(actions) {
                     for(const group of await call('duplicates')){list.append(el('h3',group[0].title));for(const r of group)button(r.filePath,()=>api.showFileInFolder(r.filePath),list);}
                 }else if(view.value==='smart'){
                     const fields=row(list),name=field('Name','text','',fields),genre=field('Genre','text','',fields),rating=field('Minimum rating','number','4',fields),days=field('Unplayed days','number','30',fields);
-                    button('Save smart playlist',async()=>{await call('smartSave',{name:name.value,rules:{genre:genre.value,minRating:Number(rating.value),unplayedDays:Number(days.value)}});view.dispatchEvent(new Event('change'));},list);
+                    const minBpm=field('Minimum BPM','number','',fields),maxBpm=field('Maximum BPM','number','',fields),key=field('Estimated key (for example C major)','text','',fields);
+                    button('Save smart playlist',async()=>{await call('smartSave',{name:name.value,rules:{genre:genre.value,minRating:Number(rating.value),unplayedDays:Number(days.value),
+                        ...(minBpm.value?{minBpm:Number(minBpm.value)}:{}),...(maxBpm.value?{maxBpm:Number(maxBpm.value)}:{}),...(key.value?{key:key.value}:{})}});view.dispatchEvent(new Event('change'));},list);
                     for(const p of await call('smartList')){const r=row(list);button(p.name,()=>{rules=p.rules;view.value='tracks';refresh();},r);button('Delete',async()=>{await call('smartDelete',p.id);view.dispatchEvent(new Event('change'));},r);}
                 }else{
                     for(const p of await api.playlistList()){const r=row(list);button(p.name,async()=>actions.playPaths((await api.playlistTracks(p.id)).map(t=>t.filePath)),r);
@@ -152,7 +154,7 @@ function install(actions) {
         button('Now Playing full screen',()=>nowPlaying(),body);
     }
     const parametric=new window.RhythmParametric.Parametric(engine,actions.equalizer);
-    let bpm=120,clickTimer=null,nextBeat=0,countTimer=null;const clickNodes=new Set();
+    let bpm=120,clickTimer=null,nextBeat=0,countTimer=null,detectedTempo=null;const clickNodes=new Set();
     function stopClick(){clearInterval(clickTimer);clickTimer=null;clearTimeout(countTimer);countTimer=null;
         for(const osc of clickNodes){try{osc.stop();}catch(_) {}}clickNodes.clear();}
     function click(at,strong){const ctx=engine.ctx;if(!ctx)return;
@@ -160,7 +162,18 @@ function install(actions) {
         gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.05,at+.002);gain.gain.exponentialRampToValueAtTime(.0001,at+.045);
         osc.connect(gain);gain.connect(engine.gain);clickNodes.add(osc);osc.start(at);osc.stop(at+.05);osc.onended=()=>{clickNodes.delete(osc);osc.disconnect();gain.disconnect();};}
     async function startClick(){stopClick();engine._ensureGraph();await engine.ctx.resume();nextBeat=engine.ctx.currentTime+.03;let beat=0;
-        const schedule=()=>{const interval=60/(bpm*engine.rate);while(nextBeat<engine.ctx.currentTime+.12){click(nextBeat,beat++%4===0);nextBeat+=interval;}};
+        if(detectedTempo?.filePath===actions.track()?.filePath){const period=60/bpm,position=engine.seek()||0,offset=detectedTempo.beatOffset||0;
+            beat=Math.max(0,Math.ceil((position-offset)/period));nextBeat=engine.ctx.currentTime+Math.max(.01,(offset+beat*period-position)/engine.rate);}
+        let lastPosition=engine.seek()||0,lastClock=engine.ctx.currentTime,lastRate=engine.rate;
+        const schedule=()=>{
+            const now=engine.ctx.currentTime,position=engine.seek()||0;
+            if(detectedTempo?.filePath===actions.track()?.filePath&&(engine.rate!==lastRate||Math.abs(position-lastPosition-(now-lastClock)*lastRate)>.15)){
+                for(const osc of clickNodes){try{osc.stop();}catch(_){}}clickNodes.clear();
+                const period=60/bpm,offset=detectedTempo.beatOffset||0;beat=Math.max(0,Math.ceil((position-offset)/period));nextBeat=now+Math.max(.01,(offset+beat*period-position)/engine.rate);
+            }
+            lastPosition=position;lastClock=now;lastRate=engine.rate;
+            const interval=60/(bpm*engine.rate);while(nextBeat<now+.12){click(nextBeat,beat++%4===0);nextBeat+=interval;}
+        };
         schedule();clickTimer=setInterval(schedule,40);}
     async function countIn(){stopClick();engine.pause();engine._ensureGraph();await engine.ctx.resume();
         const first=engine.ctx.currentTime+.1,interval=60/bpm;for(let i=0;i<4;i++)click(first+i*interval,i===0);
@@ -172,7 +185,13 @@ function install(actions) {
         body.append(el('p','MIDI is rendered to cached audio before playback. Use a SoundFont whose license permits your use; no synthesizer or SoundFont is bundled.'));
         body.append(el('p','Use A–B repeat and pitch-preserving speed on the player. Count-in gives four beats before playback.'));
         const controls=row(),tempo=field('Tempo (BPM)','number',String(bpm),controls);tempo.min='30';tempo.max='300';
-        tempo.addEventListener('change',()=>{bpm=Math.max(30,Math.min(300,Number(tempo.value)||120));tempo.value=bpm;});
+        tempo.addEventListener('change',()=>{bpm=Math.max(30,Math.min(300,Number(tempo.value)||120));tempo.value=bpm;detectedTempo=null;});
+        const estimate=el('p','Tempo and key estimates use up to the first 90 seconds. Review them; half/double tempo and changing keys can be ambiguous.');body.append(estimate);let features=null,featurePath=null;
+        button('Estimate tempo and key',async()=>{featurePath=actions.track()?.filePath;if(!featurePath)throw new Error('Choose a local song first.');estimate.textContent='Analysing audio…';
+            features=await call('musicFeatures',featurePath);estimate.textContent=`Tempo: ${features.bpm||'Unknown'} BPM (${Math.round(features.tempoConfidence*100)}% periodicity) · Key: ${features.key||'Uncertain'}`;},controls);
+        button('Cancel analysis',()=>call('musicFeaturesCancel'),controls);
+        button('Use detected tempo and beat alignment',async()=>{if(!features?.bpm||featurePath!==actions.track()?.filePath)throw new Error('Estimate the current song first.');bpm=features.bpm;tempo.value=bpm;
+            detectedTempo={filePath:featurePath,beatOffset:features.beatOffset};if(clickTimer)await startClick();status.textContent='Detected tempo applied. Adjust it manually if the beat estimate needs correction.';},controls);
         button('Start metronome',startClick,controls);button('Stop click',stopClick,controls);button('Four-beat count-in',countIn,controls);
         const cue=row(),label=field('Bookmark name','text','Cue',cue);button('Bookmark current position',async()=>{
             await call('bookmark',{filePath:actions.track()?.filePath,seconds:engine.seek(),label:label.value});await showBookmarks();},cue);
@@ -427,7 +446,7 @@ function install(actions) {
             .catch(error=>{if(ticket===waveTicket)wave.title=error.message;});
         updateArtAccent();
     },80);
-    engine.on('statechange',({state})=>{if(['ended','paused','error','idle'].includes(state))stopClick();});
+    engine.on('statechange',({state})=>{if(['ended','paused','error','idle','loading'].includes(state))stopClick();});
     document.getElementById('eq-enabled')?.addEventListener('change',()=>{parametric.state.enabled=false;api.setStoreValue('parametricEQ',parametric.state);});
     document.addEventListener('keydown',e=>{
         if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();palette();}

@@ -187,7 +187,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Offline ±12-semitone pitch-shift export with preserved duration through optional FFmpeg; real fixture passes.
 - [x] Optional spectrogram visualizer, named bookmark save/jump/delete, Ctrl+Shift+B and backup restore.
 - [x] Up to 16 parametric EQ bands, frequency/Q/gain/preamp controls, response curve, PK/LS/HS AutoEQ text import and graphic-EQ bypass integration.
-- [ ] Live independent pitch shift, automatic BPM/key detection and detected-tempo metronome synchronization still need code.
+- [x] Bounded offline BPM/key estimates through optional FFmpeg plus a worker, cached with source invalidation; silence/uncertainty handling, BPM/key sorting and smart rules. Reviewable detected-tempo application aligns metronome starts and re-aligns after seek/rate changes. Synthetic known-tempo/key, real decode, worker cancellation and SQLite filter/stale-cache tests pass.
+- [ ] Live independent pitch shift still needs code; music-estimate accuracy and audible detected-beat alignment need real-song acceptance.
 - [ ] Accept audible metronome alignment, pitch-render sound quality and AutoEQ response with real headphones; native hardware tools remain separate implementations.
 - [x] A–B audio export promoted to the pre-9 work; plugin/script API remains a future scoped decision.
 

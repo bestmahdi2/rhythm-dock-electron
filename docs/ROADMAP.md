@@ -280,9 +280,9 @@ here.
 |---|---|---|---|
 | Practice mode | M | A–B loop + pitch-preserving slowdown + a count-in. Everything needed to learn a solo, in one screen. Depends on Phase 8. | [x] Existing loop/slowdown + four-click count-in |
 | Pitch / key shift | M | Transpose in semitones without changing tempo. For singers and for transposing instruments. | [x] Offline +/-12-semitone export; live shift remains |
-| BPM detection | M | Per track, stored in the DB. Enables tempo-based smart playlists and a running/workout mode. | [ ] Detector/storage/filtering remain |
-| Key detection | L | Musical key via chroma analysis. Pairs with BPM for DJ-style sorting. | [ ] Chroma analysis remains |
-| Metronome / click track | S | Synced to the detected BPM. | [x] Manual BPM, rate-aware click; detection sync open |
+| BPM detection | M | Cached per-track estimate and tempo smart-playlist rules. | [x] Bounded worker analysis, silence/ambiguity handling, SQL filtering and sorting; real-song accuracy acceptance open |
+| Key detection | L | Chroma/key-profile estimate for DJ-style sorting. | [x] Worker chroma analysis, cached estimates and key rules; uncertain results remain unset |
+| Metronome / click track | S | Manual or reviewed detected tempo. | [x] Rate-aware click, estimated beat alignment and seek/rate re-alignment; human listening acceptance open |
 | Spectrogram view | M | Frequency over time. Also the fastest way to spot a transcoded fake FLAC, which the audio-hoarder crowd cares about intensely. | [x] Optional analyser history visualizer |
 | Bookmarks & cue points | S | Named positions within a track, with keyboard jumps. | [x] Named bookmarks, jump/delete, shortcut, backup |
 | Parametric EQ | M | Beyond the current 10-band graphic EQ: arbitrary bands, Q control, a response curve display, and importable AutoEQ profiles for headphones. | [x] 16 bands/Q/preamp/curve + PK/LS/HS text import |

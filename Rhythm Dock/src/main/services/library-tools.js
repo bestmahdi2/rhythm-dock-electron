@@ -3,7 +3,7 @@ const database = require('./database');
 const path = require('node:path');
 const db = () => database.handle();
 const ORDER = {title: 't.title', artist: 't.artist', album: 't.album', added: 't.addedAt',
-    played: 's.lastPlayedAt', rating: 'COALESCE(r.rating,0)', duration: 't.durationSeconds'};
+    played: 's.lastPlayedAt', rating: 'COALESCE(r.rating,0)', duration: 't.durationSeconds',bpm:"json_extract(m.result,'$.bpm')",key:"json_extract(m.result,'$.key')"};
 function bounded(value, min, max, fallback) {
     return Number.isFinite(Number(value)) ? Math.max(min, Math.min(max, Math.trunc(Number(value)))) : fallback;
 }
@@ -19,6 +19,8 @@ function rulesWhere(rules = {}) {
         values.push(new Date(Date.now() - bounded(rules.unplayedDays, 0, 36500, 30) * 86400000).toISOString());
     }
     if (rules.maxDuration != null) { clauses.push('t.durationSeconds <= ?'); values.push(bounded(rules.maxDuration, 1, 86400, 600)); }
+    for(const [key,operator] of [['minBpm','>='],['maxBpm','<=']])if(rules[key]!=null){clauses.push(`json_extract(m.result,'$.bpm') ${operator} ?`);values.push(bounded(rules[key],30,300,120));}
+    if(rules.key){clauses.push("json_extract(m.result,'$.key') = ? COLLATE NOCASE");values.push(String(rules.key).slice(0,30));}
     return {clauses, values};
 }
 function catalog(options = {}) {
@@ -33,7 +35,8 @@ function catalog(options = {}) {
         values.push(prefix.replace(/[\\%_]/g, '\\$&') + '%');
     }
     const from = `FROM tracks t LEFT JOIN track_stats s ON s.filePath=t.filePath
-        LEFT JOIN track_ratings r ON r.filePath=t.filePath WHERE ${clauses.join(' AND ')}`;
+        LEFT JOIN track_ratings r ON r.filePath=t.filePath
+        LEFT JOIN music_features m ON m.filePath=t.filePath AND m.fileSize=t.fileSize AND m.fileMtimeMs=t.fileMtimeMs WHERE ${clauses.join(' AND ')}`;
     const total = db().prepare('SELECT COUNT(*) AS total ' + from).get(...values).total;
     const offset = bounded(options.offset, 0, 10000000, 0), limit = bounded(options.limit, 1, 200, 100);
     const order = ORDER[options.sort] || ORDER.title, direction = options.desc ? 'DESC' : 'ASC';

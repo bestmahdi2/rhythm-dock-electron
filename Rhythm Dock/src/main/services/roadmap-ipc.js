@@ -45,7 +45,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         const read=tags.read(newPath); if(read.ok) libraryStore.updateTrackMetadata(newPath,{...read.tags,durationSeconds:read.durationSeconds});
         updated(oldPath,newPath);
     }});
-    let lastfmToken=null,waveAbort=null,fingerprintAbort=null;
+    let lastfmToken=null,waveAbort=null,fingerprintAbort=null,featureAbort=null;
     let reporting=false;
     const reportCrash=async()=>{
         const config=store().get('crashReporting',{});
@@ -67,6 +67,11 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         discordSave:value=>{const result=require('./discord-presence').config(value);store().set('discordPresence',result);discordPresence.configure();return result;},
         catalog:libraryTools.catalog, smartList:libraryTools.smartList, smartSave:libraryTools.saveSmart,smartDelete:libraryTools.deleteSmart,
         groups:libraryTools.groups,folders:libraryTools.folders,history:libraryTools.history,duplicates:libraryTools.duplicates,
+        musicFeatures:async filePath=>{
+            if(featureAbort)throw new Error('Music analysis is already running.');featureAbort=new AbortController();
+            try{return await require('./music-features').analyse(filePath,{db:database.handle(),executable:store().get('ffmpegPath','')||'ffmpeg',signal:featureAbort.signal});}finally{featureAbort=null;}
+        },
+        musicFeaturesCancel:()=>{featureAbort?.abort();return true;},
         fingerprintScan:async files=>{
             if(fingerprintAbort)throw new Error('An audio comparison is already running.');
             fingerprintAbort=new AbortController();

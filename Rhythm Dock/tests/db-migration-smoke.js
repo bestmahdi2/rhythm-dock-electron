@@ -121,6 +121,13 @@ app.whenReady().then(async () => {
         assert.equal(libraryStore.playlistTracks(playlist.id).length, 1);
         const tools = require('../src/main/services/library-tools');
         const smart = tools.saveSmart({name:'Jazz to revisit',rules:{genre:'Jazz',minRating:4,unplayedDays:30}});
+        const measured=tools.catalog().rows[0];
+        database.handle().prepare('UPDATE tracks SET fileSize=123,fileMtimeMs=456 WHERE filePath=?').run(measured.filePath);
+        database.handle().prepare('INSERT INTO music_features VALUES(?,?,?,?)').run(measured.filePath,123,456,JSON.stringify({bpm:120,key:'C major'}));
+        assert.equal(tools.catalog({rules:{minBpm:110,maxBpm:130,key:'C major'}}).total,1,'estimated tempo/key smart filtering');
+        assert.equal(tools.catalog({rules:{minBpm:130}}).total,0);
+        database.handle().prepare('UPDATE tracks SET fileSize=124 WHERE filePath=?').run(measured.filePath);
+        assert.equal(tools.catalog({rules:{minBpm:110}}).total,0,'changed files cannot use stale musical estimates');
         assert.ok(smart.id);
         assert.deepEqual(tools.catalog({rules:tools.smartList()[0].rules}).rows.map(r=>r.filePath),['C:\\music\\one.mp3']);
         assert.equal(tools.catalog({query:'%',sort:'title; DROP TABLE tracks'}).total,0,'search wildcard must be literal and sort allowlisted');

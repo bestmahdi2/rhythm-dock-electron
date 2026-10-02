@@ -236,6 +236,9 @@ const MIGRATIONS = [
     // 13 -> 14: derived audio fingerprints; invalidated when file size or time changes.
     db=>db.exec(`CREATE TABLE audio_fingerprints (filePath TEXT PRIMARY KEY,
         fileSize INTEGER NOT NULL, fileMtimeMs REAL NOT NULL, fingerprint TEXT NOT NULL)`),
+    // 14 -> 15: derived tempo/key estimates, never authoritative metadata.
+    db=>db.exec(`CREATE TABLE music_features (filePath TEXT PRIMARY KEY,
+        fileSize INTEGER NOT NULL, fileMtimeMs REAL NOT NULL, result TEXT NOT NULL)`),
 ];
 
 const TARGET_VERSION = MIGRATIONS.length;
