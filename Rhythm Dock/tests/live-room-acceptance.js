@@ -26,8 +26,10 @@ async function wait(test, timeout = 15000) {
 }
 function client(onEvent) {
     const events = [];
+    const peerId = clients.length + 1;
     const instance = new RoomClient({emit: (event, payload) => {
         events.push({event, payload});
+        if (['room:disconnected', 'room:reconnecting'].includes(event)) console.log('PEER ' + peerId + ' ' + event + (payload?.code ? ' code=' + payload.code : ''));
         if (onEvent) onEvent(event, payload);
     }});
     clients.push(instance); return {instance, events};
@@ -82,7 +84,7 @@ async function run() {
     assert.ok(!JSON.stringify(catalog).includes(scratch));
     const range = await request(`${BASE}/api/rooms/${room.code}/stream/${trackIdFor(one)}?password=${password}`, {headers: {Range: 'bytes=0-43'}});
     assert.equal(range.status, 206); assert.deepEqual(Buffer.from(await range.arrayBuffer()), bytes.subarray(0, 44));
-    console.log('PASS actual Windows desktop RoomClient host plus two friends over public HTTPS/WSS and byte-exact relay');
+    console.log('PASS actual ' + process.platform + ' RoomClient host plus two friends over public HTTPS/WSS and byte-exact relay');
     for (const [peer, position] of [[friend, 'next'], [second, 'first']]) {
         const count = host.events.filter(item => item.event === 'room:control').length;
         peer.instance.sendControl('queue:add', {trackId: trackIdFor(two), position});
@@ -130,7 +132,7 @@ async function run() {
         assert.equal(pair.botUsername, 'rhythemmusicbot');
         console.log('TELEGRAM_PAIR_CODE=' + pair.code);
         // A bounded interactive acceptance window. Polling tools yield frequently.
-        await wait(() => failed || (imports.some(item => item.event === 'room:upload-ready') && imports.some(item => item.event === 'room:link-ready')), 9 * 60 * 1000);
+        await wait(() => failed || (imports.some(item => item.event === 'room:upload-ready') && imports.some(item => item.event === 'room:link-ready')), 15 * 60 * 1000);
         await intakeChain;
         assert.equal(failed, false);
         assert.ok(imports.some(item => item.event === 'room:upload-ready' && ['end', 'next'].includes(item.position)));
