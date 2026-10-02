@@ -22,7 +22,9 @@ estimates to the existing persistent library. Actual Electron/media/server-resta
 tests pass. Local duplicate comparison, rating/ReplayGain sync, companion moves,
 rendered editor preview, Linux autostart/MPRIS, MIDI synthesis, YouTube visible
 playback/playlist discovery and HLS now have implementations and focused tests.
-Complete i18n/accessibility remains unfinished. Signed update code exists behind a disabled installer safety gate.
+Desktop i18n, RTL/keyboard/accessibility code audits and scoped action packs are implemented.
+Signed update code exists behind a disabled installer safety gate. Real assistive-tech,
+hardware, account configuration and installer acceptance remain explicit tasks.
 
 The 2026-10-02 [VPS deployment](VPS-DEPLOYMENT.md) now provisions private room/bot
 configuration and durable snapshots at `/opt/prod/rythm_dock`, serving
@@ -243,7 +245,7 @@ gaps rather than additions.
 |---|---|---|---|
 | **MPRIS (Linux)** | M | Native desktop-widget transport, metadata, position, seek, rate and volume. | [x] Implemented and tested over a real WSL session bus; packaged desktop acceptance remains open |
 | **macOS Now Playing** | M | Native helper publishes metadata/artwork/status and accepts transport, seek and speed commands. | [x] Source, protocol tests and Mac build hook implemented; Mac compilation and Control Centre acceptance pending |
-| Auto-update | M | `electron-updater` against your existing GitHub Releases. Given that an update once wiped the database, do this only with the Phase 7 migration path proven. | [ ] Code + installer upgrade gate remain |
+| Auto-update | M | Ed25519-signed manifests, bounded size/hash-verified downloads, opt-in checking and pre-install data backup. | [x] Source and tamper/backup tests; release publishing and real installer preservation gate remain disabled/pending |
 | Launch at login | S | Windows/macOS login settings; managed Linux desktop entry. | [x] Installed preference implemented on all three platforms; packaged desktop-login acceptance remains open |
 | CLI arguments | S | `rhythm-dock /path/to/song.mp3 --play`. Also what makes "Open With" reliable. | [x] Multi-file --play/--enqueue/--hidden |
 | Portable mode | S | Detect a marker file and keep all data beside the executable. | [x] Packaged marker + isolated data; installed test pending |
@@ -265,7 +267,7 @@ gaps rather than additions.
 | Discord Rich Presence | S | Shows what you are listening to. Trivial to implement, disproportionately good for word-of-mouth. | [x] Optional local IPC listening status; live ID/client acceptance pending |
 | Internet radio | M | Stream URLs plus a directory (Radio Browser API). Reuses the whole playback path. | [x] Direct station + Radio Browser; live directory pending |
 | Podcast support | L | RSS subscriptions, episode list, download management, per-episode resume. This is genuinely a second app inside your app — scope carefully. | [x] RSS/Atom follow/download/save/resume |
-| Remote control web UI | M | A tiny page served on the LAN so a phone can control the player. Your room server already establishes the pattern. | [ ] Standalone LAN control remains; rooms already provide web controls |
+| Remote control web UI | M | Managed standalone trusted-LAN listener with private access secret, browser room controls, queue and audio relay. | [x] Actual server/browser/member startup and stop tests; phone/firewall acceptance remains |
 | Chromecast / DLNA / AirPlay | L | DLNA discovery, local-file playback and speaker transport controls. | [x] DLNA route and local HTTP/SOAP tests; physical speaker acceptance pending. Chromecast/AirPlay remain separate |
 | Recommendations | L | Offline recommendations and feedback/mood learning implemented early. Last.fm similar-artist enrichment is implemented with local-library matching; live setup remains. | [x] Offline + Last.fm similar-artist/local matching; live setup pending |
 
@@ -372,7 +374,7 @@ implementation is not a substitute for testing the installed app with real devic
 | Missing “Controls” button | Permanent Show Lyrics Controls action added in Settings; lyrics menu retains Show/Hide Controls. |
 | Highlight A–B range | Implemented in the player progress track on 2026-09-24; check theme contrast and narrow layouts. |
 | Export A–B section | Implemented before Phase 9 with optional FFmpeg and WAV/FLAC/MP3/M4A/OGG output; original preservation and actual duration tested. |
-| Audio editor and converter | A–B trim, conversion, chapter splitting, saved multi-cut/gain/fade projects and rendered effect/pitch preview implemented; live independent pitch remains open. |
+| Audio editor and converter | A–B trim, conversion, chapter splitting, saved multi-cut/gain/fade projects, rendered effect/pitch preview and independent live pitch implemented; real-song sound acceptance remains open. |
 | Recently added playlist/view | Already implemented as the “Added” library view, ordered from library added timestamps. |
 
 

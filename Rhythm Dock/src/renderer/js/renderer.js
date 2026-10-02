@@ -366,7 +366,7 @@ function updateLoopButtonUI() {
     loopOneIcon.style.display = loopMode === 'one' ? 'block' : 'none';
 
     loopBtn.classList.toggle('active', loopMode !== 'none');
-    loopBtn.title = i18nText("Loop: {0}",{0:(loopMode.charAt(0).toUpperCase() + loopMode.slice(1))});
+    loopBtn.title = i18nText("Loop: {0}",{0:i18nText(loopMode.charAt(0).toUpperCase() + loopMode.slice(1))});
 }
 
 /**
@@ -2907,7 +2907,7 @@ function buildEqualizerUI() {
     for (const [key, preset] of Object.entries(PRESETS)) {
         const option = document.createElement('option');
         option.value = key;
-        option.textContent = preset.label;
+        option.textContent = i18nText(preset.label);
         eqPresetEl.appendChild(option);
     }
     const custom = document.createElement('option');
@@ -4802,7 +4802,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         for (const preset of window.RhythmTimer.PRESETS) {
             const chip = document.createElement('button');
             chip.className = 'chip';
-            chip.textContent = preset.label;
+            chip.textContent = i18nText(preset.label);
             chip.addEventListener('click', () => startTimer(preset.minutes));
             timerPresetsEl.appendChild(chip);
         }

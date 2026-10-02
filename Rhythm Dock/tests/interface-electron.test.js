@@ -14,6 +14,7 @@ app.whenReady().then(async()=>{try{await Promise.race([ready,delay(20000).then((
     for(let i=0;i<100;i++){if(await win.webContents.executeJavaScript('document.documentElement.dataset.appReady === "true"'))break;await delay(50);}
     assert.equal(await win.webContents.executeJavaScript('document.documentElement.lang'),locale);assert.equal(await win.webContents.executeJavaScript('document.documentElement.dir'),['fa','ar'].includes(locale)?'rtl':'ltr');
     const expected=require('../src/shared/interface-catalogs.json')[locale];assert.equal(await win.webContents.executeJavaScript('document.querySelector("[data-tab=settings]").textContent.trim()'),expected.Settings);
+    assert.equal(await win.webContents.executeJavaScript('document.querySelector("#eq-preset option").textContent'),expected.Flat,'presets created before language initialization must translate at display time');
     let missing=await win.webContents.executeJavaScript(`(${audit.toString()})()`);assert.deepEqual(missing,[],'static controls need accessible names: '+JSON.stringify(missing));
     await win.webContents.executeJavaScript(`setActiveTab('settings');document.querySelector('#roadmap-tools-card button').click()`);await delay(160);
     for(const page of ['Library','Appearance','Practice','Editor','Broadcasts','Online','Files','Accounts','Setup','Layouts','Settings']){

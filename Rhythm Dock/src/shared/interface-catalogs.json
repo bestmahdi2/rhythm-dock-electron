@@ -1358,7 +1358,10 @@
     "Action pack JSON": "Action pack JSON",
     "Preview action pack": "Preview action pack",
     "Save reviewed action pack": "Save reviewed action pack",
-    "Preview the current action pack first.": "Preview the current action pack first."
+    "Preview the current action pack first.": "Preview the current action pack first.",
+    "None": "None",
+    "All": "All",
+    "One": "One"
   },
   "fa": {
     "Play": "پخش",
@@ -2719,7 +2722,10 @@
     "Action pack JSON": "JSON بستهٔ عملیات",
     "Preview action pack": "پیش‌نمایش بستهٔ عملیات",
     "Save reviewed action pack": "ذخیرهٔ بستهٔ بررسی‌شده",
-    "Preview the current action pack first.": "ابتدا پیش‌نمایش بستهٔ فعلی را ببینید."
+    "Preview the current action pack first.": "ابتدا پیش‌نمایش بستهٔ فعلی را ببینید.",
+    "None": "خاموش",
+    "All": "همه",
+    "One": "یک آهنگ"
   },
   "fr": {
     "Play": "Lire",
@@ -4080,7 +4086,10 @@
     "Action pack JSON": "JSON du pack d’actions",
     "Preview action pack": "Prévisualiser le pack",
     "Save reviewed action pack": "Enregistrer le pack vérifié",
-    "Preview the current action pack first.": "Prévisualisez d’abord le pack actuel."
+    "Preview the current action pack first.": "Prévisualisez d’abord le pack actuel.",
+    "None": "Aucune",
+    "All": "Tous",
+    "One": "Un morceau"
   },
   "ar": {
     "Play": "تشغيل",
@@ -5441,6 +5450,9 @@
     "Action pack JSON": "JSON حزمة الإجراءات",
     "Preview action pack": "معاينة الحزمة",
     "Save reviewed action pack": "حفظ الحزمة المراجعة",
-    "Preview the current action pack first.": "عاين الحزمة الحالية أولاً."
+    "Preview the current action pack first.": "عاين الحزمة الحالية أولاً.",
+    "None": "بدون",
+    "All": "الكل",
+    "One": "أغنية واحدة"
   }
 }

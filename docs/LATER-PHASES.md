@@ -66,7 +66,7 @@ unload cancels scheduled clicks. **Estimate tempo and key** analyses up to the f
 until the source changes; silent/uncertain results stay unset. Review the tempo
 before applying it for beat-aligned metronome starts and seek/rate re-alignment.
 BPM/key sorting and smart-playlist rules use valid cached estimates. Live independent
-pitch shifting still needs implementation. Hardware listening is required to accept
+pitch shifting uses the shared AudioWorklet. Hardware listening is required to accept
 audible timing and sound quality.
 
 Parametric EQ supports up to 16 bands, Q 0.1–20, gain ±24 dB and preamp −36–0 dB.
