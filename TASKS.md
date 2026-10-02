@@ -175,7 +175,9 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] RSS/Atom podcasts: follow/remove, bounded episode lists, download/save via existing cache and separate resume positions (saved every five seconds).
 - [x] Protect active/next downloaded audio from cache pruning while playing.
 - [x] Optional Discord listening status through local IPC: configurable application ID, fragmented-frame/handshake handling, ping/pong, bounded deduplicated updates and clearing on pause/disable/quit. Disabled by default; publishes title/artist only.
-- [ ] YouTube playlist discovery/visible player and Spotify OAuth/authorized player/local-library matching. These still need implementation and provider setup; their audio is not handled by the local cache/output graph. See provider planning in `docs/ROADMAP.md`.
+- [x] YouTube video/playlist link validation, isolated visible official player window and paged playlist discovery through optional securely stored Data API key. Bounded discovery and window permission/navigation tests pass; provider audio stays outside the local cache/output graph.
+- [ ] Configure/accept live YouTube playlist API and visible playback with the installed application; account sign-in and provider availability remain external acceptance.
+- [ ] Spotify OAuth/authorized player/local-library matching still need implementation and provider setup. See provider planning in `docs/ROADMAP.md`.
 - [ ] Progressive remote-file start, HLS, standalone LAN remote control and a casting route still need code.
 - [ ] Configure/accept live Last.fm, ListenBrainz, MusicBrainz, Radio Browser, podcast feeds and Discord application/client visibility. Fixture/API-shape/IPC tests and direct-stream playback are complete; service connectivity remains deferred.
 

@@ -21,7 +21,7 @@ function install(actions) {
     let effectPreview=null,effectPreviewPath=null,previewTicket=0;
     function stopEffectPreview(){previewTicket++;if(effectPreview){effectPreview.pause();effectPreview.removeAttribute('src');effectPreview.load();effectPreview.remove();effectPreview=null;}
         if(effectPreviewPath){api.timelinePreviewRelease(effectPreviewPath).catch(()=>{});effectPreviewPath=null;}}
-    const names={Library:'Library',Appearance:'Appearance',Practice:'Practice',Editor:'Audio editor',Broadcasts:'Radio & podcasts',Files:'Tags & files',Accounts:'Accounts',Setup:'Getting started',Layouts:'Layouts',Settings:'Settings & logs'};
+    const names={Library:'Library',Appearance:'Appearance',Practice:'Practice',Editor:'Audio editor',Broadcasts:'Radio & podcasts',Online:'Online music',Files:'Tags & files',Accounts:'Accounts',Setup:'Getting started',Layouts:'Layouts',Settings:'Settings & logs'};
     for(const [key,name] of Object.entries(names))button(name,()=>open(key),nav).dataset.page=key;
     const card=el('section',null,'settings-block');card.id='roadmap-tools-card';
     const brandMark=el('img');brandMark.id='rd-brand-mark';brandMark.alt='';brandMark.width=36;brandMark.height=36;brandMark.src='../assets/branding/rhythm.svg';
@@ -40,7 +40,23 @@ function install(actions) {
     }
     function isCurrent(ticket){return dialog.open&&ticket===pageTicket;}
     function paths(){const list=[...selected];return list.length?list:actions.track()?.filePath?[actions.track().filePath]:[];}
-    const pages={Library:library,Appearance:appearancePage,Practice:practice,Editor:editor,Broadcasts:broadcasts,Files:filePage,Accounts:accounts,Setup:setup,Layouts:layouts,Settings:settingsPage};
+    const pages={Library:library,Appearance:appearancePage,Practice:practice,Editor:editor,Broadcasts:broadcasts,Online:online,Files:filePage,Accounts:accounts,Setup:setup,Layouts:layouts,Settings:settingsPage};
+    async function online(ticket){
+        body.append(el('p','YouTube opens its visible official player in a separate window. Provider playback uses its own controls and output; shared listening and file downloads use local audio.'));
+        const url=field('YouTube video or playlist URL','url',''),key=field('YouTube Data API key (optional for playlist browsing)','password','');
+        const state=await call('youtubeStatus');if(!isCurrent(ticket))return;
+        const info=el('p',state.configured?'A playlist API key is configured.':'Opening a video does not require an API key. Configure one to browse playlist items.');body.append(info);
+        button('Save API key',async()=>{await call('youtubeKeySave',key.value);key.value='';info.textContent='Playlist API key updated in secure account storage.';},body);
+        button('Disconnect playlist API',async()=>{await call('youtubeKeySave','');info.textContent='Playlist API disconnected.';},body);
+        const play=value=>{if(actions.isLocked())return;engine.pause();return call('youtubeOpen',value);};
+        button('Open visible YouTube player',()=>play(url.value),body);
+        const list=el('div');body.append(list);let nextPageToken='',playlistUrl='';
+        async function browse(reset){if(reset){playlistUrl=url.value;nextPageToken='';list.replaceChildren();}
+            const result=await call('youtubePlaylist',{url:playlistUrl,pageToken:nextPageToken});if(!isCurrent(ticket))return;
+            for(const item of result.items)button(`${item.artist} · ${item.title}`,()=>play(item.url),list);
+            nextPageToken=result.nextPageToken;more.disabled=!nextPageToken;status.textContent='Playlist page loaded. Select a song to open the official player.';}
+        button('Browse playlist',()=>browse(true),body);const more=button('Next playlist page',()=>browse(false),body);more.disabled=true;
+    }
     async function library(ticket) {
         const controls=row();const query=field('Search','search','',controls),sort=select('Sort',[['title','Title'],['artist','Artist'],['album','Album'],['rating','Rating'],['added','Added'],['played','Played'],['duration','Duration'],['bpm','Estimated tempo'],['key','Estimated key']],controls);
         const view=select('Browse',[['tracks','Songs'],['artist','Artists'],['album','Albums'],['folders','Folders'],['history','History'],['duplicates','Possible duplicates'],['smart','Smart playlists'],['playlists','Saved playlists']],controls);

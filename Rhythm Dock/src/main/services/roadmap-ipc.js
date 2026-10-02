@@ -1,5 +1,5 @@
 'use strict';
-const {ipcMain,dialog,app,safeStorage,shell} = require('electron');
+const {ipcMain,dialog,app,safeStorage,shell,BrowserWindow} = require('electron');
 const fs=require('node:fs');
 const path=require('node:path');
 const database=require('./database');
@@ -23,6 +23,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         store().set('providerCredentials',safeStorage.encryptString(JSON.stringify(data)).toString('base64'));
     };
     const scrobbler=new providers.Scrobbler({getConfig:credentials});
+    const youtube=require('./youtube-player').create({BrowserWindow,getWindow});
     let fileTools;
     const files=()=>fileTools ||= new FileTools(path.join(paths.getDataRoot(),'file-operations'),{
         validateTarget:target=>{
@@ -59,6 +60,11 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         }catch(_){return false;}finally{reporting=false;}
     };
     const handlers={
+        youtubeOpen:value=>youtube.open(value),
+        youtubeStatus:()=>({configured:Boolean(credentials().youtube?.key)}),
+        youtubeKeySave:key=>{const c=credentials();if(typeof key!=='string'||key.length>200)throw new Error('Enter a valid API key.');
+            if(key.trim())c.youtube={key:key.trim()};else delete c.youtube;saveCredentials(c);return true;},
+        youtubePlaylist:value=>require('./youtube-player').discover(value.url,credentials().youtube?.key,{pageToken:value.pageToken||''}),
         editorProjects:filePath=>projects().list(filePath),
         editorProjectSave:async value=>{const meta=await require('music-metadata').parseFile(value.filePath,{duration:true,skipCovers:true});
             return projects().save(value,meta.format.duration);},
@@ -227,7 +233,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             return {ok:true,data:await handlers[operation](value)};}catch(error){return {ok:false,error:error.message||'Could not complete this action.'};}
     });
     const timer=setInterval(()=>{if(database.handle()&&store())scrobbler.flush().catch(()=>{});},60000);timer.unref();
-    app.on('before-quit',()=>{waveAbort?.abort();clearInterval(timer);});
+    app.on('before-quit',()=>{waveAbort?.abort();fingerprintAbort?.abort();featureAbort?.abort();youtube.close();clearInterval(timer);});
     return {scrobbler,reportCrash};
 }
 module.exports={install};
