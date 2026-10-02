@@ -22,7 +22,7 @@ estimates to the existing persistent library. Actual Electron/media/server-resta
 tests pass. Local duplicate comparison, rating/ReplayGain sync, companion moves,
 rendered editor preview, Linux autostart/MPRIS, MIDI synthesis, YouTube visible
 playback/playlist discovery and HLS now have implementations and focused tests.
-Spotify authorization/player, native exclusive output,
+Native exclusive output,
 complete i18n/accessibility and auto-update remain unfinished.
 
 The 2026-10-02 [VPS deployment](VPS-DEPLOYMENT.md) now provisions private room/bot
@@ -369,7 +369,7 @@ implementation is not a substitute for testing the installed app with real devic
 | Queue at top / next / end | Implemented as actions on library rows. |
 | Control lock | Implemented with lock button and Ctrl+L. Verify alongside edge mode in the installed app. |
 | Offline/online recommendations | Offline songs/albums now include manual mood filters, learned More/Less feedback and reset. Last.fm similar-artist enrichment with local matching is implemented; live setup remains Phase 14 acceptance. |
-| YouTube/Spotify URLs and playlists, temporary cache, saved imports | Direct HTTPS audio/playlist and Telegram imports use bounded cache/save. Progressive direct-file playback, YouTube visible playback and paged playlist discovery now have code; Spotify authorization/player remains open. Provider audio is separate from the local cache. |
+| YouTube/Spotify URLs and playlists, temporary cache, saved imports | Progressive direct files, YouTube visible playback/playlist discovery and Spotify PKCE/Connect/owned-playlist browsing now have code. Spotify matches can queue reviewed local copies. Provider audio is separate from the local cache. |
 | Missing “Controls” button | Permanent Show Lyrics Controls action added in Settings; lyrics menu retains Show/Hide Controls. |
 | Highlight A–B range | Implemented in the player progress track on 2026-09-24; check theme contrast and narrow layouts. |
 | Export A–B section | Implemented before Phase 9 with optional FFmpeg and WAV/FLAC/MP3/M4A/OGG output; original preservation and actual duration tested. |

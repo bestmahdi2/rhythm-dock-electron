@@ -24,6 +24,8 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
     };
     const scrobbler=new providers.Scrobbler({getConfig:credentials});
     const youtube=require('./youtube-player').create({BrowserWindow,getWindow});
+    const spotifyModule=require('./spotify');
+    const spotify=new spotifyModule.Spotify({getConfig:()=>credentials().spotify||{},saveConfig:value=>{const c=credentials();c.spotify=value;saveCredentials(c);},openExternal:url=>shell.openExternal(url)});
     const casting=new (require('./dlna-casting').Casting)();
     const hlsRequests=new Map();
     const lan=new (require('./lan-listening').LanListening)({entry:app.isPackaged?path.join(process.resourcesPath,'lan-server','src','index.js'):undefined});
@@ -70,6 +72,13 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         }catch(_){return false;}finally{reporting=false;}
     };
     const handlers={
+        spotifyStatus:()=>spotify.status(),spotifyConfigure:clientId=>spotify.configure(clientId),spotifyConnect:()=>spotify.start(),spotifyDisconnect:()=>spotify.disconnect(),
+        spotifyPlaylist:value=>spotify.playlist(value.url,value.offset||0),spotifyDevices:()=>spotify.devices(),spotifyPlay:value=>spotify.play(value.url,value.deviceId),spotifyControl:value=>spotify.control(value.action,value.deviceId),
+        spotifyOpen:value=>shell.openExternal(spotifyModule.address(value).url),
+        spotifyMatches:track=>{
+            const term=String(track?.title||'').split(/[^\p{L}\p{N}]+/u).filter(Boolean).sort((a,b)=>b.length-a.length)[0];
+            if(!term)return [];const rows=libraryTools.catalog({query:term,limit:200}).rows;return spotifyModule.matchLocal(track,rows);
+        },
         castDiscover:()=>casting.discover(),castPlay:value=>casting.play(value),castControl:action=>casting.control(action),
         remoteStreamAddress:value=>{const url=require('./remote-cache').validateUrl(value);
             if(!/\.(mp3|m4a|flac|wav|ogg|opus|aac)(?:$)/i.test(url.pathname))throw new Error('Use a direct MP3, M4A, FLAC, WAV, OGG, Opus or AAC file URL.');
@@ -254,7 +263,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             return {ok:true,data:await handlers[operation](value)};}catch(error){return {ok:false,error:error.message||'Could not complete this action.'};}
     });
     const timer=setInterval(()=>{if(database.handle()&&store())scrobbler.flush().catch(()=>{});},60000);timer.unref();
-    app.on('before-quit',()=>{casting.stop();lan.stop();waveAbort?.abort();fingerprintAbort?.abort();featureAbort?.abort();for(const controller of hlsRequests.values())controller.abort();youtube.close();clearInterval(timer);});
+    app.on('before-quit',()=>{spotify.close();casting.stop();lan.stop();waveAbort?.abort();fingerprintAbort?.abort();featureAbort?.abort();for(const controller of hlsRequests.values())controller.abort();youtube.close();clearInterval(timer);});
     return {scrobbler,reportCrash};
 }
 module.exports={install};

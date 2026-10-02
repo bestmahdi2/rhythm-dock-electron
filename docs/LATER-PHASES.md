@@ -245,6 +245,20 @@ uses [UPnP AVTransport](https://upnp.org/specs/av/UPnP-av-AVTransport-v3-Service
 
 ## Reproduce local verification
 
+Spotify in Online music uses browser PKCE with an ephemeral loopback callback.
+Create a Spotify developer application, register `http://127.0.0.1/spotify/callback`
+(without a port, following Spotify's dynamic-loopback rules), save its client ID and
+connect. Credentials stay encrypted in the main process. Open Spotify on your desired
+device, find players and send track/album/playlist links to that player. Premium and
+application access are required for Connect controls. Playlist pages use the current
+`/items` endpoint, limited to owned/collaborative playlists under current API rules.
+Find local copy compares title, artist and available duration; review matches before
+queueing your local files. Spotify audio is not cached, altered or relayed by Rhythm Dock.
+Actual loopback/PKCE/state and API-shape tests pass; live account acceptance remains open.
+See [redirect registration](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri),
+[playlist access](https://developer.spotify.com/documentation/web-api/reference/get-playlists-items)
+and [Connect playback](https://developer.spotify.com/documentation/web-api/reference/start-a-users-playback).
+
 Practice includes live pitch from -12 to +12 semitones. A shared AudioWorklet uses
 overlapping read heads, so the media timeline/speed stays unchanged and all desktop
 outputs receive the effect. Zero bypasses it exactly; loading/seeking clears old audio.

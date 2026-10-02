@@ -43,6 +43,32 @@ function install(actions) {
     function paths(){const list=[...selected];return list.length?list:actions.track()?.filePath?[actions.track().filePath]:[];}
     const pages={Library:library,Appearance:appearancePage,Practice:practice,Editor:editor,Broadcasts:broadcasts,Online:online,Files:filePage,Accounts:accounts,Setup:setup,Layouts:layouts,Settings:settingsPage};
     async function online(ticket){
+        body.append(el('h3','Spotify'));
+        const spotifyState=await call('spotifyStatus');if(!isCurrent(ticket))return;
+        const spotifyClient=field('Spotify application client ID','text',spotifyState.clientId),spotifyInfo=el('p');body.append(spotifyInfo);
+        const showSpotify=value=>{spotifyInfo.textContent=value.error||(value.connected?'Spotify connected.':value.pending?'Complete sign-in in your browser, then check connection.':'Spotify is disconnected.');};showSpotify(spotifyState);
+        body.append(el('p','Register http://127.0.0.1/spotify/callback in your Spotify application settings. Sign-in uses your browser. Playback controls need Premium and an open Spotify player; playlist access depends on ownership and app access.'));
+        button('Save Spotify client ID',async()=>showSpotify(await call('spotifyConfigure',spotifyClient.value.trim())),body);
+        button('Connect Spotify',async()=>showSpotify(await call('spotifyConnect')),body);
+        button('Check Spotify connection',async()=>showSpotify(await call('spotifyStatus')),body);
+        button('Disconnect Spotify',async()=>{await call('spotifyDisconnect');showSpotify(await call('spotifyStatus'));},body);
+        const spotifyUrl=field('Spotify track, album or playlist URL','url',''),spotifyDevice=select('Spotify player',[['','Active Spotify player']]);
+        button('Find Spotify players',async()=>{const devices=await call('spotifyDevices');if(!isCurrent(ticket))return;spotifyDevice.replaceChildren();
+            for(const device of [{id:'',name:'Active Spotify player'},...devices]){const option=el('option',device.name);option.value=device.id;spotifyDevice.append(option);}},body);
+        button('Play Spotify link',async()=>{await call('spotifyPlay',{url:spotifyUrl.value,deviceId:spotifyDevice.value});engine.pause();status.textContent='Spotify playback requested.';},body);
+        button('Open official Spotify player',()=>call('spotifyOpen',spotifyUrl.value),body);
+        const spotifyControls=row();for(const [action,label] of [['play','Resume Spotify'],['pause','Pause Spotify'],['previous','Previous Spotify song'],['next','Next Spotify song']])button(label,()=>call('spotifyControl',{action,deviceId:spotifyDevice.value}),spotifyControls);
+        const spotifyList=el('div');body.append(spotifyList);let spotifyOffset=0,spotifyPlaylistUrl='';
+        async function spotifyBrowse(reset){if(reset){spotifyOffset=0;spotifyPlaylistUrl=spotifyUrl.value;spotifyList.replaceChildren();}
+            const page=await call('spotifyPlaylist',{url:spotifyPlaylistUrl,offset:spotifyOffset});if(!isCurrent(ticket))return;
+            for(const track of page.items){const item=row(spotifyList);item.append(el('span',`${track.artists.join(', ')} · ${track.title}`));
+                button('Open on Spotify',()=>call('spotifyOpen',track.url),item);
+                button('Play on Spotify',async()=>{await call('spotifyPlay',{url:track.url,deviceId:spotifyDevice.value});engine.pause();},item);
+                button('Find local copy',async()=>{const matches=await call('spotifyMatches',track);if(!isCurrent(ticket))return;
+                    for(const match of matches)button(`Queue local copy: ${match.artist} · ${match.title}`,()=>actions.enqueue(match.filePath),item);
+                    status.textContent=matches.length?'Review the local matches before queueing.':'No matching local file found.';},item);}
+            spotifyOffset=page.nextOffset;spotifyMore.disabled=spotifyOffset===null;}
+        button('Browse Spotify playlist',()=>spotifyBrowse(true),body);const spotifyMore=button('Next Spotify playlist page',()=>spotifyBrowse(false),body);spotifyMore.disabled=true;
         body.append(el('h3','Cast to a DLNA speaker'));
         body.append(el('p','Connect your speaker to the same trusted network. Casting sends the selected local file to one speaker using its own decoder; it uses separate playback controls.'));
         const speakers=el('div');body.append(speakers);
