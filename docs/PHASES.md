@@ -7,8 +7,10 @@ WebAudio, not Howler; icons use current-color SVG plus generated native variants
 the vertical preset is 220×560 with wider panels. Local tests pass through schema
 v13 and critical shared-room paths. Later library, editing, practice and connected
 features are documented in `LATER-PHASES.md`; checked tasks are in `../TASKS.md`.
-Installer, hardware and live provider/server
-acceptance remain separate. NSIS currently retains one-click install and preserves
+The room server is now deployed at `music.alibadiee.ir`; public HTTPS/WSS, actual
+desktop room clients and systemd recovery passed. See `VPS-DEPLOYMENT.md` for scope
+and verified Telegram attachment/link import plus remaining human listening checks. Installer, hardware and
+other live provider acceptance remain separate. NSIS currently retains one-click install and preserves
 app data on uninstall; automatic updating is still gated on installer acceptance.
 
 Every phase ships as a standalone `git apply`-able patch file. Apply them **in order**;

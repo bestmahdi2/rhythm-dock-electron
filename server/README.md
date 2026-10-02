@@ -1,5 +1,9 @@
 # Rhythm Dock — Room Server
 
+For the existing shared production VPS and `music.alibadiee.ir`, use the
+[scoped deployment guide](../docs/VPS-DEPLOYMENT.md). It records the live installation,
+private configuration, verified behavior, and remaining interactive acceptance.
+
 Turn your laptop into a listening room. Your VPS is the meeting point; your laptop
 streams the music; anyone in the room listens in sync from a phone, a laptop, or the
 app on any OS.

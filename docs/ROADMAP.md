@@ -22,6 +22,14 @@ history, bookmarks and submission retries. Actual Electron/media/server-restart 
 pass; full native platform integration, service players, casting, MIDI, live pitch,
 BPM/key analysis, complete i18n/accessibility and auto-update remain unfinished.
 
+The 2026-10-02 [VPS deployment](VPS-DEPLOYMENT.md) now provisions private room/bot
+configuration and durable snapshots at `/opt/prod/rythm_dock`, serving
+`https://music.alibadiee.ir`. Public HTTPS/WSS protocol, actual Windows room-client
+relay/reconnect and scoped systemd recovery passed. Telegram Bot API identity and
+actual chat pairing, forwarded audio import/acknowledgement and HTTPS-link import
+into both friends' queues passed. Real unpair revocation and human listening remain
+separate acceptance tasks.
+
 ## How to read this
 
 Each phase has a **theme**, and phases are ordered so that later ones can
