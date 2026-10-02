@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 const database = require('./database');
 const path = require('node:path');
 const db = () => database.handle();
@@ -8,7 +9,7 @@ function bounded(value, min, max, fallback) {
     return Number.isFinite(Number(value)) ? Math.max(min, Math.min(max, Math.trunc(Number(value)))) : fallback;
 }
 function rulesWhere(rules = {}) {
-    if (!rules || typeof rules !== 'object' || Array.isArray(rules)) throw new Error('Choose valid playlist rules.');
+    if (!rules || typeof rules !== 'object' || Array.isArray(rules)) throw new Error(i18nText("Choose valid playlist rules."));
     const clauses = ['t.missing = 0'], values = [];
     for (const key of ['artist', 'album', 'genre']) {
         if (rules[key]) { clauses.push(`t.${key} = ? COLLATE NOCASE`); values.push(String(rules[key]).slice(0, 300)); }
@@ -48,7 +49,7 @@ function catalog(options = {}) {
 function saveSmart({id, name, rules}) {
     rulesWhere(rules);
     name = String(name || '').trim().slice(0, 80);
-    if (!name) throw new Error('Give the playlist a name.');
+    if (!name) throw new Error(i18nText("Give the playlist a name."));
     if (id) db().prepare('UPDATE smart_playlists SET name=?, rules=? WHERE id=?').run(name, JSON.stringify(rules), id);
     else id = db().prepare('INSERT INTO smart_playlists(name,rules,createdAt) VALUES(?,?,?)')
         .run(name, JSON.stringify(rules), new Date().toISOString()).lastInsertRowid;
@@ -58,7 +59,7 @@ function smartList() { return db().prepare('SELECT * FROM smart_playlists ORDER 
     .map(row => ({...row, rules: JSON.parse(row.rules)})); }
 function deleteSmart(id) { db().prepare('DELETE FROM smart_playlists WHERE id=?').run(id); return true; }
 function groups(kind) {
-    if (!['artist', 'album'].includes(kind)) throw new Error('Choose albums or artists.');
+    if (!['artist', 'album'].includes(kind)) throw new Error(i18nText("Choose albums or artists."));
     return db().prepare(`SELECT ${kind} AS name, MIN(filePath) AS filePath, COUNT(*) AS count
         FROM tracks WHERE missing=0 AND ${kind} IS NOT NULL AND ${kind}<>'' GROUP BY ${kind} COLLATE NOCASE
         ORDER BY ${kind} COLLATE NOCASE LIMIT 2000`).all();
@@ -103,7 +104,7 @@ function duplicates() {
 }
 function bookmark({filePath, seconds, label}) {
     if (typeof filePath !== 'string' || !filePath || !Number.isFinite(seconds) || seconds < 0)
-        throw new Error('Load a song and choose a valid position.');
+        throw new Error(i18nText("Load a song and choose a valid position."));
     db().prepare(`INSERT INTO bookmarks(filePath,seconds,label) VALUES(?,?,?)
         ON CONFLICT(filePath,seconds) DO UPDATE SET label=excluded.label`)
         .run(filePath, seconds, String(label || 'Cue').trim().slice(0, 100));
@@ -114,7 +115,7 @@ function deleteBookmark(id) { db().prepare('DELETE FROM bookmarks WHERE id=?').r
 function reorderPlaylist({id, paths}) {
     const existing = db().prepare('SELECT filePath FROM playlist_items WHERE playlistId=?').all(id).map(r => r.filePath);
     if (!Array.isArray(paths) || paths.length !== existing.length || new Set(paths).size !== paths.length ||
-        existing.some(p => !paths.includes(p))) throw new Error('The playlist changed. Refresh it and try again.');
+        existing.some(p => !paths.includes(p))) throw new Error(i18nText("The playlist changed. Refresh it and try again."));
     db().transaction(() => paths.forEach((p,i) => db().prepare('UPDATE playlist_items SET position=? WHERE playlistId=? AND filePath=?').run(i,id,p)))();
     return true;
 }

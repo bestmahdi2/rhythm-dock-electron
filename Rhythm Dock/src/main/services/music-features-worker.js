@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 const {parentPort,workerData}=require('node:worker_threads');
 const MAJOR=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
 const MINOR=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
@@ -6,8 +7,8 @@ const NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 function correlation(a,b){const ma=a.reduce((x,y)=>x+y,0)/a.length,mb=b.reduce((x,y)=>x+y,0)/b.length;let sum=0,aa=0,bb=0;
     for(let i=0;i<a.length;i++){const x=a[i]-ma,y=b[i]-mb;sum+=x*y;aa+=x*x;bb+=y*y;}return aa&&bb?sum/Math.sqrt(aa*bb):0;}
 function analyse(samples,rate=8000){
-    if(samples.length<rate*10||samples.length>rate*90)throw new Error('Analyse at least ten seconds and at most ninety seconds.');
-    let energy=0;for(const x of samples){if(!Number.isFinite(x))throw new Error('Invalid audio samples.');energy+=x*x;}
+    if(samples.length<rate*10||samples.length>rate*90)throw new Error(i18nText("Analyse at least ten seconds and at most ninety seconds."));
+    let energy=0;for(const x of samples){if(!Number.isFinite(x))throw new Error(i18nText("Invalid audio samples."));energy+=x*x;}
     if(energy/samples.length<1e-8)return {bpm:null,tempoConfidence:0,beatOffset:0,key:null,keyConfidence:0};
     const hop=128,envelope=[];let previous=0;
     for(let start=0;start+256<samples.length;start+=hop){let sum=0;for(let i=0;i<256;i++)sum+=samples[start+i]**2;

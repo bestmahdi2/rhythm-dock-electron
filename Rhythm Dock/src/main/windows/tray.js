@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 
 /**
  * System tray integration (request #5).
@@ -110,11 +111,11 @@ function rebuildMenu(options) {
             label: options.isPlaying() ? 'Pause' : 'Play',
             click: () => options.onCommand('play-pause'),
         },
-        {label: 'Next Track', click: () => options.onCommand('next')},
-        {label: 'Previous Track', click: () => options.onCommand('prev')},
+        {label: i18nText("Next Track"), click: () => options.onCommand('next')},
+        {label: i18nText("Previous Track"), click: () => options.onCommand('prev')},
         {type: 'separator'},
         {
-            label: 'Quit',
+            label: i18nText("Quit"),
             click: () => {
                 // Without this the close handler would just hide the window again.
                 setQuitting(true);

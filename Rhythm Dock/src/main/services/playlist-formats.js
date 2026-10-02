@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 
 const path = require('node:path');
 const {fileURLToPath, pathToFileURL} = require('node:url');
@@ -37,7 +38,7 @@ function parse(text, extension, directory) {
             entries.push(match[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<')
                 .replace(/&gt;/g, '>').replace(/&quot;/g, '"'));
         }
-    } else throw new Error('Unsupported playlist format.');
+    } else throw new Error(i18nText("Unsupported playlist format."));
     return [...new Set(entries.map((entry) => resolveEntry(entry, directory)).filter(Boolean))];
 }
 
@@ -54,7 +55,7 @@ function serialize(paths, extension, directory) {
             files.map((item) => `<track><location>${xml(pathToFileURL(item).href)}</location></track>`).join('') +
             '</trackList></playlist>\n';
     }
-    throw new Error('Unsupported playlist format.');
+    throw new Error(i18nText("Unsupported playlist format."));
 }
 
 module.exports = {parse, serialize};

@@ -37,16 +37,16 @@ const RAMP_SECONDS = 0.05;
  * The preamp offsets the loudest boost so a preset cannot clip on its own.
  */
 const PRESETS = {
-    flat: {label: 'Flat', preamp: 0, gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
-    bass: {label: 'Bass Boost', preamp: -4, gains: [6, 5, 4, 2, 0, 0, 0, 0, 0, 0]},
-    treble: {label: 'Treble Boost', preamp: -4, gains: [0, 0, 0, 0, 0, 1, 3, 4, 5, 6]},
-    vocal: {label: 'Vocal', preamp: -2, gains: [-2, -2, 0, 2, 4, 4, 3, 1, 0, -1]},
-    rock: {label: 'Rock', preamp: -4, gains: [5, 4, 2, -1, -2, 0, 2, 4, 5, 5]},
-    pop: {label: 'Pop', preamp: -3, gains: [-1, 0, 2, 4, 4, 2, 0, -1, -1, -1]},
-    jazz: {label: 'Jazz', preamp: -3, gains: [3, 2, 1, 2, -1, -1, 0, 1, 2, 3]},
-    classical: {label: 'Classical', preamp: -2, gains: [4, 3, 2, 0, -1, -1, 0, 2, 3, 4]},
-    electronic: {label: 'Electronic', preamp: -4, gains: [5, 4, 1, 0, -2, 2, 1, 2, 4, 5]},
-    podcast: {label: 'Speech', preamp: -2, gains: [-4, -3, 0, 3, 5, 5, 4, 2, 0, -2]},
+    flat: {label: i18nText("Flat"), preamp: 0, gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+    bass: {label: i18nText("Bass Boost"), preamp: -4, gains: [6, 5, 4, 2, 0, 0, 0, 0, 0, 0]},
+    treble: {label: i18nText("Treble Boost"), preamp: -4, gains: [0, 0, 0, 0, 0, 1, 3, 4, 5, 6]},
+    vocal: {label: i18nText("Vocal"), preamp: -2, gains: [-2, -2, 0, 2, 4, 4, 3, 1, 0, -1]},
+    rock: {label: i18nText("Rock"), preamp: -4, gains: [5, 4, 2, -1, -2, 0, 2, 4, 5, 5]},
+    pop: {label: i18nText("Pop"), preamp: -3, gains: [-1, 0, 2, 4, 4, 2, 0, -1, -1, -1]},
+    jazz: {label: i18nText("Jazz"), preamp: -3, gains: [3, 2, 1, 2, -1, -1, 0, 1, 2, 3]},
+    classical: {label: i18nText("Classical"), preamp: -2, gains: [4, 3, 2, 0, -1, -1, 0, 2, 3, 4]},
+    electronic: {label: i18nText("Electronic"), preamp: -4, gains: [5, 4, 1, 0, -2, 2, 1, 2, 4, 5]},
+    podcast: {label: i18nText("Speech"), preamp: -2, gains: [-4, -3, 0, 3, 5, 5, 4, 2, 0, -2]},
 };
 
 function clamp(value, min, max) {

@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 
 /**
  * Persistent library store (Phase 7).
@@ -541,7 +542,7 @@ function playlistTracks(id) {
 function createPlaylist(name, filePaths = []) {
     const handle = db();
     const trimmed = String(name || '').trim().slice(0, 80);
-    if (!handle || !trimmed) return {ok: false, error: 'Enter a playlist name.'};
+    if (!handle || !trimmed) return {ok: false, error: i18nText("Enter a playlist name.")};
     try {
         const create = handle.transaction(() => {
             const result = handle.prepare('INSERT INTO playlists (name, createdAt) VALUES (?, ?)')
@@ -633,7 +634,7 @@ function exportAll() {
 function importAll(payload) {
     const handle = db();
     if (!handle || !payload || payload.format !== 'rhythm-dock-library') {
-        return {ok: false, error: 'That file is not a Rhythm Dock library backup.'};
+        return {ok: false, error: i18nText("That file is not a Rhythm Dock library backup.")};
     }
 
     try {

@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 const http=require('node:http'),dgram=require('node:dgram'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {DOMParser}=require('@xmldom/xmldom');
 const MIME={'.mp3':'audio/mpeg','.wav':'audio/wav','.flac':'audio/flac','.m4a':'audio/mp4','.aac':'audio/aac','.ogg':'audio/ogg','.opus':'audio/ogg'};
@@ -8,11 +9,11 @@ function privateHost(host,allowLoopback=false){
     const [a,b]=parts.map(Number);return a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(allowLoopback&&a===127);
 }
 function address(value,allowLoopback=false){const url=new URL(value);
-    if(url.protocol!=='http:'||url.username||url.password||!privateHost(url.hostname,allowLoopback))throw new Error('Choose a speaker on your private IPv4 network.');return url;}
+    if(url.protocol!=='http:'||url.username||url.password||!privateHost(url.hostname,allowLoopback))throw new Error(i18nText("Choose a speaker on your private IPv4 network."));return url;}
 function xml(text){
-    if(typeof text!=='string'||Buffer.byteLength(text)>131072||/<!DOCTYPE|<!ENTITY/i.test(text))throw new Error('Invalid speaker description.');
+    if(typeof text!=='string'||Buffer.byteLength(text)>131072||/<!DOCTYPE|<!ENTITY/i.test(text))throw new Error(i18nText("Invalid speaker description."));
     let invalid=false;const document=new DOMParser({errorHandler:{warning:()=>{invalid=true;},error:()=>{invalid=true;},fatalError:()=>{invalid=true;}}}).parseFromString(text,'text/xml');
-    if(invalid||!document.documentElement)throw new Error('Invalid speaker description.');return document;
+    if(invalid||!document.documentElement)throw new Error(i18nText("Invalid speaker description."));return document;
 }
 const text=(element,name)=>element.getElementsByTagName(name)[0]?.textContent?.trim()||'';
 function description(body,location,allowLoopback=false){
@@ -20,19 +21,19 @@ function description(body,location,allowLoopback=false){
     for(const service of Array.from(document.getElementsByTagName('service'))){
         const type=text(service,'serviceType');if(!/^urn:schemas-upnp-org:service:AVTransport:[1-3]$/.test(type))continue;
         const control=address(new URL(text(service,'controlURL'),base).href,allowLoopback);
-        if(control.hostname!==base.hostname)throw new Error('Speaker control must stay on the discovered device.');
+        if(control.hostname!==base.hostname)throw new Error(i18nText("Speaker control must stay on the discovered device."));
         return {name:text(document,'friendlyName').slice(0,100)||base.hostname,host:base.hostname,control:control.href,type};
     }
-    throw new Error('This device does not offer DLNA audio playback.');
+    throw new Error(i18nText("This device does not offer DLNA audio playback."));
 }
 function request(url,{body='',action='',type=''}={}){
     return new Promise((resolve,reject)=>{const headers=body?{'Content-Type':'text/xml; charset="utf-8"',SOAPAction:`"${type}#${action}"`,'Content-Length':Buffer.byteLength(body)}:{};
         const req=http.request(url,{method:body?'POST':'GET',headers,agent:false},res=>{
-            let size=0,chunks=[];res.on('data',chunk=>{size+=chunk.length;if(size>131072)req.destroy(new Error('Speaker response is too large.'));else chunks.push(chunk);});
+            let size=0,chunks=[];res.on('data',chunk=>{size+=chunk.length;if(size>131072)req.destroy(new Error(i18nText("Speaker response is too large.")));else chunks.push(chunk);});
             res.on('error',reject);res.on('end',()=>{const result=Buffer.concat(chunks).toString('utf8');
-                if(res.statusCode!==200)return reject(new Error(`Speaker rejected ${action||'discovery'} (${res.statusCode}).`));
-                if(/<(?:\w+:)?Fault\b/.test(result))return reject(new Error('Speaker rejected this playback command.'));resolve(result);});
-        });const deadline=setTimeout(()=>req.destroy(new Error('Speaker did not respond.')),4000);
+                if(res.statusCode!==200)return reject(new Error(i18nText("Speaker rejected {0} ({1}).",{0:(action||'discovery'),1:(res.statusCode)})));
+                if(/<(?:\w+:)?Fault\b/.test(result))return reject(new Error(i18nText("Speaker rejected this playback command.")));resolve(result);});
+        });const deadline=setTimeout(()=>req.destroy(new Error(i18nText("Speaker did not respond."))),4000);
         req.once('close',()=>clearTimeout(deadline));req.on('error',reject);req.end(body);
     });
 }
@@ -58,16 +59,16 @@ class Casting{
     async command(device,action,values={}){const body=`<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:${action} xmlns:u="${device.type}"><InstanceID>0</InstanceID>${Object.entries(values).map(([key,value])=>`<${key}>${escape(value)}</${key}>`).join('')}</u:${action}></s:Body></s:Envelope>`;
         await this.request(device.control,{body,action,type:device.type});}
     async play({deviceId,filePath,title=''}){
-        if(this.busy)throw new Error('A casting operation is already running.');this.busy=true;
+        if(this.busy)throw new Error(i18nText("A casting operation is already running."));this.busy=true;
         try{
-            const device=this.devices.get(deviceId);if(!device)throw new Error('Scan and select a speaker first.');
-            if(typeof filePath!=='string'||!path.isAbsolute(filePath))throw new Error('Choose a local song to cast.');
+            const device=this.devices.get(deviceId);if(!device)throw new Error(i18nText("Scan and select a speaker first."));
+            if(typeof filePath!=='string'||!path.isAbsolute(filePath))throw new Error(i18nText("Choose a local song to cast."));
             const mime=MIME[path.extname(filePath).toLowerCase()],stat=fs.statSync(filePath);
-            if(!mime||!stat.isFile()||stat.size<1||stat.size>2*1024**3)throw new Error('Cast a supported local audio file under 2 GB.');
+            if(!mime||!stat.isFile()||stat.size<1||stat.size>2*1024**3)throw new Error(i18nText("Cast a supported local audio file under 2 GB."));
             await this.stop();const token=crypto.randomBytes(24).toString('hex'),route='/'+token;
             this.server=http.createServer((req,res)=>{
                 const peer=req.socket.remoteAddress?.replace(/^::ffff:/,'');
-                if(peer!==device.host||req.url!==route||!['GET','HEAD'].includes(req.method)){res.writeHead(404);res.end();return;}
+                if(peer!==device.host||req.url!==route||!['GET',i18nText("HEAD")].includes(req.method)){res.writeHead(404);res.end();return;}
                 let current;try{current=fs.statSync(filePath);}catch(_){res.writeHead(410);res.end();return;}
                 if(current.size!==stat.size||current.mtimeMs!==stat.mtimeMs){res.writeHead(410);res.end();return;}
                 let start=0,end=stat.size-1,partial=false;const range=req.headers.range;
@@ -85,7 +86,7 @@ class Casting{
             return {name:device.name};
         }catch(error){await this.stop();throw error;}finally{this.busy=false;}
     }
-    async control(action){if(!this.active)throw new Error('No speaker is playing.');if(!['Play','Pause','Stop'].includes(action))throw new Error('Unsupported speaker control.');
+    async control(action){if(!this.active)throw new Error(i18nText("No speaker is playing."));if(!['Play','Pause','Stop'].includes(action))throw new Error(i18nText("Unsupported speaker control."));
         if(action==='Stop')return this.stop();await this.command(this.active,action,action==='Play'?{Speed:'1'}:{});return true;}
     async stop(){const device=this.active;this.active=null;const server=this.server;this.server=null;
         if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -23,7 +24,7 @@ function validateUrl(value) {
         host === 'localhost' || host.endsWith('.local') ||
         /^127\.|^10\.|^192\.168\.|^169\.254\.|^0\.|^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
         host === '[::1]' || host.startsWith('[fc') || host.startsWith('[fd')) {
-        throw new Error('Use a public HTTPS audio link.');
+        throw new Error(i18nText("Use a public HTTPS audio link."));
     }
     return url;
 }
@@ -32,7 +33,7 @@ function cleanName(url, mime) {
     const raw = path.posix.basename(decodeURIComponent(url.pathname));
     const originalExt = path.extname(raw).toLowerCase();
     const ext = TYPES[originalExt] ? originalExt : TYPE_EXT[mime];
-    if (!ext) throw new Error('The link does not point to a supported audio file.');
+    if (!ext) throw new Error(i18nText("The link does not point to a supported audio file."));
     const stem = path.basename(raw, originalExt).replace(/[^\p{L}\p{N} ._()-]/gu, '_').trim().slice(0, 100);
     return `${stem || 'remote-song'}${ext}`;
 }
@@ -75,17 +76,17 @@ async function download(value, root, fetchImpl = fetch, onProgress = () => {}, p
         response = await fetchImpl(url, {redirect: 'manual', signal: AbortSignal.timeout(120000)});
         if (![301, 302, 303, 307, 308].includes(response.status)) break;
         const location = response.headers.get('location');
-        if (!location) throw new Error('The audio link redirected without a destination.');
+        if (!location) throw new Error(i18nText("The audio link redirected without a destination."));
         await response.body?.cancel();
         url = validateUrl(new URL(location, url).href);
     }
-    if (!response?.ok || !response.body) throw new Error(`Audio download failed (${response?.status || 'network'}).`);
+    if (!response?.ok || !response.body) throw new Error(i18nText("Audio download failed ({0}).",{0:(response?.status || 'network')}));
     const mime = (response.headers.get('content-type') || '').split(';')[0].toLowerCase();
     if (mime && !mime.startsWith('audio/') && mime !== 'application/octet-stream' && mime !== 'application/ogg')
-        throw new Error('The link returned a page rather than audio.');
+        throw new Error(i18nText("The link returned a page rather than audio."));
     const fileName = cleanName(url, mime);
     const length = Number(response.headers.get('content-length') || 0);
-    if (length > MAX_FILE_BYTES) throw new Error('Audio link exceeds the 100 MB limit.');
+    if (length > MAX_FILE_BYTES) throw new Error(i18nText("Audio link exceeds the 100 MB limit."));
     const filePath = path.join(dir, fileName);
     const temporary = `${filePath}.part-${crypto.randomBytes(4).toString('hex')}`;
     activeTransfers.add(temporary);
@@ -94,15 +95,15 @@ async function download(value, root, fetchImpl = fetch, onProgress = () => {}, p
         await pipeline(Readable.fromWeb(response.body), new Transform({
             transform(chunk, _encoding, callback) {
                 received += chunk.length;
-                if (received > MAX_FILE_BYTES) callback(new Error('Audio link exceeds the 100 MB limit.'));
+                if (received > MAX_FILE_BYTES) callback(new Error(i18nText("Audio link exceeds the 100 MB limit.")));
                 else { onProgress(received, length); callback(null, chunk); }
             },
         }), fs.createWriteStream(temporary, {flags: 'wx'}));
-        if (!received) throw new Error('The audio link was empty.');
+        if (!received) throw new Error(i18nText("The audio link was empty."));
         fs.renameSync(temporary, filePath);
         if (prune(root, [...protectedFiles, filePath]) > MAX_CACHE_BYTES) {
             fs.rmSync(filePath, {force: true});
-            throw new Error('The playlist exceeds the 512 MB temporary cache. Save songs or import a smaller playlist.');
+            throw new Error(i18nText("The playlist exceeds the 512 MB temporary cache. Save songs or import a smaller playlist."));
         }
         return {filePath, cached: false};
     } catch (error) {
@@ -116,7 +117,7 @@ async function download(value, root, fetchImpl = fetch, onProgress = () => {}, p
 function save(filePath, root, incomingRoot) {
     const relative = path.relative(root, filePath);
     if (relative.startsWith('..') || path.isAbsolute(relative) || !fs.existsSync(filePath))
-        throw new Error('Only a cached audio link can be saved.');
+        throw new Error(i18nText("Only a cached audio link can be saved."));
     const target = path.join(incomingRoot, path.basename(path.dirname(filePath)), path.basename(filePath));
     fs.mkdirSync(path.dirname(target), {recursive: true});
     fs.copyFileSync(filePath, target);

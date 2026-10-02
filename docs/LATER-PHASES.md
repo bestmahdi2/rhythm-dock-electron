@@ -320,3 +320,16 @@ server suite. UI smoke uses isolated app data, 10,000-row library/queue fixtures
 real radio/media and organizer IPC, and crash recovery. FFmpeg tests assert actual
 durations, tags and byte-exact preservation. Live credentials, internet listening,
 hardware/packaging and whole-app CPU/long-session memory budgets stay unchecked.
+
+Interface language is in Tools → Settings & logs. Choose English, Persian, French or
+Arabic, save and restart. The desktop player, tools, system dialogs and overlay control
+names use shared catalogs; Persian/Arabic flip interface direction while URLs, numeric
+sliders, playback time and code retain left-to-right behavior. Song metadata and lyric
+content are never translated by this setting. Lyrics translation remains a separate
+provider feature. Provider/system error text unknown to the catalog stays unchanged.
+The separate room web client and Telegram replies keep their existing language.
+Maintain messages in `Rhythm Dock/src/shared/translations.tsv` (four pipe-separated
+columns), then run `node scripts/build-translations.js` from the app directory. The
+builder verifies placeholders; Node/browser catalogs stay identical. Runtime text uses
+textContent and attributes, never injected translated HTML. The development inventory
+can be refreshed with `node --expose-internals scripts/interface-inventory.js`.

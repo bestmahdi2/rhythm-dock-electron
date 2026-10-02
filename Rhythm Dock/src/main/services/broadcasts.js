@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 const crypto=require('node:crypto');
 const remote=require('./remote-cache');
 function decode(text) {
@@ -7,11 +8,11 @@ function decode(text) {
         .replace(/&#(x[\da-f]+|\d+);/gi,(_,n)=>{const c=n[0].toLowerCase()==='x'?parseInt(n.slice(1),16):Number(n);return c>0&&c<=0x10ffff?String.fromCodePoint(c):'';}).trim().slice(0,500);
 }
 function parseFeed(xml,sourceUrl) {
-    if(typeof xml!=='string'||Buffer.byteLength(xml)>1024*1024||/<!DOCTYPE|<!ENTITY/i.test(xml))throw new Error('Use an RSS or Atom feed up to 1 MB, without document entities.');
+    if(typeof xml!=='string'||Buffer.byteLength(xml)>1024*1024||/<!DOCTYPE|<!ENTITY/i.test(xml))throw new Error(i18nText("Use an RSS or Atom feed up to 1 MB, without document entities."));
     const value=(body,name)=>decode(new RegExp('<'+name+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+name+'>','i').exec(body)?.[1]);
     const attr=(text,name)=>new RegExp('\\b'+name+'\\s*=\\s*["\']([^"\']+)["\']','i').exec(text)?.[1];
     const blocks=[...xml.matchAll(/<(item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi)].slice(0,100);
-    if(!/<(?:rss|feed)(?:\s|>)/i.test(xml))throw new Error('This address is not an RSS or Atom feed.');
+    if(!/<(?:rss|feed)(?:\s|>)/i.test(xml))throw new Error(i18nText("This address is not an RSS or Atom feed."));
     const episodes=[];
     for(const [,kind,body] of blocks){
         const enclosures=[...body.matchAll(/<(?:enclosure|link)\b[^>]*>/gi)];
@@ -33,8 +34,8 @@ async function feed(url,fetchImpl=fetch) {
         if(![301,302,303,307,308].includes(response.status))break;
         const location=response.headers.get('location');await response.body?.cancel();address=remote.validateUrl(new URL(location,address).href);
     }
-    if(!response?.ok)throw new Error('Could not load this podcast feed.');
-    const chunks=[];let size=0;for await(const chunk of response.body){size+=chunk.length;if(size>1024*1024)throw new Error('Podcast feed exceeds 1 MB.');chunks.push(Buffer.from(chunk));}
+    if(!response?.ok)throw new Error(i18nText("Could not load this podcast feed."));
+    const chunks=[];let size=0;for await(const chunk of response.body){size+=chunk.length;if(size>1024*1024)throw new Error(i18nText("Podcast feed exceeds 1 MB."));chunks.push(Buffer.from(chunk));}
     return parseFeed(Buffer.concat(chunks).toString('utf8'),address.href);
 }
 async function radioSearch(query,fetchImpl=fetch) {

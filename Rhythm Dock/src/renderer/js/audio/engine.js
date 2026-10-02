@@ -352,10 +352,10 @@ class AudioEngine {
     }
 
     async setPitch(semitones) {
-        if(!Number.isFinite(Number(semitones))||Math.abs(Number(semitones))>12)throw new Error('Choose a pitch between -12 and +12 semitones.');
+        if(!Number.isFinite(Number(semitones))||Math.abs(Number(semitones))>12)throw new Error(i18nText("Choose a pitch between -12 and +12 semitones."));
         this._ensureGraph();this.pitchSemitones=Number(semitones);
         if(!this.pitchNode&&this.pitchSemitones!==0){
-            if(!this.ctx.audioWorklet)throw new Error('Live pitch is unavailable in this audio environment.');
+            if(!this.ctx.audioWorklet)throw new Error(i18nText("Live pitch is unavailable in this audio environment."));
             this._pitchLoading ||= this.ctx.audioWorklet.addModule(new URL('js/audio/pitch-worklet.js',document.baseURI).href).then(()=>{
                 this.pitchNode=new AudioWorkletNode(this.ctx,'rhythm-pitch',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});this._rebuildGraph();
             }).catch(error=>{this._pitchLoading=null;throw error;});
@@ -436,7 +436,7 @@ class AudioEngine {
             element.autoplay = true;
 
             if (typeof element.setSinkId !== 'function') {
-                throw new Error('This build cannot route to a chosen device.');
+                throw new Error(i18nText("This build cannot route to a chosen device."));
             }
             await element.setSinkId(deviceId);
             // A session restored before the first user gesture can hit the

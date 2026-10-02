@@ -75,7 +75,7 @@ const outputWatcher = new window.RhythmDevices.OutputDeviceWatcher({
     getContext: () => audio.ctx,
     onDisconnect: () => {
         audio.pause();
-        setPlaylistStatus('Paused - headphones disconnected');
+        setPlaylistStatus(i18nText("Paused - headphones disconnected"));
     },
 });
 
@@ -289,23 +289,23 @@ function setPlaybackRate(rate) {
 function updateAppSettingsMenu() {
     // 1. Check for Light Mode
     const isLightMode = containerEl.classList.contains('light-mode');
-    lightModeLabel.textContent = isLightMode ? 'Disable Light Mode' : 'Enable Light Mode';
+    lightModeLabel.textContent = isLightMode ? i18nText("Disable Light Mode") : i18nText("Enable Light Mode");
     lightModeBtn.classList.toggle('active', isLightMode);
     lightModeBtn.setAttribute('aria-checked', String(isLightMode));
 
     // 2. Check for Vertical Orientation
     const isVertical = containerEl.classList.contains('vertical-mode');
-    orientationLabel.textContent = isVertical ? 'Switch to Horizontal' : 'Switch to Vertical';
+    orientationLabel.textContent = isVertical ? i18nText("Switch to Horizontal") : i18nText("Switch to Vertical");
     orientationBtn.classList.toggle('active', isVertical);
 
     // 3. Check for Volume Boost
     const isVolumeBoosted = parseFloat(volumeSlider.max) > 1.0;
-    volumeBoostLabel.textContent = isVolumeBoosted ? 'Disable Volume Boost' : 'Enable Volume Boost';
+    volumeBoostLabel.textContent = isVolumeBoosted ? i18nText("Disable Volume Boost") : i18nText("Enable Volume Boost");
     volumeBoostBtn.classList.toggle('active', isVolumeBoosted);
 }
 
 function updateMagnifierUI() {
-    toggleMagnifierLabel.textContent = isMagnifierEnabled ? 'Disable Magnifier' : 'Enable Magnifier';
+    toggleMagnifierLabel.textContent = isMagnifierEnabled ? i18nText("Disable Magnifier") : i18nText("Enable Magnifier");
     toggleMagnifierBtn.classList.toggle('active', isMagnifierEnabled);
     containerEl.classList.toggle('magnifier-disabled', !isMagnifierEnabled);
 }
@@ -313,15 +313,15 @@ function updateMagnifierUI() {
 // --- Helper Functions ---
 function updateLyricsDropdownMenu() {
     // 1. Show/Hide Lyrics Section
-    toggleLyricsLabel.textContent = areLyricsVisible ? 'Hide Lyrics' : 'Show Lyrics';
+    toggleLyricsLabel.textContent = areLyricsVisible ? i18nText("Hide Lyrics") : i18nText("Show Lyrics");
     toggleLyricsBtn.classList.toggle('active', areLyricsVisible);
 
     // 2. Show/Hide Lyrics Controls
-    toggleControlsLabel.textContent = areLyricsControlsVisible ? 'Hide Controls' : 'Show Controls';
+    toggleControlsLabel.textContent = areLyricsControlsVisible ? i18nText("Hide Controls") : i18nText("Show Controls");
     toggleControlsBtn.classList.toggle('active', areLyricsControlsVisible);
 
     // 3. Enable/Disable Manual Scroll
-    manualScrollLabel.textContent = isManualScrollEnabled ? 'Disable Manual Scroll' : 'Enable Manual Scroll';
+    manualScrollLabel.textContent = isManualScrollEnabled ? i18nText("Disable Manual Scroll") : i18nText("Enable Manual Scroll");
     toggleManualScrollBtn.classList.toggle('active', isManualScrollEnabled);
 }
 
@@ -366,7 +366,7 @@ function updateLoopButtonUI() {
     loopOneIcon.style.display = loopMode === 'one' ? 'block' : 'none';
 
     loopBtn.classList.toggle('active', loopMode !== 'none');
-    loopBtn.title = `Loop: ${loopMode.charAt(0).toUpperCase() + loopMode.slice(1)}`;
+    loopBtn.title = i18nText("Loop: {0}",{0:(loopMode.charAt(0).toUpperCase() + loopMode.slice(1))});
 }
 
 /**
@@ -470,7 +470,7 @@ function displayLyrics(data, ticket) {
     } else {
         const noLyricsEl = document.createElement('p');
         noLyricsEl.className = 'lyrics-line';
-        noLyricsEl.textContent = 'No lyrics available.';
+        noLyricsEl.textContent = i18nText("No lyrics available.");
         lyricsContainer.appendChild(noLyricsEl);
     }
 };
@@ -654,8 +654,8 @@ async function toggleLyricsOverlay(enabled) {
 function renderOverlayMenuState() {
     if (lyricsOverlayLabel) {
         lyricsOverlayLabel.textContent = isLyricsOverlayOpen
-            ? 'Hide Desktop Overlay'
-            : 'Show Desktop Overlay';
+            ? i18nText("Hide Desktop Overlay")
+            : i18nText("Show Desktop Overlay");
     }
     lyricsOverlayBtn?.classList.toggle('active', isLyricsOverlayOpen);
 }
@@ -777,7 +777,7 @@ function renderEditorLines() {
     if (!editorLines.length) {
         const empty = document.createElement('div');
         empty.className = 'lyrics-editor-row';
-        empty.textContent = 'No lines yet - add them in Text mode first.';
+        empty.textContent = i18nText("No lines yet - add them in Text mode first.");
         lyricsEditorLinesEl.appendChild(empty);
     }
 
@@ -894,7 +894,7 @@ function setEditorMode(mode) {
 
 function updateEditorClock() {
     if (lyricsEditorClockEl) lyricsEditorClockEl.textContent = formatTime(audio.seek() || 0);
-    if (lyricsEditorPlayBtn) lyricsEditorPlayBtn.textContent = isPlaying ? 'Pause' : 'Play';
+    if (lyricsEditorPlayBtn) lyricsEditorPlayBtn.textContent = isPlaying ? i18nText("Pause") : i18nText("Play");
 }
 
 /** Opens the editor over the whole window, seeded with the current lyric. */
@@ -1051,7 +1051,7 @@ function renderFullscreenLyricsHeader() {
         lyricsFullscreenBackdropEl.style.backgroundImage = `url("${artSrc}")`;
     }
     if (lyricsFullscreenTitleEl) {
-        lyricsFullscreenTitleEl.textContent = currentSongData?.title || 'No song loaded';
+        lyricsFullscreenTitleEl.textContent = currentSongData?.title || i18nText('No song loaded');
     }
     if (lyricsFullscreenArtistEl) {
         lyricsFullscreenArtistEl.textContent = currentSongData?.artist || '';
@@ -1126,7 +1126,7 @@ function getSongIdentifier() {
 
 function updateOffsetDisplay() {
     if (!lyricsOffsetDisplay) return;
-    lyricsOffsetDisplay.textContent = `${currentLyricsOffset >= 0 ? '' : ''}${currentLyricsOffset.toFixed(1)}s`;
+    lyricsOffsetDisplay.textContent = i18nText("{0}{1}s",{0:(currentLyricsOffset >= 0 ? '' : ''),1:(currentLyricsOffset.toFixed(1))});
 }
 
 /**
@@ -1315,14 +1315,14 @@ async function searchAndDisplayOnlineLyrics(songData, forceRefetch = false, tick
     if (ticket !== audio.ticket) return;
 
     const noLyricsEl = lyricsContainer.querySelector('.lyrics-line');
-    if (noLyricsEl) noLyricsEl.textContent = 'Searching for lyrics...';
+    if (noLyricsEl) noLyricsEl.textContent = i18nText("Searching for lyrics...");
 
     let resolved = {isSynced: false, hasWordTiming: false, lines: []};
 
     try {
         const songId = getSongIdentifier();
         if (!songId) {
-            throw new Error('Cannot generate a song identifier to use the database.');
+            throw new Error(i18nText("Cannot generate a song identifier to use the database."));
         }
 
         const {artist: cleanArtist, title: cleanTitle} = sanitizeForApiSearch(songData.artist, songData.title);
@@ -1378,8 +1378,8 @@ function renderRoomUI() {
     if (!roomStatusEl) return;
 
     roomStatusEl.textContent = room.connected
-        ? (room.isHost ? `Hosting ${room.code}` : `In ${room.code}`)
-        : 'Offline';
+        ? (room.isHost ? i18nText("Hosting {0}",{0:(room.code)}) : i18nText("In {0}",{0:(room.code)}))
+        : i18nText("Offline");
     roomStatusEl.classList.toggle('running', room.connected);
 
     roomSetupEl?.classList.toggle('hidden', room.connected);
@@ -1402,7 +1402,7 @@ function renderRoomUI() {
 
         const label = document.createElement('span');
         label.className = 'room-member-name';
-        label.textContent = member.name + (member.isHost ? ' (host)' : '');
+        label.textContent = member.name + (member.isHost ? i18nText(" (host)") : '');
         row.appendChild(label);
 
         // Only the host may change roles, and never its own.
@@ -1410,8 +1410,8 @@ function renderRoomUI() {
             const toggle = document.createElement('button');
             toggle.className = 'chip';
             const isListener = member.role === 'listener';
-            toggle.textContent = isListener ? 'Listen only' : 'Can control';
-            toggle.title = 'Click to change';
+            toggle.textContent = isListener ? i18nText("Listen only") : i18nText("Can control");
+            toggle.title = i18nText("Click to change");
             toggle.addEventListener('click', () => {
                 window.api.roomSetRole(member.id, isListener ? 'controller' : 'listener');
             });
@@ -1419,7 +1419,7 @@ function renderRoomUI() {
 
             const kick = document.createElement('button');
             kick.className = 'chip danger';
-            kick.textContent = 'Remove';
+            kick.textContent = i18nText("Remove");
             kick.addEventListener('click', () => window.api.roomKick(member.id));
             row.appendChild(kick);
         } else {
@@ -1562,7 +1562,7 @@ function applyRemoteState(state) {
         }
     }
 
-    titleEl.textContent = state.title || 'Nothing playing';
+    titleEl.textContent = state.title || i18nText('Nothing playing');
     artistEl.textContent = state.artist || '';
     progressBar.max = (state.durationMs || 0) / 1000;
 
@@ -1810,7 +1810,7 @@ function initMediaTools() {
         report(`${result.files.length} chapter tracks queued.`);
     });
     window.api.onMediaToolsProgress(({seconds, index, total}) => {
-        if (status) status.textContent = index ? `Processing ${index} of ${total}…` : `Processed ${Math.floor(seconds || 0)} seconds…`;
+        if (status) status.textContent = index ? i18nText("Processing {0} of {1}…",{0:(index),1:(total)}) : i18nText("Processed {0} seconds…",{0:(Math.floor(seconds || 0))});
     });
 }
 
@@ -1866,13 +1866,13 @@ function renderAbState() {
 
     abButton.classList.toggle('active', looping || pendingLoopStart != null);
     if (abLabel) {
-        abLabel.textContent = looping ? 'A-B' : (pendingLoopStart != null ? 'A' : 'A-B');
+        abLabel.textContent = looping ? i18nText("A-B") : (pendingLoopStart != null ? i18nText("A") : i18nText("A-B"));
     }
     abButton.title = looping
-        ? `Looping ${formatTime(start)}-${formatTime(end)}. Click to clear.`
+        ? i18nText("Looping {0}-{1}. Click to clear.",{0:(formatTime(start)),1:(formatTime(end))})
         : (pendingLoopStart != null
-            ? `Loop starts at ${formatTime(pendingLoopStart)}. Click again to set the end.`
-            : 'A-B repeat: click to set the loop start');
+            ? i18nText("Loop starts at {0}. Click again to set the end.",{0:(formatTime(pendingLoopStart))})
+            : i18nText("A-B repeat: click to set the loop start"));
 }
 
 /** One button, three states. Cheaper to learn than two buttons and a clear. */
@@ -1917,7 +1917,7 @@ async function populateOutputDevices() {
         select.innerHTML = '';
         const systemOption = document.createElement('option');
         systemOption.value = '';
-        systemOption.textContent = 'System default';
+        systemOption.textContent = i18nText("System default");
         select.appendChild(systemOption);
 
         outputs.forEach((device, index) => {
@@ -1963,7 +1963,7 @@ async function renderExtraOutputs() {
     if (!outputs.length) {
         const empty = document.createElement('div');
         empty.className = 'library-root-empty';
-        empty.textContent = 'No other output devices were found.';
+        empty.textContent = i18nText("No other output devices were found.");
         host.appendChild(empty);
         return;
     }
@@ -1995,7 +1995,7 @@ async function renderExtraOutputs() {
         delay.step = '10';
         delay.value = String(active.get(device.deviceId) ?? 0);
         delay.className = 'output-delay';
-        delay.title = 'Delay this output to line it up with your slowest device';
+        delay.title = i18nText("Delay this output to line it up with your slowest device");
         delay.disabled = !checkbox.checked;
 
         const readout = document.createElement('span');
@@ -2074,7 +2074,7 @@ function setLocked(locked) {
     const edgeLock = document.getElementById('edge-lock');
     if (edgeLock) {
         edgeLock.textContent = isLocked ? '🔒' : '🔓';
-        edgeLock.title = isLocked ? 'Unlock controls' : 'Lock controls';
+        edgeLock.title = isLocked ? i18nText("Unlock controls") : i18nText("Lock controls");
     }
 
     window.api.setStoreValue('isLocked', isLocked);
@@ -2109,7 +2109,7 @@ function initAudioPanel() {
     if (crossfade) {
         const render = () => {
             const ms = Number(crossfade.value);
-            if (crossfadeValue) crossfadeValue.textContent = ms < 120 ? 'Off' : `${(ms / 1000).toFixed(1)}s`;
+            if (crossfadeValue) crossfadeValue.textContent = ms < 120 ? i18nText("Off") : `${(ms / 1000).toFixed(1)}s`;
         };
         crossfade.addEventListener('input', () => {
             audio.setCrossfade(Number(crossfade.value));
@@ -2126,8 +2126,8 @@ function initAudioPanel() {
             const value = Number(balance.value);
             if (!balanceValue) return;
             balanceValue.textContent = Math.abs(value) < 0.02
-                ? 'Centre'
-                : `${value < 0 ? 'L' : 'R'} ${Math.round(Math.abs(value) * 100)}%`;
+                ? i18nText("Centre")
+                : `${value < 0 ? i18nText("L") : i18nText("R")} ${Math.round(Math.abs(value) * 100)}%`;
         };
         balance.addEventListener('input', () => {
             audio.setBalance(Number(balance.value));
@@ -2311,7 +2311,7 @@ async function renderLibraryPanel() {
     if (!roots.length) {
         const empty = document.createElement('div');
         empty.className = 'library-root-empty';
-        empty.textContent = 'No folders yet. Add one to build your library.';
+        empty.textContent = i18nText("No folders yet. Add one to build your library.");
         libraryRootsEl.appendChild(empty);
     }
 
@@ -2330,20 +2330,20 @@ async function renderLibraryPanel() {
         const meta = document.createElement('span');
         meta.className = 'library-root-meta';
         meta.textContent = root.lastScanAt
-            ? `${root.liveCount} tracks · scanned ${new Date(root.lastScanAt).toLocaleDateString()}`
-            : `${root.liveCount} tracks · never scanned`;
+            ? i18nText("{0} tracks · scanned {1}",{0:(root.liveCount),1:(new Date(root.lastScanAt).toLocaleDateString())})
+            : i18nText("{0} tracks · never scanned",{0:(root.liveCount)});
 
         text.append(name, meta);
 
         const rescan = document.createElement('button');
         rescan.className = 'chip';
-        rescan.textContent = 'Rescan';
+        rescan.textContent = i18nText("Rescan");
         rescan.addEventListener('click', () => rescanLibrary(root.id));
 
         const remove = document.createElement('button');
         remove.className = 'chip danger';
-        remove.textContent = 'Remove';
-        remove.title = 'Forget this folder. Play counts and ratings are kept.';
+        remove.textContent = i18nText("Remove");
+        remove.title = i18nText("Forget this folder. Play counts and ratings are kept.");
         remove.addEventListener('click', async () => {
             await window.api.libraryRemoveRoot(root.id);
             renderLibraryPanel();
@@ -2357,8 +2357,8 @@ async function renderLibraryPanel() {
         libraryStatsEl.textContent = stats.tracks
             ? `${stats.tracks.toLocaleString()} tracks · ${stats.artists.toLocaleString()} artists`
               + ` · ${stats.plays.toLocaleString()} plays`
-              + (stats.missing ? ` · ${stats.missing} missing` : '')
-            : 'Empty';
+              + (stats.missing ? i18nText(" · {0} missing",{0:(stats.missing)}) : '')
+            : i18nText("Empty");
     }
 }
 
@@ -2662,16 +2662,16 @@ function initTagEditor() {
 // main process and the room sync both still key off it.
 
 const THEMES = [
-    {id: 'midnight', name: 'Midnight', mode: 'dark',  bg: '#111214', accent: '#1ed760', text: '#f2f3f5'},
-    {id: 'graphite', name: 'Graphite', mode: 'dark',  bg: '#18181a', accent: '#e8e8ea', text: '#f4f4f5'},
-    {id: 'ocean',    name: 'Ocean',    mode: 'dark',  bg: '#0d1520', accent: '#38bdf8', text: '#eaf2fb'},
-    {id: 'plum',     name: 'Plum',     mode: 'dark',  bg: '#18111e', accent: '#c084fc', text: '#f4ecfb'},
-    {id: 'ember',    name: 'Ember',    mode: 'dark',  bg: '#1c130f', accent: '#fb923c', text: '#fbeee6'},
-    {id: 'daylight', name: 'Daylight', mode: 'light', bg: '#fafafb', accent: '#12a54c', text: '#14161a'},
-    {id: 'paper',    name: 'Paper',    mode: 'light', bg: '#f8f5ef', accent: '#b45309', text: '#221c14'},
-    {id: 'sky',      name: 'Sky',      mode: 'light', bg: '#f4f8fd', accent: '#0284c7', text: '#0f1c2e'},
-    {id: 'sand',     name: 'Sand',     mode: 'light', bg: '#f5f3ee', accent: '#4d7c0f', text: '#1e1d18'},
-    {id: 'rose',     name: 'Rose',     mode: 'light', bg: '#fcf5f7', accent: '#be123c', text: '#2b1119'}
+    {id: 'midnight', name: i18nText("Midnight"), mode: 'dark',  bg: '#111214', accent: '#1ed760', text: '#f2f3f5'},
+    {id: 'graphite', name: i18nText("Graphite"), mode: 'dark',  bg: '#18181a', accent: '#e8e8ea', text: '#f4f4f5'},
+    {id: 'ocean',    name: i18nText("Ocean"),    mode: 'dark',  bg: '#0d1520', accent: '#38bdf8', text: '#eaf2fb'},
+    {id: 'plum',     name: i18nText("Plum"),     mode: 'dark',  bg: '#18111e', accent: '#c084fc', text: '#f4ecfb'},
+    {id: 'ember',    name: i18nText("Ember"),    mode: 'dark',  bg: '#1c130f', accent: '#fb923c', text: '#fbeee6'},
+    {id: 'daylight', name: i18nText("Daylight"), mode: 'light', bg: '#fafafb', accent: '#12a54c', text: '#14161a'},
+    {id: 'paper',    name: i18nText("Paper"),    mode: 'light', bg: '#f8f5ef', accent: '#b45309', text: '#221c14'},
+    {id: 'sky',      name: i18nText("Sky"),      mode: 'light', bg: '#f4f8fd', accent: '#0284c7', text: '#0f1c2e'},
+    {id: 'sand',     name: i18nText("Sand"),     mode: 'light', bg: '#f5f3ee', accent: '#4d7c0f', text: '#1e1d18'},
+    {id: 'rose',     name: i18nText("Rose"),     mode: 'light', bg: '#fcf5f7', accent: '#be123c', text: '#2b1119'}
 ];
 
 const DEFAULT_DARK_THEME = 'midnight';
@@ -2903,7 +2903,7 @@ function buildEqualizerUI() {
     }
     const custom = document.createElement('option');
     custom.value = 'custom';
-    custom.textContent = 'Custom';
+    custom.textContent = i18nText("Custom");
     eqPresetEl.appendChild(custom);
 
     BANDS.forEach((frequency, index) => {
@@ -2928,7 +2928,7 @@ function buildEqualizerUI() {
 
         const label = document.createElement('span');
         label.className = 'eq-band-label';
-        label.textContent = frequency >= 1000 ? `${frequency / 1000}k` : String(frequency);
+        label.textContent = frequency >= 1000 ? i18nText("{0}k",{0:(frequency / 1000)}) : String(frequency);
 
         band.appendChild(slider);
         band.appendChild(label);
@@ -2944,7 +2944,7 @@ function renderEqualizer() {
         if (slider) slider.value = String(gain);
     });
     if (eqPreampEl) eqPreampEl.value = String(equalizer.preampDb);
-    if (eqPreampValueEl) eqPreampValueEl.textContent = `${equalizer.preampDb.toFixed(1)} dB`;
+    if (eqPreampValueEl) eqPreampValueEl.textContent = i18nText("{0} dB",{0:(equalizer.preampDb.toFixed(1))});
     if (eqEnabledEl) eqEnabledEl.checked = equalizer.enabled;
     if (eqPresetEl) eqPresetEl.value = equalizer.presetName;
     eqBandsEl.classList.toggle('disabled', !equalizer.enabled);
@@ -2959,12 +2959,12 @@ function persistEqualizer() {
 function renderTimer(remainingMs) {
     if (!timerReadoutEl) return;
     if (!sleepTimer.active) {
-        timerReadoutEl.textContent = 'Off';
+        timerReadoutEl.textContent = i18nText("Off");
         timerReadoutEl.classList.remove('running');
         return;
     }
     timerReadoutEl.textContent = sleepTimer.waitingForTrackEnd
-        ? 'After this song'
+        ? i18nText("After this song")
         : window.RhythmTimer.formatRemaining(remainingMs);
     timerReadoutEl.classList.add('running');
 }
@@ -2972,10 +2972,10 @@ function renderTimer(remainingMs) {
 function onTimerFinished() {
     renderTimer(0);
     window.api.notify({
-        title: 'Time is up',
+        title: i18nText("Time is up"),
         body: 'Music stopped. Time to get back to work.',
     });
-    setPlaylistStatus('Timer finished - music stopped.');
+    setPlaylistStatus(i18nText("Timer finished - music stopped."));
 }
 
 function startTimer(minutes) {
@@ -3009,7 +3009,7 @@ async function toggleTranslation() {
         ? lyrics.lines.map((line) => line.text)
         : lyrics.lines.slice();
 
-    setPlaylistStatus('Translating...');
+    setPlaylistStatus(i18nText("Translating..."));
     const result = await window.api.translateLyrics({
         songKey: getSongIdentifier(),
         lines: sourceLines,
@@ -3020,7 +3020,7 @@ async function toggleTranslation() {
     if (ticket !== audio.ticket) return;
 
     if (!result.ok) {
-        setPlaylistStatus(`Translation failed: ${result.reason}`);
+        setPlaylistStatus(i18nText("Translation failed: {0}",{0:(result.reason)}));
         showTranslation = false;
         translateToggleBtn?.classList.remove('active');
         return;
@@ -3034,7 +3034,7 @@ async function toggleTranslation() {
         : {isSynced: false, lines: translatedLines};
 
     displayLyrics(merged, ticket);
-    setPlaylistStatus(result.cached ? 'Translated (cached)' : 'Translated');
+    setPlaylistStatus(result.cached ? i18nText("Translated (cached)") : i18nText("Translated"));
 }
 
 // --- Playlist Panel & Library Search (requests #16, #17) ------------------------
@@ -3048,7 +3048,7 @@ function togglePlaylistPanel(force) {
     isPlaylistVisible = force === undefined ? !isPlaylistVisible : Boolean(force);
     playlistPanel.classList.toggle('show', isPlaylistVisible);
     if (togglePlaylistLabel) {
-        togglePlaylistLabel.textContent = isPlaylistVisible ? 'Hide Playlist' : 'Show Playlist';
+        togglePlaylistLabel.textContent = isPlaylistVisible ? i18nText("Hide Playlist") : i18nText("Show Playlist");
     }
     if (isPlaylistVisible) {
         renderLibraryViewChips();
@@ -3119,11 +3119,11 @@ function enqueue(filePath, position = QUEUE_POSITIONS.END) {
 /** The three queue actions, ready to hand to makeRow(). */
 function queueActions(filePath) {
     return [
-        {label: '\u2191', title: 'Move to the top of the queue',
+        {label: '\u2191', title: i18nText("Move to the top of the queue"),
             onClick: () => enqueue(filePath, QUEUE_POSITIONS.FIRST)},
-        {label: '\u23ed', title: 'Play next',
+        {label: '\u23ed', title: i18nText("Play next"),
             onClick: () => enqueue(filePath, QUEUE_POSITIONS.NEXT)},
-        {label: '+', title: 'Add to the end of the queue',
+        {label: '+', title: i18nText("Add to the end of the queue"),
             onClick: () => enqueue(filePath, QUEUE_POSITIONS.END)},
     ];
 }
@@ -3179,11 +3179,11 @@ function renderQueue() {
     playlistResults.innerHTML = '';
 
     if (playlist.length === 0) {
-        setPlaylistStatus('Queue is empty. Open a file or folder to begin.');
+        setPlaylistStatus(i18nText("Queue is empty. Open a file or folder to begin."));
         return;
     }
 
-    setPlaylistStatus(`${playlist.length} track${playlist.length === 1 ? '' : 's'} in queue`);
+    setPlaylistStatus(i18nText("{0} track{1} in queue",{0:(playlist.length),1:(playlist.length === 1 ? '' : 's')}));
 
     const virtual=playlist.length>100;
     const start=virtual?Math.max(0,Math.floor(scroll/44)-5):0;
@@ -3199,7 +3199,7 @@ function renderQueue() {
             onPlay: () => playTrack(index),
             actions: [{
                 label: '\u00d7',
-                title: 'Remove from queue',
+                title: i18nText("Remove from queue"),
                 onClick: () => removeFromQueue(index),
             }],
         });
@@ -3281,55 +3281,55 @@ function moveQueueItem(from, to) {
 
 const SHORTCUT_GROUPS = [
     {
-        title: 'Playback',
+        title: i18nText("Playback"),
         items: [
-            ['Space', 'Play or pause'],
-            ['\u2190 / \u2192', 'Seek back / forward 5 seconds'],
-            ['Ctrl + \u2190 / \u2192', 'Previous / next track'],
-            ['\u2191 / \u2193', 'Volume up / down'],
-            ['M', 'Mute'],
-            ['S', 'Shuffle'],
-            ['R', 'Repeat: off \u2192 all \u2192 one'],
-            ['L', 'Like the current track'],
+            ['Space', i18nText("Play or pause")],
+            ['\u2190 / \u2192', i18nText("Seek back / forward 5 seconds")],
+            ['Ctrl + \u2190 / \u2192', i18nText("Previous / next track")],
+            ['\u2191 / \u2193', i18nText("Volume up / down")],
+            ['M', i18nText("Mute")],
+            ['S', i18nText("Shuffle")],
+            ['R', i18nText("Repeat: off → all → one")],
+            ['L', i18nText("Like the current track")],
         ],
     },
     {
-        title: 'Speed',
+        title: i18nText("Speed"),
         items: [
-            ['[', 'Slower'],
-            [']', 'Faster'],
-            ['\\', 'Back to normal speed'],
-            ['Scroll on the speed pill', 'Nudge up or down'],
+            ['[', i18nText("Slower")],
+            [']', i18nText("Faster")],
+            ['\\', i18nText("Back to normal speed")],
+            ['Scroll on the speed pill', i18nText("Nudge up or down")],
         ],
     },
     {
-        title: 'Lyrics',
+        title: i18nText("Lyrics"),
         items: [
-            ['- / +', 'Shift lyrics earlier / later by 0.1s'],
-            ['T', 'Toggle translation'],
+            ['- / +', i18nText("Shift lyrics earlier / later by 0.1s")],
+            ['T', i18nText("Toggle translation")],
         ],
     },
     {
-        title: 'Mouse',
+        title: i18nText("Mouse"),
         items: [
-            ['Scroll on album art', 'Volume'],
-            ['Scroll on the volume button', 'Volume'],
-            ['Shift + scroll', 'Fine volume steps'],
-            ['Scroll on the progress bar', 'Seek'],
-            ['Ctrl + click the volume button', 'Toggle the equalizer'],
-            ['Click the remaining time', 'Switch to total duration'],
-            ['Drag a file or folder in', 'Play it'],
+            ['Scroll on album art', i18nText("Volume")],
+            ['Scroll on the volume button', i18nText("Volume")],
+            ['Shift + scroll', i18nText("Fine volume steps")],
+            ['Scroll on the progress bar', i18nText("Seek")],
+            ['Ctrl + click the volume button', i18nText("Toggle the equalizer")],
+            ['Click the remaining time', i18nText("Switch to total duration")],
+            ['Drag a file or folder in', i18nText("Play it")],
         ],
     },
     {
-        title: 'Window',
+        title: i18nText("Window"),
         items: [
-            ['Ctrl + L', 'Lock / unlock all controls'],
-            ['Esc', 'Close a menu, then return to the player'],
-            ['O', 'Open a folder'],
-            ['P', 'Pin on top'],
-            ['V', 'Switch horizontal / vertical'],
-            ['Ctrl + Alt + D', 'Stick to or leave the screen edge'],
+            ['Ctrl + L', i18nText("Lock / unlock all controls")],
+            ['Esc', i18nText("Close a menu, then return to the player")],
+            ['O', i18nText("Open a folder")],
+            ['P', i18nText("Pin on top")],
+            ['V', i18nText("Switch horizontal / vertical")],
+            ['Ctrl + Alt + D', i18nText("Stick to or leave the screen edge")],
         ],
     },
 ];
@@ -3373,12 +3373,12 @@ let activeLibraryView = 'queue';
 let namedPlaylistId = null;
 
 const LIBRARY_VIEWS = [
-    {id: 'queue',           label: 'Queue'},
-    {id: 'liked',           label: 'Liked'},
-    {id: 'recently-played', label: 'Recent'},
-    {id: 'most-played',     label: 'Most Played'},
-    {id: 'recently-added',  label: 'Added'},
-    {id: 'for-you',         label: 'For You'},
+    {id: 'queue',           label: i18nText("Queue")},
+    {id: 'liked',           label: i18nText("Liked")},
+    {id: 'recently-played', label: i18nText("Recent")},
+    {id: 'most-played',     label: i18nText("Most Played")},
+    {id: 'recently-added',  label: i18nText("Added")},
+    {id: 'for-you',         label: i18nText("For You")},
 ];
 
 function renderLibraryViewChips() {
@@ -3449,13 +3449,13 @@ async function renderActiveLibraryView() {
     if (!rows || rows.length === 0) {
         setPlaylistStatus(
             activeLibraryView === 'recently-added'
-                ? 'Nothing yet. Add a folder in Settings.'
-                : 'Nothing here yet — play some music first.'
+                ? i18nText("Nothing yet. Add a folder in Settings.")
+                : i18nText("Nothing here yet — play some music first.")
         );
         return;
     }
 
-    setPlaylistStatus(`${rows.length} track${rows.length === 1 ? '' : 's'}`);
+    setPlaylistStatus(i18nText("{0} track{1}",{0:(rows.length),1:(rows.length === 1 ? '' : 's')}));
 
     rows.forEach((track, index) => {
         playlistResults.appendChild(makeRow({
@@ -3466,7 +3466,7 @@ async function renderActiveLibraryView() {
             // row -- otherwise playback stops dead after a single track.
             onPlay: () => loadPlaylistAndPlay(rows.map((row) => row.filePath), index),
             actions: [...queueActions(track.filePath), {
-                label: `★ ${track.rating || 0}`, title: 'Increase rating (5 stars, then clear)',
+                label: `★ ${track.rating || 0}`, title: i18nText("Increase rating (5 stars, then clear)"),
                 onClick: async () => {
                     await window.api.librarySetRating(track.filePath, ((track.rating || 0) + 1) % 6);
                     renderActiveLibraryView();
@@ -3493,12 +3493,12 @@ async function renderRecommendations() {
         window.api.libraryAlbumRecommendations({...options, limit: 5}),
     ]);
     playlistResults.replaceChildren();
-    if (!rows.length && !albums.length) return setPlaylistStatus('No suggestions yet. Add a folder and play a few songs.');
-    setPlaylistStatus('Suggestions learn from your feedback, moods, plays, skips, ratings and likes.');
+    if (!rows.length && !albums.length) return setPlaylistStatus(i18nText("No suggestions yet. Add a folder and play a few songs."));
+    setPlaylistStatus(i18nText("Suggestions learn from your feedback, moods, plays, skips, ratings and likes."));
     if (albums.length) {
         const heading = document.createElement('div');
         heading.className = 'playlist-section-heading';
-        heading.textContent = 'Albums for you';
+        heading.textContent = i18nText("Albums for you");
         playlistResults.appendChild(heading);
         for (const album of albums) {
             playlistResults.appendChild(makeRow({
@@ -3511,7 +3511,7 @@ async function renderRecommendations() {
     if (rows.length) {
         const heading = document.createElement('div');
         heading.className = 'playlist-section-heading';
-        heading.textContent = 'Songs for you';
+        heading.textContent = i18nText("Songs for you");
         playlistResults.appendChild(heading);
     }
     const paths = rows.map((row) => row.filePath);
@@ -3520,23 +3520,23 @@ async function renderRecommendations() {
         subtitle: [row.artist, row.reason].filter(Boolean).join(' · '),
         onPlay: () => loadPlaylistAndPlay(paths, index),
         actions: [...queueActions(row.filePath), {
-            label: `★ ${row.rating || 0}`, title: 'Increase rating (5 stars, then clear)',
+            label: `★ ${row.rating || 0}`, title: i18nText("Increase rating (5 stars, then clear)"),
             onClick: async () => {
                 await window.api.librarySetRating(row.filePath, ((row.rating || 0) + 1) % 6);
                 renderRecommendations();
             },
         }, {
-            label: '＋♥', title: 'More like this', onClick: async () => {
+            label: '＋♥', title: i18nText("More like this"), onClick: async () => {
                 await window.api.libraryPreferenceSet(row.filePath, {feedback: 1});
                 renderRecommendations();
             },
         }, {
-            label: '−♥', title: 'Less like this', onClick: async () => {
+            label: '−♥', title: i18nText("Less like this"), onClick: async () => {
                 await window.api.libraryPreferenceSet(row.filePath, {feedback: -1});
                 renderRecommendations();
             },
         }, {
-            label: '×', title: 'Do not suggest this song', onClick: () => {
+            label: '×', title: i18nText("Do not suggest this song"), onClick: () => {
                 const next = [...new Set([...hidden, row.filePath])];
                 window.api.setStoreValue('hiddenRecommendations', next);
                 renderRecommendations();
@@ -3562,12 +3562,12 @@ async function refreshNamedPlaylists(selectedId = namedPlaylistId) {
 async function renderNamedPlaylist() {
     if (!namedPlaylistId) {
         playlistResults.replaceChildren();
-        setPlaylistStatus('Choose a playlist or create one.');
+        setPlaylistStatus(i18nText("Choose a playlist or create one."));
         return;
     }
     const rows = await window.api.playlistTracks(namedPlaylistId);
     playlistResults.replaceChildren();
-    setPlaylistStatus(`${rows.length} song${rows.length === 1 ? '' : 's'} in this playlist`);
+    setPlaylistStatus(i18nText("{0} song{1} in this playlist",{0:(rows.length),1:(rows.length === 1 ? '' : 's')}));
     const playable = rows.filter((row) => !row.missing).map((row) => row.filePath);
     for (const row of rows) {
         playlistResults.appendChild(makeRow({
@@ -3578,7 +3578,7 @@ async function renderNamedPlaylist() {
                 if (index >= 0) loadPlaylistAndPlay(playable, index);
             },
             actions: [...queueActions(row.filePath), {
-                label: '×', title: 'Remove from this playlist', onClick: async () => {
+                label: '×', title: i18nText("Remove from this playlist"), onClick: async () => {
                     await window.api.playlistRemove(namedPlaylistId, row.filePath);
                     await refreshNamedPlaylists();
                     renderNamedPlaylist();
@@ -3606,46 +3606,46 @@ function initNamedPlaylists() {
     document.getElementById('named-playlist-create')?.addEventListener('click', () => create([]));
     document.getElementById('named-playlist-save-queue')?.addEventListener('click', () => create([...playlist]));
     document.getElementById('named-playlist-play')?.addEventListener('click', async () => {
-        if (!namedPlaylistId) return setPlaylistStatus('Choose a playlist first.');
+        if (!namedPlaylistId) return setPlaylistStatus(i18nText("Choose a playlist first."));
         const rows = await window.api.playlistTracks(namedPlaylistId);
         const paths = rows.filter((row) => !row.missing).map((row) => row.filePath);
-        if (!paths.length) return setPlaylistStatus('This playlist has no available songs.');
+        if (!paths.length) return setPlaylistStatus(i18nText("This playlist has no available songs."));
         loadPlaylistAndPlay(paths);
     });
     document.getElementById('named-playlist-add-current')?.addEventListener('click', async () => {
-        if (!namedPlaylistId) return setPlaylistStatus('Choose a playlist first.');
-        if (!currentSongData?.filePath) return setPlaylistStatus('Play a song to add it.');
+        if (!namedPlaylistId) return setPlaylistStatus(i18nText("Choose a playlist first."));
+        if (!currentSongData?.filePath) return setPlaylistStatus(i18nText("Play a song to add it."));
         const added = await window.api.playlistAdd(namedPlaylistId, currentSongData.filePath);
-        setPlaylistStatus(added ? 'Song added to playlist.' : 'Song is already in this playlist.');
+        setPlaylistStatus(added ? i18nText("Song added to playlist.") : i18nText("Song is already in this playlist."));
         await refreshNamedPlaylists();
         if (activeLibraryView === 'named') renderNamedPlaylist();
     });
     document.getElementById('named-playlist-delete')?.addEventListener('click', async () => {
-        if (!namedPlaylistId) return setPlaylistStatus('Choose a playlist first.');
+        if (!namedPlaylistId) return setPlaylistStatus(i18nText("Choose a playlist first."));
         if (!await window.api.playlistDelete(namedPlaylistId)) return;
         await refreshNamedPlaylists(null);
         setLibraryView('queue');
-        setPlaylistStatus('Playlist deleted. Songs remain on disk.');
+        setPlaylistStatus(i18nText("Playlist deleted. Songs remain on disk."));
     });
     document.getElementById('named-playlist-import')?.addEventListener('click', async () => {
         const result = await window.api.playlistImportFile();
         if (result.cancelled) return;
-        if (!result.ok) return setPlaylistStatus(`Import failed: ${result.error}`);
+        if (!result.ok) return setPlaylistStatus(i18nText("Import failed: {0}",{0:(result.error)}));
         await refreshNamedPlaylists(result.id);
         setLibraryView('named');
-        setPlaylistStatus(`Imported ${result.count} songs.`);
+        setPlaylistStatus(i18nText("Imported {0} songs.",{0:(result.count)}));
     });
     document.getElementById('named-playlist-export')?.addEventListener('click', async () => {
-        if (!namedPlaylistId) return setPlaylistStatus('Choose a playlist first.');
+        if (!namedPlaylistId) return setPlaylistStatus(i18nText("Choose a playlist first."));
         const result = await window.api.playlistExportFile(namedPlaylistId);
         if (!result.cancelled) setPlaylistStatus(result.ok
-            ? `Exported ${result.count} songs.` : `Export failed: ${result.error}`);
+            ? i18nText("Exported {0} songs.",{0:(result.count)}) : i18nText("Export failed: {0}",{0:(result.error)}));
     });
     document.getElementById('add-to-playlist-btn')?.addEventListener('click', async () => {
         setActiveTab('playlist');
         await refreshNamedPlaylists();
         select?.focus();
-        setPlaylistStatus('Choose a playlist, then click Add Song.');
+        setPlaylistStatus(i18nText("Choose a playlist, then click Add Song."));
     });
 }
 
@@ -3655,53 +3655,53 @@ function initRemoteAudio() {
     const save = document.getElementById('remote-audio-save');
     add?.addEventListener('click', async () => {
         const url = input.value.trim();
-        if (!url) return setPlaylistStatus('Paste a direct HTTPS audio link.');
+        if (!url) return setPlaylistStatus(i18nText("Paste a direct HTTPS audio link."));
         add.disabled = true;
-        setPlaylistStatus('Downloading audio to the temporary cache…');
+        setPlaylistStatus(i18nText("Downloading audio to the temporary cache…"));
         try {
             const result = await window.api.remoteAudioAdd(url);
-            if (!result.ok) return setPlaylistStatus(`Could not add link: ${result.error}`);
+            if (!result.ok) return setPlaylistStatus(i18nText("Could not add link: {0}",{0:(result.error)}));
             const position = document.getElementById('remote-audio-position').value;
             const files = position === 'end' ? result.files : [...result.files].reverse();
             for (const filePath of files) enqueue(filePath, position);
             input.value = '';
             setPlaylistStatus(`${result.files.length} song(s) added to the queue.` +
-                (result.errors.length ? ` ${result.errors.length} link(s) could not be added.` : ''));
+                (result.errors.length ? i18nText(" {0} link(s) could not be added.",{0:(result.errors.length)}) : ''));
         } finally { add.disabled = false; }
     });
     save?.addEventListener('click', async () => {
         const current = currentSongData?.filePath;
-        if (!current) return setPlaylistStatus('Play a downloaded link first.');
+        if (!current) return setPlaylistStatus(i18nText("Play a downloaded link first."));
         save.disabled = true;
         try {
             const result = await window.api.remoteAudioSave(current);
-            if (!result.ok) return setPlaylistStatus(`Could not save song: ${result.error}`);
+            if (!result.ok) return setPlaylistStatus(i18nText("Could not save song: {0}",{0:(result.error)}));
             playlist = playlist.map((filePath) => filePath === current ? result.filePath : filePath);
             originalPlaylist = originalPlaylist.map((filePath) => filePath === current ? result.filePath : filePath);
             currentSongData.filePath = result.filePath;
             savePlaybackState();
             publishRoomLibrary();
-            setPlaylistStatus('Saved to your library.');
+            setPlaylistStatus(i18nText("Saved to your library."));
         } finally { save.disabled = false; }
     });
     window.api.onRemoteAudioProgress(({received, total}) => {
         if (add?.disabled) setPlaylistStatus(total
-            ? `Downloading audio: ${Math.round(received / total * 100)}%`
-            : `Downloading audio: ${(received / 1024 / 1024).toFixed(1)} MB`);
+            ? i18nText("Downloading audio: {0}%",{0:(Math.round(received / total * 100))})
+            : i18nText("Downloading audio: {0} MB",{0:((received / 1024 / 1024).toFixed(1))}));
     });
 }
 
 function renderRemoteQueue() {
     const queue = room.remoteLibrary?.queue || [];
     playlistResults.replaceChildren();
-    setPlaylistStatus(`${queue.length} shared track${queue.length === 1 ? '' : 's'}`);
+    setPlaylistStatus(i18nText("{0} shared track{1}",{0:(queue.length),1:(queue.length === 1 ? '' : 's')}));
     queue.forEach((track, index) => {
         const actions = room.role === 'controller' ? [
-            {label: '↑', title: 'Move up', onClick: () =>
+            {label: '↑', title: i18nText("Move up"), onClick: () =>
                 window.api.roomControl('queue:move', {trackId: track.id, direction: 'up'})},
-            {label: '↓', title: 'Move down', onClick: () =>
+            {label: '↓', title: i18nText("Move down"), onClick: () =>
                 window.api.roomControl('queue:move', {trackId: track.id, direction: 'down'})},
-            {label: '×', title: 'Remove from shared queue', onClick: () =>
+            {label: '×', title: i18nText("Remove from shared queue"), onClick: () =>
                 window.api.roomControl('queue:remove', {trackId: track.id})},
         ] : [];
         if (index === 0) actions.shift();
@@ -3721,11 +3721,11 @@ function renderLikedSongs() {
     playlistResults.innerHTML = '';
 
     if (!favoritesPlaylist.length) {
-        setPlaylistStatus('No liked songs yet. Press the heart on a track you like.');
+        setPlaylistStatus(i18nText("No liked songs yet. Press the heart on a track you like."));
         return;
     }
 
-    setPlaylistStatus(`${favoritesPlaylist.length} liked song${favoritesPlaylist.length === 1 ? '' : 's'}`);
+    setPlaylistStatus(i18nText("{0} liked song{1}",{0:(favoritesPlaylist.length),1:(favoritesPlaylist.length === 1 ? '' : 's')}));
 
     favoritesPlaylist.forEach((filePath, index) => {
         playlistResults.appendChild(makeRow({
@@ -3734,7 +3734,7 @@ function renderLikedSongs() {
             onPlay: () => loadPlaylistAndPlay([...favoritesPlaylist], index),
             actions: [...queueActions(filePath), {
                 label: '\u00d7',
-                title: 'Remove from liked songs',
+                title: i18nText("Remove from liked songs"),
                 onClick: () => {
                     favoritesPlaylist.splice(index, 1);
                     window.api.setStoreValue('favoritesPlaylist', favoritesPlaylist);
@@ -3756,7 +3756,7 @@ async function runLibrarySearch(query) {
         const tracks = (room.remoteLibrary?.tracks || []).filter((track) =>
             `${track.title || ''} ${track.artist || ''}`.toLocaleLowerCase().includes(needle)).slice(0, 50);
         playlistResults.replaceChildren();
-        setPlaylistStatus(`${tracks.length} shared song${tracks.length === 1 ? '' : 's'} found`);
+        setPlaylistStatus(i18nText("{0} shared song{1} found",{0:(tracks.length),1:(tracks.length === 1 ? '' : 's')}));
         for (const track of tracks) {
             playlistResults.appendChild(makeRow({
                 title: track.title || track.id,
@@ -3764,9 +3764,9 @@ async function runLibrarySearch(query) {
                 onPlay: () => room.role === 'controller' &&
                     window.api.roomControl('queue:add', {trackId: track.id, position: 'end'}),
                 actions: room.role === 'controller' ? [
-                    {label: '↑', title: 'Add at top', onClick: () => window.api.roomControl('queue:add', {trackId: track.id, position: 'first'})},
-                    {label: '⏭', title: 'Play next', onClick: () => window.api.roomControl('queue:add', {trackId: track.id, position: 'next'})},
-                    {label: '+', title: 'Add at end', onClick: () => window.api.roomControl('queue:add', {trackId: track.id, position: 'end'})},
+                    {label: '↑', title: i18nText("Add at top"), onClick: () => window.api.roomControl('queue:add', {trackId: track.id, position: 'first'})},
+                    {label: '⏭', title: i18nText("Play next"), onClick: () => window.api.roomControl('queue:add', {trackId: track.id, position: 'next'})},
+                    {label: '+', title: i18nText("Add at end"), onClick: () => window.api.roomControl('queue:add', {trackId: track.id, position: 'end'})},
                 ] : [],
             }));
         }
@@ -3782,11 +3782,11 @@ async function runLibrarySearch(query) {
     playlistResults.innerHTML = '';
 
     if (artists.length === 0 && tracks.length === 0) {
-        setPlaylistStatus('No matches. Open a folder to build the library.');
+        setPlaylistStatus(i18nText("No matches. Open a folder to build the library."));
         return;
     }
 
-    setPlaylistStatus(`${artists.length} artist(s), ${tracks.length} track(s)`);
+    setPlaylistStatus(i18nText("{0} artist(s), {1} track(s)",{0:(artists.length),1:(tracks.length)}));
 
     for (const artist of artists) {
         playlistResults.appendChild(makeRow({
@@ -3810,11 +3810,11 @@ async function runLibrarySearch(query) {
 async function playArtist(artistKey, artistName) {
     const files = await window.api.libraryTracksByArtist(artistKey);
     if (!files || files.length === 0) {
-        setPlaylistStatus(`No tracks found for ${artistName}.`);
+        setPlaylistStatus(i18nText("No tracks found for {0}.",{0:(artistName)}));
         return;
     }
     loadPlaylistAndPlay(files);
-    setPlaylistStatus(`Playing ${files.length} song(s) by ${artistName}`);
+    setPlaylistStatus(i18nText("Playing {0} song(s) by {1}",{0:(files.length),1:(artistName)}));
     if (librarySearchInput) librarySearchInput.value = '';
 }
 
@@ -3827,7 +3827,7 @@ async function refreshExclusionState(filePath) {
     const directory = filePath.replace(/[\\/][^\\/]*$/, '');
     currentExclusions = await window.api.getExclusions(directory);
     const isExcluded = currentExclusions.includes(filePath);
-    excludeTrackLabel.textContent = isExcluded ? 'Include in This Folder' : 'Exclude from This Folder';
+    excludeTrackLabel.textContent = isExcluded ? i18nText("Include in This Folder") : i18nText("Exclude from This Folder");
     excludeTrackBtn?.classList.toggle('active', isExcluded);
 }
 
@@ -3835,11 +3835,11 @@ async function refreshExclusionState(filePath) {
 function playFavorites() {
     if (favoritesPlaylist.length === 0) {
         togglePlaylistPanel(true);
-        setPlaylistStatus('No liked songs yet. Use the heart button to add some.');
+        setPlaylistStatus(i18nText("No liked songs yet. Use the heart button to add some."));
         return;
     }
     loadPlaylistAndPlay([...favoritesPlaylist]);
-    setPlaylistStatus(`Playing ${favoritesPlaylist.length} liked song(s)`);
+    setPlaylistStatus(i18nText("Playing {0} liked song(s)",{0:(favoritesPlaylist.length)}));
 }
 
 // --- Core Music & Playlist Logic ---
@@ -3947,7 +3947,7 @@ async function playTrack(index, options = {}) {
     const fallbackName = filePath.split(/[\\/]/).pop();
     if (filenameEl) filenameEl.textContent = fallbackName;
     titleEl.textContent = fallbackName;
-    artistEl.textContent = 'Loading...';
+    artistEl.textContent = i18nText("Loading...");
     progressBar.value = initialSeek;
     progressBar.max = 0;
     updateProgressFill(initialSeek, 0);
@@ -4049,7 +4049,8 @@ async function loadPlaylistAndPlay(files, startIndex = 0, options = {}) {
 }
 
 // --- App Entry Point & Event Listeners ---
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    await window.RhythmI18n.ready;
     let uiLoopStarted = false;
 
     // ---- Engine events -------------------------------------------------------
@@ -4114,7 +4115,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     audio.on('error', ({code, src}) => {
         console.error(`Failed to load audio (code ${code}):`, src);
-        titleEl.textContent = 'Error: Unplayable file';
+        titleEl.textContent = i18nText("Error: Unplayable file");
         artistEl.textContent = currentSongData ? currentSongData.basename : '';
 
         // Skip forward, but only if there is somewhere to skip to — otherwise a
@@ -4774,7 +4775,7 @@ document.addEventListener('DOMContentLoaded', () => {
         eqPreampEl.addEventListener('input', () => {
             equalizer.setPreamp(parseFloat(eqPreampEl.value));
             if (eqPreampValueEl) {
-                eqPreampValueEl.textContent = `${equalizer.preampDb.toFixed(1)} dB`;
+                eqPreampValueEl.textContent = i18nText("{0} dB",{0:(equalizer.preampDb.toFixed(1))});
             }
             persistEqualizer();
         });
@@ -4905,7 +4906,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         roomHostBtn.disabled = false;
 
-        if (!result.ok) return setPlaylistStatus(`Could not start room: ${result.error}`);
+        if (!result.ok) return setPlaylistStatus(i18nText("Could not start room: {0}",{0:(result.error)}));
 
         room = {connected: true, isHost: true, code: result.room.code,
                 serverUrl: roomServerEl.value.trim(), members: []};
@@ -4932,7 +4933,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         roomJoinBtn.disabled = false;
 
-        if (!result.ok) return setPlaylistStatus(`Could not join: ${result.error}`);
+        if (!result.ok) return setPlaylistStatus(i18nText("Could not join: {0}",{0:(result.error)}));
 
         room = {connected: true, isHost: false, code: result.room.code,
                 serverUrl: roomServerEl.value.trim(), members: [],
@@ -4946,16 +4947,16 @@ document.addEventListener('DOMContentLoaded', () => {
         button.disabled = true;
         try {
             const result = await window.api.roomUploadSong(document.getElementById('room-upload-position').value);
-            if (!result.ok && !result.cancelled) setPlaylistStatus(`Upload failed: ${result.error}`);
-            else if (result.ok) setPlaylistStatus('Song uploaded; host is adding it to the queue');
+            if (!result.ok && !result.cancelled) setPlaylistStatus(i18nText("Upload failed: {0}",{0:(result.error)}));
+            else if (result.ok) setPlaylistStatus(i18nText("Song uploaded; host is adding it to the queue"));
         } finally { button.disabled = false; }
     });
 
     document.getElementById('room-telegram-pair')?.addEventListener('click', async () => {
         const result = await window.api.roomTelegramPair();
         document.getElementById('room-telegram-code').textContent = result.ok
-            ? `Send /pair ${result.code} to @${result.botUsername} within 10 minutes`
-            : `Telegram unavailable: ${result.error}`;
+            ? i18nText("Send /pair {0} to @{1} within 10 minutes",{0:(result.code),1:(result.botUsername)})
+            : i18nText("Telegram unavailable: {0}",{0:(result.error)});
     });
 
     roomLeaveBtn?.addEventListener('click', async () => {
@@ -4988,9 +4989,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     window.api.onRoomEvent('room:host-gone', () => {
         audio.pause();
-        setPlaylistStatus('Host disconnected - waiting for them to return');
+        setPlaylistStatus(i18nText("Host disconnected - waiting for them to return"));
     });
-    window.api.onRoomEvent('room:host-back', () => setPlaylistStatus('Host is back'));
+    window.api.onRoomEvent('room:host-back', () => setPlaylistStatus(i18nText("Host is back")));
 
     // Drift correction runs once a second while following a room.
     setInterval(correctRemoteDrift, 1000);
@@ -5012,7 +5013,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (room.isHost) enqueue(filePath, position);
     });
     window.api.onRoomEvent('room:upload-accepted', () =>
-        setPlaylistStatus('The host added your song to the queue'));
+        setPlaylistStatus(i18nText("The host added your song to the queue")));
 
     window.api.onRoomEvent('room:welcome', (message) => {
         room.connected = true;
@@ -5033,16 +5034,16 @@ document.addEventListener('DOMContentLoaded', () => {
     window.api.onRoomEvent('room:disconnected', () => {
         room.connected = false;
         renderRoomUI();
-        setPlaylistStatus('Room disconnected');
+        setPlaylistStatus(i18nText("Room disconnected"));
     });
 
-    window.api.onRoomEvent('room:reconnecting', () => setPlaylistStatus('Reconnecting to room...'));
+    window.api.onRoomEvent('room:reconnecting', () => setPlaylistStatus(i18nText("Reconnecting to room...")));
     window.api.onRoomEvent('room:kicked', () => {
         room = {connected: false, isHost: false, code: null, serverUrl: null, members: []};
         renderRoomUI();
-        setPlaylistStatus('You were removed from the room');
+        setPlaylistStatus(i18nText("You were removed from the room"));
     });
-    window.api.onRoomEvent('room:error', ({error}) => setPlaylistStatus(`Room: ${error}`));
+    window.api.onRoomEvent('room:error', ({error}) => setPlaylistStatus(i18nText("Room: {0}",{0:(error)})));
 
     // Publish state on a timer rather than on every event: members extrapolate between
     // updates, so 2Hz is ample and keeps traffic low with many listeners.
@@ -5057,8 +5058,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const updateTrayMenuUI = () => {
         if (!minimizeTrayLabel) return;
         minimizeTrayLabel.textContent = minimizeToTray
-            ? 'Disable Minimize to Tray'
-            : 'Enable Minimize to Tray';
+            ? i18nText("Disable Minimize to Tray")
+            : i18nText("Enable Minimize to Tray");
         minimizeTrayBtn?.classList.toggle('active', minimizeToTray);
     };
 
@@ -5079,7 +5080,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!conflicts || conflicts.length === 0) return;
         const names = conflicts.map(c => c.accelerator).join(', ');
         console.warn('Global shortcuts unavailable:', conflicts);
-        setPlaylistStatus(`Shortcut(s) unavailable: ${names}`);
+        setPlaylistStatus(i18nText("Shortcut(s) unavailable: {0}",{0:(names)}));
     });
 
     toggleMagnifierBtn.addEventListener('click', () => {
@@ -5204,11 +5205,11 @@ document.addEventListener('DOMContentLoaded', () => {
     onFileAction(deleteFileBtn, async (filePath) => {
         const name = filePath.split(/[\\/]/).pop();
         // shell.trashItem is recoverable, but this is still destructive enough to confirm.
-        if (!window.confirm(`Move to trash?\n\n${name}`)) return;
+        if (!window.confirm(i18nText("Move to trash?\n\n{0}",{0:(name)}))) return;
 
         const result = await window.api.deleteFile(filePath);
         if (!result.ok) {
-            setPlaylistStatus(`Could not delete: ${result.reason}`);
+            setPlaylistStatus(i18nText("Could not delete: {0}",{0:(result.reason)}));
             return;
         }
         const index = playlist.indexOf(filePath);
@@ -5239,16 +5240,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.api.onScanProgress(({found}) => {
-        if (isPlaylistVisible) setPlaylistStatus(`Scanning... ${found} files found`);
+        if (isPlaylistVisible) setPlaylistStatus(i18nText("Scanning... {0} files found",{0:(found)}));
     });
 
     window.api.onScanTruncated(({count}) => {
-        setPlaylistStatus(`Stopped at ${count} files — that folder is very large.`);
+        setPlaylistStatus(i18nText("Stopped at {0} files — that folder is very large.",{0:(count)}));
     });
 
     window.api.onLibraryUpdated(({trackCount}) => {
         if (isPlaylistVisible && !librarySearchInput?.value) {
-            setPlaylistStatus(`Library: ${trackCount} tracks indexed`);
+            setPlaylistStatus(i18nText("Library: {0} tracks indexed",{0:(trackCount)}));
         }
     });
 
@@ -5555,11 +5556,12 @@ window.api.onEdgeDockChanged((state) => {
 });
 document.addEventListener('DOMContentLoaded', async () => {
     const strip = document.getElementById('edge-strip');
+    await window.RhythmI18n.ready;
     const handle = document.getElementById('edge-handle');
     const edgeTitle = document.getElementById('edge-title');
     const viewport = document.getElementById('edge-title-viewport');
     const updateTitle = () => {
-        edgeTitle.textContent = titleEl.textContent || 'No song loaded';
+        edgeTitle.textContent = titleEl.textContent || i18nText('No song loaded');
         const overflow = Math.max(0, edgeTitle.scrollHeight - viewport.clientHeight);
         edgeTitle.style.setProperty('--edge-scroll-distance', `${-overflow}px`);
         edgeTitle.classList.toggle('scrolling', overflow > 4);
@@ -5591,16 +5593,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // Feature modules share the established player state and room permissions.
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('DOMContentLoaded',async()=>{
+    await window.RhythmI18n.ready;
     window.roadmapTools = window.RhythmRoadmap.install({engine:audio,equalizer,
         track:()=>currentSongData,isLocked:()=>isLocked,canControl:()=>!room.connected||room.isHost,
         tab:setActiveTab,playPaths:loadPlaylistAndPlay,enqueue:path=>enqueue(path,QUEUE_POSITIONS.END),
         playStream:(url,title)=>{
-            if(room.connected)throw new Error('Leave the shared room before starting a radio stream.');
+            if(room.connected)throw new Error(i18nText("Leave the shared room before starting a radio stream."));
             finishListen({reason:'switch'});playlist=[];originalPlaylist=[];currentIndex=-1;
             currentSongData={filePath:url,title,basename:title,artist:'Internet radio',isStream:true};currentSound=audio;
             window.api.setStoreValue('radioPlaying',true);
-            lyrics={isSynced:false,lines:[]};displayLyrics(lyrics);titleEl.textContent=title;artistEl.textContent='Internet radio';filenameEl.textContent=title;
+            lyrics={isSynced:false,lines:[]};displayLyrics(lyrics);titleEl.textContent=title;artistEl.textContent=i18nText("Internet radio");filenameEl.textContent=title;
             document.getElementById('chapter-nav').hidden=true;
             audio.load(url,{autoplay:true});savePlaybackState();renderTransport();
         },

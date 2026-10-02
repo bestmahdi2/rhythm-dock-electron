@@ -18,6 +18,11 @@ const PLAY_PATH = 'M8 5v14l11-7z';
 const PAUSE_PATH = 'M6 19h4V5H6v14zm8-14v14h4V5h-4z';
 
 let isClickThrough = false;
+window.overlay.language().then(locale=>{
+    document.documentElement.lang=window.RhythmI18n.setLocale(locale);
+    for(const attribute of ['title','aria-label'])for(const node of document.querySelectorAll('[data-i18n-'+attribute+']'))
+        node.setAttribute(attribute,i18nText(node.getAttribute('data-i18n-'+attribute)));
+});
 
 /** Paints a line, or the idle placeholder when there is nothing to show. */
 function render(payload = {}) {
@@ -73,6 +78,6 @@ lockBtn?.addEventListener('click', async () => {
     overlayEl?.classList.toggle('click-through', isClickThrough);
     lockBtn.classList.toggle('active', isClickThrough);
     lockBtn.title = isClickThrough
-        ? 'Click-through is on — turn it off from the player'
-        : 'Click-through';
+        ? i18nText("Click-through is on — turn it off from the player")
+        : i18nText("Click-through");
 });

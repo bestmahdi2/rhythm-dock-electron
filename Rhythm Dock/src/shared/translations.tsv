@@ -1,0 +1,1218 @@
+Play|پخش|Lire|تشغيل
+Pause|مکث|Pause|إيقاف مؤقت
+Previous|قبلی|Précédent|السابق
+Next|بعدی|Suivant|التالي
+Play / Pause|پخش / مکث|Lecture / pause|تشغيل / إيقاف مؤقت
+Close|بستن|Fermer|إغلاق
+Delete|حذف|Supprimer|حذف
+Remove|برداشتن|Retirer|إزالة
+Save|ذخیره|Enregistrer|حفظ
+Cancel|انصراف|Annuler|إلغاء
+Done|تمام|Terminé|تم
+Settings|تنظیمات|Paramètres|الإعدادات
+Playlist|فهرست پخش|Liste de lecture|قائمة التشغيل
+Library|کتابخانه|Bibliothèque|المكتبة
+Appearance|ظاهر|Apparence|المظهر
+Practice|تمرین|Entraînement|تدريب
+Audio editor|ویرایشگر صدا|Éditeur audio|محرر الصوت
+Radio & podcasts|رادیو و پادکست|Radio et podcasts|الراديو والبودكاست
+Online music|موسیقی آنلاین|Musique en ligne|موسيقى عبر الإنترنت
+Tags & files|برچسب‌ها و فایل‌ها|Tags et fichiers|الوسوم والملفات
+Accounts|حساب‌ها|Comptes|الحسابات
+Getting started|شروع کار|Premiers pas|البدء
+Layouts|چیدمان‌ها|Dispositions|التخطيطات
+Settings & logs|تنظیمات و گزارش‌ها|Paramètres et journaux|الإعدادات والسجلات
+Tools|ابزارها|Outils|الأدوات
+Search|جست‌وجو|Rechercher|بحث
+Sort|مرتب‌سازی|Trier|ترتيب
+Browse|مرور|Parcourir|تصفح
+Songs|آهنگ‌ها|Morceaux|الأغاني
+Artists|هنرمندان|Artistes|الفنانون
+Albums|آلبوم‌ها|Albums|الألبومات
+Folders|پوشه‌ها|Dossiers|المجلدات
+History|تاریخچه|Historique|السجل
+Possible duplicates|موارد تکراری احتمالی|Doublons possibles|تكرارات محتملة
+Smart playlists|فهرست‌های هوشمند|Listes intelligentes|قوائم ذكية
+Saved playlists|فهرست‌های ذخیره‌شده|Listes enregistrées|القوائم المحفوظة
+Title|عنوان|Titre|العنوان
+Artist|هنرمند|Artiste|الفنان
+Album|آلبوم|Album|الألبوم
+Genre|سبک|Genre|النوع
+Rating|امتیاز|Note|التقييم
+Added|افزوده‌شده|Ajout|المضافة
+Played|پخش‌شده|Écoute|المشغلة
+Duration|مدت|Durée|المدة
+Estimated tempo|سرعت تخمینی|Tempo estimé|الإيقاع المقدر
+Estimated key|گام تخمینی|Tonalité estimée|المقام المقدر
+Reverse order|ترتیب معکوس|Inverser l’ordre|عكس الترتيب
+Play selection|پخش انتخاب‌ها|Lire la sélection|تشغيل المحدد
+Queue selection|افزودن انتخاب‌ها به صف|Ajouter la sélection à la file|إضافة المحدد إلى الطابور
+Clear selection|پاک کردن انتخاب‌ها|Effacer la sélection|مسح التحديد
+Edit selected tags|ویرایش برچسب‌های انتخاب‌شده|Modifier les tags sélectionnés|تعديل الوسوم المحددة
+Library results|نتایج کتابخانه|Résultats de bibliothèque|نتائج المكتبة
+Play all|پخش همه|Tout lire|تشغيل الكل
+Add at end|افزودن به انتها|Ajouter à la fin|إضافة في النهاية
+Play next|پخش بعد از آهنگ فعلی|Lire ensuite|تشغيل التالي
+Add first|افزودن به ابتدای صف|Ajouter en tête|إضافة في البداية
+Show folder|نمایش پوشه|Afficher le dossier|عرض المجلد
+Open folder|باز کردن پوشه|Ouvrir le dossier|فتح المجلد
+Open file|باز کردن فایل|Ouvrir le fichier|فتح الملف
+Copy file name|کپی نام فایل|Copier le nom du fichier|نسخ اسم الملف
+Copy file path|کپی مسیر فایل|Copier le chemin du fichier|نسخ مسار الملف
+Copy full path|کپی مسیر کامل|Copier le chemin complet|نسخ المسار الكامل
+Show playlist|نمایش فهرست پخش|Afficher la liste|عرض قائمة التشغيل
+Hide playlist|پنهان کردن فهرست پخش|Masquer la liste|إخفاء قائمة التشغيل
+Add Folder|افزودن پوشه|Ajouter un dossier|إضافة مجلد
+Add Song|افزودن آهنگ|Ajouter un morceau|إضافة أغنية
+Add Link|افزودن پیوند|Ajouter un lien|إضافة رابط
+Show Lyrics|نمایش متن آهنگ|Afficher les paroles|عرض الكلمات
+Hide Lyrics|پنهان کردن متن آهنگ|Masquer les paroles|إخفاء الكلمات
+Show Controls|نمایش کنترل‌ها|Afficher les commandes|عرض عناصر التحكم
+Hide Controls|پنهان کردن کنترل‌ها|Masquer les commandes|إخفاء عناصر التحكم
+Enable Light Mode|فعال کردن حالت روشن|Activer le mode clair|تفعيل الوضع الفاتح
+Disable Light Mode|غیرفعال کردن حالت روشن|Désactiver le mode clair|تعطيل الوضع الفاتح
+Switch to Horizontal|چیدمان افقی|Passer à l’horizontale|التخطيط الأفقي
+Switch to Vertical|چیدمان عمودی|Passer à la verticale|التخطيط العمودي
+Enable Volume Boost|فعال کردن تقویت صدا|Activer l’amplification|تفعيل تعزيز الصوت
+Disable Volume Boost|غیرفعال کردن تقویت صدا|Désactiver l’amplification|تعطيل تعزيز الصوت
+Enable Magnifier|فعال کردن بزرگ‌نما|Activer la loupe|تفعيل المكبر
+Disable Magnifier|غیرفعال کردن بزرگ‌نما|Désactiver la loupe|تعطيل المكبر
+Enable Manual Scroll|فعال کردن پیمایش دستی|Activer le défilement manuel|تفعيل التمرير اليدوي
+Disable Manual Scroll|غیرفعال کردن پیمایش دستی|Désactiver le défilement manuel|تعطيل التمرير اليدوي
+Lock controls|قفل کنترل‌ها|Verrouiller les commandes|قفل التحكم
+Unlock controls|باز کردن قفل کنترل‌ها|Déverrouiller les commandes|فتح قفل التحكم
+No song loaded|آهنگی باز نشده است|Aucun morceau chargé|لم يتم تحميل أغنية
+Nothing playing|در حال پخش نیست|Aucune lecture|لا يوجد تشغيل
+No lyrics available.|متن آهنگ موجود نیست.|Paroles indisponibles.|الكلمات غير متاحة.
+Searching for lyrics...|در حال جست‌وجوی متن آهنگ...|Recherche des paroles…|جارٍ البحث عن الكلمات...
+Paused - headphones disconnected|مکث؛ هدفون قطع شد|En pause : casque déconnecté|تم الإيقاف مؤقتًا؛ فُصلت السماعات
+Offline|آفلاین|Hors ligne|غير متصل
+Listen only|فقط شنونده|Écoute seule|استماع فقط
+Can control|اجازه کنترل دارد|Peut contrôler|يمكنه التحكم
+Click to change|برای تغییر کلیک کنید|Cliquer pour modifier|انقر للتغيير
+System default|پیش‌فرض سیستم|Valeur système|افتراضي النظام
+Off|خاموش|Désactivé|معطل
+Centre|وسط|Centre|الوسط
+Empty|خالی|Vide|فارغ
+Rescan|اسکن دوباره|Analyser à nouveau|إعادة الفحص
+Internet radio|رادیوی اینترنتی|Radio Internet|راديو الإنترنت
+Theme|پوسته|Thème|السمة
+Dark|تیره|Sombre|داكن
+Light|روشن|Clair|فاتح
+Accent color|رنگ اصلی|Couleur d’accent|لون التمييز
+Accent from album art|رنگ اصلی از تصویر آلبوم|Accent tiré de la pochette|اللون من صورة الألبوم
+Flat|یکنواخت|Neutre|مسطح
+Bass Boost|تقویت بم|Renforcement des basses|تعزيز الجهير
+Treble Boost|تقویت زیر|Renforcement des aigus|تعزيز الحدة
+Vocal|صدای خواننده|Voix|الصوت البشري
+Rock|راک|Rock|روك
+Pop|پاپ|Pop|بوب
+Jazz|جاز|Jazz|جاز
+Classical|کلاسیک|Classique|كلاسيكي
+Electronic|الکترونیک|Électronique|إلكتروني
+Speech|گفتار|Parole|كلام
+Live pitch (semitones)|گام زنده (نیم‌پرده)|Transposition en direct (demi-tons)|تغيير المقام المباشر (أنصاف نغمات)
+Apply live pitch|اعمال گام زنده|Appliquer la transposition|تطبيق تغيير المقام
+Reset live pitch|بازنشانی گام زنده|Réinitialiser la transposition|إعادة ضبط المقام
+Live pitch applied without changing tempo.|گام بدون تغییر سرعت اعمال شد.|Transposition appliquée sans changer le tempo.|تم تغيير المقام دون تغيير الإيقاع.
+Tempo (BPM)|سرعت (ضرب در دقیقه)|Tempo (BPM)|الإيقاع (ضربة في الدقيقة)
+Estimate tempo and key|تخمین سرعت و گام|Estimer le tempo et la tonalité|تقدير الإيقاع والمقام
+Start metronome|شروع مترونوم|Démarrer le métronome|تشغيل المترونوم
+Stop click|توقف صدای ضرب|Arrêter le clic|إيقاف النقر
+Four-beat count-in|شمارش چهار ضرب پیش از پخش|Décompte de quatre temps|عدّ أربع ضربات قبل التشغيل
+Bookmark name|نام نشان|Nom du repère|اسم العلامة
+Bookmark current position|نشانه‌گذاری موقعیت فعلی|Marquer la position actuelle|وضع علامة على الموضع الحالي
+Cue|نشان|Repère|علامة
+Parametric equalizer|اکولایزر پارامتریک|Égaliseur paramétrique|معادل بارامتري
+AutoEQ text profile|پروفایل متنی AutoEQ|Profil texte AutoEQ|ملف AutoEQ النصي
+Editable bands (JSON)|باندهای قابل ویرایش (JSON)|Bandes modifiables (JSON)|النطاقات القابلة للتعديل (JSON)
+Read AutoEQ profile|خواندن پروفایل AutoEQ|Lire le profil AutoEQ|قراءة ملف AutoEQ
+Apply parametric EQ|اعمال اکولایزر پارامتریک|Appliquer l’égaliseur|تطبيق المعادل البارامتري
+Bypass parametric EQ|کنار گذاشتن اکولایزر پارامتریک|Contourner l’égaliseur|تجاوز المعادل البارامتري
+Project name|نام پروژه|Nom du projet|اسم المشروع
+Save project|ذخیره پروژه|Enregistrer le projet|حفظ المشروع
+Undo editor change|برگرداندن تغییر ویرایشگر|Annuler la modification|التراجع عن التعديل
+Pitch shift (semitones)|تغییر گام (نیم‌پرده)|Transposition (demi-tons)|تغيير المقام (أنصاف نغمات)
+Native audio output|خروجی صدای بومی|Sortie audio native|إخراج صوت أصلي
+Native device|دستگاه خروجی بومی|Périphérique natif|جهاز الإخراج الأصلي
+Default native device|دستگاه بومی پیش‌فرض|Périphérique natif par défaut|جهاز الإخراج الأصلي الافتراضي
+Choose mpv executable|انتخاب برنامه mpv|Choisir l’exécutable mpv|اختيار برنامج mpv
+Find native devices|یافتن دستگاه‌های بومی|Rechercher les périphériques natifs|البحث عن الأجهزة الأصلية
+Play current song on native output|پخش آهنگ فعلی با خروجی بومی|Lire le morceau sur la sortie native|تشغيل الأغنية الحالية عبر الإخراج الأصلي
+Pause native player|مکث پخش بومی|Mettre le lecteur natif en pause|إيقاف المشغل الأصلي مؤقتًا
+Resume native player|ادامه پخش بومی|Reprendre le lecteur natif|استئناف المشغل الأصلي
+Stop native player|توقف پخش بومی|Arrêter le lecteur natif|إيقاف المشغل الأصلي
+Native volume (%)|بلندی صدای بومی (٪)|Volume natif (%)|مستوى الصوت الأصلي (%)
+Set native volume|تنظیم بلندی صدای بومی|Régler le volume natif|ضبط الصوت الأصلي
+Native position (seconds)|موقعیت پخش بومی (ثانیه)|Position native (secondes)|الموضع الأصلي (ثوانٍ)
+Seek native player|رفتن به موقعیت در پخش بومی|Déplacer la lecture native|الانتقال في المشغل الأصلي
+Refresh native format|تازه‌سازی قالب خروجی بومی|Actualiser le format natif|تحديث تنسيق الإخراج الأصلي
+Not negotiated|توافق نشده|Non négocié|لم يُتفق على التنسيق
+Playing|در حال پخش|En lecture|قيد التشغيل
+Paused|مکث|En pause|متوقف مؤقتًا
+Stopped|متوقف|Arrêté|متوقف
+Finished|تمام‌شده|Terminé|انتهى
+Choose FluidSynth executable|انتخاب برنامه FluidSynth|Choisir l’exécutable FluidSynth|اختيار برنامج FluidSynth
+Choose SoundFont (SF2/SF3)|انتخاب SoundFont (SF2/SF3)|Choisir un SoundFont (SF2/SF3)|اختيار SoundFont (SF2/SF3)
+Not selected|انتخاب نشده|Non sélectionné|غير محدد
+Interface language|زبان برنامه|Langue de l’interface|لغة الواجهة
+Save interface language|ذخیره زبان برنامه|Enregistrer la langue|حفظ لغة الواجهة
+Language saved. Restart the app to apply it.|زبان ذخیره شد. برای اعمال آن برنامه را دوباره باز کنید.|Langue enregistrée. Redémarrez l’application pour l’appliquer.|تم حفظ اللغة. أعد تشغيل التطبيق لتطبيقها.
+Application updates|به‌روزرسانی برنامه|Mises à jour|تحديثات التطبيق
+Check for updates|بررسی به‌روزرسانی|Rechercher des mises à jour|البحث عن تحديثات
+Download verified update|دریافت به‌روزرسانی تأییدشده|Télécharger la mise à jour vérifiée|تنزيل التحديث المتحقق منه
+Cancel update download|لغو دریافت به‌روزرسانی|Annuler le téléchargement|إلغاء تنزيل التحديث
+Back up data and open installer|پشتیبان‌گیری و باز کردن نصب‌کننده|Sauvegarder et ouvrir l’installateur|نسخ البيانات احتياطيًا وفتح المثبت
+Check for updates automatically|بررسی خودکار به‌روزرسانی|Rechercher automatiquement|البحث عن التحديثات تلقائيًا
+Export preferences|خروجی گرفتن از تنظیمات|Exporter les préférences|تصدير التفضيلات
+Import preferences|وارد کردن تنظیمات|Importer les préférences|استيراد التفضيلات
+Start at login (installed app)|اجرا هنگام ورود (نسخه نصب‌شده)|Démarrer à la connexion (application installée)|التشغيل عند تسجيل الدخول (النسخة المثبتة)
+Show track-change notifications|اعلان تغییر آهنگ|Notifier les changements de morceau|إظهار إشعارات تغيير الأغنية
+Show local diagnostics|نمایش گزارش‌های محلی|Afficher les diagnostics locaux|عرض التشخيصات المحلية
+Export diagnostics|خروجی گرفتن از گزارش‌ها|Exporter les diagnostics|تصدير التشخيصات
+Crash reports (off by default)|گزارش خطا (پیش‌فرض خاموش)|Rapports de plantage (désactivés par défaut)|تقارير التعطل (معطلة افتراضيًا)
+Crash-report endpoint|نشانی دریافت گزارش خطا|Adresse des rapports de plantage|عنوان استقبال تقارير التعطل
+Send anonymous crash reports|ارسال گزارش خطای ناشناس|Envoyer des rapports anonymes|إرسال تقارير تعطل مجهولة
+Save crash-report preference|ذخیره تنظیم گزارش خطا|Enregistrer le réglage des rapports|حفظ إعداد تقارير التعطل
+Send a test report|ارسال گزارش آزمایشی|Envoyer un rapport de test|إرسال تقرير اختباري
+Command palette|فهرست فرمان‌ها|Palette de commandes|لوحة الأوامر
+Find an action|یافتن یک فرمان|Rechercher une action|البحث عن إجراء
+Now Playing full screen|پخش فعلی تمام‌صفحه|Lecture en plein écran|التشغيل الحالي بملء الشاشة
+Layout name|نام چیدمان|Nom de la disposition|اسم التخطيط
+Save current window layout|ذخیره چیدمان فعلی پنجره|Enregistrer la disposition actuelle|حفظ تخطيط النافذة الحالي
+Direct audio links|پیوندهای مستقیم صدا|Liens audio directs|روابط صوت مباشرة
+Direct HTTPS audio file URL|نشانی HTTPS مستقیم فایل صدا|Adresse HTTPS directe du fichier audio|رابط HTTPS مباشر للملف الصوتي
+Play direct audio now|پخش مستقیم همین حالا|Lire l’audio directement|تشغيل الصوت مباشرة الآن
+Download into queue|دریافت و افزودن به صف|Télécharger dans la file|تنزيل وإضافة إلى الطابور
+Cast to a DLNA speaker|پخش روی بلندگوی DLNA|Diffuser sur une enceinte DLNA|البث إلى مكبر DLNA
+Find speakers|یافتن بلندگوها|Rechercher les enceintes|البحث عن مكبرات الصوت
+Looking for speakers…|در حال یافتن بلندگوها…|Recherche d’enceintes…|جارٍ البحث عن مكبرات الصوت…
+Choose a speaker.|یک بلندگو انتخاب کنید.|Choisissez une enceinte.|اختر مكبر صوت.
+Pause speaker|مکث بلندگو|Mettre l’enceinte en pause|إيقاف المكبر مؤقتًا
+Resume speaker|ادامه پخش بلندگو|Reprendre l’enceinte|استئناف المكبر
+Stop casting|توقف پخش روی بلندگو|Arrêter la diffusion|إيقاف البث
+Spotify application client ID|شناسه برنامه Spotify|Identifiant de l’application Spotify|معرف تطبيق Spotify
+Save Spotify client ID|ذخیره شناسه Spotify|Enregistrer l’identifiant Spotify|حفظ معرف Spotify
+Connect Spotify|اتصال به Spotify|Connecter Spotify|الاتصال بـ Spotify
+Check Spotify connection|بررسی اتصال Spotify|Vérifier la connexion Spotify|فحص اتصال Spotify
+Disconnect Spotify|قطع اتصال Spotify|Déconnecter Spotify|قطع الاتصال بـ Spotify
+Spotify connected.|Spotify متصل است.|Spotify est connecté.|تم الاتصال بـ Spotify.
+Spotify is disconnected.|Spotify متصل نیست.|Spotify est déconnecté.|Spotify غير متصل.
+Spotify track, album or playlist URL|پیوند آهنگ، آلبوم یا فهرست Spotify|Lien Spotify de morceau, album ou liste|رابط أغنية أو ألبوم أو قائمة Spotify
+Spotify player|پخش‌کننده Spotify|Lecteur Spotify|مشغل Spotify
+Active Spotify player|پخش‌کننده فعال Spotify|Lecteur Spotify actif|مشغل Spotify النشط
+Find Spotify players|یافتن پخش‌کننده‌های Spotify|Rechercher les lecteurs Spotify|البحث عن مشغلات Spotify
+Play Spotify link|پخش پیوند Spotify|Lire le lien Spotify|تشغيل رابط Spotify
+Open official Spotify player|باز کردن پخش‌کننده رسمی Spotify|Ouvrir le lecteur officiel Spotify|فتح مشغل Spotify الرسمي
+Resume Spotify|ادامه پخش Spotify|Reprendre Spotify|استئناف Spotify
+Pause Spotify|مکث Spotify|Mettre Spotify en pause|إيقاف Spotify مؤقتًا
+Previous Spotify song|آهنگ قبلی Spotify|Morceau Spotify précédent|أغنية Spotify السابقة
+Next Spotify song|آهنگ بعدی Spotify|Morceau Spotify suivant|أغنية Spotify التالية
+Open on Spotify|باز کردن در Spotify|Ouvrir sur Spotify|فتح في Spotify
+Play on Spotify|پخش در Spotify|Lire sur Spotify|تشغيل في Spotify
+Find local copy|یافتن نسخه محلی|Rechercher une copie locale|البحث عن نسخة محلية
+Browse Spotify playlist|مرور فهرست Spotify|Parcourir la liste Spotify|تصفح قائمة Spotify
+Next Spotify playlist page|صفحه بعدی فهرست Spotify|Page suivante de la liste Spotify|الصفحة التالية لقائمة Spotify
+YouTube video or playlist URL|پیوند ویدیو یا فهرست YouTube|Lien YouTube de vidéo ou liste|رابط فيديو أو قائمة YouTube
+YouTube Data API key (optional for playlist browsing)|کلید YouTube Data API (اختیاری برای مرور فهرست)|Clé YouTube Data API (facultative pour les listes)|مفتاح YouTube Data API (اختياري لتصفح القوائم)
+Save API key|ذخیره کلید API|Enregistrer la clé API|حفظ مفتاح API
+Disconnect playlist API|قطع اتصال API فهرست|Déconnecter l’API des listes|قطع اتصال API للقوائم
+Open visible YouTube player|باز کردن پخش‌کننده YouTube|Ouvrir le lecteur YouTube|فتح مشغل YouTube المرئي
+Browse playlist|مرور فهرست پخش|Parcourir la liste|تصفح قائمة التشغيل
+Next playlist page|صفحه بعدی فهرست|Page suivante|الصفحة التالية للقائمة
+Choose a pitch between -12 and +12 semitones.|گامی بین ۱۲- و ۱۲+ نیم‌پرده انتخاب کنید.|Choisissez une transposition de −12 à +12 demi-tons.|اختر تغييرًا من −12 إلى +12 نصف نغمة.
+Live pitch is unavailable in this audio environment.|تغییر گام زنده در این محیط صوتی در دسترس نیست.|La transposition en direct est indisponible ici.|تغيير المقام المباشر غير متاح في هذه البيئة الصوتية.
+This build cannot route to a chosen device.|این نسخه نمی‌تواند صدا را به دستگاه انتخابی بفرستد.|Cette version ne peut pas utiliser un périphérique choisi.|لا تستطيع هذه النسخة توجيه الصوت إلى جهاز محدد.
+HLS playback is unavailable in this build.|پخش HLS در این نسخه در دسترس نیست.|La lecture HLS est indisponible dans cette version.|تشغيل HLS غير متاح في هذه النسخة.
+Use at most 16 equalizer bands.|حداکثر ۱۶ باند اکولایزر استفاده کنید.|Utilisez au maximum 16 bandes.|استخدم 16 نطاقًا على الأكثر.
+Preamp must be between −36 and 0 dB.|پیش‌تقویت باید بین ۳۶- و صفر دسی‌بل باشد.|Le préampli doit être compris entre −36 et 0 dB.|يجب أن يكون التضخيم المسبق بين −36 و0 ديسيبل.
+A band has invalid frequency, gain or Q.|فرکانس، بهره یا Q یکی از باندها معتبر نیست.|Une bande a une fréquence, un gain ou un Q invalide.|أحد النطاقات يحتوي على تردد أو كسب أو Q غير صالح.
+This AutoEQ profile uses an unsupported filter.|این پروفایل AutoEQ از فیلتر پشتیبانی‌نشده استفاده می‌کند.|Ce profil AutoEQ utilise un filtre non pris en charge.|يستخدم ملف AutoEQ مرشحًا غير مدعوم.
+Paste an AutoEQ parametric profile with enabled filters.|یک پروفایل پارامتریک AutoEQ با فیلترهای فعال بچسبانید.|Collez un profil AutoEQ paramétrique avec des filtres actifs.|ألصق ملف AutoEQ بارامتريًا بمرشحات مفعلة.
+Click-through is on — turn it off from the player|عبور کلیک فعال است؛ آن را از پخش‌کننده خاموش کنید|Le passage des clics est actif ; désactivez-le depuis le lecteur|تمرير النقرات مفعل؛ عطّله من المشغل
+Click-through|عبور کلیک|Passage des clics|تمرير النقرات
+Loop: {0}|تکرار: {0}|Répétition : {0}|التكرار: {0}
+Hide Desktop Overlay|پنهان کردن متن روی دسکتاپ|Masquer la fenêtre de paroles|إخفاء نافذة كلمات سطح المكتب
+Show Desktop Overlay|نمایش متن روی دسکتاپ|Afficher la fenêtre de paroles|عرض نافذة كلمات سطح المكتب
+No lines yet - add them in Text mode first.|هنوز سطری نیست؛ ابتدا در حالت متن اضافه کنید.|Aucune ligne ; ajoutez-en d’abord en mode texte.|لا توجد أسطر بعد؛ أضفها أولًا في وضع النص.
+Cannot generate a song identifier to use the database.|شناسه آهنگ برای استفاده از پایگاه داده ساخته نشد.|Impossible de créer un identifiant de morceau pour la base.|تعذر إنشاء معرف للأغنية لاستخدام قاعدة البيانات.
+Hosting {0}|میزبان {0}|Hébergement de {0}|استضافة {0}
+In {0}|در {0}|Dans {0}|في {0}
+ (host)| (میزبان)| (hôte)| (مضيف)
+Processing {0} of {1}…|در حال پردازش {0} از {1}…|Traitement de {0} sur {1}…|جارٍ معالجة {0} من {1}…
+Processed {0} seconds…|{0} ثانیه پردازش شد…|{0} secondes traitées…|تمت معالجة {0} ثانية…
+A-B|الف–ب|A–B|أ–ب
+A|الف|A|أ
+Looping {0}-{1}. Click to clear.|تکرار {0} تا {1}. برای پاک کردن کلیک کنید.|Répétition de {0} à {1}. Cliquez pour effacer.|تكرار {0}–{1}. انقر للمسح.
+Loop starts at {0}. Click again to set the end.|تکرار از {0} آغاز می‌شود. دوباره برای پایان کلیک کنید.|Début à {0}. Cliquez à nouveau pour fixer la fin.|يبدأ التكرار عند {0}. انقر مجددًا لتحديد النهاية.
+A-B repeat: click to set the loop start|تکرار الف–ب: برای تعیین آغاز کلیک کنید|Répétition A–B : cliquer pour fixer le début|تكرار أ–ب: انقر لتحديد البداية
+No other output devices were found.|دستگاه خروجی دیگری پیدا نشد.|Aucun autre périphérique de sortie trouvé.|لم يتم العثور على أجهزة إخراج أخرى.
+Delay this output to line it up with your slowest device|این خروجی را برای هماهنگی با کندترین دستگاه به تأخیر بیندازید|Retarder cette sortie pour l’aligner sur le périphérique le plus lent|أخّر هذا الإخراج لمزامنته مع أبطأ جهاز
+{0} ms|{0} میلی‌ثانیه|{0} ms|{0} مللي ثانية
+L|چپ|G|يسار
+R|راست|D|يمين
+No folders yet. Add one to build your library.|هنوز پوشه‌ای نیست. برای ساخت کتابخانه یک پوشه اضافه کنید.|Aucun dossier. Ajoutez-en un pour créer votre bibliothèque.|لا توجد مجلدات بعد. أضف مجلدًا لإنشاء المكتبة.
+{0} tracks · scanned {1}|{0} آهنگ · اسکن‌شده {1}|{0} morceaux · analysé {1}|{0} أغنية · فُحص {1}
+{0} tracks · never scanned|{0} آهنگ · هنوز اسکن نشده|{0} morceaux · jamais analysé|{0} أغنية · لم يُفحص بعد
+Forget this folder. Play counts and ratings are kept.|این پوشه را فراموش کن. تعداد پخش و امتیازها حفظ می‌شوند.|Oublier ce dossier. Les écoutes et notes sont conservées.|نسيان هذا المجلد. ستُحفظ أعداد التشغيل والتقييمات.
+ · {0} missing| · {0} یافت نشد| · {0} manquants| · {0} مفقودة
+Midnight|نیمه‌شب|Minuit|منتصف الليل
+Graphite|گرافیت|Graphite|جرافيت
+Ocean|اقیانوس|Océan|المحيط
+Plum|آلویی|Prune|برقوقي
+Ember|اخگر|Braise|الجمر
+Daylight|روشنای روز|Jour|ضوء النهار
+Paper|کاغذ|Papier|ورق
+Sky|آسمان|Ciel|السماء
+Sand|ماسه|Sable|الرمل
+Rose|گل‌سرخی|Rose|وردي
+Custom|دلخواه|Personnalisé|مخصص
+{0} dB|{0} دسی‌بل|{0} dB|{0} ديسيبل
+After this song|پس از این آهنگ|Après ce morceau|بعد هذه الأغنية
+Time is up|زمان تمام شد|Temps écoulé|انتهى الوقت
+Timer finished - music stopped.|تایمر تمام شد؛ موسیقی متوقف شد.|Minuteur terminé : musique arrêtée.|انتهى المؤقت؛ توقفت الموسيقى.
+Translating...|در حال ترجمه...|Traduction…|جارٍ الترجمة...
+Translation failed: {0}|ترجمه انجام نشد: {0}|Échec de la traduction : {0}|فشلت الترجمة: {0}
+Translated (cached)|ترجمه‌شده (ذخیره‌شده)|Traduit (en cache)|مترجم (محفوظ مؤقتًا)
+Translated|ترجمه‌شده|Traduit|مترجم
+Hide Playlist|پنهان کردن فهرست پخش|Masquer la liste|إخفاء قائمة التشغيل
+Show Playlist|نمایش فهرست پخش|Afficher la liste|عرض قائمة التشغيل
+Move to the top of the queue|انتقال به ابتدای صف|Déplacer en tête de file|نقل إلى بداية الطابور
+Add to the end of the queue|افزودن به انتهای صف|Ajouter à la fin de la file|إضافة إلى نهاية الطابور
+Queue is empty. Open a file or folder to begin.|صف خالی است. برای شروع یک فایل یا پوشه باز کنید.|La file est vide. Ouvrez un fichier ou dossier.|الطابور فارغ. افتح ملفًا أو مجلدًا للبدء.
+{0} track{1} in queue|{0} آهنگ{1} در صف|{0} morceau{1} dans la file|{0} أغنية{1} في الطابور
+Remove from queue|برداشتن از صف|Retirer de la file|إزالة من الطابور
+Playback|پخش|Lecture|التشغيل
+Play or pause|پخش یا مکث|Lire ou mettre en pause|تشغيل أو إيقاف مؤقت
+Seek back / forward 5 seconds|۵ ثانیه عقب یا جلو|Reculer ou avancer de 5 secondes|رجوع أو تقدم 5 ثوانٍ
+Previous / next track|آهنگ قبلی یا بعدی|Morceau précédent ou suivant|الأغنية السابقة أو التالية
+Volume up / down|افزایش یا کاهش صدا|Augmenter ou réduire le volume|رفع أو خفض الصوت
+Mute|بی‌صدا|Muet|كتم الصوت
+Shuffle|پخش تصادفی|Lecture aléatoire|تشغيل عشوائي
+Repeat: off → all → one|تکرار: خاموش ← همه ← یکی|Répétition : désactivée → tout → un|التكرار: معطل ← الكل ← واحدة
+Like the current track|پسندیدن آهنگ فعلی|Aimer le morceau actuel|الإعجاب بالأغنية الحالية
+Speed|سرعت|Vitesse|السرعة
+Slower|آهسته‌تر|Plus lent|أبطأ
+Faster|سریع‌تر|Plus rapide|أسرع
+Back to normal speed|بازگشت به سرعت عادی|Revenir à la vitesse normale|العودة إلى السرعة العادية
+Nudge up or down|کمی بالا یا پایین|Ajuster légèrement|تعديل طفيف للأعلى أو للأسفل
+Lyrics|متن آهنگ|Paroles|الكلمات
+Shift lyrics earlier / later by 0.1s|جابجایی متن ۰٫۱ ثانیه جلو یا عقب|Décaler les paroles de 0,1 s|تقديم أو تأخير الكلمات 0.1 ثانية
+Toggle translation|تغییر وضعیت ترجمه|Activer ou masquer la traduction|تبديل الترجمة
+Mouse|ماوس|Souris|الفأرة
+Volume|بلندی صدا|Volume|مستوى الصوت
+Fine volume steps|تغییر ریز بلندی صدا|Petits ajustements du volume|تغييرات دقيقة للصوت
+Seek|جابجایی پخش|Déplacer la lecture|الانتقال في التشغيل
+Toggle the equalizer|تغییر وضعیت اکولایزر|Activer ou désactiver l’égaliseur|تبديل المعادل
+Switch to total duration|نمایش مدت کل|Afficher la durée totale|عرض المدة الكاملة
+Play it|پخش کن|Lire|تشغيلها
+Window|پنجره|Fenêtre|النافذة
+Lock / unlock all controls|قفل یا باز کردن همه کنترل‌ها|Verrouiller ou déverrouiller toutes les commandes|قفل أو فتح جميع عناصر التحكم
+Close a menu, then return to the player|بستن منو و بازگشت به پخش‌کننده|Fermer un menu puis revenir au lecteur|إغلاق القائمة ثم العودة إلى المشغل
+Open a folder|باز کردن پوشه|Ouvrir un dossier|فتح مجلد
+Pin on top|همیشه روی پنجره‌ها|Garder au premier plan|تثبيت في المقدمة
+Switch horizontal / vertical|تغییر چیدمان افقی یا عمودی|Basculer horizontal ou vertical|تبديل التخطيط الأفقي والعمودي
+Stick to or leave the screen edge|چسبیدن به لبه صفحه یا خروج از آن|Ancrer au bord ou quitter le bord|التثبيت على حافة الشاشة أو مغادرتها
+Queue|صف پخش|File de lecture|طابور التشغيل
+Liked|پسندیده‌ها|Favoris|المفضلة
+Recent|اخیر|Récent|الأخيرة
+Most Played|بیشترین پخش|Les plus écoutés|الأكثر تشغيلًا
+For You|برای شما|Pour vous|لك
+Nothing yet. Add a folder in Settings.|هنوز چیزی نیست. از تنظیمات یک پوشه اضافه کنید.|Rien pour le moment. Ajoutez un dossier dans les paramètres.|لا شيء بعد. أضف مجلدًا من الإعدادات.
+Nothing here yet — play some music first.|هنوز چیزی نیست؛ ابتدا موسیقی پخش کنید.|Rien ici pour le moment ; écoutez d’abord de la musique.|لا شيء هنا بعد؛ شغّل بعض الموسيقى أولًا.
+{0} track{1}|{0} آهنگ{1}|{0} morceau{1}|{0} أغنية{1}
+Increase rating (5 stars, then clear)|افزایش امتیاز (۵ ستاره، سپس پاک کردن)|Augmenter la note (5 étoiles puis effacer)|زيادة التقييم (5 نجوم ثم مسح)
+No suggestions yet. Add a folder and play a few songs.|هنوز پیشنهادی نیست. یک پوشه اضافه کنید و چند آهنگ پخش کنید.|Aucune suggestion. Ajoutez un dossier et écoutez quelques morceaux.|لا توجد اقتراحات بعد. أضف مجلدًا وشغّل بعض الأغاني.
+Suggestions learn from your feedback, moods, plays, skips, ratings and likes.|پیشنهادها از بازخورد، حال‌وهوا، پخش، رد کردن، امتیازها و پسندیدن‌های شما یاد می‌گیرند.|Les suggestions évoluent avec vos avis, ambiances, écoutes, sauts, notes et favoris.|تتعلم الاقتراحات من ملاحظاتك وحالتك المزاجية وتشغيلك وتخطيك وتقييماتك وإعجاباتك.
+Albums for you|آلبوم‌ها برای شما|Albums pour vous|ألبومات لك
+Songs for you|آهنگ‌ها برای شما|Morceaux pour vous|أغانٍ لك
+More like this|بیشتر شبیه این|Plus comme ceci|المزيد مثل هذه
+Less like this|کمتر شبیه این|Moins comme ceci|أقل مثل هذه
+Do not suggest this song|این آهنگ را پیشنهاد نکن|Ne pas suggérer ce morceau|عدم اقتراح هذه الأغنية
+Choose a playlist or create one.|یک فهرست انتخاب کنید یا بسازید.|Choisissez une liste ou créez-en une.|اختر قائمة تشغيل أو أنشئ واحدة.
+{0} song{1} in this playlist|{0} آهنگ{1} در این فهرست|{0} morceau{1} dans cette liste|{0} أغنية{1} في هذه القائمة
+Remove from this playlist|برداشتن از این فهرست|Retirer de cette liste|إزالة من هذه القائمة
+Choose a playlist first.|ابتدا یک فهرست انتخاب کنید.|Choisissez d’abord une liste.|اختر قائمة تشغيل أولًا.
+This playlist has no available songs.|این فهرست آهنگ در دسترس ندارد.|Cette liste n’a aucun morceau disponible.|لا توجد أغانٍ متاحة في هذه القائمة.
+Play a song to add it.|برای افزودن یک آهنگ، آن را پخش کنید.|Lisez un morceau pour l’ajouter.|شغّل أغنية لإضافتها.
+Song added to playlist.|آهنگ به فهرست اضافه شد.|Morceau ajouté à la liste.|أُضيفت الأغنية إلى القائمة.
+Song is already in this playlist.|آهنگ از قبل در این فهرست است.|Ce morceau est déjà dans cette liste.|الأغنية موجودة بالفعل في هذه القائمة.
+Playlist deleted. Songs remain on disk.|فهرست حذف شد. فایل آهنگ‌ها روی دیسک باقی است.|Liste supprimée. Les morceaux restent sur le disque.|حُذفت القائمة. تبقى الأغاني على القرص.
+Import failed: {0}|وارد کردن انجام نشد: {0}|Échec de l’importation : {0}|فشل الاستيراد: {0}
+Imported {0} songs.|{0} آهنگ وارد شد.|{0} morceaux importés.|تم استيراد {0} أغنية.
+Exported {0} songs.|از {0} آهنگ خروجی گرفته شد.|{0} morceaux exportés.|تم تصدير {0} أغنية.
+Export failed: {0}|خروجی گرفتن انجام نشد: {0}|Échec de l’exportation : {0}|فشل التصدير: {0}
+Choose a playlist, then click Add Song.|فهرستی انتخاب کنید، سپس افزودن آهنگ را بزنید.|Choisissez une liste puis cliquez sur Ajouter un morceau.|اختر قائمة ثم انقر على إضافة أغنية.
+Paste a direct HTTPS audio link.|یک پیوند مستقیم HTTPS صدا بچسبانید.|Collez un lien HTTPS audio direct.|ألصق رابط HTTPS صوتيًا مباشرًا.
+Downloading audio to the temporary cache…|در حال دریافت صدا در حافظه موقت…|Téléchargement audio dans le cache temporaire…|جارٍ تنزيل الصوت إلى التخزين المؤقت…
+Could not add link: {0}|پیوند اضافه نشد: {0}|Impossible d’ajouter le lien : {0}|تعذرت إضافة الرابط: {0}
+ {0} link(s) could not be added.| {0} پیوند اضافه نشد.| {0} lien(s) n’ont pas pu être ajoutés.| تعذرت إضافة {0} رابط.
+Play a downloaded link first.|ابتدا یک پیوند دریافت‌شده را پخش کنید.|Lisez d’abord un lien téléchargé.|شغّل رابطًا تم تنزيله أولًا.
+Could not save song: {0}|آهنگ ذخیره نشد: {0}|Impossible d’enregistrer le morceau : {0}|تعذر حفظ الأغنية: {0}
+Saved to your library.|در کتابخانه شما ذخیره شد.|Enregistré dans votre bibliothèque.|حُفظ في مكتبتك.
+Downloading audio: {0}%|دریافت صدا: {0}٪|Téléchargement audio : {0} %|تنزيل الصوت: {0}%
+Downloading audio: {0} MB|دریافت صدا: {0} مگابایت|Téléchargement audio : {0} Mo|تنزيل الصوت: {0} ميغابايت
+{0} shared track{1}|{0} آهنگ{1} مشترک|{0} morceau{1} partagé(s)|{0} أغنية{1} مشتركة
+Move up|انتقال به بالا|Monter|نقل للأعلى
+Move down|انتقال به پایین|Descendre|نقل للأسفل
+Remove from shared queue|برداشتن از صف مشترک|Retirer de la file partagée|إزالة من الطابور المشترك
+No liked songs yet. Press the heart on a track you like.|آهنگ پسندیده‌ای نیست. روی قلب آهنگ موردعلاقه بزنید.|Aucun favori. Cliquez sur le cœur d’un morceau que vous aimez.|لا توجد أغانٍ مفضلة بعد. اضغط القلب على أغنية تعجبك.
+{0} liked song{1}|{0} آهنگ{1} پسندیده|{0} morceau{1} favori(s)|{0} أغنية{1} مفضلة
+Remove from liked songs|برداشتن از پسندیده‌ها|Retirer des favoris|إزالة من المفضلة
+{0} shared song{1} found|{0} آهنگ{1} مشترک پیدا شد|{0} morceau{1} partagé(s) trouvé(s)|عُثر على {0} أغنية{1} مشتركة
+Add at top|افزودن به ابتدا|Ajouter en tête|إضافة في البداية
+No matches. Open a folder to build the library.|نتیجه‌ای نیست. برای ساخت کتابخانه پوشه‌ای باز کنید.|Aucun résultat. Ouvrez un dossier pour créer la bibliothèque.|لا توجد نتائج. افتح مجلدًا لإنشاء المكتبة.
+{0} artist(s), {1} track(s)|{0} هنرمند، {1} آهنگ|{0} artiste(s), {1} morceau(x)|{0} فنان، {1} أغنية
+No tracks found for {0}.|آهنگی برای {0} پیدا نشد.|Aucun morceau trouvé pour {0}.|لم يُعثر على أغانٍ لـ {0}.
+Playing {0} song(s) by {1}|پخش {0} آهنگ از {1}|Lecture de {0} morceau(x) de {1}|تشغيل {0} أغنية لـ {1}
+Include in This Folder|افزودن به فهرست این پوشه|Inclure dans ce dossier|تضمين في هذا المجلد
+Exclude from This Folder|حذف از فهرست این پوشه|Exclure de ce dossier|استبعاد من هذا المجلد
+No liked songs yet. Use the heart button to add some.|آهنگ پسندیده‌ای نیست. با دکمه قلب اضافه کنید.|Aucun favori. Utilisez le bouton cœur pour en ajouter.|لا توجد أغانٍ مفضلة بعد. استخدم زر القلب لإضافتها.
+Playing {0} liked song(s)|پخش {0} آهنگ پسندیده|Lecture de {0} favori(s)|تشغيل {0} أغنية مفضلة
+Loading...|در حال بارگذاری...|Chargement…|جارٍ التحميل...
+Error: Unplayable file|خطا: فایل قابل پخش نیست|Erreur : fichier illisible|خطأ: الملف غير قابل للتشغيل
+Could not start room: {0}|اتاق آغاز نشد: {0}|Impossible de créer le salon : {0}|تعذر بدء الغرفة: {0}
+Could not join: {0}|ورود انجام نشد: {0}|Impossible de rejoindre : {0}|تعذر الانضمام: {0}
+Upload failed: {0}|ارسال انجام نشد: {0}|Échec de l’envoi : {0}|فشل الرفع: {0}
+Song uploaded; host is adding it to the queue|آهنگ ارسال شد؛ میزبان آن را به صف اضافه می‌کند|Morceau envoyé ; l’hôte l’ajoute à la file|تم رفع الأغنية؛ يضيفها المضيف إلى الطابور
+Send /pair {0} to @{1} within 10 minutes|تا ۱۰ دقیقه /pair {0} را به @{1} بفرستید|Envoyez /pair {0} à @{1} sous 10 minutes|أرسل /pair {0} إلى @{1} خلال 10 دقائق
+Telegram unavailable: {0}|تلگرام در دسترس نیست: {0}|Telegram indisponible : {0}|Telegram غير متاح: {0}
+Host disconnected - waiting for them to return|میزبان قطع شد؛ منتظر بازگشت هستیم|Hôte déconnecté ; attente de son retour|انقطع اتصال المضيف؛ بانتظار عودته
+Host is back|میزبان برگشت|L’hôte est de retour|عاد المضيف
+The host added your song to the queue|میزبان آهنگ شما را به صف اضافه کرد|L’hôte a ajouté votre morceau à la file|أضاف المضيف أغنيتك إلى الطابور
+Room disconnected|اتاق قطع شد|Salon déconnecté|انقطع اتصال الغرفة
+Reconnecting to room...|اتصال دوباره به اتاق...|Reconnexion au salon…|جارٍ إعادة الاتصال بالغرفة...
+You were removed from the room|از اتاق خارج شدید|Vous avez été retiré du salon|تمت إزالتك من الغرفة
+Room: {0}|اتاق: {0}|Salon : {0}|الغرفة: {0}
+Disable Minimize to Tray|غیرفعال کردن کوچک‌سازی کنار ساعت|Désactiver la réduction dans la zone de notification|تعطيل التصغير إلى علبة النظام
+Enable Minimize to Tray|فعال کردن کوچک‌سازی کنار ساعت|Activer la réduction dans la zone de notification|تفعيل التصغير إلى علبة النظام
+Shortcut(s) unavailable: {0}|میان‌بر در دسترس نیست: {0}|Raccourci(s) indisponible(s) : {0}|الاختصارات غير متاحة: {0}
+Move to trash?\n\n{0}|به سطل زباله منتقل شود؟\n\n{0}|Déplacer vers la corbeille ?\n\n{0}|نقل إلى سلة المهملات؟\n\n{0}
+Could not delete: {0}|حذف انجام نشد: {0}|Impossible de supprimer : {0}|تعذر الحذف: {0}
+Scanning... {0} files found|اسکن... {0} فایل پیدا شد|Analyse… {0} fichiers trouvés|جارٍ الفحص... عُثر على {0} ملف
+Stopped at {0} files — that folder is very large.|در {0} فایل متوقف شد؛ پوشه خیلی بزرگ است.|Arrêt à {0} fichiers ; ce dossier est très volumineux.|توقف عند {0} ملف؛ المجلد كبير جدًا.
+Library: {0} tracks indexed|کتابخانه: {0} آهنگ ثبت شد|Bibliothèque : {0} morceaux indexés|المكتبة: فُهرست {0} أغنية
+Leave the shared room before starting a radio stream.|پیش از پخش رادیو از اتاق مشترک خارج شوید.|Quittez le salon partagé avant de lancer la radio.|غادر الغرفة المشتركة قبل تشغيل الراديو.
+Library, appearance & more|کتابخانه، ظاهر و بیشتر|Bibliothèque, apparence et plus|المكتبة والمظهر والمزيد
+Open tools|باز کردن ابزارها|Ouvrir les outils|فتح الأدوات
+Command palette (Ctrl+K)|فهرست فرمان‌ها (Ctrl+K)|Palette de commandes (Ctrl+K)|لوحة الأوامر (Ctrl+K)
+Spotify|اسپاتیفای|Spotify|Spotify
+Complete sign-in in your browser, then check connection.|ورود را در مرورگر کامل کنید، سپس اتصال را بررسی کنید.|Terminez la connexion dans le navigateur puis vérifiez-la.|أكمل تسجيل الدخول في المتصفح ثم افحص الاتصال.
+Register http://127.0.0.1/spotify/callback in your Spotify application settings. Sign-in uses your browser. Playback controls need Premium and an open Spotify player; playlist access depends on ownership and app access.|در تنظیمات برنامه Spotify نشانی http://127.0.0.1/spotify/callback را ثبت کنید. ورود در مرورگر انجام می‌شود. کنترل پخش به Premium و پخش‌کننده باز نیاز دارد؛ دسترسی به فهرست به مالکیت و مجوز برنامه بستگی دارد.|Enregistrez http://127.0.0.1/spotify/callback dans les réglages de l’application Spotify. La connexion utilise le navigateur. Les commandes nécessitent Premium et un lecteur Spotify ouvert ; l’accès aux listes dépend de leur propriété et des autorisations.|سجّل http://127.0.0.1/spotify/callback في إعدادات تطبيق Spotify. يتم الدخول عبر المتصفح. تتطلب عناصر التشغيل Premium ومشغل Spotify مفتوحًا؛ والوصول إلى القوائم يعتمد على الملكية وإذن التطبيق.
+Spotify playback requested.|درخواست پخش Spotify فرستاده شد.|Lecture Spotify demandée.|طُلب تشغيل Spotify.
+Queue local copy: {0} · {1}|افزودن نسخه محلی به صف: {0} · {1}|Ajouter la copie locale : {0} · {1}|إضافة النسخة المحلية للطابور: {0} · {1}
+Review the local matches before queueing.|پیش از افزودن به صف، نتیجه‌های محلی را بررسی کنید.|Vérifiez les correspondances locales avant de les ajouter.|راجع النتائج المحلية قبل إضافتها للطابور.
+No matching local file found.|فایل محلی مطابق پیدا نشد.|Aucun fichier local correspondant trouvé.|لم يُعثر على ملف محلي مطابق.
+Connect your speaker to the same trusted network. Casting sends the selected local file to one speaker using its own decoder; it uses separate playback controls.|بلندگو را به همان شبکه مورداعتماد وصل کنید. فایل محلی انتخابی با رمزگشای خود بلندگو پخش می‌شود و کنترل جداگانه دارد.|Connectez l’enceinte au même réseau de confiance. Le fichier local est envoyé à une enceinte utilisant son propre décodeur et des commandes séparées.|صل المكبر بالشبكة الموثوقة نفسها. يُرسل الملف المحلي المحدد إلى مكبر واحد يستخدم مفكك ترميزه وعناصر تشغيل منفصلة.
+Choose a local song first.|ابتدا یک آهنگ محلی انتخاب کنید.|Choisissez d’abord un morceau local.|اختر أغنية محلية أولًا.
+No DLNA speakers found. Check Wi-Fi and Windows firewall access.|بلندگوی DLNA پیدا نشد. اتصال وای‌فای و دسترسی فایروال ویندوز را بررسی کنید.|Aucune enceinte DLNA trouvée. Vérifiez le Wi-Fi et le pare-feu Windows.|لم يُعثر على مكبرات DLNA. تحقق من Wi-Fi وصلاحية جدار حماية Windows.
+Downloaded into the two-day cache and queued. Save the cached file to keep it.|در حافظه موقت دو روزه دریافت و به صف اضافه شد. برای نگهداری، فایل را ذخیره کنید.|Téléchargé dans le cache de deux jours et ajouté à la file. Enregistrez le fichier pour le conserver.|تم التنزيل إلى التخزين المؤقت ليومين وإضافته للطابور. احفظ الملف للاحتفاظ به.
+Play now buffers progressively; it needs the server to allow browser audio access. Download into queue waits for a complete cached file and can then share it with a room.|پخش فوری به‌تدریج بارگذاری می‌شود و سرور باید دسترسی صوتی مرورگر را مجاز کند. دریافت در صف تا کامل شدن فایل صبر می‌کند و سپس می‌تواند آن را در اتاق به اشتراک بگذارد.|La lecture immédiate charge progressivement ; le serveur doit autoriser l’accès audio du navigateur. Le téléchargement dans la file attend le fichier complet et permet ensuite son partage dans un salon.|يحمّل التشغيل الفوري تدريجيًا؛ يجب أن يسمح الخادم بوصول المتصفح إلى الصوت. ينتظر التنزيل إلى الطابور اكتمال الملف ثم يتيح مشاركته في غرفة.
+YouTube|یوتیوب|YouTube|YouTube
+YouTube opens its visible official player in a separate window. Provider playback uses its own controls and output; shared listening and file downloads use local audio.|YouTube پخش‌کننده رسمی را در پنجره جداگانه باز می‌کند. کنترل‌ها و خروجی آن مستقل است؛ شنیدن مشترک و دریافت فایل از صدای محلی استفاده می‌کنند.|YouTube ouvre son lecteur officiel dans une fenêtre distincte. Il utilise ses propres commandes et sa sortie ; l’écoute partagée et les téléchargements utilisent l’audio local.|يفتح YouTube مشغله الرسمي في نافذة منفصلة. يستخدم عناصر تحكم وإخراج خاصة به؛ ويستخدم الاستماع المشترك والتنزيل الصوت المحلي.
+A playlist API key is configured.|کلید API فهرست پخش تنظیم شده است.|Une clé API de listes est configurée.|تم إعداد مفتاح API للقوائم.
+Opening a video does not require an API key. Configure one to browse playlist items.|باز کردن ویدیو کلید API نمی‌خواهد. برای مرور آهنگ‌های فهرست یک کلید تنظیم کنید.|Ouvrir une vidéo ne nécessite pas de clé API. Configurez-en une pour parcourir les listes.|فتح الفيديو لا يحتاج مفتاح API. أعدّ مفتاحًا لتصفح عناصر القوائم.
+Playlist API key updated in secure account storage.|کلید API فهرست در حافظه امن حساب به‌روز شد.|Clé API mise à jour dans le stockage sécurisé.|تم تحديث مفتاح API للقوائم في تخزين الحساب الآمن.
+Playlist API disconnected.|API فهرست قطع شد.|API des listes déconnectée.|تم قطع اتصال API للقوائم.
+Playlist page loaded. Select a song to open the official player.|صفحه فهرست بارگذاری شد. برای باز کردن پخش‌کننده رسمی آهنگی انتخاب کنید.|Page chargée. Choisissez un morceau pour ouvrir le lecteur officiel.|تم تحميل صفحة القائمة. اختر أغنية لفتح المشغل الرسمي.
+{0} songs · {1} selected|{0} آهنگ · {1} انتخاب‌شده|{0} morceaux · {1} sélectionnés|{0} أغنية · {1} محددة
+More|بیشتر|Plus|المزيد
+Browse songs|مرور آهنگ‌ها|Parcourir les morceaux|تصفح الأغاني
+Compare selected audio|مقایسه صدای انتخاب‌شده|Comparer les fichiers sélectionnés|مقارنة الصوت المحدد
+Comparing audio…|در حال مقایسه صدا…|Comparaison audio…|جارٍ مقارنة الصوت…
+{0} songs compared. {1} possible audio matches. Review before deleting.|{0} آهنگ مقایسه شد. {1} تطابق احتمالی صدا. پیش از حذف بررسی کنید.|{0} morceaux comparés. {1} correspondances possibles. Vérifiez avant de supprimer.|تمت مقارنة {0} أغنية. {1} تطابق صوتي محتمل. راجع قبل الحذف.
+Possible audio match|تطابق احتمالی صدا|Correspondance audio possible|تطابق صوتي محتمل
+Cancel comparison|لغو مقایسه|Annuler la comparaison|إلغاء المقارنة
+Select 2–50 songs in Songs, then compare here. Requires the optional Chromaprint fpcalc tool selected in Accounts.|در بخش آهنگ‌ها ۲ تا ۵۰ آهنگ انتخاب کنید، سپس اینجا مقایسه کنید. ابزار اختیاری Chromaprint fpcalc را در حساب‌ها انتخاب کنید.|Sélectionnez 2 à 50 morceaux puis comparez-les ici. L’outil facultatif Chromaprint fpcalc doit être choisi dans Comptes.|حدد من 2 إلى 50 أغنية ثم قارنها هنا. يتطلب أداة Chromaprint fpcalc الاختيارية المحددة في الحسابات.
+Candidates share title, artist and rounded duration. Review the files before deleting anything.|موارد پیشنهادی عنوان، هنرمند و مدت گرد‌شده یکسان دارند. پیش از حذف فایل‌ها را بررسی کنید.|Les candidats partagent titre, artiste et durée arrondie. Vérifiez les fichiers avant toute suppression.|تتشابه المرشحات في العنوان والفنان والمدة المقربة. راجع الملفات قبل الحذف.
+Name|نام|Nom|الاسم
+Minimum rating|حداقل امتیاز|Note minimale|الحد الأدنى للتقييم
+Unplayed days|روزهای پخش‌نشده|Jours sans écoute|الأيام دون تشغيل
+Minimum BPM|حداقل ضرب در دقیقه|BPM minimal|الحد الأدنى للضربات في الدقيقة
+Maximum BPM|حداکثر ضرب در دقیقه|BPM maximal|الحد الأقصى للضربات في الدقيقة
+Estimated key (for example C major)|گام تخمینی (مثلاً C major)|Tonalité estimée (par exemple C major)|المقام المقدر (مثل C major)
+Save smart playlist|ذخیره فهرست هوشمند|Enregistrer la liste intelligente|حفظ القائمة الذكية
+Copy name|کپی نام|Copier le nom|نسخ الاسم
+Duplicate|ساخت نسخه دوم|Dupliquer|إنشاء نسخة
+Edit order|ویرایش ترتیب|Modifier l’ordre|تعديل الترتيب
+Save order|ذخیره ترتیب|Enregistrer l’ordre|حفظ الترتيب
+Playlist order saved.|ترتیب فهرست ذخیره شد.|Ordre enregistré.|تم حفظ ترتيب القائمة.
+App identity|نام و نشان برنامه|Identité de l’application|هوية التطبيق
+Choose a name and mark for the player window. Your library and installed app keep their stable identity.|نام و نشان پنجره پخش‌کننده را انتخاب کنید. شناسه ثابت کتابخانه و برنامه نصب‌شده حفظ می‌شود.|Choisissez un nom et un symbole pour la fenêtre. La bibliothèque et l’application installée conservent leur identité stable.|اختر اسمًا وشعارًا لنافذة المشغل. تحتفظ المكتبة والتطبيق المثبت بهويتهما الثابتة.
+Name and logo|نام و نشان|Nom et logo|الاسم والشعار
+Rhythm Dock|Rhythm Dock|Rhythm Dock|Rhythm Dock
+Cadence|Cadence|Cadence|Cadence
+Vibe Dock|Vibe Dock|Vibe Dock|Vibe Dock
+Visualizer|نمایش تصویری صدا|Visualisation|العرض المرئي للصوت
+Spectrum|طیف|Spectre|الطيف
+Oscilloscope|شکل موج|Oscilloscope|راسم الذبذبات
+VU meter|سنجش بلندی صدا|Vu-mètre|مقياس مستوى الصوت
+Spectrogram|طیف‌نگار|Spectrogramme|مخطط الطيف
+Waveform seek bar (FFmpeg)|نوار جابجایی شکل موج (FFmpeg)|Barre de lecture avec forme d’onde (FFmpeg)|شريط الانتقال بالموجة الصوتية (FFmpeg)
+Theme JSON (optional)|JSON پوسته (اختیاری)|Thème JSON (facultatif)|JSON للسمة (اختياري)
+Local custom CSS (optional)|CSS محلی دلخواه (اختیاری)|CSS local personnalisé (facultatif)|CSS محلي مخصص (اختياري)
+Apply and save|اعمال و ذخیره|Appliquer et enregistrer|تطبيق وحفظ
+Appearance saved.|ظاهر ذخیره شد.|Apparence enregistrée.|تم حفظ المظهر.
+An optional mpv player requests exclusive output and negotiates the song format. It bypasses the desktop EQ, live pitch, mixed outputs and shared listening. Use these separate controls; Stop releases the device. Starts at 30% volume. Original-level output needs 100% and matching hardware formats.|پخش‌کننده اختیاری mpv خروجی اختصاصی و قالب آهنگ را درخواست می‌کند. اکولایزر، تغییر گام زنده، خروجی‌های ترکیبی و شنیدن مشترک کنار گذاشته می‌شوند. از کنترل‌های جداگانه استفاده کنید؛ توقف، دستگاه را آزاد می‌کند. پخش با صدای ۳۰٪ آغاز می‌شود. سطح اصلی به ۱۰۰٪ و قالب سخت‌افزاری مطابق نیاز دارد.|Le lecteur facultatif mpv demande une sortie exclusive et négocie le format. Il contourne EQ, transposition, sorties mixtes et écoute partagée. Utilisez ses commandes ; Arrêter libère le périphérique. Le volume initial est de 30 %. Le niveau original exige 100 % et des formats matériels correspondants.|يطلب مشغل mpv الاختياري إخراجًا حصريًا ويتفاوض على التنسيق. يتجاوز المعادل وتغيير المقام والمخرجات المختلطة والاستماع المشترك. استخدم عناصره المنفصلة؛ الإيقاف يحرر الجهاز. يبدأ بصوت 30%. المستوى الأصلي يتطلب 100% وتنسيقات أجهزة مطابقة.
+Leave shared listening before starting native output.|پیش از شروع خروجی بومی از شنیدن مشترک خارج شوید.|Quittez l’écoute partagée avant la sortie native.|غادر الاستماع المشترك قبل بدء الإخراج الأصلي.
+MIDI renderer: {0} · SoundFont: {1}|پردازشگر MIDI: {0} · SoundFont: {1}|Rendu MIDI : {0} · SoundFont : {1}|معالج MIDI: {0} · SoundFont: {1}
+MIDI is rendered to cached audio before playback. Use a SoundFont whose license permits your use; no synthesizer or SoundFont is bundled.|MIDI پیش از پخش به صدای ذخیره‌شده تبدیل می‌شود. از SoundFont با مجوز مناسب استفاده کنید؛ سینتی‌سایزر یا SoundFont همراه برنامه نیست.|Le MIDI est converti en audio mis en cache. Utilisez un SoundFont autorisé ; aucun synthétiseur ni SoundFont n’est inclus.|يُحوّل MIDI إلى صوت مخزن مؤقتًا قبل التشغيل. استخدم SoundFont بترخيص مناسب؛ لا يُرفق مُركّب أصوات أو SoundFont.
+Use A–B repeat and pitch-preserving speed on the player. Count-in gives four beats before playback.|از تکرار الف–ب و تغییر سرعت با حفظ گام استفاده کنید. شمارش آغازین چهار ضرب پیش از پخش دارد.|Utilisez la répétition A–B et la vitesse conservant la hauteur. Le décompte fournit quatre temps avant la lecture.|استخدم تكرار أ–ب والسرعة مع حفظ المقام. يمنح العدّ أربع ضربات قبل التشغيل.
+Live pitch adds a short processing delay and can color the sound. Use zero to bypass it; rendered export remains available in the editor.|تغییر گام زنده تأخیر کوتاهی دارد و ممکن است رنگ صدا را تغییر دهد. صفر آن را کنار می‌گذارد؛ خروجی پردازش‌شده در ویرایشگر در دسترس است.|La transposition ajoute un délai et peut colorer le son. Zéro la contourne ; l’export traité reste disponible dans l’éditeur.|يضيف تغيير المقام تأخيرًا وقد يلوّن الصوت. استخدم الصفر لتجاوزه؛ يبقى التصدير المعالج متاحًا في المحرر.
+Tempo and key estimates use up to the first 90 seconds. Review them; half/double tempo and changing keys can be ambiguous.|تخمین سرعت و گام از ۹۰ ثانیه نخست استفاده می‌کند. نتیجه را بررسی کنید؛ نصف یا دوبرابر سرعت و تغییر گام ممکن است مبهم باشد.|Les estimations utilisent les 90 premières secondes. Vérifiez-les ; demi/double tempo et changements de tonalité peuvent être ambigus.|تستخدم تقديرات الإيقاع والمقام أول 90 ثانية. راجعها؛ قد يلتبس نصف أو ضعف الإيقاع وتغير المقامات.
+Analysing audio…|در حال تحلیل صدا…|Analyse audio…|جارٍ تحليل الصوت…
+Tempo: {0} BPM ({1}% periodicity) · Key: {2}|سرعت: {0} ضرب در دقیقه ({1}٪ تناوب) · گام: {2}|Tempo : {0} BPM ({1} % de périodicité) · Tonalité : {2}|الإيقاع: {0} ضربة في الدقيقة ({1}% دورية) · المقام: {2}
+Cancel analysis|لغو تحلیل|Annuler l’analyse|إلغاء التحليل
+Use detected tempo and beat alignment|استفاده از سرعت و هم‌ترازی ضرب تشخیص‌داده‌شده|Utiliser le tempo et l’alignement détectés|استخدام الإيقاع ومحاذاة الضربات المكتشفين
+Estimate the current song first.|ابتدا آهنگ فعلی را تحلیل کنید.|Analysez d’abord le morceau actuel.|حلّل الأغنية الحالية أولًا.
+Detected tempo applied. Adjust it manually if the beat estimate needs correction.|سرعت تشخیص‌داده‌شده اعمال شد. اگر تخمین ضرب نیاز به اصلاح دارد دستی تنظیم کنید.|Tempo détecté appliqué. Ajustez-le si l’estimation nécessite une correction.|تم تطبيق الإيقاع المكتشف. عدّله يدويًا إذا احتاج تقدير الضربات إلى تصحيح.
+{0} · {1}s|{0} · {1} ثانیه|{0} · {1} s|{0} · {1} ثانية
+Parametric EQ active. Graphic EQ is off.|اکولایزر پارامتریک فعال و اکولایزر گرافیکی خاموش است.|Égaliseur paramétrique actif ; égaliseur graphique désactivé.|المعادل البارامتري نشط والمعادل الرسومي معطل.
+Open a song first.|ابتدا آهنگی باز کنید.|Ouvrez d’abord un morceau.|افتح أغنية أولًا.
+Export a new file from one or more sections, in this order. Fades and gain apply to each section. Pitch shift preserves duration and is rendered with FFmpeg; the original song stays untouched.|از یک یا چند بخش به همین ترتیب فایل جدید بسازید. محو شدن و بهره برای هر بخش اعمال می‌شود. تغییر گام با FFmpeg مدت را حفظ می‌کند؛ آهنگ اصلی تغییر نمی‌کند.|Exportez un fichier depuis les sections dans cet ordre. Fondus et gain s’appliquent à chacune. FFmpeg transpose sans modifier la durée ; l’original est préservé.|صدّر ملفًا جديدًا من الأقسام بهذا الترتيب. يُطبّق التلاشي والكسب على كل قسم. يحافظ FFmpeg على المدة عند تغيير المقام؛ يبقى الأصل دون تعديل.
+Section {0}|بخش {0}|Section {0}|القسم {0}
+Start (s)|آغاز (ثانیه)|Début (s)|البداية (ثوانٍ)
+End (s)|پایان (ثانیه)|Fin (s)|النهاية (ثوانٍ)
+Gain (dB)|بهره (دسی‌بل)|Gain (dB)|الكسب (ديسيبل)
+Fade in (s)|آغاز تدریجی (ثانیه)|Fondu d’entrée (s)|التلاشي للدخول (ثوانٍ)
+Fade out (s)|پایان تدریجی (ثانیه)|Fondu de sortie (s)|التلاشي للخروج (ثوانٍ)
+Preview section|پیش‌نمایش بخش|Écouter la section|معاينة القسم
+Add section from A–B|افزودن بخش از الف–ب|Ajouter la section A–B|إضافة قسم من أ–ب
+Set A and B on the player first.|ابتدا الف و ب را روی پخش‌کننده تعیین کنید.|Définissez A et B sur le lecteur.|حدد أ وب على المشغل أولًا.
+Add section at playhead|افزودن بخش در موقعیت پخش|Ajouter une section à la position actuelle|إضافة قسم عند موضع التشغيل
+Stop preview|توقف پیش‌نمایش|Arrêter la préécoute|إيقاف المعاينة
+Render and hear edits|پردازش و شنیدن ویرایش‌ها|Traiter et écouter les modifications|معالجة التعديلات والاستماع إليها
+Rendering a preview…|در حال پردازش پیش‌نمایش…|Traitement de la préécoute…|جارٍ معالجة المعاينة…
+Rendered audio edits preview|پیش‌نمایش ویرایش صدای پردازش‌شده|Préécoute des modifications traitées|معاينة تعديلات الصوت المعالجة
+Previewing rendered cuts, gain, fades and pitch. Preview audio uses the system default output.|پیش‌نمایش برش‌ها، بهره، محو شدن و گام پردازش‌شده. صدا از خروجی پیش‌فرض سیستم پخش می‌شود.|Préécoute des coupes, gain, fondus et transposition traités. La sortie système par défaut est utilisée.|معاينة القص والكسب والتلاشي والمقام المعالج. تُستخدم وحدة إخراج النظام الافتراضية.
+Saved projects keep your cuts, fades and pitch after restarting. Saving the same name for this song updates that project.|پروژه ذخیره‌شده برش‌ها، محو شدن و گام را پس از راه‌اندازی حفظ می‌کند. ذخیره با نام یکسان این آهنگ، پروژه را به‌روز می‌کند.|Les projets conservent coupes, fondus et transposition après redémarrage. Enregistrer le même nom met à jour ce projet.|تحفظ المشاريع القص والتلاشي والمقام بعد إعادة التشغيل. الحفظ بالاسم نفسه لهذه الأغنية يحدّث المشروع.
+Project loaded. Review sections before export.|پروژه باز شد. پیش از خروجی بخش‌ها را بررسی کنید.|Projet chargé. Vérifiez les sections avant l’exportation.|تم تحميل المشروع. راجع الأقسام قبل التصدير.
+Project saved. It will be available after restarting.|پروژه ذخیره شد و پس از راه‌اندازی در دسترس است.|Projet enregistré et disponible après redémarrage.|تم حفظ المشروع وسيكون متاحًا بعد إعادة التشغيل.
+Export format|قالب خروجی|Format d’exportation|تنسيق التصدير
+FLAC|FLAC|FLAC|FLAC
+WAV|WAV|WAV|WAV
+MP3|MP3|MP3|MP3
+M4A|M4A|M4A|M4A
+OGG|OGG|OGG|OGG
+Export edited audio|خروجی صدای ویرایش‌شده|Exporter l’audio modifié|تصدير الصوت المعدل
+Exported {0} seconds. Your original is preserved.|{0} ثانیه خروجی گرفته شد. فایل اصلی حفظ شد.|{0} secondes exportées. L’original est préservé.|تم تصدير {0} ثانية. حُفظ الملف الأصلي.
+Cancel export|لغو خروجی|Annuler l’exportation|إلغاء التصدير
+{0} selected songs. A preview is required before changes. Backups and undo records stay in your application data.|{0} آهنگ انتخاب‌شده. پیش از تغییر، پیش‌نمایش لازم است. پشتیبان و سوابق برگشت در داده‌های برنامه می‌مانند.|{0} morceaux sélectionnés. Un aperçu est requis avant les modifications. Sauvegardes et annulations restent dans les données de l’application.|{0} أغنية محددة. المعاينة مطلوبة قبل التغييرات. تبقى النسخ الاحتياطية وسجلات التراجع في بيانات التطبيق.
+Operation|عملیات|Opération|العملية
+Edit shared tags|ویرایش برچسب‌های مشترک|Modifier les tags communs|تعديل الوسوم المشتركة
+Tags from filename|برچسب از نام فایل|Tags depuis le nom de fichier|الوسوم من اسم الملف
+Organize filenames and folders|سامان‌دهی نام فایل‌ها و پوشه‌ها|Organiser les fichiers et dossiers|تنظيم أسماء الملفات والمجلدات
+Filename pattern|الگوی نام فایل|Modèle de nom de fichier|نمط اسم الملف
+Destination folder|پوشه مقصد|Dossier de destination|مجلد الوجهة
+Choose destination|انتخاب مقصد|Choisir la destination|اختيار الوجهة
+Move matching LRC and single-file CUE companions|انتقال فایل‌های همراه LRC و CUE تک‌فایلی مطابق|Déplacer les fichiers LRC et CUE associés à un seul fichier|نقل ملفات LRC وCUE المطابقة ذات الملف الواحد
+Match copied into the preview fields. Review before saving.|نتیجه در فیلدهای پیش‌نمایش کپی شد. پیش از ذخیره بررسی کنید.|Correspondance copiée dans l’aperçu. Vérifiez avant d’enregistrer.|نُسخت النتيجة إلى حقول المعاينة. راجع قبل الحفظ.
+Look up current song|جست‌وجوی اطلاعات آهنگ فعلی|Rechercher le morceau actuel|البحث عن معلومات الأغنية الحالية
+Identify by audio|شناسایی از روی صدا|Identifier par l’audio|التعرف عبر الصوت
+Fetch cover for chosen match|دریافت تصویر نتیجه انتخابی|Récupérer la pochette choisie|جلب غلاف النتيجة المحددة
+Cover to apply|تصویر برای اعمال|Pochette à appliquer|الغلاف المراد تطبيقه
+Cover added to the next tag preview.|تصویر به پیش‌نمایش بعدی برچسب اضافه شد.|Pochette ajoutée au prochain aperçu des tags.|أُضيف الغلاف إلى معاينة الوسوم التالية.
+Saved tag preset|پیش‌تنظیم ذخیره‌شده برچسب|Préréglage de tags enregistré|إعداد الوسوم المحفوظ
+Choose|انتخاب|Choisir|اختيار
+Preset name|نام پیش‌تنظیم|Nom du préréglage|اسم الإعداد المسبق
+Save tag preset|ذخیره پیش‌تنظیم برچسب|Enregistrer le préréglage|حفظ إعداد الوسوم المسبق
+Preset saved.|پیش‌تنظیم ذخیره شد.|Préréglage enregistré.|تم حفظ الإعداد المسبق.
+Preview library ratings into files|پیش‌نمایش امتیازهای کتابخانه در فایل‌ها|Prévisualiser les notes vers les fichiers|معاينة تقييمات المكتبة في الملفات
+Preview file ratings into library|پیش‌نمایش امتیازهای فایل‌ها در کتابخانه|Prévisualiser les notes vers la bibliothèque|معاينة تقييمات الملفات في المكتبة
+No stored rating|امتیازی ذخیره نشده|Aucune note enregistrée|لا يوجد تقييم محفوظ
+Apply previewed ratings to library|اعمال امتیازهای پیش‌نمایش در کتابخانه|Appliquer les notes à la bibliothèque|تطبيق التقييمات المعاينة على المكتبة
+Preview file ratings first.|ابتدا امتیازهای فایل را پیش‌نمایش کنید.|Prévisualisez d’abord les notes des fichiers.|عاين تقييمات الملفات أولًا.
+Library ratings imported; files were preserved.|امتیازها وارد کتابخانه شد؛ فایل‌ها حفظ شدند.|Notes importées ; fichiers préservés.|تم استيراد التقييمات؛ حُفظت الملفات.
+Preview measured ReplayGain tags|پیش‌نمایش برچسب‌های ReplayGain اندازه‌گیری‌شده|Prévisualiser les tags ReplayGain mesurés|معاينة وسوم ReplayGain المقاسة
+Review the loudness tags, then apply this preview. Original bytes are backed up for undo.|برچسب‌های بلندی را بررسی و سپس این پیش‌نمایش را اعمال کنید. فایل اصلی برای برگشت پشتیبان می‌شود.|Vérifiez les tags de volume puis appliquez l’aperçu. Les octets originaux sont sauvegardés pour l’annulation.|راجع وسوم مستوى الصوت ثم طبّق المعاينة. تُنسخ البيانات الأصلية احتياطيًا للتراجع.
+Preview changes|پیش‌نمایش تغییرها|Prévisualiser les modifications|معاينة التغييرات
+Apply this preview|اعمال این پیش‌نمایش|Appliquer cet aperçu|تطبيق هذه المعاينة
+Preview the changes first.|ابتدا تغییرها را پیش‌نمایش کنید.|Prévisualisez d’abord les modifications.|عاين التغييرات أولًا.
+Changes saved. Undo is available below.|تغییرها ذخیره شد. گزینه برگشت در پایین است.|Modifications enregistrées. Annulation disponible ci-dessous.|حُفظت التغييرات. التراجع متاح أدناه.
+Some files need attention. Review the result; completed files can be undone.|برخی فایل‌ها نیاز به بررسی دارند. نتیجه را ببینید؛ تغییر فایل‌های کامل‌شده قابل برگشت است.|Certains fichiers nécessitent une vérification. Consultez le résultat ; les fichiers terminés peuvent être restaurés.|تحتاج بعض الملفات إلى مراجعة. راجع النتيجة؛ يمكن التراجع عن الملفات المكتملة.
+Undo {0} · {1} · {2} songs|برگرداندن {0} · {1} · {2} آهنگ|Annuler {0} · {1} · {2} morceaux|تراجع عن {0} · {1} · {2} أغنية
+Changes undone.|تغییرها برگردانده شد.|Modifications annulées.|تم التراجع عن التغييرات.
+Refresh undo list|تازه‌سازی فهرست برگشت|Actualiser les annulations|تحديث قائمة التراجع
+Play a direct HTTPS audio stream or find a station. Live radio plays locally; shared rooms use imported audio files. HLS needs public HTTPS station access.|جریان صوتی مستقیم HTTPS پخش کنید یا ایستگاه پیدا کنید. رادیو محلی پخش می‌شود؛ اتاق مشترک از فایل واردشده استفاده می‌کند. HLS به دسترسی عمومی HTTPS ایستگاه نیاز دارد.|Lisez un flux HTTPS ou trouvez une station. La radio est locale ; les salons partagés utilisent des fichiers importés. HLS nécessite une station publique HTTPS.|شغّل بثًا صوتيًا مباشرًا عبر HTTPS أو ابحث عن محطة. يعمل الراديو محليًا؛ تستخدم الغرف ملفات مستوردة. يحتاج HLS إلى محطة HTTPS عامة.
+Station URL|نشانی ایستگاه|Adresse de la station|رابط المحطة
+Station name|نام ایستگاه|Nom de la station|اسم المحطة
+Save station|ذخیره ایستگاه|Enregistrer la station|حفظ المحطة
+Find stations|یافتن ایستگاه‌ها|Rechercher les stations|البحث عن المحطات
+Search Radio Browser|جست‌وجوی Radio Browser|Rechercher sur Radio Browser|البحث في Radio Browser
+Station saved.|ایستگاه ذخیره شد.|Station enregistrée.|تم حفظ المحطة.
+Podcasts|پادکست‌ها|Podcasts|البودكاست
+RSS or Atom feed address|نشانی خوراک RSS یا Atom|Adresse du flux RSS ou Atom|عنوان خلاصة RSS أو Atom
+Follow podcast|دنبال کردن پادکست|Suivre le podcast|متابعة البودكاست
+{0} · {1} episodes|{0} · {1} قسمت|{0} · {1} épisodes|{0} · {1} حلقة
+Refresh|تازه‌سازی|Actualiser|تحديث
+Unfollow|توقف دنبال کردن|Ne plus suivre|إلغاء المتابعة
+Download & resume|دریافت و ادامه پخش|Télécharger et reprendre|تنزيل واستئناف
+Downloading episode…|در حال دریافت قسمت…|Téléchargement de l’épisode…|جارٍ تنزيل الحلقة…
+Save download|ذخیره دریافت‌شده|Enregistrer le téléchargement|حفظ التنزيل
+Episode saved in your incoming music folder.|قسمت در پوشه آهنگ‌های دریافتی ذخیره شد.|Épisode enregistré dans le dossier de musique entrante.|حُفظت الحلقة في مجلد الموسيقى الواردة.
+Unsaved episodes use the existing two-day audio cache. Resume positions are remembered separately.|قسمت‌های ذخیره‌نشده در حافظه موقت دو روزه هستند. موقعیت ادامه پخش جداگانه حفظ می‌شود.|Les épisodes non enregistrés utilisent le cache de deux jours. Les positions de reprise sont mémorisées séparément.|تستخدم الحلقات غير المحفوظة التخزين المؤقت ليومين. تُحفظ مواضع الاستئناف منفصلة.
+Sharing server and account credentials are configured here. Scrobbling is off until enabled. Only song tags and listening times are sent; local paths are excluded.|سرور اشتراک و اطلاعات حساب اینجا تنظیم می‌شوند. ثبت شنیدن تا فعال شدن خاموش است. فقط برچسب آهنگ و زمان شنیدن ارسال می‌شود، نه مسیر محلی.|Configurez ici le serveur et les comptes. L’envoi des écoutes est désactivé par défaut. Seuls tags et heures d’écoute sont envoyés, sans chemins locaux.|يُعدّ خادم المشاركة والحسابات هنا. تسجيل الاستماع معطل حتى تفعيله. تُرسل وسوم الأغاني وأوقات الاستماع فقط دون المسارات المحلية.
+ListenBrainz token|توکن ListenBrainz|Jeton ListenBrainz|رمز ListenBrainz
+Submit listens to ListenBrainz|ارسال شنیدن‌ها به ListenBrainz|Envoyer les écoutes à ListenBrainz|إرسال الاستماع إلى ListenBrainz
+Save ListenBrainz|ذخیره ListenBrainz|Enregistrer ListenBrainz|حفظ ListenBrainz
+ListenBrainz settings saved.|تنظیمات ListenBrainz ذخیره شد.|Paramètres ListenBrainz enregistrés.|تم حفظ إعدادات ListenBrainz.
+Last.fm|Last.fm|Last.fm|Last.fm
+API key|کلید API|Clé API|مفتاح API
+API secret|کلید محرمانه API|Secret API|سر API
+Submit listens to Last.fm|ارسال شنیدن‌ها به Last.fm|Envoyer les écoutes à Last.fm|إرسال الاستماع إلى Last.fm
+Save Last.fm|ذخیره Last.fm|Enregistrer Last.fm|حفظ Last.fm
+Saved. Connect the account next.|ذخیره شد. اکنون حساب را متصل کنید.|Enregistré. Connectez ensuite le compte.|تم الحفظ. صل الحساب الآن.
+1. Connect Last.fm|۱. اتصال به Last.fm|1. Connecter Last.fm|1. الاتصال بـ Last.fm
+Approve Rhythm Dock in your browser, then select Finish connection.|در مرورگر به Rhythm Dock اجازه دهید، سپس تکمیل اتصال را بزنید.|Autorisez Rhythm Dock dans le navigateur puis choisissez Terminer la connexion.|اسمح لـ Rhythm Dock في المتصفح ثم اختر إكمال الاتصال.
+2. Finish connection|۲. تکمیل اتصال|2. Terminer la connexion|2. إكمال الاتصال
+Last.fm connected.|Last.fm متصل شد.|Last.fm connecté.|تم الاتصال بـ Last.fm.
+Discord listening status|وضعیت شنیدن در Discord|Statut d’écoute Discord|حالة الاستماع في Discord
+Discord application ID|شناسه برنامه Discord|Identifiant d’application Discord|معرف تطبيق Discord
+Share song title and artist on Discord|اشتراک عنوان آهنگ و هنرمند در Discord|Partager titre et artiste sur Discord|مشاركة عنوان الأغنية والفنان في Discord
+Discord connected.|Discord متصل شد.|Discord connecté.|تم الاتصال بـ Discord.
+Save Discord preference|ذخیره تنظیم Discord|Enregistrer le réglage Discord|حفظ إعداد Discord
+Discord preference saved. Start a song to connect.|تنظیم Discord ذخیره شد. برای اتصال آهنگی پخش کنید.|Réglage Discord enregistré. Lancez un morceau pour connecter.|حُفظ إعداد Discord. شغّل أغنية للاتصال.
+Audio identification|شناسایی صدا|Identification audio|التعرف على الصوت
+AcoustID application key|کلید برنامه AcoustID|Clé d’application AcoustID|مفتاح تطبيق AcoustID
+Save AcoustID key|ذخیره کلید AcoustID|Enregistrer la clé AcoustID|حفظ مفتاح AcoustID
+AcoustID configured.|AcoustID تنظیم شد.|AcoustID configuré.|تم إعداد AcoustID.
+Choose Chromaprint fpcalc|انتخاب Chromaprint fpcalc|Choisir Chromaprint fpcalc|اختيار Chromaprint fpcalc
+Fingerprint tool saved.|ابزار اثر انگشت صوتی ذخیره شد.|Outil d’empreinte audio enregistré.|تم حفظ أداة البصمة الصوتية.
+Send pending listens|ارسال شنیدن‌های در انتظار|Envoyer les écoutes en attente|إرسال الاستماع المعلق
+Discard pending listens|حذف شنیدن‌های در انتظار|Supprimer les écoutes en attente|حذف الاستماع المعلق
+Pending listens removed.|شنیدن‌های در انتظار حذف شد.|Écoutes en attente supprimées.|تم حذف الاستماع المعلق.
+ListenBrainz {0} · Last.fm {1}\nPending: {2}|ListenBrainz {0} · Last.fm {1}\nدر انتظار: {2}|ListenBrainz {0} · Last.fm {1}\nEn attente : {2}|ListenBrainz {0} · Last.fm {1}\nالمعلق: {2}
+not connected|متصل نیست|non connecté|غير متصل
+Find similar local artists online|یافتن هنرمندان محلی مشابه با جست‌وجوی آنلاین|Trouver en ligne des artistes locaux similaires|البحث عبر الإنترنت عن فنانين محليين مشابهين
+This artist is not in your library yet.|این هنرمند هنوز در کتابخانه نیست.|Cet artiste n’est pas encore dans votre bibliothèque.|هذا الفنان غير موجود في مكتبتك بعد.
+Listen together on this Wi-Fi|شنیدن مشترک روی همین وای‌فای|Écouter ensemble sur ce Wi-Fi|الاستماع معًا عبر شبكة Wi-Fi هذه
+LAN listener running. Phone addresses: {0}|سرور شبکه محلی فعال است. نشانی‌های گوشی: {0}|Serveur local actif. Adresses pour téléphone : {0}|خادم الشبكة المحلية يعمل. عناوين الهاتف: {0}
+LAN listener is stopped. Start it to create a local room without a VPS.|سرور محلی متوقف است. برای ساخت اتاق بدون VPS آن را اجرا کنید.|Serveur local arrêté. Démarrez-le pour créer un salon sans VPS.|الخادم المحلي متوقف. شغّله لإنشاء غرفة دون VPS.
+Start local listening server|شروع سرور شنیدن محلی|Démarrer le serveur local|تشغيل خادم الاستماع المحلي
+Local server ready. Open Sharing and create a room; use a displayed phone address followed by /r/ROOMCODE to join. Local sessions use HTTP on a trusted network.|سرور محلی آماده است. از اشتراک یک اتاق بسازید؛ برای ورود از نشانی گوشی با /r/ROOMCODE استفاده کنید. نشست محلی روی شبکه مورداعتماد از HTTP استفاده می‌کند.|Serveur local prêt. Créez un salon dans Partage ; utilisez une adresse de téléphone suivie de /r/ROOMCODE pour rejoindre. Les sessions locales utilisent HTTP sur un réseau de confiance.|الخادم المحلي جاهز. أنشئ غرفة من المشاركة؛ استخدم عنوان الهاتف مع /r/ROOMCODE للانضمام. تستخدم الجلسات المحلية HTTP على شبكة موثوقة.
+Stop local listening server|توقف سرور شنیدن محلی|Arrêter le serveur local|إيقاف خادم الاستماع المحلي
+Local rooms stopped; create a new room after restarting the listener.|اتاق‌های محلی متوقف شدند؛ پس از اجرای دوباره سرور اتاق جدید بسازید.|Salons locaux arrêtés ; créez un nouveau salon après redémarrage.|توقفت الغرف المحلية؛ أنشئ غرفة جديدة بعد إعادة تشغيل الخادم.
+Resume hosted room {0}|ادامه اتاق میزبانی‌شده {0}|Reprendre le salon hébergé {0}|استئناف الغرفة المستضافة {0}
+Room resumed. Playback stays paused until you press Play.|اتاق ادامه یافت. پخش تا زدن دکمه پخش در مکث می‌ماند.|Salon repris. La lecture reste en pause jusqu’à votre action.|استُؤنفت الغرفة. يبقى التشغيل متوقفًا مؤقتًا حتى تضغط تشغيل.
+Start with your music folder. To listen together, enter the server address once, check the connection, then use Sharing to create or join a room. Your phone can join through the server’s browser page.|با پوشه موسیقی شروع کنید. برای شنیدن مشترک نشانی سرور را وارد و اتصال را بررسی کنید، سپس از اشتراک اتاق بسازید یا وارد شوید. گوشی از صفحه مرورگر سرور می‌تواند وارد شود.|Commencez par votre dossier musical. Pour écouter ensemble, saisissez l’adresse du serveur, vérifiez la connexion puis créez ou rejoignez un salon via Partage. Le téléphone peut rejoindre depuis le navigateur.|ابدأ بمجلد الموسيقى. للاستماع معًا أدخل عنوان الخادم وافحص الاتصال ثم أنشئ غرفة أو انضم إليها من المشاركة. يمكن للهاتف الانضمام عبر صفحة الخادم في المتصفح.
+Choose music folder|انتخاب پوشه موسیقی|Choisir le dossier musical|اختيار مجلد الموسيقى
+Folder added. Browse Library while the scan finishes.|پوشه اضافه شد. تا پایان اسکن کتابخانه را مرور کنید.|Dossier ajouté. Parcourez la bibliothèque pendant l’analyse.|أُضيف المجلد. تصفح المكتبة أثناء اكتمال الفحص.
+Sharing server address|نشانی سرور اشتراک|Adresse du serveur de partage|عنوان خادم المشاركة
+Check and save server|بررسی و ذخیره سرور|Vérifier et enregistrer le serveur|فحص الخادم وحفظه
+Open Sharing settings|باز کردن تنظیمات اشتراک|Ouvrir les réglages de partage|فتح إعدادات المشاركة
+Set up later|تنظیم در زمان دیگر|Configurer plus tard|الإعداد لاحقًا
+Release publishing is not configured for this build.|انتشار نسخه برای این ساخت تنظیم نشده است.|La publication des versions n’est pas configurée.|نشر الإصدارات غير معدّ لهذه النسخة.
+Version {0} is available{1}.|نسخه {0} در دسترس است{1}.|La version {0} est disponible{1}.|الإصدار {0} متاح{1}.
+ and verified| و تأییدشده| et vérifiée| وتم التحقق منه
+No newer signed release found.|نسخه امضاشده جدیدتری پیدا نشد.|Aucune nouvelle version signée trouvée.|لم يُعثر على إصدار موقع أحدث.
+Installation is disabled until this build passes the installer data-safety test. Existing library data must survive an old-to-new upgrade.|نصب تا قبولی آزمون ایمنی داده غیرفعال است. داده کتابخانه باید پس از ارتقای نسخه قدیمی به جدید حفظ شود.|L’installation est désactivée jusqu’au test de préservation des données. La bibliothèque doit survivre à une mise à niveau.|التثبيت معطل حتى اجتياز اختبار سلامة البيانات. يجب حفظ بيانات المكتبة عند الترقية من النسخة القديمة للجديدة.
+Back up your library and settings, then open the verified installer?|از کتابخانه و تنظیمات پشتیبان گرفته و نصب‌کننده تأییدشده باز شود؟|Sauvegarder la bibliothèque et les réglages puis ouvrir l’installateur vérifié ?|نسخ المكتبة والإعدادات احتياطيًا ثم فتح المثبت المتحقق منه؟
+Preferences exported. Accounts and device routing were excluded.|تنظیمات خروجی گرفته شد. حساب‌ها و مسیر دستگاه‌ها وارد خروجی نشدند.|Préférences exportées, sans comptes ni routage des périphériques.|تم تصدير التفضيلات دون الحسابات وتوجيه الأجهزة.
+Preferences imported. Restart Rhythm Dock to apply all changes.|تنظیمات وارد شد. برای اعمال همه تغییرها Rhythm Dock را دوباره باز کنید.|Préférences importées. Redémarrez Rhythm Dock pour tout appliquer.|تم استيراد التفضيلات. أعد تشغيل Rhythm Dock لتطبيق التغييرات.
+When enabled, a crash sends the last 50 diagnostic events to your endpoint. Reports contain app version, event names and codes, without file paths, URLs, account details or error stacks.|در صورت فعال بودن، خطا ۵۰ رویداد آخر را به نشانی شما می‌فرستد. گزارش شامل نسخه، نام رویداد و کد است؛ مسیر فایل، نشانی، اطلاعات حساب و جزئیات پشته ارسال نمی‌شود.|Lors d’un plantage, les 50 derniers événements sont envoyés si activé. Les rapports contiennent version, noms et codes, sans chemins, URL, comptes ni piles d’erreurs.|عند التفعيل يرسل التعطل آخر 50 حدثًا إلى عنوانك. تتضمن التقارير الإصدار وأسماء الأحداث ورموزها دون المسارات أو الروابط أو بيانات الحساب أو مكدسات الأخطاء.
+Crash-report preference saved.|تنظیم گزارش خطا ذخیره شد.|Réglage des rapports enregistré.|تم حفظ إعداد تقارير التعطل.
+Reporting is off or the endpoint could not accept the report.|گزارش‌دهی خاموش است یا نشانی گزارش را نپذیرفت.|Les rapports sont désactivés ou le serveur n’a pas accepté le rapport.|التقارير معطلة أو تعذر قبول التقرير في العنوان.
+Test report accepted.|گزارش آزمایشی پذیرفته شد.|Rapport de test accepté.|تم قبول التقرير الاختباري.
+Audio visualizer|نمایش تصویری صدا|Visualisation audio|العرض المرئي للصوت
+Waveform seek|جابجایی روی شکل موج|Navigation sur la forme d’onde|الانتقال عبر الموجة الصوتية
+ArrowRight|ArrowRight|ArrowRight|ArrowRight
+Now Playing|در حال پخش|Lecture en cours|قيد التشغيل
+Exit full screen (Esc)|خروج از تمام‌صفحه (Esc)|Quitter le plein écran (Échap)|الخروج من ملء الشاشة (Esc)
+Album art|تصویر آلبوم|Pochette|صورة الألبوم
+Click to seek; arrow keys move five seconds.|برای جابجایی کلیک کنید؛ کلیدهای جهت ۵ ثانیه جابجا می‌کنند.|Cliquez pour naviguer ; les flèches déplacent de cinq secondes.|انقر للانتقال؛ تحرك الأسهم خمس ثوانٍ.
+5 min|۵ دقیقه|5 min|5 دقائق
+15 min|۱۵ دقیقه|15 min|15 دقيقة
+25 min|۲۵ دقیقه|25 min|25 دقيقة
+45 min|۴۵ دقیقه|45 min|45 دقيقة
+60 min|۶۰ دقیقه|60 min|60 دقيقة
+.lrc file|فایل .lrc|Fichier .lrc|ملف .lrc
+0 dB|۰ دسی‌بل|0 dB|0 ديسيبل
+A-B repeat — loop a section. Click to set the start, again for the end, again to clear. (Repeat whole tracks is the loop button.)|تکرار الف–ب؛ تکرار یک بخش. برای آغاز، دوباره برای پایان و بار سوم برای پاک کردن کلیک کنید. تکرار کل آهنگ با دکمه تکرار است.|Répétition A–B : cliquez pour définir le début, la fin puis effacer. Le bouton Répéter concerne les morceaux entiers.|تكرار أ–ب لقسم: انقر لتحديد البداية ثم النهاية ثم للمسح. زر التكرار مخصص للأغنية كاملة.
+About Me|درباره سازنده|À propos de l’auteur|عن المطور
+Add link to queue position|افزودن پیوند به موقعیت صف|Ajouter le lien à la position de la file|إضافة الرابط إلى موضع الطابور
+Add song from this device|افزودن آهنگ از این دستگاه|Ajouter un morceau de cet appareil|إضافة أغنية من هذا الجهاز
+Add to Playlist|افزودن به فهرست|Ajouter à la liste|إضافة إلى قائمة التشغيل
+Add to favourites|افزودن به پسندیده‌ها|Ajouter aux favoris|إضافة إلى المفضلة
+Album Art|تصویر آلبوم|Pochette|صورة الألبوم
+Album artist|هنرمند آلبوم|Artiste de l’album|فنان الألبوم
+Album gain (keeps album dynamics)|بهره آلبوم (حفظ تفاوت بلندی آهنگ‌ها)|Gain d’album (conserve la dynamique)|كسب الألبوم (يحفظ ديناميكيته)
+Alignment|تراز|Alignement|المحاذاة
+All Settings...|همه تنظیمات...|Tous les paramètres…|جميع الإعدادات...
+All moods|همه حال‌وهواها|Toutes les ambiances|جميع الحالات المزاجية
+Also play on — mirror audio to more devices. Delay the faster outputs until they match the slowest one. Bluetooth latency can change after reconnection.|پخش روی دستگاه‌های بیشتر؛ خروجی سریع‌تر را تا هماهنگی با کندترین دستگاه به تأخیر بیندازید. تأخیر بلوتوث پس از اتصال دوباره ممکن است تغییر کند.|Diffuser aussi sur d’autres appareils. Retardez les sorties rapides pour les aligner sur la plus lente. La latence Bluetooth peut changer après reconnexion.|تشغيل على أجهزة إضافية. أخّر المخرجات الأسرع لمطابقة الأبطأ. قد يتغير تأخير Bluetooth بعد إعادة الاتصال.
+Analyse Album|تحلیل آلبوم|Analyser l’album|تحليل الألبوم
+Analyse Queue|تحلیل صف|Analyser la file|تحليل الطابور
+Analyse Song|تحلیل آهنگ|Analyser le morceau|تحليل الأغنية
+App menu|منوی برنامه|Menu de l’application|قائمة التطبيق
+Apply ReplayGain tags when a file has them|اعمال ReplayGain در صورت وجود برچسب|Appliquer ReplayGain si présent|تطبيق ReplayGain عند وجود الوسوم
+Audio or playlist link|پیوند صدا یا فهرست|Lien audio ou liste|رابط صوت أو قائمة
+Audio tools|ابزارهای صدا|Outils audio|أدوات الصوت
+Back 3 seconds|۳ ثانیه عقب|Reculer de 3 secondes|رجوع 3 ثوانٍ
+Back Up|پشتیبان‌گیری|Sauvegarder|نسخ احتياطي
+Back to player|بازگشت به پخش‌کننده|Retour au lecteur|العودة للمشغل
+Balance|توازن|Balance|التوازن
+Bold|پررنگ|Gras|عريض
+Calm|آرام|Calme|هادئ
+Cancel Operation|لغو عملیات|Annuler l’opération|إلغاء العملية
+Cancel Scan|لغو اسکن|Annuler l’analyse|إلغاء الفحص
+Change Orientation|تغییر جهت|Changer l’orientation|تغيير الاتجاه
+Check|بررسی|Vérifier|فحص
+Choose FFmpeg|انتخاب FFmpeg|Choisir FFmpeg|اختيار FFmpeg
+Choose a playlist|انتخاب فهرست پخش|Choisir une liste|اختيار قائمة تشغيل
+Choose chapter|انتخاب فصل|Choisir un chapitre|اختيار فصل
+Clear|پاک کردن|Effacer|مسح
+Clear every timestamp|پاک کردن همه زمان‌ها|Effacer tous les horodatages|مسح جميع التوقيتات
+Click to switch between remaining and total|برای تغییر بین زمان باقی‌مانده و کل کلیک کنید|Cliquer pour basculer entre restant et total|انقر للتبديل بين الوقت المتبقي والكلي
+Close (Esc)|بستن (Esc)|Fermer (Échap)|إغلاق (Esc)
+Close editor|بستن ویرایشگر|Fermer l’éditeur|إغلاق المحرر
+Close overlay|بستن پنجره متن|Fermer la fenêtre de paroles|إغلاق نافذة الكلمات
+Comment|توضیح|Commentaire|تعليق
+Convert Song|تبدیل آهنگ|Convertir le morceau|تحويل الأغنية
+Copy|کپی|Copier|نسخ
+Copy Link|کپی پیوند|Copier le lien|نسخ الرابط
+Create|ساختن|Créer|إنشاء
+Crossfade|هم‌پوشانی آهنگ‌ها|Fondu enchaîné|تداخل تدريجي للأغاني
+Current song mood|حال‌وهوای آهنگ فعلی|Ambiance du morceau actuel|مزاج الأغنية الحالية
+Custom minutes|دقیقه دلخواه|Minutes personnalisées|دقائق مخصصة
+Decrease Lyrics Delay (-0.1s)|کاهش تأخیر متن (۰٫۱- ثانیه)|Réduire le décalage des paroles (−0,1 s)|تقليل تأخير الكلمات (−0.1 ثانية)
+Delete File...|حذف فایل...|Supprimer le fichier…|حذف الملف...
+Delete List|حذف فهرست|Supprimer la liste|حذف القائمة
+Details|جزئیات|Détails|التفاصيل
+Disc|دیسک|Disque|القرص
+Double|دوبرابر|Double|ضعف
+Drag edge dock|جابجایی نوار کناری|Déplacer le dock latéral|سحب الشريط الجانبي
+Drag up/down or to the other screen edge|بالا، پایین یا به لبه دیگر صفحه بکشید|Glisser verticalement ou vers l’autre bord|اسحب للأعلى أو الأسفل أو للحافة الأخرى
+E|E|E|E
+Edge dock|نوار کناری|Dock latéral|الشريط الجانبي
+Edit &amp; Sync Lyrics|ویرایش و هماهنگی متن|Modifier et synchroniser les paroles|تعديل الكلمات ومزامنتها
+Edit Tags|ویرایش برچسب‌ها|Modifier les tags|تعديل الوسوم
+Edit and sync lyrics|ویرایش و هماهنگی متن|Modifier et synchroniser les paroles|تعديل الكلمات ومزامنتها
+Embed in tags|ذخیره در برچسب‌ها|Intégrer aux tags|تضمين في الوسوم
+Enable equalizer|فعال کردن اکولایزر|Activer l’égaliseur|تفعيل المعادل
+End of queue|انتهای صف|Fin de la file|نهاية الطابور
+Energetic|پرانرژی|Énergique|نشيط
+Equalizer|اکولایزر|Égaliseur|المعادل
+Everyone can control playback|همه می‌توانند پخش را کنترل کنند|Tout le monde peut contrôler la lecture|يمكن للجميع التحكم بالتشغيل
+Exit edge dock|خروج از نوار کناری|Quitter le dock latéral|الخروج من الشريط الجانبي
+Exit edge dock (Ctrl+Alt+D)|خروج از نوار کناری (Ctrl+Alt+D)|Quitter le dock latéral (Ctrl+Alt+D)|الخروج من الشريط الجانبي (Ctrl+Alt+D)
+Exit full screen|خروج از تمام‌صفحه|Quitter le plein écran|الخروج من ملء الشاشة
+Export A–B|خروجی بخش الف–ب|Exporter A–B|تصدير أ–ب
+Export Diagnostics|خروجی گزارش‌ها|Exporter les diagnostics|تصدير التشخيصات
+Export List|خروجی فهرست|Exporter la liste|تصدير القائمة
+Extrabold|خیلی پررنگ|Très gras|عريض جدًا
+F|F|F|F
+FFmpeg enables loudness analysis, extra formats, chapter tracks, and export. Choose an installed executable or use FFmpeg from PATH. Files are kept unchanged.|FFmpeg تحلیل بلندی، قالب‌های بیشتر، فصل‌ها و خروجی را فعال می‌کند. برنامه نصب‌شده را انتخاب کنید یا از PATH استفاده کنید. فایل‌ها تغییر نمی‌کنند.|FFmpeg permet l’analyse du volume, d’autres formats, les chapitres et l’exportation. Choisissez un exécutable installé ou celui du PATH. Les fichiers restent inchangés.|يتيح FFmpeg تحليل الصوت وتنسيقات إضافية وفصولًا وتصديرًا. اختر برنامجًا مثبتًا أو استخدم PATH. تبقى الملفات دون تغيير.
+File Name|نام فایل|Nom du fichier|اسم الملف
+File Path|مسیر فایل|Chemin du fichier|مسار الملف
+Find Missing|یافتن فایل‌های گمشده|Retrouver les fichiers manquants|البحث عن الملفات المفقودة
+Finish the current song first|ابتدا آهنگ فعلی تمام شود|Terminer d’abord le morceau actuel|إنهاء الأغنية الحالية أولًا
+Focus|تمرکز|Concentration|تركيز
+Folder Path|مسیر پوشه|Chemin du dossier|مسار المجلد
+Folders are remembered and rescanned incrementally — only changed files are re-read.|پوشه‌ها حفظ و تدریجی اسکن می‌شوند؛ فقط فایل‌های تغییریافته دوباره خوانده می‌شوند.|Les dossiers sont mémorisés et analysés progressivement ; seuls les fichiers modifiés sont relus.|تُحفظ المجلدات وتُفحص تدريجيًا؛ تُقرأ الملفات المعدلة فقط مجددًا.
+Font family - blank to use the app font|خانواده قلم؛ خالی برای قلم برنامه|Police : vide pour celle de l’application|نوع الخط؛ اتركه فارغًا لاستخدام خط التطبيق
+Full-Screen Lyrics|متن تمام‌صفحه|Paroles en plein écran|كلمات بملء الشاشة
+Full-screen lyrics|متن تمام‌صفحه|Paroles en plein écran|كلمات بملء الشاشة
+Gapless playback — buffer the next track early|پخش بی‌وقفه؛ بارگذاری زودهنگام آهنگ بعدی|Lecture sans interruption : précharger le morceau suivant|تشغيل دون فواصل؛ تحميل الأغنية التالية مسبقًا
+Genius API token (optional, improves matching)|توکن Genius API (اختیاری، تطابق بهتر)|Jeton Genius API (facultatif, améliore la recherche)|رمز Genius API (اختياري لتحسين المطابقة)
+Go to GitHub|رفتن به GitHub|Aller sur GitHub|الذهاب إلى GitHub
+Google (no setup)|Google (بدون تنظیم)|Google (sans configuration)|Google (دون إعداد)
+HTTPS audio or playlist link|پیوند HTTPS صدا یا فهرست|Lien HTTPS audio ou liste|رابط HTTPS صوتي أو قائمة
+Half|نصف|Moitié|نصف
+Happy|شاد|Joyeux|سعيد
+Hide to Tray Now|کوچک‌سازی کنار ساعت|Réduire dans la zone de notification|التصغير إلى علبة النظام الآن
+Host a room, or join one with a six-character code.|میزبان اتاق شوید یا با کد شش‌حرفی وارد شوید.|Hébergez un salon ou rejoignez-le avec un code de six caractères.|استضف غرفة أو انضم برمز من ستة أحرف.
+Import List|وارد کردن فهرست|Importer la liste|استيراد القائمة
+Increase Lyrics Delay (+0.1s)|افزایش تأخیر متن (۰٫۱+ ثانیه)|Augmenter le décalage des paroles (+0,1 s)|زيادة تأخير الكلمات (+0.1 ثانية)
+Join|ورود|Rejoindre|انضمام
+Keep on top|همیشه روی پنجره‌ها|Garder au premier plan|البقاء في المقدمة
+Keep pitch when changing speed|حفظ گام هنگام تغییر سرعت|Conserver la hauteur en changeant la vitesse|حفظ المقام عند تغيير السرعة
+Keyboard &amp; Mouse|صفحه‌کلید و ماوس|Clavier et souris|لوحة المفاتيح والفأرة
+Label songs by mood. Use More like this or Less like this in For You to teach your suggestions.|آهنگ‌ها را با حال‌وهوا برچسب بزنید. از بیشتر یا کمتر شبیه این در برای شما برای آموزش پیشنهادها استفاده کنید.|Classez les morceaux par ambiance. Utilisez Plus/Moins comme ceci dans Pour vous pour guider les suggestions.|صنّف الأغاني حسب المزاج. استخدم المزيد أو أقل مثل هذه في قسم لك لتوجيه الاقتراحات.
+Language|زبان|Langue|اللغة
+Leave Room|خروج از اتاق|Quitter le salon|مغادرة الغرفة
+Left|چپ|Gauche|يسار
+LibreTranslate (self-hosted)|LibreTranslate (سرور شخصی)|LibreTranslate (auto-hébergé)|LibreTranslate (استضافة ذاتية)
+Listen Together|شنیدن مشترک|Écouter ensemble|الاستماع معًا
+Lock the controls (Ctrl+L)|قفل کنترل‌ها (Ctrl+L)|Verrouiller les commandes (Ctrl+L)|قفل التحكم (Ctrl+L)
+Look for tracks that were missing and have come back|جست‌وجوی آهنگ‌های گمشده که برگشته‌اند|Rechercher les morceaux manquants revenus|البحث عن الأغاني المفقودة التي عادت
+Loop Off|تکرار خاموش|Répétition désactivée|التكرار معطل
+Lyrics Translation|ترجمه متن آهنگ|Traduction des paroles|ترجمة الكلمات
+Lyrics earlier (-0.1s)|متن زودتر (۰٫۱- ثانیه)|Paroles plus tôt (−0,1 s)|تقديم الكلمات (−0.1 ثانية)
+Lyrics later (+0.1s)|متن دیرتر (۰٫۱+ ثانیه)|Paroles plus tard (+0,1 s)|تأخير الكلمات (+0.1 ثانية)
+Main output delay|تأخیر خروجی اصلی|Délai de sortie principale|تأخير الإخراج الرئيسي
+Main output delay in milliseconds|تأخیر خروجی اصلی به میلی‌ثانیه|Délai principal en millisecondes|تأخير الإخراج الرئيسي بالمللي ثانية
+Medium|متوسط|Moyen|متوسط
+Melancholy|اندوهگین|Mélancolique|حزين
+Minimize|کوچک‌سازی|Réduire|تصغير
+Minutes|دقیقه|Minutes|دقائق
+Mono downmix|تبدیل به تک‌کانال|Mixage mono|دمج أحادي
+Mute / Unmute — scroll anywhere to change volume|بی‌صدا یا صدادار؛ برای تغییر بلندی هرجا پیمایش کنید|Muet ou son : défilez partout pour régler le volume|كتم أو إلغاء الكتم؛ مرر في أي مكان لتغيير الصوت
+Named playlist|فهرست نام‌دار|Liste nommée|قائمة مسماة
+New playlist name|نام فهرست جدید|Nom de la nouvelle liste|اسم القائمة الجديدة
+Next chapter|فصل بعدی|Chapitre suivant|الفصل التالي
+Normal|عادی|Normal|عادي
+Not labelled|بدون برچسب|Non étiqueté|دون تصنيف
+O|O|O|O
+One line per lyric line. Blank lines are ignored. Switch to Sync to time them.|هر سطر متن در یک خط. خط خالی نادیده گرفته می‌شود. برای زمان‌بندی به هماهنگی بروید.|Une ligne par vers. Les lignes vides sont ignorées. Passez à Synchroniser pour les minuter.|سطر لكل سطر كلمات. تُتجاهل الأسطر الفارغة. انتقل للمزامنة لتوقيتها.
+Opacity|شفافیت|Opacité|الشفافية
+Open|باز کردن|Ouvrir|فتح
+Open Containing Folder|باز کردن پوشه فایل|Ouvrir le dossier contenant|فتح المجلد الحاوي
+Open File...|باز کردن فایل...|Ouvrir un fichier…|فتح ملف...
+Open Folder...|باز کردن پوشه...|Ouvrir un dossier…|فتح مجلد...
+Open a file or folder|باز کردن فایل یا پوشه|Ouvrir un fichier ou dossier|فتح ملف أو مجلد
+Open in Default Player|باز کردن در پخش‌کننده پیش‌فرض|Ouvrir dans le lecteur par défaut|فتح في المشغل الافتراضي
+Output|خروجی|Sortie|الإخراج
+Pair Telegram chat|اتصال گفت‌وگوی تلگرام|Associer le chat Telegram|ربط محادثة Telegram
+Paste or type the lyrics, one line per line. Existing timestamps are kept.|متن را با یک سطر در هر خط بنویسید یا بچسبانید. زمان‌های موجود حفظ می‌شوند.|Collez ou saisissez un vers par ligne. Les horodatages existants sont conservés.|ألصق أو اكتب الكلمات بسطر لكل سطر. تُحفظ التوقيتات الحالية.
+Pause playback after a set time.|مکث پخش پس از زمان تعیین‌شده.|Mettre en pause après une durée définie.|إيقاف التشغيل مؤقتًا بعد مدة محددة.
+Pause when headphones are removed|مکث هنگام قطع هدفون|Mettre en pause au retrait du casque|إيقاف مؤقت عند فصل السماعات
+Pin Window|ثابت کردن پنجره|Épingler la fenêtre|تثبيت النافذة
+Play / Pause (Space)|پخش / مکث (Space)|Lecture / pause (Espace)|تشغيل / إيقاف مؤقت (Space)
+Play / pause|پخش / مکث|Lecture / pause|تشغيل / إيقاف مؤقت
+Play / pause (P)|پخش / مکث (P)|Lecture / pause (P)|تشغيل / إيقاف مؤقت (P)
+Play All|پخش همه|Tout lire|تشغيل الكل
+Play Liked Songs|پخش پسندیده‌ها|Lire les favoris|تشغيل المفضلة
+Play Next|پخش بعدی|Lire ensuite|تشغيل التالي
+Play a track to edit its tags.|برای ویرایش برچسب‌ها آهنگی پخش کنید.|Lisez un morceau pour modifier ses tags.|شغّل أغنية لتعديل وسومها.
+Play/Pause|پخش/مکث|Lecture/pause|تشغيل/إيقاف مؤقت
+Playback Speed|سرعت پخش|Vitesse de lecture|سرعة التشغيل
+Playback speed — scroll to nudge, [ and ]|سرعت پخش؛ با پیمایش یا [ و ] تغییر دهید|Vitesse : défilement ou [ et ] pour ajuster|سرعة التشغيل؛ مرر أو استخدم [ و ] للتعديل
+Player|پخش‌کننده|Lecteur|المشغل
+Preamp|پیش‌تقویت|Préampli|تضخيم مسبق
+Preset|پیش‌تنظیم|Préréglage|إعداد مسبق
+Previous chapter|فصل قبلی|Chapitre précédent|الفصل السابق
+Provider|ارائه‌دهنده|Fournisseur|المزود
+Queue End|انتهای صف|Fin de file|نهاية الطابور
+Queue Top|ابتدای صف|Tête de file|بداية الطابور
+Queue each chapter as a track|افزودن هر فصل به‌عنوان آهنگ|Ajouter chaque chapitre comme morceau|إضافة كل فصل كأغنية
+Ready|آماده|Prêt|جاهز
+Refetch Lyrics|دریافت دوباره متن|Récupérer à nouveau les paroles|جلب الكلمات مجددًا
+Regular|معمولی|Normal|عادي
+Remove Art|حذف تصویر|Retirer la pochette|إزالة الصورة
+Replace Art|جایگزینی تصویر|Remplacer la pochette|استبدال الصورة
+Rescan All|اسکن دوباره همه|Tout analyser à nouveau|إعادة فحص الكل
+Reset Discovery Feedback|بازنشانی بازخورد پیشنهادها|Réinitialiser les avis de découverte|إعادة ضبط ملاحظات الاقتراحات
+Restore|بازیابی|Restaurer|استعادة
+Revert|بازگردانی|Rétablir|إرجاع
+Rhythm Dock — Lyrics|Rhythm Dock — متن آهنگ|Rhythm Dock — Paroles|Rhythm Dock — الكلمات
+Right|راست|Droite|يمين
+Room code|کد اتاق|Code du salon|رمز الغرفة
+Room password (optional)|گذرواژه اتاق (اختیاری)|Mot de passe du salon (facultatif)|كلمة مرور الغرفة (اختيارية)
+Safety limiter — stops volume boost clipping|محدودکننده؛ جلوگیری از اعوجاج تقویت صدا|Limiteur : évite la saturation de l’amplification|محدد آمن يمنع تشويه تعزيز الصوت
+Save Current Link|ذخیره پیوند فعلی|Enregistrer le lien actuel|حفظ الرابط الحالي
+Save Queue|ذخیره صف|Enregistrer la file|حفظ الطابور
+Save an .lrc file beside the track when I edit lyrics|ذخیره فایل .lrc کنار آهنگ هنگام ویرایش متن|Enregistrer un .lrc à côté du morceau lors de l’édition|حفظ ملف .lrc بجانب الأغنية عند تعديل الكلمات
+Scroll the pill to nudge|برای تغییر جزئی روی دکمه پیمایش کنید|Défiler sur le bouton pour ajuster|مرر على الزر للتعديل الطفيف
+Search artists and songs...|جست‌وجوی هنرمند و آهنگ...|Rechercher artistes et morceaux…|البحث عن الفنانين والأغاني...
+Sections|بخش‌ها|Sections|الأقسام
+Semibold|نیمه‌پررنگ|Demi-gras|نصف عريض
+Separate multiple artists or genres with a semicolon.|هنرمندان یا سبک‌های متعدد را با نقطه‌ویرگول جدا کنید.|Séparez les artistes ou genres par un point-virgule.|افصل الفنانين أو الأنواع المتعددة بفاصلة منقوطة.
+Server secret (hosting only)|کلید محرمانه سرور (فقط میزبانی)|Secret du serveur (hébergement uniquement)|سر الخادم (للاستضافة فقط)
+Server — https://music.example.com|سرور — https://music.example.com|Serveur — https://music.example.com|الخادم — https://music.example.com
+Shortcuts work whenever the player has focus and you are not typing in a field.|میان‌برها وقتی پخش‌کننده فعال است و در فیلدی نمی‌نویسید کار می‌کنند.|Les raccourcis fonctionnent quand le lecteur est actif et que vous ne saisissez pas dans un champ.|تعمل الاختصارات عندما يكون المشغل نشطًا ولا تكتب في حقل.
+Show Lyrics Controls|نمایش کنترل‌های متن|Afficher les commandes de paroles|عرض عناصر تحكم الكلمات
+Show in Folder|نمایش در پوشه|Afficher dans le dossier|عرض في المجلد
+Size|اندازه|Taille|الحجم
+Skip silence at the start and end of tracks|رد کردن سکوت آغاز و پایان آهنگ|Ignorer le silence au début et à la fin|تخطي الصمت في بداية الأغاني ونهايتها
+Sleep Timer|تایمر توقف|Minuteur d’arrêt|مؤقت الإيقاف
+Sources are tried in order until one has the song: your own .lrc file, the file's tags, then the online databases.|منابع به‌ترتیب بررسی می‌شوند: فایل .lrc شما، برچسب فایل و سپس پایگاه‌های آنلاین.|Les sources sont essayées dans l’ordre : fichier .lrc, tags puis bases en ligne.|تُجرّب المصادر بالترتيب: ملف .lrc ثم وسوم الملف ثم قواعد البيانات عبر الإنترنت.
+Space or Enter|Space یا Enter|Espace ou Entrée|Space أو Enter
+Spacing|فاصله|Espacement|التباعد
+Start|شروع|Démarrer|بدء
+Start Room|شروع اتاق|Démarrer le salon|بدء الغرفة
+Stick to screen edge (Ctrl+Alt+D)|چسبیدن به لبه صفحه (Ctrl+Alt+D)|Ancrer au bord (Ctrl+Alt+D)|التثبيت على الحافة (Ctrl+Alt+D)
+Suggest and play a song when the queue ends|پیشنهاد و پخش آهنگ پس از پایان صف|Suggérer et lire un morceau en fin de file|اقتراح وتشغيل أغنية عند انتهاء الطابور
+Suggestions mood|حال‌وهوای پیشنهادها|Ambiance des suggestions|مزاج الاقتراحات
+Swap left and right channels|جابجایی کانال چپ و راست|Inverser les canaux gauche et droit|تبديل القناتين اليسرى واليمنى
+Sync|هماهنگی|Synchroniser|مزامنة
+Tap on the beat|روی ضرب بزنید|Taper sur le temps|انقر مع الضربة
+Ten palettes — five dark, five light. Picking one sets the whole app.|ده پالت؛ پنج تیره و پنج روشن. انتخاب، کل برنامه را تنظیم می‌کند.|Dix palettes : cinq sombres et cinq claires. Le choix s’applique à toute l’application.|عشر لوحات: خمس داكنة وخمس فاتحة. يطبق الاختيار على التطبيق كاملًا.
+Text|متن|Texte|النص
+This Track|این آهنگ|Ce morceau|هذه الأغنية
+Title &amp; Artist|عنوان و هنرمند|Titre et artiste|العنوان والفنان
+Toggle click-through|تغییر وضعیت عبور کلیک|Basculer le passage des clics|تبديل تمرير النقرات
+Top of queue|ابتدای صف|Tête de file|بداية الطابور
+Track|آهنگ|Morceau|الأغنية
+Track and file actions|عملیات آهنگ و فایل|Actions du morceau et fichier|إجراءات الأغنية والملف
+Track gain (better for shuffle)|بهره آهنگ (مناسب پخش تصادفی)|Gain du morceau (mieux pour l’aléatoire)|كسب الأغنية (أفضل للتشغيل العشوائي)
+Translate lyrics|ترجمه متن آهنگ|Traduire les paroles|ترجمة الكلمات
+Typography applies to the lyric strip, the full-screen view and the desktop overlay.|تنظیم قلم برای نوار متن، تمام‌صفحه و پنجره دسکتاپ اعمال می‌شود.|La typographie s’applique aux paroles, au plein écran et à la fenêtre du bureau.|تُطبق إعدادات الخط على شريط الكلمات وملء الشاشة ونافذة سطح المكتب.
+Undo|برگشت|Annuler|تراجع
+Undo last tap (Backspace)|برگرداندن آخرین ضرب (Backspace)|Annuler le dernier tap (Retour arrière)|التراجع عن آخر نقرة (Backspace)
+Uses existing ReplayGain tags, or your saved loudness analysis for files without tags.|از برچسب ReplayGain موجود یا تحلیل بلندی ذخیره‌شده برای فایل بدون برچسب استفاده می‌کند.|Utilise les tags ReplayGain ou l’analyse enregistrée pour les fichiers sans tags.|يستخدم وسوم ReplayGain أو تحليل الصوت المحفوظ للملفات دون وسوم.
+View|نمایش|Affichage|العرض
+Volume levelling|هم‌سطح کردن بلندی صدا|Normalisation du volume|تسوية مستوى الصوت
+Weight|ضخامت|Graisse|سماكة الخط
+Where to add song|محل افزودن آهنگ|Position d’ajout du morceau|موضع إضافة الأغنية
+Year|سال|Année|السنة
+Your display name|نام نمایشی شما|Votre nom affiché|اسمك المعروض
+A casting operation is already running.|عملیات پخش روی بلندگو در حال اجراست.|Une diffusion est déjà en cours.|عملية بث قيد التنفيذ بالفعل.
+A changed file cannot be safely undone. It has been preserved.|فایل تغییریافته با اطمینان قابل برگشت نیست. حفظ شد.|Impossible d’annuler un fichier modifié en toute sécurité. Il est préservé.|لا يمكن التراجع بأمان عن ملف تغير. تم حفظه.
+A companion destination already exists. Change the pattern.|فایل همراه مقصد وجود دارد. الگو را تغییر دهید.|La destination du fichier associé existe. Modifiez le modèle.|وجهة الملف المرافق موجودة. غيّر النمط.
+A destination has existing library history. Choose another filename pattern.|مقصد سابقه کتابخانه دارد. الگوی نام دیگری انتخاب کنید.|La destination possède un historique. Choisissez un autre modèle.|للوجهة سجل في المكتبة. اختر نمط اسم آخر.
+A file changed after the preview. Create a new preview.|فایل پس از پیش‌نمایش تغییر کرد. پیش‌نمایش تازه بسازید.|Un fichier a changé après l’aperçu. Créez un nouvel aperçu.|تغير ملف بعد المعاينة. أنشئ معاينة جديدة.
+A file changed during the move. Both copies were preserved.|فایل هنگام انتقال تغییر کرد. هر دو نسخه حفظ شد.|Un fichier a changé pendant le déplacement. Les deux copies sont préservées.|تغير ملف أثناء النقل. حُفظت النسختان.
+A file operation is already running.|عملیات فایل در حال اجراست.|Une opération sur les fichiers est déjà en cours.|عملية ملفات قيد التنفيذ بالفعل.
+A rating changed after preview. Create a new preview.|امتیاز پس از پیش‌نمایش تغییر کرد. پیش‌نمایش تازه بسازید.|Une note a changé après l’aperçu. Créez-en un nouveau.|تغير تقييم بعد المعاينة. أنشئ معاينة جديدة.
+A selected file no longer exists.|فایل انتخاب‌شده دیگر موجود نیست.|Un fichier sélectionné n’existe plus.|لم يعد الملف المحدد موجودًا.
+A setting is too long.|مقدار تنظیم بیش از حد طولانی است.|Une valeur de réglage est trop longue.|قيمة أحد الإعدادات طويلة جدًا.
+Accounts, device routing and the play queue are preserved. Restart the app to apply all imported preferences.|حساب‌ها، خروجی دستگاه و صف حفظ می‌شوند. برای اعمال تنظیمات واردشده برنامه را دوباره باز کنید.|Comptes, routage et file sont préservés. Redémarrez pour appliquer les préférences importées.|تُحفظ الحسابات وتوجيه الأجهزة والطابور. أعد التشغيل لتطبيق التفضيلات المستوردة.
+AcoustID rejected the lookup. Check the application key.|AcoustID جست‌وجو را نپذیرفت. کلید برنامه را بررسی کنید.|AcoustID a refusé la recherche. Vérifiez la clé d’application.|رفض AcoustID البحث. تحقق من مفتاح التطبيق.
+Add the album folder to the library before analysing its tracks together.|پیش از تحلیل گروهی، پوشه آلبوم را به کتابخانه اضافه کنید.|Ajoutez le dossier de l’album avant l’analyse groupée.|أضف مجلد الألبوم للمكتبة قبل تحليل أغانيه معًا.
+Album analysis needs between 2 and 64 local tracks.|تحلیل آلبوم به ۲ تا ۶۴ آهنگ محلی نیاز دارد.|L’analyse d’album nécessite 2 à 64 morceaux locaux.|يتطلب تحليل الألبوم من 2 إلى 64 أغنية محلية.
+All Files|همه فایل‌ها|Tous les fichiers|جميع الملفات
+An album file changed during analysis. Please analyse it again.|فایل آلبوم هنگام تحلیل تغییر کرد. دوباره تحلیل کنید.|Un fichier a changé pendant l’analyse. Analysez à nouveau.|تغير ملف أثناء التحليل. أعد تحليله.
+An audio comparison is already running.|مقایسه صدا در حال اجراست.|Une comparaison audio est déjà en cours.|مقارنة صوت قيد التنفيذ بالفعل.
+An interrupted move changed. Both copies were preserved for review.|انتقال قطع‌شده تغییر کرد. هر دو نسخه برای بررسی حفظ شد.|Un déplacement interrompu a changé. Les deux copies sont conservées pour vérification.|تغير نقل متوقف. حُفظت النسختان للمراجعة.
+An unmanaged Rhythm Dock startup entry already exists. Review it before changing this setting.|ورودی راه‌اندازی مدیریت‌نشده Rhythm Dock وجود دارد. پیش از تغییر تنظیم آن را بررسی کنید.|Une entrée de démarrage non gérée existe. Vérifiez-la avant de modifier le réglage.|توجد خانة بدء تشغيل غير مُدارة. راجعها قبل تغيير الإعداد.
+An update operation is running.|عملیات به‌روزرسانی در حال اجراست.|Une mise à jour est en cours.|عملية تحديث قيد التنفيذ.
+Analyse at least ten seconds and at most ninety seconds.|بین ۱۰ تا ۹۰ ثانیه تحلیل کنید.|Analysez entre dix et quatre-vingt-dix secondes.|حلّل من عشر إلى تسعين ثانية.
+Analysis cancelled.|تحلیل لغو شد.|Analyse annulée.|أُلغي التحليل.
+Analysis timed out.|زمان تحلیل تمام شد.|Délai d’analyse dépassé.|انتهت مهلة التحليل.
+Analysis worker stopped unexpectedly.|پردازشگر تحلیل ناخواسته متوقف شد.|Le processus d’analyse s’est arrêté inopinément.|توقف معالج التحليل بشكل غير متوقع.
+At most 100 stations can be saved.|حداکثر ۱۰۰ ایستگاه ذخیره می‌شود.|Vous pouvez enregistrer 100 stations au maximum.|يمكن حفظ 100 محطة على الأكثر.
+At most 20 layouts can be saved.|حداکثر ۲۰ چیدمان ذخیره می‌شود.|Vous pouvez enregistrer 20 dispositions au maximum.|يمكن حفظ 20 تخطيطًا على الأكثر.
+At most 50 podcasts can be followed.|حداکثر ۵۰ پادکست دنبال می‌شود.|Vous pouvez suivre 50 podcasts au maximum.|يمكن متابعة 50 بودكاست على الأكثر.
+At most 50 presets can be saved.|حداکثر ۵۰ پیش‌تنظیم ذخیره می‌شود.|Vous pouvez enregistrer 50 préréglages au maximum.|يمكن حفظ 50 إعدادًا مسبقًا على الأكثر.
+Audio|صدا|Audio|الصوت
+Audio analysis exceeded its limit.|تحلیل صدا از محدودیت گذشت.|L’analyse audio a dépassé sa limite.|تجاوز تحليل الصوت حده.
+Audio download failed ({0}).|دریافت صدا انجام نشد ({0}).|Échec du téléchargement audio ({0}).|فشل تنزيل الصوت ({0}).
+Audio is too short or has no useful fingerprint.|صدا کوتاه است یا اثر انگشت مفید ندارد.|Audio trop court ou sans empreinte utile.|الصوت قصير جدًا أو لا يملك بصمة مفيدة.
+Audio link exceeds the 100 MB limit.|پیوند صدا از محدودیت ۱۰۰ مگابایت بیشتر است.|Le lien audio dépasse la limite de 100 Mo.|يتجاوز الرابط الصوتي حد 100 ميغابايت.
+Automatic updates remain disabled until installer safety acceptance.|به‌روزرسانی خودکار تا تأیید ایمنی نصب غیرفعال می‌ماند.|Les mises à jour automatiques restent désactivées avant validation de l’installateur.|تبقى التحديثات التلقائية معطلة حتى قبول سلامة المثبت.
+Back up library|پشتیبان‌گیری کتابخانه|Sauvegarder la bibliothèque|نسخ المكتبة احتياطيًا
+Cancelled.|لغو شد.|Annulé.|أُلغي.
+Cast a supported local audio file under 2 GB.|فایل صوتی محلی پشتیبانی‌شده زیر ۲ گیگابایت انتخاب کنید.|Diffusez un fichier local pris en charge de moins de 2 Go.|ابثث ملفًا صوتيًا محليًا مدعومًا أقل من 2 غيغابايت.
+Check and download a verified installer first.|ابتدا بررسی و نصب‌کننده تأییدشده را دریافت کنید.|Vérifiez et téléchargez d’abord un installateur validé.|افحص ونزّل مثبتًا متحققًا منه أولًا.
+Check for a new release first.|ابتدا نسخه جدید را بررسی کنید.|Recherchez d’abord une nouvelle version.|ابحث عن إصدار جديد أولًا.
+Check section times, gain and fades. All sections must fit inside the song.|زمان، بهره و محو شدن بخش‌ها را بررسی کنید. همه بخش‌ها باید داخل آهنگ باشند.|Vérifiez temps, gain et fondus. Les sections doivent tenir dans le morceau.|تحقق من أوقات الأقسام والكسب والتلاشي. يجب أن تقع جميع الأقسام داخل الأغنية.
+Choose FFmpeg executable|انتخاب برنامه FFmpeg|Choisir l’exécutable FFmpeg|اختيار برنامج FFmpeg
+Choose FFmpeg in Settings → Audio tools.|FFmpeg را در تنظیمات ← ابزارهای صدا انتخاب کنید.|Choisissez FFmpeg dans Paramètres → Outils audio.|اختر FFmpeg من الإعدادات ← أدوات الصوت.
+Choose WAV, FLAC, MP3, M4A, or OGG output.|خروجی WAV، FLAC، MP3، M4A یا OGG انتخاب کنید.|Choisissez une sortie WAV, FLAC, MP3, M4A ou OGG.|اختر إخراج WAV أو FLAC أو MP3 أو M4A أو OGG.
+Choose a MIDI tool.|ابزار MIDI انتخاب کنید.|Choisissez un outil MIDI.|اختر أداة MIDI.
+Choose a MusicBrainz release match.|نتیجه انتشار MusicBrainz را انتخاب کنید.|Choisissez une correspondance de sortie MusicBrainz.|اختر نتيجة إصدار MusicBrainz.
+Choose a PNG or JPEG cover up to 5 MB.|تصویر PNG یا JPEG تا ۵ مگابایت انتخاب کنید.|Choisissez une pochette PNG ou JPEG de 5 Mo maximum.|اختر غلاف PNG أو JPEG حتى 5 ميغابايت.
+Choose a SoundFont in Tools → Practice before playing MIDI.|پیش از پخش MIDI در ابزارها ← تمرین SoundFont انتخاب کنید.|Choisissez un SoundFont dans Outils → Entraînement avant le MIDI.|اختر SoundFont من الأدوات ← تدريب قبل تشغيل MIDI.
+Choose a file operation.|عملیات فایل انتخاب کنید.|Choisissez une opération sur les fichiers.|اختر عملية ملفات.
+Choose a local MIDI file.|فایل MIDI محلی انتخاب کنید.|Choisissez un fichier MIDI local.|اختر ملف MIDI محليًا.
+Choose a local audio file.|فایل صوتی محلی انتخاب کنید.|Choisissez un fichier audio local.|اختر ملفًا صوتيًا محليًا.
+Choose a local song to cast.|آهنگ محلی برای پخش روی بلندگو انتخاب کنید.|Choisissez un morceau local à diffuser.|اختر أغنية محلية للبث.
+Choose a local song.|آهنگ محلی انتخاب کنید.|Choisissez un morceau local.|اختر أغنية محلية.
+Choose a native device for this platform.|دستگاه بومی این سیستم انتخاب کنید.|Choisissez un périphérique natif de cette plateforme.|اختر جهازًا أصليًا لهذه المنصة.
+Choose a new WAV, FLAC, MP3, M4A or OGG filename.|نام جدید WAV، FLAC، MP3، M4A یا OGG انتخاب کنید.|Choisissez un nouveau nom WAV, FLAC, MP3, M4A ou OGG.|اختر اسمًا جديدًا بصيغة WAV أو FLAC أو MP3 أو M4A أو OGG.
+Choose a new filename; the original and existing files are preserved.|نام جدید انتخاب کنید؛ فایل اصلی و فایل‌های موجود حفظ می‌شوند.|Choisissez un nouveau nom ; les fichiers existants sont préservés.|اختر اسمًا جديدًا؛ تُحفظ الملفات الأصلية والحالية.
+Choose a saved layout.|چیدمان ذخیره‌شده انتخاب کنید.|Choisissez une disposition enregistrée.|اختر تخطيطًا محفوظًا.
+Choose a service.|ارائه‌دهنده انتخاب کنید.|Choisissez un service.|اختر خدمة.
+Choose a song or queue to analyse.|آهنگ یا صف برای تحلیل انتخاب کنید.|Choisissez un morceau ou une file à analyser.|اختر أغنية أو طابورًا للتحليل.
+Choose a speaker on your private IPv4 network.|بلندگوی شبکه خصوصی IPv4 انتخاب کنید.|Choisissez une enceinte sur votre réseau privé IPv4.|اختر مكبرًا على شبكة IPv4 الخاصة.
+Choose a supported local audio file.|فایل صوتی محلی پشتیبانی‌شده انتخاب کنید.|Choisissez un fichier local pris en charge.|اختر ملفًا صوتيًا محليًا مدعومًا.
+Choose a valid settings file.|فایل تنظیمات معتبر انتخاب کنید.|Choisissez un fichier de réglages valide.|اختر ملف إعدادات صالحًا.
+Choose a visualizer.|نمایشگر صدا انتخاب کنید.|Choisissez une visualisation.|اختر عارضًا صوتيًا.
+Choose a working Chromaprint fpcalc executable in Accounts.|برنامه Chromaprint fpcalc سالم را در حساب‌ها انتخاب کنید.|Choisissez un exécutable Chromaprint fpcalc fonctionnel dans Comptes.|اختر برنامج Chromaprint fpcalc يعمل من الحسابات.
+Choose album art|انتخاب تصویر آلبوم|Choisir une pochette|اختيار صورة الألبوم
+Choose albums or artists.|آلبوم یا هنرمند انتخاب کنید.|Choisissez albums ou artistes.|اختر ألبومات أو فنانين.
+Choose an absolute installed application path without an equals sign or newline.|مسیر کامل برنامه نصب‌شده بدون علامت مساوی یا خط جدید انتخاب کنید.|Choisissez un chemin absolu sans signe égal ni saut de ligne.|اختر مسارًا مطلقًا للبرنامج دون علامة مساواة أو سطر جديد.
+Choose an audio file.|فایل صوتی انتخاب کنید.|Choisissez un fichier audio.|اختر ملفًا صوتيًا.
+Choose an existing local audio file.|فایل صوتی محلی موجود انتخاب کنید.|Choisissez un fichier local existant.|اختر ملفًا صوتيًا محليًا موجودًا.
+Choose at least one tag to change.|حداقل یک برچسب برای تغییر انتخاب کنید.|Choisissez au moins un tag à modifier.|اختر وسمًا واحدًا على الأقل لتغييره.
+Choose at most three minutes of sections for a preview.|برای پیش‌نمایش حداکثر سه دقیقه بخش انتخاب کنید.|Choisissez au maximum trois minutes pour l’aperçu.|اختر ثلاثة دقائق من الأقسام على الأكثر للمعاينة.
+Choose between 1 and 32 sections.|بین ۱ تا ۳۲ بخش انتخاب کنید.|Choisissez entre 1 et 32 sections.|اختر من 1 إلى 32 قسمًا.
+Choose one of the app identities.|یکی از نام‌ونشان‌های برنامه انتخاب کنید.|Choisissez une identité d’application.|اختر إحدى هويات التطبيق.
+Choose pause, resume, stop or a valid seek position.|مکث، ادامه، توقف یا موقعیت معتبر انتخاب کنید.|Choisissez pause, reprise, arrêt ou une position valide.|اختر إيقافًا مؤقتًا أو استئنافًا أو توقفًا أو موضعًا صالحًا.
+Choose the destination folder.|پوشه مقصد را انتخاب کنید.|Choisissez le dossier de destination.|اختر مجلد الوجهة.
+Choose valid playlist rules.|قواعد معتبر فهرست انتخاب کنید.|Choisissez des règles valides.|اختر قواعد قائمة صالحة.
+Companion files must be regular files under 2 MB.|فایل همراه باید عادی و زیر ۲ مگابایت باشد.|Les fichiers associés doivent être réguliers et de moins de 2 Mo.|يجب أن تكون الملفات المرافقة عادية وأقل من 2 ميغابايت.
+Configure a YouTube Data API key in Online music first.|ابتدا کلید YouTube Data API را در موسیقی آنلاین تنظیم کنید.|Configurez d’abord la clé YouTube Data API dans Musique en ligne.|أعدّ مفتاح YouTube Data API في الموسيقى عبر الإنترنت أولًا.
+Configure an mpv executable with native audio support first.|ابتدا برنامه mpv با پشتیبانی صدای بومی تنظیم کنید.|Configurez d’abord mpv avec prise en charge audio native.|أعدّ برنامج mpv بدعم صوت أصلي أولًا.
+Connect Last.fm first.|ابتدا Last.fm را متصل کنید.|Connectez d’abord Last.fm.|صل Last.fm أولًا.
+Connect ListenBrainz first.|ابتدا ListenBrainz را متصل کنید.|Connectez d’abord ListenBrainz.|صل ListenBrainz أولًا.
+Connect your Spotify account first.|ابتدا حساب اسپاتیفای خود را متصل کنید.|Connectez d’abord votre compte Spotify.|اربط حساب Spotify أولاً.
+Could not download the playlist.|دانلود فهرست پخش انجام نشد.|Impossible de télécharger la liste.|تعذر تنزيل قائمة التشغيل.
+Could not find similar artists. Check the API key.|هنرمند مشابه پیدا نشد. کلید API را بررسی کنید.|Aucun artiste similaire trouvé. Vérifiez la clé API.|تعذر العثور على فنانين مشابهين. تحقق من مفتاح API.
+Could not fingerprint this audio file.|ساخت اثر انگشت صوتی انجام نشد.|Impossible de calculer l’empreinte audio.|تعذر حساب البصمة الصوتية.
+Could not load this podcast feed.|بارگذاری خوراک پادکست انجام نشد.|Impossible de charger ce flux de podcast.|تعذر تحميل موجز البودكاست.
+Could not open the verified installer.|نصب‌کنندهٔ تأییدشده باز نشد.|Impossible d’ouvrir le programme d’installation vérifié.|تعذر فتح المثبت الذي تم التحقق منه.
+Could not parse translation response|پاسخ ترجمه قابل خواندن نبود|Réponse de traduction illisible|تعذر قراءة استجابة الترجمة
+Could not reach the update service.|اتصال به سرویس به‌روزرسانی برقرار نشد.|Service de mise à jour inaccessible.|تعذر الوصول إلى خدمة التحديث.
+Could not register saved songs folder.|ثبت پوشهٔ آهنگ‌های ذخیره‌شده انجام نشد.|Impossible d’enregistrer le dossier des morceaux.|تعذر تسجيل مجلد الأغاني المحفوظة.
+Could not start mpv native output. Check the executable and selected device.|خروجی مستقیم mpv اجرا نشد. مسیر برنامه و دستگاه انتخابی را بررسی کنید.|Impossible de démarrer mpv. Vérifiez l’exécutable et le périphérique.|تعذر تشغيل خرج mpv. تحقق من البرنامج والجهاز المحدد.
+Could not start the local listening server.|سرور شنیدن محلی اجرا نشد.|Impossible de démarrer le serveur d’écoute local.|تعذر تشغيل خادم الاستماع المحلي.
+Could not verify the restored file. Both copies were preserved.|فایل بازیابی‌شده تأیید نشد. هر دو نسخه حفظ شدند.|Fichier restauré non vérifié. Les deux copies sont conservées.|تعذر التحقق من الملف المستعاد. تم الاحتفاظ بالنسختين.
+Cover exceeds 5 MB.|اندازهٔ جلد بیشتر از ۵ مگابایت است.|La pochette dépasse 5 Mo.|صورة الغلاف تتجاوز 5 ميغابايت.
+Create a fresh preview first.|ابتدا پیش‌نمایش جدید بسازید.|Créez d’abord un nouvel aperçu.|أنشئ معاينة جديدة أولاً.
+Custom CSS supports local styling only; imports and URLs are disabled.|CSS سفارشی فقط سبک محلی را پشتیبانی می‌کند؛ واردسازی و نشانی‌ها غیرفعال‌اند.|Le CSS personnalisé est local uniquement ; imports et URL sont désactivés.|يدعم CSS المخصص التنسيق المحلي فقط؛ الاستيراد والروابط معطلان.
+Delete Playlist|حذف فهرست پخش|Supprimer la liste|حذف قائمة التشغيل
+Delete a saved project before adding more (100 maximum).|پیش از افزودن پروژه، یکی را حذف کنید (حداکثر ۱۰۰).|Supprimez un projet avant d’en ajouter (100 maximum).|احذف مشروعاً قبل إضافة المزيد (الحد الأقصى 100).
+Delete playlist?|فهرست پخش حذف شود؟|Supprimer la liste ?|حذف قائمة التشغيل؟
+Delete “{0}”?|«{0}» حذف شود؟|Supprimer « {0} » ?|حذف «{0}»؟
+Deleted video|ویدیوی حذف‌شده|Vidéo supprimée|فيديو محذوف
+Diagnostics|گزارش عیب‌یابی|Diagnostic|التشخيص
+English|انگلیسی|Anglais|الإنجليزية
+Enter a Spotify playlist link.|پیوند فهرست پخش اسپاتیفای را وارد کنید.|Saisissez un lien de liste Spotify.|أدخل رابط قائمة Spotify.
+Enter a Spotify track, album or playlist link.|پیوند آهنگ، آلبوم یا فهرست پخش اسپاتیفای را وارد کنید.|Saisissez un lien Spotify de morceau, album ou liste.|أدخل رابط أغنية أو ألبوم أو قائمة Spotify.
+Enter a YouTube video or playlist URL.|نشانی ویدیو یا فهرست پخش یوتیوب را وارد کنید.|Saisissez l’URL d’une vidéo ou liste YouTube.|أدخل رابط فيديو أو قائمة YouTube.
+Enter a crash-report endpoint first.|ابتدا نشانی دریافت گزارش خطا را وارد کنید.|Saisissez d’abord l’adresse des rapports d’erreur.|أدخل عنوان استقبال تقارير الأعطال أولاً.
+Enter a playlist URL to browse its songs.|برای دیدن آهنگ‌ها، نشانی فهرست پخش را وارد کنید.|Saisissez l’URL d’une liste pour voir ses morceaux.|أدخل رابط قائمة لعرض أغانيها.
+Enter a title, artist or album to look up.|عنوان، هنرمند یا آلبوم را برای جست‌وجو وارد کنید.|Saisissez un titre, artiste ou album à rechercher.|أدخل عنواناً أو فناناً أو ألبوماً للبحث.
+Enter a valid API key.|کلید API معتبر وارد کنید.|Saisissez une clé API valide.|أدخل مفتاح API صالحاً.
+Enter a valid Discord application ID.|شناسهٔ معتبر برنامهٔ دیسکورد را وارد کنید.|Saisissez un identifiant d’application Discord valide.|أدخل معرف تطبيق Discord صالحاً.
+Enter the Discord application ID before enabling presence.|پیش از فعال‌سازی وضعیت، شناسهٔ برنامهٔ دیسکورد را وارد کنید.|Saisissez l’identifiant Discord avant d’activer la présence.|أدخل معرف تطبيق Discord قبل تفعيل الحالة.
+Enter the sharing server URL.|نشانی سرور اشتراک‌گذاری را وارد کنید.|Saisissez l’URL du serveur de partage.|أدخل رابط خادم المشاركة.
+Enter your Last.fm API key and secret first.|ابتدا کلید و رمز API لست‌اف‌ام را وارد کنید.|Saisissez d’abord la clé et le secret Last.fm.|أدخل مفتاح API والسر الخاص بـ Last.fm أولاً.
+Enter your Spotify application client ID.|شناسهٔ برنامهٔ اسپاتیفای خود را وارد کنید.|Saisissez l’identifiant client de votre application Spotify.|أدخل معرف عميل تطبيق Spotify.
+Executable|فایل اجرایی|Exécutable|الملف التنفيذي
+Export audio to a new file|ذخیرهٔ صدا در فایل جدید|Exporter l’audio dans un nouveau fichier|تصدير الصوت إلى ملف جديد
+Export playlist|خروجی فهرست پخش|Exporter la liste|تصدير قائمة التشغيل
+Fingerprint calculation timed out.|زمان محاسبهٔ اثر انگشت صوتی تمام شد.|Calcul de l’empreinte expiré.|انتهت مهلة حساب البصمة الصوتية.
+Fingerprint output exceeded its limit.|خروجی اثر انگشت صوتی از حد مجاز بیشتر شد.|L’empreinte dépasse la limite.|تجاوزت البصمة الصوتية الحد المسموح.
+Fingerprint scan cancelled.|بررسی اثر انگشت صوتی لغو شد.|Analyse des empreintes annulée.|تم إلغاء فحص البصمة الصوتية.
+Français (French)|فرانسوی|Français|الفرنسية
+Give the playlist a name.|برای فهرست پخش نام انتخاب کنید.|Donnez un nom à la liste.|سمّ قائمة التشغيل.
+HEAD|HEAD|HEAD|HEAD
+HLS request cancelled.|درخواست HLS لغو شد.|Requête HLS annulée.|تم إلغاء طلب HLS.
+HLS request timed out.|زمان درخواست HLS تمام شد.|Requête HLS expirée.|انتهت مهلة طلب HLS.
+HLS requires a public network address.|HLS به نشانی شبکهٔ عمومی نیاز دارد.|HLS nécessite une adresse réseau publique.|يتطلب HLS عنوان شبكة عاماً.
+HLS response is too large.|پاسخ HLS بیش از حد بزرگ است.|Réponse HLS trop volumineuse.|استجابة HLS كبيرة جداً.
+HLS response was interrupted.|پاسخ HLS قطع شد.|Réponse HLS interrompue.|انقطعت استجابة HLS.
+HLS stream request failed.|درخواست پخش HLS انجام نشد.|Échec de la requête du flux HLS.|فشل طلب بث HLS.
+HLS uses public HTTPS port 443.|HLS از درگاه عمومی HTTPS شمارهٔ ۴۴۳ استفاده می‌کند.|HLS utilise le port HTTPS public 443.|يستخدم HLS منفذ HTTPS العام 443.
+Images|تصاویر|Images|الصور
+Import|وارد کردن|Importer|استيراد
+Import playlist|وارد کردن فهرست پخش|Importer une liste|استيراد قائمة التشغيل
+Import {0} preferences?|تنظیمات {0} وارد شوند؟|Importer {0} préférences ?|استيراد {0} تفضيلات؟
+Install Chromaprint fpcalc or select it in Accounts.|Chromaprint fpcalc را نصب یا در حساب‌ها انتخاب کنید.|Installez Chromaprint fpcalc ou sélectionnez-le dans Comptes.|ثبّت Chromaprint fpcalc أو حدده في الحسابات.
+Installer download failed.|دانلود نصب‌کننده انجام نشد.|Échec du téléchargement de l’installeur.|فشل تنزيل المثبت.
+Installer hash verification failed.|تأیید هش نصب‌کننده انجام نشد.|Échec de la vérification du hachage de l’installeur.|فشل التحقق من بصمة المثبت.
+Installer safety acceptance is pending for this build. Automatic installation is disabled.|آزمایش ایمنی نصب این نسخه هنوز انجام نشده است. نصب خودکار غیرفعال است.|La validation de cet installeur est en attente. Installation automatique désactivée.|قبول سلامة مثبت هذا الإصدار معلق. التثبيت التلقائي معطل.
+Installer size does not match its signed manifest.|اندازهٔ نصب‌کننده با مشخصات امضاشده مطابقت ندارد.|La taille de l’installeur diffère du manifeste signé.|حجم المثبت لا يطابق البيان الموقع.
+Invalid HLS byte range.|بازهٔ بایت HLS نامعتبر است.|Plage d’octets HLS invalide.|نطاق بايتات HLS غير صالح.
+Invalid ReplayGain value.|مقدار ReplayGain نامعتبر است.|Valeur ReplayGain invalide.|قيمة ReplayGain غير صالحة.
+Invalid Spotify playback action.|عملیات پخش اسپاتیفای نامعتبر است.|Action de lecture Spotify invalide.|إجراء تشغيل Spotify غير صالح.
+Invalid Spotify request.|درخواست اسپاتیفای نامعتبر است.|Requête Spotify invalide.|طلب Spotify غير صالح.
+Invalid audio samples.|نمونه‌های صوتی نامعتبرند.|Échantillons audio invalides.|عينات صوتية غير صالحة.
+Invalid episode position.|موقعیت قسمت نامعتبر است.|Position d’épisode invalide.|موضع الحلقة غير صالح.
+Invalid installer size or hash.|اندازه یا هش نصب‌کننده نامعتبر است.|Taille ou hachage de l’installeur invalide.|حجم أو بصمة المثبت غير صالحين.
+Invalid installer type for this platform.|نوع نصب‌کننده برای این سیستم نامعتبر است.|Type d’installeur invalide pour cette plateforme.|نوع المثبت غير صالح لهذا النظام.
+Invalid or excessive stream requests.|درخواست‌های پخش نامعتبر یا بیش از حد مجازند.|Requêtes de flux invalides ou trop nombreuses.|طلبات بث غير صالحة أو كثيرة جداً.
+Invalid or oversized MIDI rendering.|خروجی MIDI نامعتبر یا بیش از حد بزرگ است.|Rendu MIDI invalide ou trop volumineux.|عرض MIDI غير صالح أو كبير جداً.
+Invalid or oversized audio output.|خروجی صدا نامعتبر یا بیش از حد بزرگ است.|Sortie audio invalide ou trop volumineuse.|خرج صوتي غير صالح أو كبير جداً.
+Invalid playlist page.|صفحهٔ فهرست پخش نامعتبر است.|Page de liste invalide.|صفحة قائمة التشغيل غير صالحة.
+Invalid preview.|پیش‌نمایش نامعتبر است.|Aperçu invalide.|معاينة غير صالحة.
+Invalid release version.|شمارهٔ نسخه نامعتبر است.|Version de publication invalide.|رقم الإصدار غير صالح.
+Invalid results page.|صفحهٔ نتایج نامعتبر است.|Page de résultats invalide.|صفحة النتائج غير صالحة.
+Invalid setting: {0}|تنظیم نامعتبر: {0}|Réglage invalide : {0}|إعداد غير صالح: {0}
+Invalid settings.|تنظیمات نامعتبرند.|Réglages invalides.|إعدادات غير صالحة.
+Invalid signed release manifest.|مشخصات امضاشدهٔ نسخه نامعتبر است.|Manifeste signé invalide.|بيان الإصدار الموقع غير صالح.
+Invalid speaker description.|مشخصات بلندگو نامعتبر است.|Description d’enceinte invalide.|وصف السماعة غير صالح.
+JSON|JSON|JSON|JSON
+LAN listener startup timed out.|زمان راه‌اندازی دریافت‌کنندهٔ محلی تمام شد.|Démarrage de l’écoute LAN expiré.|انتهت مهلة تشغيل مستمع الشبكة المحلية.
+Last.fm did not accept this listen.|لست‌اف‌ام این شنیدن را ثبت نکرد.|Last.fm n’a pas accepté cette écoute.|لم يقبل Last.fm هذا الاستماع.
+Last.fm rejected the request ({0}). Reconnect your account.|لست‌اف‌ام درخواست را رد کرد ({0}). حساب را دوباره متصل کنید.|Last.fm a refusé la requête ({0}). Reconnectez votre compte.|رفض Last.fm الطلب ({0}). أعد ربط حسابك.
+Launch at login is available in the installed app.|اجرا هنگام ورود در نسخهٔ نصب‌شده در دسترس است.|Le lancement à la connexion est disponible dans l’application installée.|التشغيل عند تسجيل الدخول متاح في التطبيق المثبت.
+Launch at login is unavailable on this platform.|اجرا هنگام ورود در این سیستم در دسترس نیست.|Le lancement à la connexion est indisponible sur cette plateforme.|التشغيل عند تسجيل الدخول غير متاح على هذا النظام.
+Library scan worker exited ({0})|پردازش بررسی کتابخانه پایان یافت ({0})|Le processus d’analyse s’est arrêté ({0})|توقفت عملية فحص المكتبة ({0})
+ListenBrainz did not accept this listen.|لیسن‌برینز این شنیدن را ثبت نکرد.|ListenBrainz n’a pas accepté cette écoute.|لم يقبل ListenBrainz هذا الاستماع.
+Load a song and choose a valid position.|آهنگی بارگذاری و موقعیت معتبر انتخاب کنید.|Chargez un morceau et choisissez une position valide.|حمّل أغنية واختر موضعاً صالحاً.
+Lyrics request timed out|زمان دریافت متن ترانه تمام شد|Requête de paroles expirée|انتهت مهلة طلب الكلمات
+Lyrics response exceeds 2 MB.|پاسخ متن ترانه بیشتر از ۲ مگابایت است.|La réponse de paroles dépasse 2 Mo.|استجابة الكلمات تتجاوز 2 ميغابايت.
+M3U|M3U|M3U|M3U
+MIDI files must be under 16 MB.|اندازهٔ فایل MIDI باید کمتر از ۱۶ مگابایت باشد.|Les fichiers MIDI doivent faire moins de 16 Mo.|يجب أن تكون ملفات MIDI أصغر من 16 ميغابايت.
+MIDI or SoundFont changed during rendering. Try again.|MIDI یا بانک صدا هنگام تبدیل تغییر کرد. دوباره تلاش کنید.|Le MIDI ou SoundFont a changé pendant le rendu. Réessayez.|تغير MIDI أو SoundFont أثناء العرض. حاول مجدداً.
+Measure loudness for every selected song first. Changed files need a fresh measurement.|ابتدا بلندی صدای همهٔ آهنگ‌های انتخابی را بسنجید. فایل‌های تغییرکرده به سنجش جدید نیاز دارند.|Mesurez d’abord le volume de chaque morceau. Les fichiers modifiés nécessitent une nouvelle mesure.|قس جهارة كل أغنية محددة أولاً. الملفات المعدلة تحتاج قياساً جديداً.
+Music analysis is already running.|تحلیل موسیقی در حال اجراست.|Une analyse musicale est déjà en cours.|تحليل الموسيقى جارٍ بالفعل.
+Name the project and choose a local song.|نام پروژه و یک آهنگ محلی را انتخاب کنید.|Nommez le projet et choisissez un morceau local.|سمّ المشروع واختر أغنية محلية.
+Name this layout.|برای این چیدمان نام انتخاب کنید.|Nommez cette disposition.|سمّ هذا التخطيط.
+Name this preset.|برای این تنظیم آماده نام انتخاب کنید.|Nommez ce préréglage.|سمّ هذا الإعداد المسبق.
+Native output is unavailable on this platform.|خروجی مستقیم در این سیستم در دسترس نیست.|La sortie native est indisponible sur cette plateforme.|الخرج الأصلي غير متاح على هذا النظام.
+Native player did not respond.|پخش‌کنندهٔ مستقیم پاسخ نداد.|Le lecteur natif ne répond pas.|لم يستجب المشغل الأصلي.
+Native player disconnected.|اتصال پخش‌کنندهٔ مستقیم قطع شد.|Lecteur natif déconnecté.|انقطع اتصال المشغل الأصلي.
+Native player is starting.|پخش‌کنندهٔ مستقیم در حال اجراست.|Le lecteur natif démarre.|المشغل الأصلي قيد التشغيل.
+Native player is stopped.|پخش‌کنندهٔ مستقیم متوقف است.|Le lecteur natif est arrêté.|المشغل الأصلي متوقف.
+Native player rejected the command.|پخش‌کنندهٔ مستقیم فرمان را نپذیرفت.|Le lecteur natif a refusé la commande.|رفض المشغل الأصلي الأمر.
+Next Track|آهنگ بعدی|Morceau suivant|الأغنية التالية
+No audio fingerprint was returned.|اثر انگشت صوتی دریافت نشد.|Aucune empreinte audio reçue.|لم يتم إرجاع بصمة صوتية.
+No chapter list or matching CUE sheet was found.|فهرست فصل یا فایل CUE مطابق پیدا نشد.|Aucun chapitre ou fichier CUE correspondant trouvé.|لم يُعثر على فصول أو ملف CUE مطابق.
+No loudness measurement was returned.|نتیجهٔ سنجش بلندی صدا دریافت نشد.|Aucune mesure de volume reçue.|لم يتم إرجاع قياس الجهارة.
+No saved hosted room is available.|اتاق میزبانی‌شدهٔ ذخیره‌شده‌ای در دسترس نیست.|Aucun salon hébergé enregistré.|لا توجد غرفة مستضافة محفوظة.
+No speaker is playing.|هیچ بلندگویی در حال پخش نیست.|Aucune enceinte ne joue.|لا توجد سماعة قيد التشغيل.
+Not an audio file.|این فایل صوتی نیست.|Ce fichier n’est pas audio.|هذا ليس ملفاً صوتياً.
+Only a cached audio link can be saved.|فقط پیوند صوتی دریافت‌شده در حافظهٔ موقت قابل ذخیره است.|Seul un lien audio en cache peut être enregistré.|يمكن حفظ رابط صوتي مخزن مؤقتاً فقط.
+Operation cancelled.|عملیات لغو شد.|Opération annulée.|تم إلغاء العملية.
+PLS|PLS|PLS|PLS
+Pitch shift must be between −12 and +12 semitones.|تغییر زیر و بمی باید بین ۱۲− و ۱۲+ نیم‌پرده باشد.|La transposition doit être comprise entre −12 et +12 demi-tons.|يجب أن يكون تغيير النغمة بين −12 و+12 نصف درجة.
+Playlist exceeds the 1 MB limit.|فهرست پخش از حد ۱ مگابایت بیشتر است.|La liste dépasse la limite de 1 Mo.|تتجاوز القائمة حد 1 ميغابايت.
+Playlist file is too large.|فایل فهرست پخش بیش از حد بزرگ است.|Le fichier de liste est trop volumineux.|ملف قائمة التشغيل كبير جداً.
+Playlist redirect has no destination.|تغییر مسیر فهرست پخش مقصدی ندارد.|La redirection de liste n’a pas de destination.|إعادة توجيه القائمة بلا وجهة.
+Playlists|فهرست‌های پخش|Listes de lecture|قوائم التشغيل
+Podcast feed exceeds 1 MB.|خوراک پادکست از ۱ مگابایت بیشتر است.|Le flux de podcast dépasse 1 Mo.|موجز البودكاست يتجاوز 1 ميغابايت.
+Presence message is too large.|پیام وضعیت بیش از حد بزرگ است.|Le message de présence est trop volumineux.|رسالة الحالة كبيرة جداً.
+Preview exceeds 100 MB. Choose shorter sections.|پیش‌نمایش از ۱۰۰ مگابایت بیشتر است. بخش‌های کوتاه‌تر انتخاب کنید.|L’aperçu dépasse 100 Mo. Choisissez des sections plus courtes.|المعاينة تتجاوز 100 ميغابايت. اختر مقاطع أقصر.
+Previous Track|آهنگ قبلی|Morceau précédent|الأغنية السابقة
+Provider returned {0}|پاسخ سرویس: {0}|Le service a renvoyé {0}|أعاد المزود {0}
+Quit|خروج|Quitter|خروج
+Rating export requires an ID3v2 or Vorbis-comment tag.|ذخیرهٔ امتیاز به برچسب ID3v2 یا Vorbis نیاز دارد.|L’export des notes nécessite une balise ID3v2 ou Vorbis.|يتطلب تصدير التقييم وسم ID3v2 أو Vorbis.
+Rating export supports MP3, FLAC, OGG and Opus.|ذخیرهٔ امتیاز از MP3، FLAC، OGG و Opus پشتیبانی می‌کند.|L’export des notes prend en charge MP3, FLAC, OGG et Opus.|يدعم تصدير التقييم MP3 وFLAC وOGG وOpus.
+Rating must be 0–5 stars.|امتیاز باید بین ۰ تا ۵ ستاره باشد.|La note doit être comprise entre 0 et 5 étoiles.|يجب أن يكون التقييم من 0 إلى 5 نجوم.
+Release signature verification failed.|تأیید امضای نسخه انجام نشد.|Échec de la vérification de la signature.|فشل التحقق من توقيع الإصدار.
+ReplayGain export supports MP3, FLAC, OGG and Opus.|ذخیرهٔ ReplayGain از MP3، FLAC، OGG و Opus پشتیبانی می‌کند.|L’export ReplayGain prend en charge MP3, FLAC, OGG et Opus.|يدعم تصدير ReplayGain MP3 وFLAC وOGG وOpus.
+Restore library backup|بازیابی نسخهٔ پشتیبان کتابخانه|Restaurer la sauvegarde de bibliothèque|استعادة نسخة المكتبة الاحتياطية
+Rhythm Dock update available|به‌روزرسانی Rhythm Dock موجود است|Mise à jour de Rhythm Dock disponible|يتوفر تحديث Rhythm Dock
+Save a Spotify client ID first.|ابتدا شناسهٔ برنامهٔ اسپاتیفای را ذخیره کنید.|Enregistrez d’abord l’identifiant client Spotify.|احفظ معرف عميل Spotify أولاً.
+Scan and select a speaker first.|ابتدا بلندگوها را جست‌وجو و یکی را انتخاب کنید.|Recherchez et sélectionnez d’abord une enceinte.|ابحث عن سماعة وحددها أولاً.
+Secure account storage is unavailable on this computer. Enable the system keyring first.|ذخیرهٔ امن حساب در این رایانه در دسترس نیست. ابتدا مخزن کلید سیستم را فعال کنید.|Le stockage sécurisé est indisponible. Activez le trousseau système.|التخزين الآمن للحساب غير متاح. فعّل مخزن مفاتيح النظام أولاً.
+Select 1–50 analysed songs.|۱ تا ۵۰ آهنگ تحلیل‌شده انتخاب کنید.|Sélectionnez 1 à 50 morceaux analysés.|حدد من 1 إلى 50 أغنية محللة.
+Select 1–50 songs.|۱ تا ۵۰ آهنگ انتخاب کنید.|Sélectionnez 1 à 50 morceaux.|حدد من 1 إلى 50 أغنية.
+Select a Spotify player.|پخش‌کنندهٔ اسپاتیفای را انتخاب کنید.|Sélectionnez un lecteur Spotify.|حدد مشغل Spotify.
+Select a smaller batch (at most 512 MB).|گروه کوچک‌تری انتخاب کنید (حداکثر ۵۱۲ مگابایت).|Sélectionnez un lot plus petit (512 Mo maximum).|حدد مجموعة أصغر (512 ميغابايت كحد أقصى).
+Select an existing library song.|آهنگی موجود در کتابخانه را انتخاب کنید.|Sélectionnez un morceau de la bibliothèque.|حدد أغنية موجودة في المكتبة.
+Select at most 50 songs.|حداکثر ۵۰ آهنگ انتخاب کنید.|Sélectionnez au maximum 50 morceaux.|حدد 50 أغنية كحد أقصى.
+Select between 1 and 50 different songs.|بین ۱ تا ۵۰ آهنگ متفاوت انتخاب کنید.|Sélectionnez entre 1 et 50 morceaux différents.|حدد من 1 إلى 50 أغنية مختلفة.
+Select between 2 and 50 songs to compare.|برای مقایسه بین ۲ تا ۵۰ آهنگ انتخاب کنید.|Sélectionnez entre 2 et 50 morceaux à comparer.|حدد من 2 إلى 50 أغنية للمقارنة.
+Server reached. Create a room or enter your friend’s room code in Sharing.|سرور در دسترس است. در بخش اشتراک‌گذاری اتاق بسازید یا کد اتاق دوستتان را وارد کنید.|Serveur accessible. Créez un salon ou saisissez le code de votre ami dans Partage.|الخادم متاح. أنشئ غرفة أو أدخل رمز غرفة صديقك في المشاركة.
+Set a Last.fm API key and choose an artist.|کلید API لست‌اف‌ام و یک هنرمند را انتخاب کنید.|Configurez une clé Last.fm et choisissez un artiste.|اضبط مفتاح Last.fm واختر فناناً.
+Set your AcoustID application key in Accounts.|کلید برنامهٔ AcoustID را در حساب‌ها وارد کنید.|Configurez votre clé AcoustID dans Comptes.|اضبط مفتاح تطبيق AcoustID في الحسابات.
+Settings contain an invalid number.|تنظیمات عدد نامعتبر دارند.|Les réglages contiennent un nombre invalide.|تحتوي الإعدادات على رقم غير صالح.
+Settings contain too many nested values.|تنظیمات بیش از حد تو در تو هستند.|Les réglages contiennent trop de niveaux imbriqués.|تحتوي الإعدادات على قيم متداخلة كثيرة جداً.
+Settings file exceeds 1 MB.|فایل تنظیمات از ۱ مگابایت بیشتر است.|Le fichier de réglages dépasse 1 Mo.|ملف الإعدادات يتجاوز 1 ميغابايت.
+SoundFont|بانک صدا|Banque SoundFont|بنك SoundFont
+Speaker control must stay on the discovered device.|کنترل بلندگو باید روی دستگاه شناسایی‌شده باقی بماند.|Le contrôle doit rester sur l’appareil découvert.|يجب أن يبقى التحكم على الجهاز المكتشف.
+Speaker did not respond.|بلندگو پاسخ نداد.|L’enceinte ne répond pas.|لم تستجب السماعة.
+Speaker rejected this playback command.|بلندگو فرمان پخش را نپذیرفت.|L’enceinte a refusé cette commande.|رفضت السماعة أمر التشغيل.
+Speaker rejected {0} ({1}).|بلندگو {0} را رد کرد ({1}).|L’enceinte a refusé {0} ({1}).|رفضت السماعة {0} ({1}).
+Speaker response is too large.|پاسخ بلندگو بیش از حد بزرگ است.|Réponse de l’enceinte trop volumineuse.|استجابة السماعة كبيرة جداً.
+Speed must be between 0.5 and 2.|سرعت باید بین ۰٫۵ و ۲ باشد.|La vitesse doit être comprise entre 0,5 et 2.|يجب أن تكون السرعة بين 0.5 و2.
+Spotify account disconnected.|حساب اسپاتیفای قطع شد.|Compte Spotify déconnecté.|تم فصل حساب Spotify.
+Spotify response is too large.|پاسخ اسپاتیفای بیش از حد بزرگ است.|Réponse Spotify trop volumineuse.|استجابة Spotify كبيرة جداً.
+Spotify returned an invalid authorization.|مجوز دریافتی از اسپاتیفای نامعتبر است.|Spotify a renvoyé une autorisation invalide.|أعاد Spotify تفويضاً غير صالح.
+Spotify returned an invalid playlist.|فهرست پخش دریافتی از اسپاتیفای نامعتبر است.|Spotify a renvoyé une liste invalide.|أعاد Spotify قائمة غير صالحة.
+Spotify returned an invalid response.|پاسخ اسپاتیفای نامعتبر است.|Spotify a renvoyé une réponse invalide.|أعاد Spotify استجابة غير صالحة.
+Spotify sign-in was cancelled.|ورود به اسپاتیفای لغو شد.|Connexion Spotify annulée.|تم إلغاء تسجيل الدخول إلى Spotify.
+Start account connection first.|ابتدا اتصال حساب را آغاز کنید.|Commencez d’abord la connexion du compte.|ابدأ ربط الحساب أولاً.
+That is not a supported Rhythm Dock settings file.|این فایل تنظیمات پشتیبانی‌شدهٔ Rhythm Dock نیست.|Ce fichier de réglages Rhythm Dock n’est pas pris en charge.|هذا ليس ملف إعدادات Rhythm Dock مدعوماً.
+The LAN server is missing from this installation.|سرور شبکهٔ محلی در این نصب موجود نیست.|Le serveur LAN manque dans cette installation.|خادم الشبكة المحلية مفقود من هذا التثبيت.
+The audio link redirected without a destination.|پیوند صوتی بدون مقصد تغییر مسیر داد.|Le lien audio a été redirigé sans destination.|أُعيد توجيه الرابط الصوتي بلا وجهة.
+The audio link was empty.|پیوند صوتی خالی بود.|Le lien audio était vide.|كان الرابط الصوتي فارغاً.
+The backup changed. Undo stopped.|نسخهٔ پشتیبان تغییر کرده است. بازگردانی متوقف شد.|La sauvegarde a changé. Annulation arrêtée.|تغيرت النسخة الاحتياطية. توقف التراجع.
+The chosen SoundFont no longer exists.|بانک صدای انتخاب‌شده دیگر موجود نیست.|La banque SoundFont choisie n’existe plus.|بنك SoundFont المحدد لم يعد موجوداً.
+The downloaded installer changed. Download it again.|نصب‌کنندهٔ دانلودشده تغییر کرده است. دوباره دانلود کنید.|L’installeur a changé. Téléchargez-le à nouveau.|تغير المثبت المنزّل. نزّله مجدداً.
+The editor produced an empty file.|ویرایشگر فایل خالی ساخت.|L’éditeur a produit un fichier vide.|أنتج المحرر ملفاً فارغاً.
+The end must be after the start of the selection.|پایان انتخاب باید پس از شروع آن باشد.|La fin doit suivre le début de la sélection.|يجب أن تكون النهاية بعد بداية التحديد.
+The file changed during analysis. Please analyse it again.|فایل هنگام تحلیل تغییر کرد. دوباره تحلیل کنید.|Le fichier a changé pendant l’analyse. Analysez-le à nouveau.|تغير الملف أثناء التحليل. حلله مجدداً.
+The file changed during analysis. Try again.|فایل هنگام تحلیل تغییر کرد. دوباره تلاش کنید.|Le fichier a changé pendant l’analyse. Réessayez.|تغير الملف أثناء التحليل. حاول مجدداً.
+The filename does not match this pattern.|نام فایل با این الگو مطابقت ندارد.|Le nom du fichier ne correspond pas au modèle.|اسم الملف لا يطابق هذا النمط.
+The link does not point to a supported audio file.|پیوند به فایل صوتی پشتیبانی‌شده اشاره نمی‌کند.|Le lien ne pointe pas vers un fichier audio pris en charge.|الرابط لا يشير إلى ملف صوتي مدعوم.
+The link returned a page rather than audio.|پیوند به جای صدا یک صفحه برگرداند.|Le lien a renvoyé une page au lieu d’audio.|أعاد الرابط صفحة بدلاً من الصوت.
+The local listening server stopped.|سرور شنیدن محلی متوقف شد.|Le serveur d’écoute local s’est arrêté.|توقف خادم الاستماع المحلي.
+The original companion backup changed. Undo stopped.|پشتیبان فایل همراه اصلی تغییر کرده است. بازگردانی متوقف شد.|La sauvegarde du fichier associé a changé. Annulation arrêtée.|تغيرت نسخة الملف المرافق الأصلية. توقف التراجع.
+The original filename is occupied. Undo stopped without overwriting it.|نام اصلی فایل استفاده شده است. بازگردانی بدون بازنویسی متوقف شد.|Le nom original est occupé. Annulation arrêtée sans écrasement.|اسم الملف الأصلي مستخدم. توقف التراجع دون استبداله.
+The pattern has an empty folder name.|الگو نام پوشهٔ خالی دارد.|Le modèle contient un nom de dossier vide.|يحتوي النمط على اسم مجلد فارغ.
+The playlist changed. Refresh it and try again.|فهرست پخش تغییر کرده است. تازه‌سازی و دوباره تلاش کنید.|La liste a changé. Actualisez-la et réessayez.|تغيرت القائمة. حدّثها وحاول مجدداً.
+The playlist exceeds the 512 MB temporary cache. Save songs or import a smaller playlist.|فهرست پخش از حافظهٔ موقت ۵۱۲ مگابایتی بیشتر است. آهنگ‌ها را ذخیره یا فهرست کوچک‌تری وارد کنید.|La liste dépasse le cache de 512 Mo. Enregistrez les morceaux ou importez une liste plus petite.|القائمة تتجاوز التخزين المؤقت 512 ميغابايت. احفظ الأغاني أو استورد قائمة أصغر.
+The playlist has no public HTTPS audio links.|فهرست پخش پیوند صوتی عمومی HTTPS ندارد.|La liste ne contient aucun lien audio HTTPS public.|لا تحتوي القائمة على روابط صوتية HTTPS عامة.
+The room changed during download.|اتاق هنگام دانلود تغییر کرد.|Le salon a changé pendant le téléchargement.|تغيرت الغرفة أثناء التنزيل.
+The room changed during import.|اتاق هنگام واردسازی تغییر کرد.|Le salon a changé pendant l’importation.|تغيرت الغرفة أثناء الاستيراد.
+The room connection closed before joining.|اتصال اتاق پیش از ورود بسته شد.|La connexion au salon s’est fermée avant l’entrée.|أُغلق اتصال الغرفة قبل الانضمام.
+The room connection timed out. Check the server address.|زمان اتصال اتاق تمام شد. نشانی سرور را بررسی کنید.|Connexion au salon expirée. Vérifiez l’adresse du serveur.|انتهت مهلة اتصال الغرفة. تحقق من عنوان الخادم.
+The saved room is invalid. Create a new room.|اتاق ذخیره‌شده نامعتبر است. اتاق جدید بسازید.|Le salon enregistré est invalide. Créez-en un nouveau.|الغرفة المحفوظة غير صالحة. أنشئ غرفة جديدة.
+The server is reachable but cannot save room state. Check its state folder and disk space.|سرور در دسترس است ولی وضعیت اتاق را ذخیره نمی‌کند. پوشهٔ وضعیت و فضای دیسک را بررسی کنید.|Le serveur est accessible mais ne peut pas enregistrer le salon. Vérifiez le dossier et l’espace disque.|الخادم متاح لكنه لا يستطيع حفظ حالة الغرفة. تحقق من المجلد ومساحة القرص.
+The service response is too large.|پاسخ سرویس بیش از حد بزرگ است.|Réponse du service trop volumineuse.|استجابة الخدمة كبيرة جداً.
+The service returned {0}. Check your connection and account settings.|پاسخ سرویس {0} بود. اتصال و تنظیمات حساب را بررسی کنید.|Le service a renvoyé {0}. Vérifiez la connexion et le compte.|أعادت الخدمة {0}. تحقق من الاتصال وإعدادات الحساب.
+The song changed during analysis. Try again.|آهنگ هنگام تحلیل تغییر کرد. دوباره تلاش کنید.|Le morceau a changé pendant l’analyse. Réessayez.|تغيرت الأغنية أثناء التحليل. حاول مجدداً.
+The song duration could not be measured.|مدت آهنگ قابل اندازه‌گیری نبود.|Impossible de mesurer la durée du morceau.|تعذر قياس مدة الأغنية.
+The songs themselves will stay on disk.|خود آهنگ‌ها روی دیسک باقی می‌مانند.|Les morceaux resteront sur le disque.|ستبقى الأغاني نفسها على القرص.
+The synthesizer did not return a valid WAV file.|تولیدکنندهٔ صدا فایل WAV معتبر نساخت.|Le synthétiseur n’a pas produit de fichier WAV valide.|لم ينتج المركّب ملف WAV صالحاً.
+Theme colors must be six-digit hex values.|رنگ‌های پوسته باید کد هگز شش‌رقمی باشند.|Les couleurs doivent être des valeurs hexadécimales à six chiffres.|يجب أن تكون الألوان قيماً سداسية عشرية من ست خانات.
+This CUE sheet has no valid FILE reference.|فایل CUE مرجع FILE معتبر ندارد.|Ce fichier CUE n’a pas de référence FILE valide.|ملف CUE هذا لا يحتوي مرجع FILE صالحاً.
+This CUE sheet references another file. Organize single-file CUE albums separately.|فایل CUE به فایل دیگری اشاره می‌کند. آلبوم‌های تک‌فایلی CUE را جدا مرتب کنید.|Ce CUE référence un autre fichier. Organisez les albums CUE à fichier unique séparément.|ملف CUE يشير إلى ملف آخر. نظّم ألبومات CUE ذات الملف الواحد بشكل منفصل.
+This YouTube link has no valid video or playlist.|پیوند یوتیوب ویدیو یا فهرست پخش معتبر ندارد.|Ce lien YouTube ne contient aucune vidéo ou liste valide.|رابط YouTube لا يحتوي فيديو أو قائمة صالحة.
+This address is not an RSS or Atom feed.|این نشانی خوراک RSS یا Atom نیست.|Cette adresse n’est pas un flux RSS ou Atom.|هذا العنوان ليس موجز RSS أو Atom.
+This audio could not be analysed; at least ten seconds are needed.|تحلیل این صدا انجام نشد؛ دست‌کم ده ثانیه لازم است.|Cet audio n’a pas pu être analysé ; dix secondes minimum sont nécessaires.|تعذر تحليل هذا الصوت؛ يلزم عشر ثوانٍ على الأقل.
+This container could not preserve its rating. The original file was preserved.|قالب فایل امتیاز را حفظ نکرد. فایل اصلی حفظ شد.|Ce format n’a pas conservé la note. Le fichier original est conservé.|لم يحفظ هذا التنسيق التقييم. تم الاحتفاظ بالملف الأصلي.
+This container could not preserve the ReplayGain tags. The original file was preserved.|قالب فایل برچسب‌های ReplayGain را حفظ نکرد. فایل اصلی حفظ شد.|Ce format n’a pas conservé les balises ReplayGain. L’original est conservé.|لم يحفظ هذا التنسيق وسوم ReplayGain. تم الاحتفاظ بالأصل.
+This device does not offer DLNA audio playback.|این دستگاه پخش صوت DLNA ندارد.|Cet appareil ne propose pas de lecture audio DLNA.|هذا الجهاز لا يوفر تشغيل صوت DLNA.
+This file could not be analysed.|تحلیل این فایل انجام نشد.|Ce fichier n’a pas pu être analysé.|تعذر تحليل هذا الملف.
+This file has no valid MIDI header.|فایل سرآیند MIDI معتبر ندارد.|Ce fichier n’a pas d’en-tête MIDI valide.|هذا الملف لا يحتوي ترويسة MIDI صالحة.
+This file is silent or its loudness could not be measured.|این فایل بی‌صداست یا بلندی صدایش قابل سنجش نیست.|Ce fichier est silencieux ou son volume n’a pas pu être mesuré.|هذا الملف صامت أو تعذر قياس جهارته.
+This is an HLS stream. Use a direct audio file or an audio playlist.|این یک جریان HLS است. از فایل صوتی مستقیم یا فهرست پخش صوتی استفاده کنید.|Il s’agit d’un flux HLS. Utilisez un fichier audio direct ou une liste audio.|هذا بث HLS. استخدم ملفاً صوتياً مباشراً أو قائمة صوتية.
+This is not a healthy Rhythm Dock server.|این سرور Rhythm Dock سالم نیست.|Ce serveur Rhythm Dock ne fonctionne pas correctement.|هذا ليس خادم Rhythm Dock سليماً.
+This project no longer exists. Save a new project.|این پروژه دیگر موجود نیست. پروژهٔ جدید ذخیره کنید.|Ce projet n’existe plus. Enregistrez un nouveau projet.|هذا المشروع لم يعد موجوداً. احفظ مشروعاً جديداً.
+This release has no available front cover.|این نسخه تصویر جلد در دسترس ندارد.|Cette édition n’a pas de pochette disponible.|هذا الإصدار لا يحتوي غلافاً أمامياً متاحاً.
+This release manifest is expired or invalid.|مشخصات نسخه منقضی یا نامعتبر است.|Ce manifeste est expiré ou invalide.|بيان الإصدار منتهي الصلاحية أو غير صالح.
+This song has no album tag. Add album tags and a library folder first.|این آهنگ برچسب آلبوم ندارد. ابتدا برچسب آلبوم و پوشهٔ کتابخانه را اضافه کنید.|Ce morceau n’a pas de balise d’album. Ajoutez-la et un dossier de bibliothèque.|الأغنية بلا وسم ألبوم. أضف وسوم الألبوم ومجلد مكتبة أولاً.
+Too many HLS redirects.|تعداد تغییر مسیرهای HLS بیش از حد است.|Trop de redirections HLS.|عمليات إعادة توجيه HLS كثيرة جداً.
+Too many lookups. Please wait a moment.|تعداد جست‌وجوها زیاد است. کمی صبر کنید.|Trop de recherches. Patientez un instant.|طلبات البحث كثيرة جداً. انتظر قليلاً.
+Too many native playback commands.|تعداد فرمان‌های پخش مستقیم بیش از حد است.|Trop de commandes de lecture native.|أوامر التشغيل الأصلي كثيرة جداً.
+Too many settings.|تعداد تنظیمات بیش از حد است.|Trop de réglages.|الإعدادات كثيرة جداً.
+Translation provider returned {0}|پاسخ سرویس ترجمه: {0}|Le service de traduction a renvoyé {0}|أعاد مزود الترجمة {0}
+Translation request timed out|زمان درخواست ترجمه تمام شد|Requête de traduction expirée|انتهت مهلة طلب الترجمة
+Translation response exceeds 2 MB.|پاسخ ترجمه از ۲ مگابایت بیشتر است.|La réponse de traduction dépasse 2 Mo.|استجابة الترجمة تتجاوز 2 ميغابايت.
+Two songs would have the same name, or a destination already exists. Change the pattern.|دو آهنگ نام یکسان خواهند داشت یا مقصد موجود است. الگو را تغییر دهید.|Deux morceaux auraient le même nom ou une destination existe. Modifiez le modèle.|سيكون لأغنيتين الاسم نفسه أو الوجهة موجودة. غيّر النمط.
+Unexpected translation response shape|ساختار پاسخ ترجمه نامعتبر است|Structure de réponse de traduction inattendue|بنية استجابة ترجمة غير متوقعة
+Unknown action.|عملیات ناشناخته است.|Action inconnue.|إجراء غير معروف.
+Unsupported cover image.|تصویر جلد پشتیبانی نمی‌شود.|Image de pochette non prise en charge.|صورة غلاف غير مدعومة.
+Unsupported playlist format.|قالب فهرست پخش پشتیبانی نمی‌شود.|Format de liste non pris en charge.|تنسيق قائمة غير مدعوم.
+Unsupported speaker control.|کنترل بلندگو پشتیبانی نمی‌شود.|Commande d’enceinte non prise en charge.|تحكم سماعة غير مدعوم.
+Update download cancelled.|دانلود به‌روزرسانی لغو شد.|Téléchargement de mise à jour annulé.|تم إلغاء تنزيل التحديث.
+Update response is too large.|پاسخ به‌روزرسانی بیش از حد بزرگ است.|Réponse de mise à jour trop volumineuse.|استجابة التحديث كبيرة جداً.
+Updates require a public HTTPS address.|به‌روزرسانی به نشانی عمومی HTTPS نیاز دارد.|Les mises à jour nécessitent une adresse HTTPS publique.|تتطلب التحديثات عنوان HTTPS عاماً.
+Use HTTPS/WSS for an online server.|برای سرور آنلاین از HTTPS/WSS استفاده کنید.|Utilisez HTTPS/WSS pour un serveur en ligne.|استخدم HTTPS/WSS لخادم متصل بالإنترنت.
+Use a direct MP3, M4A, FLAC, WAV, OGG, Opus or AAC file URL.|از نشانی مستقیم فایل MP3، M4A، FLAC، WAV، OGG، Opus یا AAC استفاده کنید.|Utilisez l’URL directe d’un fichier MP3, M4A, FLAC, WAV, OGG, Opus ou AAC.|استخدم رابط ملف مباشر بصيغة MP3 أو M4A أو FLAC أو WAV أو OGG أو Opus أو AAC.
+Use a public HTTPS audio link.|از پیوند صوتی عمومی HTTPS استفاده کنید.|Utilisez un lien audio HTTPS public.|استخدم رابطاً صوتياً HTTPS عاماً.
+Use a public hostname or IPv4 address for this HLS loader.|برای دریافت HLS از نام میزبان عمومی یا نشانی IPv4 استفاده کنید.|Utilisez un nom d’hôte public ou une adresse IPv4 pour HLS.|استخدم اسم مضيف عاماً أو عنوان IPv4 لمحمّل HLS.
+Use a relative pattern such as %artist%/%album%/%track% %title%.|از الگوی نسبی مانند %artist%/%album%/%track% %title% استفاده کنید.|Utilisez un modèle relatif tel que %artist%/%album%/%track% %title%.|استخدم نمطاً نسبياً مثل %artist%/%album%/%track% %title%.
+Use a stable release version.|از شمارهٔ نسخهٔ پایدار استفاده کنید.|Utilisez une version stable.|استخدم رقم إصدار مستقر.
+Use an HTTPS YouTube link.|از پیوند HTTPS یوتیوب استفاده کنید.|Utilisez un lien YouTube HTTPS.|استخدم رابط YouTube عبر HTTPS.
+Use an HTTPS crash-report endpoint.|از نشانی HTTPS دریافت گزارش خطا استفاده کنید.|Utilisez une adresse HTTPS pour les rapports d’erreur.|استخدم عنوان HTTPS لتقارير الأعطال.
+Use an M3U, PLS, or XSPF playlist.|از فهرست پخش M3U، PLS یا XSPF استفاده کنید.|Utilisez une liste M3U, PLS ou XSPF.|استخدم قائمة M3U أو PLS أو XSPF.
+Use an RSS or Atom feed up to 1 MB, without document entities.|از خوراک RSS یا Atom تا ۱ مگابایت و بدون موجودیت‌های سند استفاده کنید.|Utilisez un flux RSS ou Atom de 1 Mo maximum, sans entités de document.|استخدم موجز RSS أو Atom حتى 1 ميغابايت دون كيانات مستند.
+Waveforms support files up to 12 hours.|نمای موج از فایل‌های تا ۱۲ ساعت پشتیبانی می‌کند.|Les formes d’onde acceptent des fichiers jusqu’à 12 heures.|تدعم الموجات ملفات تصل إلى 12 ساعة.
+Window opacity must be between 0.2 and 1.|شفافیت پنجره باید بین ۰٫۲ و ۱ باشد.|L’opacité doit être comprise entre 0,2 et 1.|يجب أن تكون عتامة النافذة بين 0.2 و1.
+XSPF|XSPF|XSPF|XSPF
+YouTube could not load this playlist. Check the API key, quota and playlist visibility.|یوتیوب فهرست پخش را بارگذاری نکرد. کلید API، سهمیه و عمومی بودن فهرست را بررسی کنید.|YouTube n’a pas pu charger cette liste. Vérifiez la clé, le quota et sa visibilité.|تعذر على YouTube تحميل القائمة. تحقق من المفتاح والحصة وظهور القائمة.
+YouTube returned an invalid playlist.|فهرست پخش دریافتی از یوتیوب نامعتبر است.|YouTube a renvoyé une liste invalide.|أعاد YouTube قائمة غير صالحة.
+YouTube · Rhythm Dock|یوتیوب · Rhythm Dock|YouTube · Rhythm Dock|YouTube · Rhythm Dock
+incomplete file|فایل ناقص|fichier incomplet|ملف غير مكتمل
+server returned {0}|پاسخ سرور: {0}|le serveur a renvoyé {0}|أعاد الخادم {0}
+{0} could not process this file. Check its format and your tool configuration.|{0} فایل را پردازش نکرد. قالب و تنظیمات ابزار را بررسی کنید.|{0} n’a pas pu traiter ce fichier. Vérifiez son format et la configuration.|تعذر على {0} معالجة الملف. تحقق من تنسيقه وإعدادات الأداة.
+العربية (Arabic)|عربی|Arabe|العربية
+فارسی (Persian)|فارسی|Persan|الفارسية
+An audio operation is already running. Wait or cancel it first.|عملیات صوتی در حال اجراست. صبر کنید یا ابتدا آن را لغو کنید.|Une opération audio est en cours. Attendez ou annulez-la.|عملية صوتية جارية. انتظر أو ألغها أولاً.
+Could not import song: {0}|وارد کردن آهنگ انجام نشد: {0}|Impossible d’importer le morceau : {0}|تعذر استيراد الأغنية: {0}
+Could not import the Telegram audio link.|وارد کردن پیوند صوتی تلگرام انجام نشد.|Impossible d’importer le lien audio Telegram.|تعذر استيراد الرابط الصوتي من Telegram.
+Could not read the library.|خواندن کتابخانه انجام نشد.|Impossible de lire la bibliothèque.|تعذر قراءة المكتبة.
+Enter a playlist name.|نام فهرست پخش را وارد کنید.|Saisissez un nom de liste.|أدخل اسم قائمة التشغيل.
+Français|فرانسوی|Français|الفرنسية
+Lyrics must be text up to 2 MB.|متن ترانه باید متن ساده و حداکثر ۲ مگابایت باشد.|Les paroles doivent être du texte de 2 Mo maximum.|يجب أن تكون الكلمات نصاً حتى 2 ميغابايت.
+No device was given.|دستگاهی مشخص نشده است.|Aucun périphérique indiqué.|لم يتم تحديد جهاز.
+No file loaded.|فایلی بارگذاری نشده است.|Aucun fichier chargé.|لم يتم تحميل ملف.
+No supported local songs were found in that playlist.|آهنگ محلی پشتیبانی‌شده‌ای در فهرست پیدا نشد.|Aucun morceau local pris en charge dans cette liste.|لا توجد أغاني محلية مدعومة في القائمة.
+Nothing to save.|چیزی برای ذخیره وجود ندارد.|Rien à enregistrer.|لا يوجد شيء للحفظ.
+Open a local song before hosting a shared room.|پیش از میزبانی اتاق مشترک یک آهنگ محلی باز کنید.|Ouvrez un morceau local avant d’héberger un salon.|افتح أغنية محلية قبل استضافة غرفة مشتركة.
+Song must be 30 MB or smaller|آهنگ باید حداکثر ۳۰ مگابایت باشد|Le morceau doit faire 30 Mo maximum|يجب ألا تتجاوز الأغنية 30 ميغابايت
+Start a room first|ابتدا اتاق بسازید|Créez d’abord un salon|ابدأ غرفة أولاً
+Tag editing is unavailable in this build.|ویرایش برچسب در این نسخه در دسترس نیست.|L’édition des balises est indisponible dans cette version.|تحرير الوسوم غير متاح في هذا الإصدار.
+That file could not be read as JSON.|فایل به صورت JSON قابل خواندن نیست.|Ce fichier est illisible en JSON.|تعذر قراءة الملف بصيغة JSON.
+That file is not a Rhythm Dock library backup.|این فایل پشتیبان کتابخانهٔ Rhythm Dock نیست.|Ce fichier n’est pas une sauvegarde Rhythm Dock.|هذا الملف ليس نسخة احتياطية لمكتبة Rhythm Dock.
+The file no longer exists.|فایل دیگر موجود نیست.|Le fichier n’existe plus.|الملف لم يعد موجوداً.
+This device is already the main output.|این دستگاه هم‌اکنون خروجی اصلی است.|Cet appareil est déjà la sortie principale.|هذا الجهاز هو الخرج الرئيسي بالفعل.
+This physical device is already an extra output.|این دستگاه هم‌اکنون خروجی اضافی است.|Cet appareil est déjà une sortie supplémentaire.|هذا الجهاز خرج إضافي بالفعل.
+This room is listen-only or disconnected|این اتاق فقط برای شنیدن است یا اتصال قطع شده|Ce salon est en écoute seule ou déconnecté|هذه الغرفة للاستماع فقط أو غير متصلة
+Three link imports are already running. Try again shortly.|سه دریافت پیوند در حال اجراست. کمی بعد دوباره تلاش کنید.|Trois imports sont en cours. Réessayez bientôt.|ثلاث عمليات استيراد جارية. حاول بعد قليل.
+Unsupported output format.|قالب خروجی پشتیبانی نمی‌شود.|Format de sortie non pris en charge.|تنسيق خرج غير مدعوم.
+{0} cannot be written.|نوشتن {0} امکان‌پذیر نیست.|Impossible d’écrire {0}.|تعذر كتابة {0}.
+Audio editor|ویرایشگر صدا|Éditeur audio|محرر الصوت
+Radio & podcasts|رادیو و پادکست‌ها|Radio et podcasts|الراديو والبودكاست
+Online music|موسیقی آنلاین|Musique en ligne|موسيقى عبر الإنترنت
+Tags & files|برچسب‌ها و فایل‌ها|Balises et fichiers|الوسوم والملفات
+Settings & logs|تنظیمات و گزارش‌ها|Réglages et journaux|الإعدادات والسجلات
+Play on {0}|پخش روی {0}|Lire sur {0}|تشغيل على {0}
+Playing on {0}|در حال پخش روی {0}|Lecture sur {0}|قيد التشغيل على {0}
+Select {0}|انتخاب {0}|Sélectionner {0}|تحديد {0}
+Queue {0}|افزودن {0} به صف|Ajouter {0} à la file|إضافة {0} إلى الطابور
+Load {0}|بارگذاری {0}|Charger {0}|تحميل {0}
+Delete {0}|حذف {0}|Supprimer {0}|حذف {0}
+Disconnect {0}|قطع اتصال {0}|Déconnecter {0}|فصل {0}
+Choose a supported interface language.|زبان پشتیبانی‌شدهٔ رابط را انتخاب کنید.|Choisissez une langue d’interface prise en charge.|اختر لغة واجهة مدعومة.
+of|از|sur|من
+ms|میلی‌ثانیه|ms|مللي ثانية
+semitones|نیم‌پرده|demi-tons|أنصاف درجات

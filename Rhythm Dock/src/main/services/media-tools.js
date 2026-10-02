@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -14,17 +15,17 @@ const TTL_MS = 2 * 86400000;
 
 function localFile(value) {
     if (typeof value !== 'string' || !path.isAbsolute(value) || !fs.statSync(value).isFile())
-        throw new Error('Choose an existing local audio file.');
+        throw new Error(i18nText("Choose an existing local audio file."));
     return value;
 }
 
 function loudnessResult(stderr, target = -18) {
     const blocks = String(stderr).match(/\{[^{}]*"input_i"[^{}]*\}/g);
-    if (!blocks?.length) throw new Error('No loudness measurement was returned.');
+    if (!blocks?.length) throw new Error(i18nText("No loudness measurement was returned."));
     const row = JSON.parse(blocks.at(-1));
     const integrated = Number(row.input_i), peak = Number(row.input_tp);
     if (!Number.isFinite(integrated) || !Number.isFinite(peak))
-        throw new Error('This file is silent or its loudness could not be measured.');
+        throw new Error(i18nText("This file is silent or its loudness could not be measured."));
     return {integratedLufs: integrated, truePeakDb: peak,
         gainDb: Math.max(-24, Math.min(12, target - integrated, -1 - peak)), targetLufs: target};
 }
@@ -32,7 +33,7 @@ function loudnessResult(stderr, target = -18) {
 function run(executable, args, {signal, onProgress = () => {}, outputPath, timeoutMs = 30 * 60000,
     spawnImpl = spawn,toolName='FFmpeg'} = {}) {
     return new Promise((resolve, reject) => {
-        if (signal?.aborted) return reject(new Error('Operation cancelled.'));
+        if (signal?.aborted) return reject(new Error(i18nText("Operation cancelled.")));
         const child = spawnImpl(executable || 'ffmpeg', args, {windowsHide: true, shell: false,
             stdio: ['ignore', 'pipe', 'pipe']});
         let stdout = '', stderr = '', failure = null, progressBuffer = '';
@@ -62,7 +63,7 @@ function run(executable, args, {signal, onProgress = () => {}, outputPath, timeo
         child.once('close', (code) => {
             clean();
             if (failure) return reject(failure);
-            if (code !== 0) return reject(new Error(`${toolName} could not process this file. Check its format and your tool configuration.`));
+            if (code !== 0) return reject(new Error(i18nText("{0} could not process this file. Check its format and your tool configuration.",{0:(toolName)})));
             resolve({stdout, stderr});
         });
     });
@@ -79,7 +80,7 @@ async function analyse(filePath, options = {}) {
 
 async function analyseAlbum(files, options = {}) {
     if (!Array.isArray(files) || files.length < 2 || files.length > 64)
-        throw new Error('Album analysis needs between 2 and 64 local tracks.');
+        throw new Error(i18nText("Album analysis needs between 2 and 64 local tracks."));
     const args = [...BASE];
     files.forEach((filePath) => args.push('-i', localFile(filePath)));
     const inputs = files.map((_, index) => `[${index}:a:0]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[a${index}]`);
@@ -93,10 +94,10 @@ async function analyseAlbum(files, options = {}) {
 async function convert(filePath, targetPath, {start = 0, end = null, tags = {}, ...options} = {}) {
     localFile(filePath);
     const encoding = ENCODERS[path.extname(targetPath).toLowerCase()];
-    if (!encoding || !path.isAbsolute(targetPath)) throw new Error('Choose WAV, FLAC, MP3, M4A, or OGG output.');
-    if (fs.existsSync(targetPath)) throw new Error('Choose a new filename; the original and existing files are preserved.');
+    if (!encoding || !path.isAbsolute(targetPath)) throw new Error(i18nText("Choose WAV, FLAC, MP3, M4A, or OGG output."));
+    if (fs.existsSync(targetPath)) throw new Error(i18nText("Choose a new filename; the original and existing files are preserved."));
     if (!Number.isFinite(start) || start < 0 || (end !== null && (!Number.isFinite(end) || end <= start)))
-        throw new Error('The end must be after the start of the selection.');
+        throw new Error(i18nText("The end must be after the start of the selection."));
     const temporary = path.join(path.dirname(targetPath), `.rhythm-${crypto.randomUUID()}.part`);
     const args = [...BASE, '-i', filePath, '-ss', String(start)];
     if (end !== null) args.push('-t', String(end - start));
@@ -110,7 +111,7 @@ async function convert(filePath, targetPath, {start = 0, end = null, tags = {}, 
     try {
         await run(options.executable, args, {...options, outputPath: temporary});
         const size = fs.statSync(temporary).size;
-        if (!size || size > MAX_OUTPUT_BYTES) throw new Error('Invalid or oversized audio output.');
+        if (!size || size > MAX_OUTPUT_BYTES) throw new Error(i18nText("Invalid or oversized audio output."));
         fs.copyFileSync(temporary, targetPath, fs.constants.COPYFILE_EXCL);
         return {filePath: targetPath};
     } finally { fs.rmSync(temporary, {force: true}); }

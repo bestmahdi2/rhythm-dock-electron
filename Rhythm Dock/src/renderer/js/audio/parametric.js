@@ -1,13 +1,14 @@
 (function(root){
 'use strict';
+const i18nText = typeof window==='object' ? window.i18nText : require('../../../shared/i18n-core').t;
 function validate(state) {
-    if(!state || !Array.isArray(state.bands) || state.bands.length>16) throw new Error('Use at most 16 equalizer bands.');
+    if(!state || !Array.isArray(state.bands) || state.bands.length>16) throw new Error(i18nText("Use at most 16 equalizer bands."));
     const preamp=Number(state.preamp || 0);
-    if(!Number.isFinite(preamp)||preamp>0||preamp< -36) throw new Error('Preamp must be between −36 and 0 dB.');
+    if(!Number.isFinite(preamp)||preamp>0||preamp< -36) throw new Error(i18nText("Preamp must be between −36 and 0 dB."));
     const bands=state.bands.map(b=>{
         const frequency=Number(b.frequency),gain=Number(b.gain),q=Number(b.q);
         if(!['peaking','lowshelf','highshelf'].includes(b.type)||!Number.isFinite(frequency)||frequency<10||frequency>22000||
-            !Number.isFinite(gain)||Math.abs(gain)>24||!Number.isFinite(q)||q<0.1||q>20)throw new Error('A band has invalid frequency, gain or Q.');
+            !Number.isFinite(gain)||Math.abs(gain)>24||!Number.isFinite(q)||q<0.1||q>20)throw new Error(i18nText("A band has invalid frequency, gain or Q."));
         return {type:b.type,frequency,gain,q};
     });return {preamp,bands,enabled:Boolean(state.enabled)};
 }
@@ -17,9 +18,9 @@ function autoEQ(text) {
         const p=/^Preamp:\s*([+-]?[\d.]+)\s*dB/i.exec(line.trim());if(p){preamp=Number(p[1]);continue;}
         const b=/^Filter\s+\d+:\s+ON\s+(PK|LSC?|HSC?)\s+Fc\s+([\d.]+)\s+Hz\s+Gain\s+([+-]?[\d.]+)\s+dB\s+Q\s+([\d.]+)/i.exec(line.trim());
         if(b)bands.push({type:b[1]==='PK'?'peaking':b[1].startsWith('LS')?'lowshelf':'highshelf',frequency:Number(b[2]),gain:Number(b[3]),q:Number(b[4])});
-        else if(/^Filter\s+\d+:\s+ON/i.test(line.trim()))throw new Error('This AutoEQ profile uses an unsupported filter.');
+        else if(/^Filter\s+\d+:\s+ON/i.test(line.trim()))throw new Error(i18nText("This AutoEQ profile uses an unsupported filter."));
     }
-    if(!bands.length)throw new Error('Paste an AutoEQ parametric profile with enabled filters.');
+    if(!bands.length)throw new Error(i18nText("Paste an AutoEQ parametric profile with enabled filters."));
     return validate({preamp,bands,enabled:true});
 }
 class Parametric {

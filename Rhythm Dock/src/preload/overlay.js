@@ -10,6 +10,7 @@ const {contextBridge, ipcRenderer} = require('electron');
  * click-through, close.
  */
 contextBridge.exposeInMainWorld('overlay', {
+    language: () => ipcRenderer.invoke('overlay:language'),
     onUpdate: (callback) => ipcRenderer.on('overlay:update', (_event, payload) => callback(payload)),
     onStyle: (callback) => ipcRenderer.on('overlay:style', (_event, payload) => callback(payload)),
     command: (action) => ipcRenderer.send('overlay:command', action),

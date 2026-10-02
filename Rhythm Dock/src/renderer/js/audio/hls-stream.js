@@ -13,7 +13,7 @@ class RhythmHlsLoader{
     destroy(){this.abort();}
 }
 window.RhythmHls={attach(engine,url){
-    if(!window.Hls?.isSupported())throw new Error('HLS playback is unavailable in this build.');
+    if(!window.Hls?.isSupported())throw new Error(i18nText("HLS playback is unavailable in this build."));
     const hls=new window.Hls({loader:RhythmHlsLoader,enableWorker:false,maxBufferLength:30,maxMaxBufferLength:60,maxBufferSize:30*1024*1024});
     hls.on(window.Hls.Events.ERROR,(_event,data)=>{if(data.fatal){engine.pause();engine.emit('error',{error:new Error('HLS playback failed: '+data.details)});hls.destroy();}});
     hls.attachMedia(engine.element);hls.loadSource(url);return hls;

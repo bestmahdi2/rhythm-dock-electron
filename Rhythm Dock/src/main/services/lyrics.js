@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 
 /**
  * Lyrics acquisition and persistence (Phase 9).
@@ -50,7 +51,7 @@ function httpRequest(options, body = null) {
             try {
                 request.abort();
             } catch (_) { /* already finished */ }
-            reject(new Error('Lyrics request timed out'));
+            reject(new Error(i18nText("Lyrics request timed out")));
         }, REQUEST_TIMEOUT_MS);
 
         request.on('response', (response) => {
@@ -58,7 +59,7 @@ function httpRequest(options, body = null) {
             let size=0;
             response.on('data', (chunk) => {
                 if(settled)return;size+=chunk.length;
-                if(size>2*1024*1024){settled=true;clearTimeout(timer);request.abort();reject(new Error('Lyrics response exceeds 2 MB.'));return;}
+                if(size>2*1024*1024){settled=true;clearTimeout(timer);request.abort();reject(new Error(i18nText("Lyrics response exceeds 2 MB.")));return;}
                 chunks.push(chunk);
             });
             response.on('end', () => {
@@ -68,7 +69,7 @@ function httpRequest(options, body = null) {
 
                 const text = Buffer.concat(chunks).toString('utf8');
                 if (response.statusCode < 200 || response.statusCode >= 300) {
-                    reject(new Error(`Provider returned ${response.statusCode}`));
+                    reject(new Error(i18nText("Provider returned {0}",{0:(response.statusCode)})));
                     return;
                 }
                 resolve(text);
@@ -171,7 +172,7 @@ function readSidecar(filePath, lyricsDir) {
  * cannot leave a truncated file where a good lyric used to be.
  */
 function writeSidecar(filePath, text, lyricsDir) {
-    if(typeof text!=='string'||Buffer.byteLength(text)>2*1024*1024)return {ok:false,error:'Lyrics must be text up to 2 MB.'};
+    if(typeof text!=='string'||Buffer.byteLength(text)>2*1024*1024)return {ok:false,error:i18nText("Lyrics must be text up to 2 MB.")};
     const targets = sidecarCandidates(filePath, lyricsDir).slice(0,2);
     let lastError = null;
 

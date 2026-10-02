@@ -1,0 +1,8 @@
+html[dir="rtl"] body { text-align: start; }
+html[dir="rtl"] .settings-label,html[dir="rtl"] .rd-field>span { text-align: start; }
+html[dir="rtl"] input[type="url"],html[dir="rtl"] input[type="number"],html[dir="rtl"] input[type="range"],
+html[dir="rtl"] pre,html[dir="rtl"] code,html[dir="rtl"] .progress-container,
+html[dir="rtl"] #progress-bar,html[dir="rtl"] .time-display,html[dir="rtl"] .rd-response { direction: ltr; }
+html[dir="rtl"] .rd-field textarea { direction: ltr; text-align: start; }
+.rd-field>span,.settings-label { overflow-wrap: anywhere; }
+.rd-dialog button { white-space: normal; }

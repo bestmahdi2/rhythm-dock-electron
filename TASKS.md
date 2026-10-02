@@ -217,5 +217,7 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Query/DOM performance regression budgets at 20,000/10,000 songs and expanded offline/real-Electron/real-media/server-restart suites.
 - [x] Local documentation site and maintained setup/testing/limits guide (`docs/index.html`, `docs/LATER-PHASES.md`).
 - [ ] Configure and accept opt-in reporting over real HTTPS; publish the documentation site if desired.
-- [ ] Complete screen-reader/full-keyboard audit, externalize interface strings and implement full interface translations/RTL layouts.
+- [x] Externalize desktop interface messages and system dialogs into complete English/Persian/French/Arabic catalogs; settings language selection, restart persistence, RTL layouts and translated overlay controls. Catalog/placeholder/browser parity tests and English Electron regression pass.
+- [ ] Complete keyboard/accessibility code audit and translated real-Electron control/RTL checks.
+- [ ] Accept translations/RTL visually with real content and use a screen reader in the packaged application; automated names/keyboard checks do not establish assistive-technology acceptance.
 - [ ] Measure whole-app startup/idle CPU/long-session memory on real large libraries and each platform; current query/DOM budgets do not close that acceptance task.

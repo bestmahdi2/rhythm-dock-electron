@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 
 /**
  * Room client for the desktop app (main process).
@@ -114,7 +115,7 @@ class RoomClient {
     /** Joins an existing room as a member. */
     async resumeRoom({serverUrl,code,hostToken,password='',name='Host'}) {
         if(!/^https?:\/\//.test(String(serverUrl))||!/^[A-Z0-9]{6}$/.test(String(code))||typeof hostToken!=='string'||hostToken.length<16)
-            throw new Error('The saved room is invalid. Create a new room.');
+            throw new Error(i18nText("The saved room is invalid. Create a new room."));
         this.serverUrl=String(serverUrl).replace(/\/+$/,'');this.roomCode=code;this.hostToken=hostToken;this.password=password;
         await this.connect({role:'host',name});return {code};
     }
@@ -149,7 +150,7 @@ class RoomClient {
                 // An automatic reconnect may hit a temporarily slow CDN/server.
                 // Keep retrying it; initial joins still report a bounded failure.
                 if (!retry) this.shouldReconnect = false;
-                reject(new Error('The room connection timed out. Check the server address.'));
+                reject(new Error(i18nText("The room connection timed out. Check the server address.")));
                 socket.terminate();
             }, 10000);
 
@@ -207,7 +208,7 @@ class RoomClient {
                 clearTimeout(handshake);
                 if (this.socket !== socket) return;
                 clearInterval(this.keepaliveTimer);
-                if (!welcomed) reject(new Error('The room connection closed before joining.'));
+                if (!welcomed) reject(new Error(i18nText("The room connection closed before joining.")));
                 this.connected = false;
                 this.emit('room:disconnected', {code});
                 // 4000/4001 are deliberate closures (room gone, kicked); do not fight them.

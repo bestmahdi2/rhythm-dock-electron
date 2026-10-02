@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const MARKER='X-RhythmDock-Managed=true';
 function location(env=process.env,home=os.homedir()){
@@ -6,7 +7,7 @@ function location(env=process.env,home=os.homedir()){
     return path.join(root,'autostart','rhythm-dock.desktop');
 }
 function quote(executable){
-    if(typeof executable!=='string'||!path.isAbsolute(executable)||/[=\r\n\x00]/.test(executable))throw new Error('Choose an absolute installed application path without an equals sign or newline.');
+    if(typeof executable!=='string'||!path.isAbsolute(executable)||/[=\r\n\x00]/.test(executable))throw new Error(i18nText("Choose an absolute installed application path without an equals sign or newline."));
     // Desktop Exec escaping has two layers: quoted command then string-value backslashes.
     return '"'+executable.replace(/%/g,'%%').replace(/[\\"`$]/g,'\\$&').replace(/\\/g,'\\\\')+'"';
 }
@@ -16,7 +17,7 @@ function get(options={}){
 }
 function set(enabled,executable,options={}){
     const file=location(options.env,options.home);
-    if(fs.existsSync(file)&&(fs.lstatSync(file).isSymbolicLink()||!fs.readFileSync(file,'utf8').split(/\r?\n/).includes(MARKER)))throw new Error('An unmanaged Rhythm Dock startup entry already exists. Review it before changing this setting.');
+    if(fs.existsSync(file)&&(fs.lstatSync(file).isSymbolicLink()||!fs.readFileSync(file,'utf8').split(/\r?\n/).includes(MARKER)))throw new Error(i18nText("An unmanaged Rhythm Dock startup entry already exists. Review it before changing this setting."));
     if(!enabled){if(fs.existsSync(file))fs.unlinkSync(file);return false;}
     const content=`[Desktop Entry]\nType=Application\nName=Rhythm Dock\nComment=Start Rhythm Dock in the background\nExec=${quote(executable)} --hidden\nTerminal=false\n${MARKER}\n`;
     fs.mkdirSync(path.dirname(file),{recursive:true});

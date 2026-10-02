@@ -1,4 +1,5 @@
 'use strict';
+const i18nText = require("../../shared/i18n-core").t;
 
 /**
  * Lyrics translation (request #15).
@@ -19,10 +20,10 @@
 const {net} = require('electron');
 
 const LANGUAGES = [
-    {code: 'en', label: 'English', rtl: false},
-    {code: 'fa', label: 'فارسی (Persian)', rtl: true},
-    {code: 'fr', label: 'Français (French)', rtl: false},
-    {code: 'ar', label: 'العربية (Arabic)', rtl: true},
+    {code: 'en', label: i18nText("English"), rtl: false},
+    {code: 'fa', label: i18nText("فارسی (Persian)"), rtl: true},
+    {code: 'fr', label: i18nText("Français (French)"), rtl: false},
+    {code: 'ar', label: i18nText("العربية (Arabic)"), rtl: true},
 ];
 
 const RTL_CODES = new Set(LANGUAGES.filter((l) => l.rtl).map((l) => l.code));
@@ -48,7 +49,7 @@ function httpRequest(options, body = null) {
             try {
                 request.abort();
             } catch (_) { /* already finished */ }
-            reject(new Error('Translation request timed out'));
+            reject(new Error(i18nText("Translation request timed out")));
         }, REQUEST_TIMEOUT_MS);
 
         request.on('response', (response) => {
@@ -56,7 +57,7 @@ function httpRequest(options, body = null) {
             let size=0;
             response.on('data', (chunk) => {
                 if(settled)return;size+=chunk.length;
-                if(size>2*1024*1024){settled=true;clearTimeout(timer);request.abort();reject(new Error('Translation response exceeds 2 MB.'));return;}
+                if(size>2*1024*1024){settled=true;clearTimeout(timer);request.abort();reject(new Error(i18nText("Translation response exceeds 2 MB.")));return;}
                 chunks.push(chunk);
             });
             response.on('end', () => {
@@ -66,7 +67,7 @@ function httpRequest(options, body = null) {
 
                 const text = Buffer.concat(chunks).toString('utf8');
                 if (response.statusCode < 200 || response.statusCode >= 300) {
-                    reject(new Error(`Translation provider returned ${response.statusCode}`));
+                    reject(new Error(i18nText("Translation provider returned {0}",{0:(response.statusCode)})));
                     return;
                 }
                 resolve(text);
@@ -104,11 +105,11 @@ async function googleProvider(text, targetLanguage, sourceLanguage = 'auto') {
     try {
         parsed = JSON.parse(raw);
     } catch (_) {
-        throw new Error('Could not parse translation response');
+        throw new Error(i18nText("Could not parse translation response"));
     }
 
     if (!Array.isArray(parsed) || !Array.isArray(parsed[0])) {
-        throw new Error('Unexpected translation response shape');
+        throw new Error(i18nText("Unexpected translation response shape"));
     }
 
     // Segments are re-joined without separators: the API splits on its own sentence
