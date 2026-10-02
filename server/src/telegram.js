@@ -22,15 +22,38 @@ class TelegramIntake {
         this.chatRooms = new Map();
         this.offset = 0;
         this.seenUpdates = new Set();
+        this.lastPollAt = 0;
+        this.pollFailed = false;
+        this.storageFailed = false;
         try {
             const saved = JSON.parse(fs.readFileSync(statePath, 'utf8'));
             if (Number.isSafeInteger(saved.offset) && saved.offset >= 0) this.offset = saved.offset;
-        } catch (_) { /* Fresh installation or optional offset storage is unavailable. */ }
+        } catch (error) { this.storageFailed = Boolean(statePath && error.code !== 'ENOENT'); }
         this.running = false;
         this.abort = null;
     }
 
     get enabled() { return Boolean(this.token); }
+
+    status() {
+        return {enabled: this.enabled, polling: this.running,
+            connected: this.running && !this.pollFailed && this.lastPollAt > Date.now() - 90000,
+            storageHealthy: !this.storageFailed};
+    }
+
+    saveOffset() {
+        if (!this.statePath) return;
+        try {
+            fs.mkdirSync(path.dirname(this.statePath), {recursive: true});
+            const temporary = this.statePath + '.tmp';
+            fs.writeFileSync(temporary, JSON.stringify({offset: this.offset}), {mode: 0o600});
+            fs.renameSync(temporary, this.statePath);
+            this.storageFailed = false;
+        } catch (_) {
+            this.storageFailed = true;
+            throw new Error('Telegram offset storage failed');
+        }
+    }
 
     createPairCode(room) {
         const code = crypto.randomBytes(5).toString('hex').toUpperCase();
@@ -62,6 +85,9 @@ class TelegramIntake {
         if (!message || !message.chat || message.chat.type !== 'private') return;
         const chatId = String(message.chat.id);
         const command = (message.text || '').trim();
+        if (/^\/(start|help)(?:\s|$)/.test(command)) {
+            return this.reply(chatId, 'Start a room in Rhythm Dock on your computer, then choose Pair Telegram chat and send /pair CODE here. Keep the host online. Send audio up to 20 MB or a direct HTTPS audio/playlist link. Songs go to the end of the queue; use /next or /first in the audio caption or before the link to change placement. /unpair disconnects your chat.');
+        }
         if (command.startsWith('/pair ')) {
             const code = command.slice(6).trim().toUpperCase();
             const pair = this.pairCodes.get(code);
@@ -83,6 +109,9 @@ class TelegramIntake {
         const attachment = message.audio || message.document;
         const position = /^\/next\b/.test(command || message.caption || '') ? 'next' :
             /^\/first\b/.test(command || message.caption || '') ? 'first' : 'end';
+        if (!attachment && /^\/(next|first)$/.test(command)) {
+            return this.reply(chatId, 'Put /next or /first in the caption when sending audio, or send it followed by a direct HTTPS audio/playlist link in the same message.');
+        }
         if (!attachment) {
             const link = /https:\/\/[^\s<>]+/i.exec(command)?.[0];
             if (!link || !this.onLink) return this.reply(chatId, 'Send an audio file or a direct HTTPS audio/playlist link.');
@@ -135,21 +164,22 @@ class TelegramIntake {
                 const updates = await this.call('getUpdates', {
                     offset: this.offset, timeout: 20, allowed_updates: ['message'], limit: 25,
                 }, this.abort.signal);
+                this.lastPollAt = Date.now();
+                this.pollFailed = false;
                 for (const update of updates) {
                     if (!this.running) break;
                     try { await this.handleUpdate(update); }
                     catch (error) { console.error('[telegram] Update failed:', error.message); }
                     this.offset = Math.max(this.offset, update.update_id + 1);
-                    if (this.statePath) {
-                        fs.mkdirSync(path.dirname(this.statePath), {recursive: true});
-                        const temporary = this.statePath + '.tmp';
-                        fs.writeFileSync(temporary, JSON.stringify({offset: this.offset}));
-                        fs.renameSync(temporary, this.statePath);
-                    }
+                    this.saveOffset();
                 }
+                // Verify writable storage on a fresh, idle bot, and retry a failed
+                // write even if the next poll contains no new updates.
+                if (this.running && this.statePath && (this.storageFailed || !fs.existsSync(this.statePath))) this.saveOffset();
             } catch (error) {
                 if (!this.running) break;
-                console.error('[telegram] Poll error:', error.message);
+                this.pollFailed = true;
+                console.error('[telegram] Poll or offset storage failed; retrying.');
                 await new Promise((resolve) => setTimeout(resolve, 5000));
             }
         }
