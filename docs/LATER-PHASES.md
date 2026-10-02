@@ -333,3 +333,11 @@ columns), then run `node scripts/build-translations.js` from the app directory. 
 builder verifies placeholders; Node/browser catalogs stay identical. Runtime text uses
 textContent and attributes, never injected translated HTML. The development inventory
 can be refreshed with `node --expose-internals scripts/interface-inventory.js`.
+
+Keyboard controls retain native typing and button activation. Tabs use arrow/Home/End
+navigation with RTL-aware direction, menus open with Up/Down and return focus on
+Escape, and lyric sync rows activate with Enter/Space. Modal lyric/fullscreen views
+make background controls inert, keep Tab inside and restore focus on close. Focus
+the edge-dock drag handle to move with arrows, change walls with Left/Right or expand
+with Enter. Automated tests check control names on every tool page and actual Chromium
+accessibility-tree labels; NVDA/VoiceOver/Orca use in packaged builds is still required.

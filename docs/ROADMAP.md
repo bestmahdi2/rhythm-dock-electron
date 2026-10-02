@@ -306,8 +306,8 @@ list — pull items forward continuously.
 | Structured logging & log viewer | S | A user reporting a bug should be able to hand you a file. | [x] Bounded logs, local viewer/export |
 | Opt-in error reporting | M | Off by default, clearly explained, no telemetry beyond crashes. | [x] Opt-in sanitized sender + optional bounded receiver |
 | Automated tests | M | The critical-path test suite now passes. Coverage includes pure logic — `metadata.js` scoring, LRC parsing, tag round-trips. Those are where silent regressions hide. | [x] Expanded real/offline integration suite |
-| Screen reader support | M | ARIA roles and labels throughout. Currently the SVG-only buttons are largely unreadable to assistive tech. | [ ] Labels added; complete assistive-tech audit remains |
-| Full keyboard navigation | S | Partly done in Patch 3; extend to the library and the tag editor. | [ ] Palette/seek/dialog basics; full audit remains |
+| Screen reader support | M | Names for static/tool fields and controls, live statuses, modal background isolation and Chromium accessibility-tree checks. | [x] Code audit; actual screen-reader acceptance remains |
+| Full keyboard navigation | S | Native library/tag fields, roving RTL tabs, dropdown entry/return, lyric-row activation, modal focus, text-field guards and wall-dock arrow movement. | [x] Real Electron input checks; packaged assistive-tech acceptance remains |
 | Interface translation (i18n) | M | Shared catalogs for English, Persian, French and Arabic; saved interface language and RTL desktop layout. Song metadata stays unchanged. | [x] Desktop source, catalog parity and English regression; visual translation acceptance remains |
 | Settings import/export | S | Move a configuration between machines. | [x] Allowlisted import/export; secrets/paths/routing excluded |
 | Performance budget | M | Measure memory and CPU with a large library and hold a line. Electron players earn their reputation by ignoring this. | [x] Query/DOM regression budgets; full CPU/startup acceptance open |

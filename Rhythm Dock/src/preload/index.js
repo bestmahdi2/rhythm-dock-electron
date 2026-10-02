@@ -168,6 +168,7 @@ contextBridge.exposeInMainWorld('api', {
     roomTelegramPair: () => ipcRenderer.invoke('room-telegram-pair'),
     edgeDockToggle: () => ipcRenderer.invoke('edge-dock-toggle'),
     edgeDockStatus: () => ipcRenderer.invoke('edge-dock-status'),
+    edgeDockMove: (movement) => ipcRenderer.invoke('edge-dock-move',movement),
     edgeDockExpand: (expanded) => ipcRenderer.send('edge-dock-expand', expanded),
     onEdgeDockChanged: (callback) => ipcRenderer.on('edge-dock-changed', (_e, state) => callback(state)),
     roomPublishState: (state) => ipcRenderer.send('room-publish-state', state),

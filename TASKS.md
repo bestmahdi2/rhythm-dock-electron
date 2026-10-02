@@ -218,6 +218,6 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Local documentation site and maintained setup/testing/limits guide (`docs/index.html`, `docs/LATER-PHASES.md`).
 - [ ] Configure and accept opt-in reporting over real HTTPS; publish the documentation site if desired.
 - [x] Externalize desktop interface messages and system dialogs into complete English/Persian/French/Arabic catalogs; settings language selection, restart persistence, RTL layouts and translated overlay controls. Catalog/placeholder/browser parity tests and English Electron regression pass.
-- [ ] Complete keyboard/accessibility code audit and translated real-Electron control/RTL checks.
+- [x] Audit static and every tool-page control name; name fields/EQ bands, roving RTL-aware tabs, menu arrow entry/escape, lyric-row activation/focus retention, modal focus/inert background, typing/shortcut separation and keyboard wall-dock movement. Real Electron locale/keyboard/Chromium accessibility-tree checks pass.
 - [ ] Accept translations/RTL visually with real content and use a screen reader in the packaged application; automated names/keyboard checks do not establish assistive-technology acceptance.
 - [ ] Measure whole-app startup/idle CPU/long-session memory on real large libraries and each platform; current query/DOM budgets do not close that acceptance task.

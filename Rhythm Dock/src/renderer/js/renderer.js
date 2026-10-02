@@ -349,7 +349,7 @@ function showVolumeFeedback(volume) {
  */
 function showToast(message, ms = 1400) {
     if (!volumeOverlay || !volumeOverlayText) return;
-    volumeOverlayText.textContent = message;
+    volumeOverlayText.textContent = i18nText(message);
     volumeOverlay.classList.add('show');
     clearTimeout(volumeOverlayTimeout);
     volumeOverlayTimeout = setTimeout(() => volumeOverlay.classList.remove('show'), ms);
@@ -771,6 +771,7 @@ function setEditorStatus(message, kind = '') {
 /** Repaints the sync-mode line list and scrolls the pending line into view. */
 function renderEditorLines() {
     if (!lyricsEditorLinesEl) return;
+    const restoreRowFocus=lyricsEditorLinesEl.contains(document.activeElement)&&document.activeElement.classList.contains('lyrics-editor-row');
 
     lyricsEditorLinesEl.innerHTML = '';
 
@@ -784,6 +785,7 @@ function renderEditorLines() {
     editorLines.forEach((line, index) => {
         const row = document.createElement('div');
         row.className = 'lyrics-editor-row';
+        row.tabIndex=0;row.setAttribute('role','button');
         row.classList.toggle('stamped', line.time != null);
         row.classList.toggle('current', index === editorCursor);
 
@@ -810,6 +812,7 @@ function renderEditorLines() {
     });
 
     const currentRow = lyricsEditorLinesEl.children[editorCursor];
+    if(restoreRowFocus)currentRow?.focus();
     currentRow?.scrollIntoView({block: 'center', behavior: 'smooth'});
 
     if (lyricsEditorTapBtn) {
@@ -885,6 +888,9 @@ function setEditorMode(mode) {
     lyricsEditorSyncPane?.classList.toggle('hidden', mode !== 'sync');
     lyricsEditorModeTextBtn?.classList.toggle('active', mode === 'text');
     lyricsEditorModeSyncBtn?.classList.toggle('active', mode === 'sync');
+    for(const [button,selected] of [[lyricsEditorModeTextBtn,mode==='text'],[lyricsEditorModeSyncBtn,mode==='sync']]){
+        button?.setAttribute('aria-selected',String(selected));if(button)button.tabIndex=selected?0:-1;
+    }
 
     if (mode === 'sync') {
         renderEditorLines();
@@ -2817,6 +2823,7 @@ function positionMenu(menu, trigger) {
 
 /** Opens a menu and marks its trigger. */
 function openMenu(menu, trigger) {
+    trigger.setAttribute('aria-expanded','true');
     // Measured while hidden and unanimated: a rect read mid-transform reports
     // the scaled size and the menu lands a few pixels off.
     menu.style.visibility = 'hidden';
@@ -2835,6 +2842,7 @@ function openMenu(menu, trigger) {
 
 /** Closes every open menu. */
 function closeAllMenus() {
+    if(openMenuTrigger)openMenuTrigger.setAttribute('aria-expanded','false');
     document.querySelectorAll('.dropdown-menu.show').forEach((menu) => {
         menu.classList.remove('show');
         menu.classList.remove('flip-up');
@@ -2876,6 +2884,7 @@ function setActiveTab(tab) {
     tabPager?.querySelectorAll('.tab-dot').forEach((dot) => {
         dot.classList.toggle('active', dot.dataset.tab === tab);
         dot.setAttribute('aria-selected', String(dot.dataset.tab === tab));
+        dot.tabIndex = dot.dataset.tab === tab ? 0 : -1;
     });
 
     // The main process resizes the window: a settings panel does not fit in a 180px dock.
@@ -2918,6 +2927,7 @@ function buildEqualizerUI() {
         slider.step = '0.5';
         slider.value = '0';
         slider.dataset.band = String(index);
+        slider.setAttribute('aria-label',i18nText('Equalizer {0} Hz',{0:frequency}));
         // Vertical sliders via orient/appearance are inconsistent across engines;
         // a rotated horizontal input renders identically everywhere.
         slider.addEventListener('input', () => {
@@ -4574,6 +4584,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const toggleBtn = document.getElementById(btnId);
         const menu = document.getElementById(menuId);
         if (!toggleBtn || !menu) return;
+        toggleBtn.setAttribute('aria-haspopup','menu');toggleBtn.setAttribute('aria-controls',menuId);toggleBtn.setAttribute('aria-expanded','false');
+        menu.setAttribute('role','menu');for(const item of menuItems(menu))if(!item.hasAttribute('role'))item.setAttribute('role','menuitem');
+        toggleBtn.addEventListener('keydown',event=>{
+            if(!['ArrowDown','ArrowUp'].includes(event.key))return;event.preventDefault();closeAllMenus();openMenu(menu,toggleBtn);
+            const items=menuItems(menu);(event.key==='ArrowDown'?items[0]:items.at(-1))?.focus();
+        });
 
         toggleBtn.addEventListener('click', (event) => {
             event.stopPropagation();
@@ -5391,6 +5407,7 @@ document.addEventListener('drop', async (event) => {
 
 // Keyboard Shortcuts
 window.addEventListener('keydown', (event) => {
+    if(event.defaultPrevented)return;
     // Escape backs out one layer at a time: menu, then panel, then nothing.
     // It has to run before the INPUT guard so it still works from the search box.
     // The editor owns the keyboard while it is open: Space taps rather than
@@ -5401,7 +5418,7 @@ window.addEventListener('keydown', (event) => {
             event.preventDefault();
             return;
         }
-        if (event.target.tagName === 'TEXTAREA' || event.target.tagName === 'INPUT') return;
+        if(event.target.closest('input,textarea,select,button,a[href],[role="button"]'))return;
         if (editorMode !== 'sync') return;
 
         if (event.code === 'Space' || event.code === 'Enter' || event.code === 'NumpadEnter') {
@@ -5428,8 +5445,9 @@ window.addEventListener('keydown', (event) => {
             return;
         }
         if (document.querySelector('.dropdown-menu.show')) {
+            const trigger=openMenuTrigger;
             closeAllMenus();
-            openMenuTrigger?.focus();
+            trigger?.focus();
             event.preventDefault();
             return;
         }
@@ -5452,7 +5470,7 @@ window.addEventListener('keydown', (event) => {
     // blocked the mouse would not be a lock.
     if (isLocked) return;
 
-    if (event.target.tagName === 'INPUT') return; // Ignore inputs
+    if(event.target.closest('input,textarea,select,button,a[href],[role="button"],[role="tab"],dialog'))return;
 
     let handled = false;
     if (event.shiftKey) {
@@ -5584,6 +5602,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         edgeDragging = true;
         clearTimeout(edgeHoverTimer);
     });
+    if(handle){handle.tabIndex=0;handle.setAttribute('role','button');handle.setAttribute('aria-label',i18nText('Move dock: arrows move vertically or switch screen edges; Enter expands'));
+        handle.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();
+            window.api.edgeDockMove({side:event.key==='ArrowLeft'?'left':event.key==='ArrowRight'?'right':undefined,delta:event.key==='ArrowUp'?-20:event.key==='ArrowDown'?20:0});});
+        handle.addEventListener('click',()=>window.api.edgeDockStatus().then(state=>window.api.edgeDockExpand(!state.expanded)));
+    }
     window.addEventListener('pointerup', () => { edgeDragging = false; });
     document.getElementById('edge-exit')?.addEventListener('click', () => window.api.edgeDockToggle());
     document.getElementById('edge-prev')?.addEventListener('click', () => prevBtn.click());

@@ -980,6 +980,15 @@ ipcMain.handle('edge-dock-toggle', () => {
     return setEdgeDock(!edgeDock.active);
 });
 ipcMain.handle('edge-dock-status', () => ({...edgeDock}));
+ipcMain.handle('edge-dock-move', (_event,movement={}) => {
+    if(!edgeDock.active||store.get('isLocked',false)||!mainWindow||mainWindow.isDestroyed())return {...edgeDock};
+    const bounds=mainWindow.getBounds(),display=screen.getDisplayMatching(bounds);
+    if(['left','right'].includes(movement.side))edgeDock.side=movement.side;
+    const delta=Number.isFinite(movement.delta)?Math.max(-60,Math.min(60,movement.delta)):0;
+    const target=edgeBounds(edgeDock.side,bounds.y+delta,display,edgeDock.expanded?edgeGeometry.EXPANDED_WIDTH:edgeGeometry.COLLAPSED_WIDTH);
+    mainWindow.setBounds(target);store.set('edgeDock',{active:true,side:edgeDock.side,y:target.y});
+    sendToRenderer('edge-dock-changed',{...edgeDock});return {...edgeDock};
+});
 ipcMain.on('edge-dock-expand', (_event, expanded) => expandEdgeDock(expanded));
 
 ipcMain.on('toggle-lyrics-visibility', (_event, isVisible) => {

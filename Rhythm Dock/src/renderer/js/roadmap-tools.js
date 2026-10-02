@@ -533,7 +533,7 @@ function install(actions) {
     }
     async function nowPlaying(){
         if(actions.isLocked())return;if(full)return;dialog.close();await actions.exitLyricsFullscreen();await api.setFullscreen(true);
-        full=el('section',null,'rd-full');full.setAttribute('role','dialog');full.setAttribute('aria-label',i18nText("Now Playing"));
+        full=el('section',null,'rd-full');full.setAttribute('role','dialog');full.setAttribute('aria-modal','true');full.setAttribute('aria-label',i18nText("Now Playing"));
         const close=button(i18nText("Exit full screen (Esc)"),()=>closeFull(),full),art=el('img'),title=el('h1'),artist=el('p'),line=el('div',null,'rd-current-lyric');art.alt=i18nText("Album art");
         const canvas=el('canvas');canvas.width=800;canvas.height=100;full.append(art,title,artist,line,canvas);const transport=row(full);
         button(i18nText("Previous"),()=>actions.transport('prev'),transport);button(i18nText("Play / Pause"),()=>actions.transport('play-pause'),transport);button(i18nText("Next"),()=>actions.transport('next'),transport);

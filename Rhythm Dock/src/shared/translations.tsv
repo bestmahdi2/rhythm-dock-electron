@@ -1240,3 +1240,31 @@ There is nothing to save.|چیزی برای ذخیره وجود ندارد.|Il n
 Paste the lyrics to get started.|برای شروع، متن ترانه را بچسبانید.|Collez les paroles pour commencer.|الصق الكلمات للبدء.
 {0} of {1} lines timed.|{0} از {1} خط زمان‌بندی شده است.|{0} lignes sur {1} synchronisées.|تم توقيت {0} من {1} أسطر.
 Every line is timed. Save when you are happy with it.|همهٔ خط‌ها زمان‌بندی شده‌اند. اگر راضی هستید ذخیره کنید.|Toutes les lignes sont synchronisées. Enregistrez quand cela vous convient.|تم توقيت كل الأسطر. احفظ عندما تكون راضياً.
+Lyrics font family|قلم متن ترانه|Police des paroles|خط الكلمات
+Genius access token|توکن دسترسی جینیوس|Jeton d’accès Genius|رمز وصول Genius
+Translation endpoint|نشانی سرویس ترجمه|Adresse du service de traduction|عنوان خدمة الترجمة
+Sharing server URL|نشانی سرور اشتراک‌گذاری|URL du serveur de partage|رابط خادم المشاركة
+Server access secret|رمز دسترسی سرور|Secret d’accès au serveur|سر الوصول إلى الخادم
+Your name|نام شما|Votre nom|اسمك
+Room password|رمز اتاق|Mot de passe du salon|كلمة مرور الغرفة
+Room code|کد اتاق|Code du salon|رمز الغرفة
+Search songs|جست‌وجوی آهنگ‌ها|Rechercher des morceaux|البحث عن الأغاني
+Lyrics text|متن ترانه|Texte des paroles|نص الكلمات
+Total tracks|تعداد کل آهنگ‌ها|Nombre total de pistes|إجمالي الأغاني
+Open audio files|باز کردن فایل‌های صوتی|Ouvrir des fichiers audio|فتح ملفات صوتية
+Switch remaining or total time|تغییر نمایش زمان باقی‌مانده یا کل|Basculer entre temps restant et durée totale|التبديل بين الوقت المتبقي والإجمالي
+Equalizer {0} Hz|اکولایزر {0} هرتز|Égaliseur {0} Hz|معادل {0} هرتز
+Move dock: arrows move vertically or switch screen edges; Enter expands|جابجایی نوار: پیکان‌ها آن را بالا و پایین یا به لبهٔ دیگر می‌برند؛ Enter آن را باز می‌کند|Déplacer le dock : les flèches déplacent ou changent de bord ; Entrée développe|نقل الشريط: الأسهم تحركه عمودياً أو تبدل حافة الشاشة؛ Enter يوسعه
+Lyrics controls shown.|کنترل‌های متن ترانه نمایش داده شدند.|Commandes des paroles affichées.|تم إظهار أدوات الكلمات.
+Could not open that device.|باز کردن دستگاه انجام نشد.|Impossible d’ouvrir ce périphérique.|تعذر فتح هذا الجهاز.
+Controls locked|کنترل‌ها قفل شدند|Commandes verrouillées|تم قفل الأدوات
+Controls unlocked|قفل کنترل‌ها باز شد|Commandes déverrouillées|تم فتح قفل الأدوات
+Could not switch audio output.|تغییر خروجی صدا انجام نشد.|Impossible de changer de sortie audio.|تعذر تبديل خرج الصوت.
+Preparing audio…|در حال آماده‌سازی صدا…|Préparation de l’audio…|جارٍ إعداد الصوت…
+Equalizer on|اکولایزر روشن|Égaliseur activé|المعادل مفعل
+Equalizer off|اکولایزر خاموش|Égaliseur désactivé|المعادل معطل
+Discovery feedback reset.|بازخورد پیشنهادها بازنشانی شد.|Préférences de découverte réinitialisées.|تمت إعادة ضبط ملاحظات الاكتشاف.
+No LAN address found. Connect to Wi-Fi first.|نشانی شبکهٔ محلی پیدا نشد. ابتدا به وای‌فای وصل شوید.|Aucune adresse LAN. Connectez-vous d’abord au Wi-Fi.|لا يوجد عنوان شبكة محلية. اتصل بالواي فاي أولاً.
+Moved to the top of the queue|به ابتدای صف منتقل شد|Déplacé en tête de file|تم النقل إلى أول الطابور
+Playing next|آهنگ بعدی صف|Lecture suivante|التشغيل التالي
+Added to the queue|به صف اضافه شد|Ajouté à la file|تمت الإضافة إلى الطابور
