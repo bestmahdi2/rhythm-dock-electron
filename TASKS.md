@@ -119,7 +119,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Searchable Ctrl/Cmd+K command palette.
 - [x] SQLite catalog paging/search/sort, 40-row library/large-queue windows and queue drag-to-reorder preserving current playback.
 - [x] Empty-library folder/server onboarding, server health check and saved named window layout presets.
-- [ ] Better icon/logo/name options and human selection; retain the stable app data directory.
+- [x] Three selectable player identities with vector logo previews: Rhythm Dock, Cadence and Vibe Dock, saved in Appearance. Window naming and the tools mark update while the installed identity and app data directory remain stable.
+- [ ] Human selection/visual acceptance of the identity options; changing the packaged product identity remains a separate release decision.
 - [ ] Human visual acceptance of later tools at compact sizes, reduced motion, light/dark themes and multiple monitors.
 
 ### Phase 11 — library management

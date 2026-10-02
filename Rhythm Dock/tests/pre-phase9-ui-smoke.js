@@ -296,10 +296,12 @@ app.whenReady().then(async () => {
             const last=document.querySelectorAll('.rd-track').length;
             const scrolled=document.querySelector('.rd-track .rd-label').textContent.includes('098');
             await window.roadmapTools.open('Appearance');
-            const mode=document.querySelector('#rd-body select');mode.value='scope';
+            const mode=[...document.querySelectorAll('#rd-body select')].find(s=>s.querySelector('option[value="scope"]'));mode.value='scope';
+            const identity=[...document.querySelectorAll('#rd-body select')].find(s=>s.querySelector('option[value="cadence"]'));identity.value='cadence';
             const save=[...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Apply and save');save.click();
             await new Promise(r=>setTimeout(r,80));
             const visual=!(document.getElementById('rd-visual').hidden);
+            const brand=document.title==='Cadence'&&(await window.api.getStoreValue('roadmapAppearance')).brand==='cadence';
             const unsafe=await window.api.roadmap('appearanceSave',{visualizer:'scope',css:'@import url(https://example.test)'});
             await window.roadmapTools.open('Practice');
             [...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Read AutoEQ profile').click();
@@ -315,10 +317,11 @@ app.whenReady().then(async () => {
             await new Promise(r=>setTimeout(r,100));
             for(const page of ['Editor','Accounts','Broadcasts','Layouts','Settings'])await window.roadmapTools.open(page);
             document.getElementById('roadmap-dialog').close();
-            return {lyricRoundTrip,first,last,scrolled,visual,unsafeRejected:!unsafe.ok,filters,bypass,full,closed:!document.querySelector('.rd-full')};
+            return {lyricRoundTrip,first,last,scrolled,visual,brand,unsafeRejected:!unsafe.ok,filters,bypass,full,closed:!document.querySelector('.rd-full')};
         })()`);
         assert.ok(toolsCheck.first<=40&&toolsCheck.last<=40,'10,000-song library must keep at most 40 visible track rows');
         assert.equal(toolsCheck.scrolled,true);assert.equal(toolsCheck.visual,true);assert.equal(toolsCheck.unsafeRejected,true);
+        assert.equal(toolsCheck.brand,true,'identity selection must update the window and persist with appearance');
         assert.equal(toolsCheck.filters,2);assert.equal(toolsCheck.bypass,true);assert.equal(toolsCheck.full,true);assert.equal(toolsCheck.closed,true);
         assert.equal(toolsCheck.lyricRoundTrip,true,'lyrics editor must preserve repeated enhanced word timing, offsets and untimed text');
         console.log('PASS: onboarding, virtual library, custom appearance, parametric EQ and Now Playing:',toolsCheck);

@@ -20,7 +20,9 @@ function install(actions) {
     let pageTicket=0,selected=new Set(),appearance={},peaks=null,trackKey='',waveTicket=0,full=null,fullTimer=null,lastFocus;
     const names={Library:'Library',Appearance:'Appearance',Practice:'Practice',Editor:'Audio editor',Broadcasts:'Radio & podcasts',Files:'Tags & files',Accounts:'Accounts',Setup:'Getting started',Layouts:'Layouts',Settings:'Settings & logs'};
     for(const [key,name] of Object.entries(names))button(name,()=>open(key),nav).dataset.page=key;
-    const card=el('section',null,'settings-block');card.id='roadmap-tools-card';card.append(el('h3','Library, appearance & more'));
+    const card=el('section',null,'settings-block');card.id='roadmap-tools-card';
+    const brandMark=el('img');brandMark.id='rd-brand-mark';brandMark.alt='';brandMark.width=36;brandMark.height=36;brandMark.src='../assets/branding/rhythm.svg';
+    card.append(brandMark,el('h3','Library, appearance & more'));
     button('Open tools',()=>open('Library'),card);button('Command palette (Ctrl+K)',()=>palette(),card);
     const settingsPanel=document.getElementById('tab-settings') || document.querySelector('#settings-content') || document.querySelector('.settings-block')?.parentElement;
     settingsPanel?.append(card);
@@ -111,6 +113,9 @@ function install(actions) {
     }
     function applyAppearance(value){
         appearance=value||{};
+        const identity={rhythm:'Rhythm Dock',cadence:'Cadence',vibe:'Vibe Dock'};
+        document.title=identity[appearance.brand]||'Rhythm Dock';
+        const mark=document.getElementById('rd-brand-mark');if(mark)mark.src='../assets/branding/'+(appearance.brand||'rhythm')+'.svg';
         const root=document.documentElement;
         const tokens={accent:'accent',bg:'bg',text:'text',surface:'surface-2','text-muted':'text-3'};
         for(const key of Object.values(tokens))root.style.removeProperty('--'+key);
@@ -121,13 +126,19 @@ function install(actions) {
         updateArtAccent();
     }
     async function appearancePage(){
+        body.append(el('h3','App identity'));
+        body.append(el('p','Choose a name and mark for the player window. Your library and installed app keep their stable identity.'));
+        const brand=select('Name and logo',[['rhythm','Rhythm Dock'],['cadence','Cadence'],['vibe','Vibe Dock']]);brand.value=appearance.brand||'rhythm';
+        const preview=row();for(const [key,name] of [['rhythm','Rhythm Dock'],['cadence','Cadence'],['vibe','Vibe Dock']]){
+            const option=button(name,()=>{brand.value=key;},preview),img=el('img');img.src='../assets/branding/'+key+'.svg';img.alt=name+' logo';img.width=48;img.height=48;option.prepend(img);
+        }
         const mode=select('Visualizer',[['none','Off'],['spectrum','Spectrum'],['scope','Oscilloscope'],['vu','VU meter'],['spectrogram','Spectrogram']]);mode.value=appearance.visualizer||'none';
         const accent=field('Accent color','color',appearance.theme?.accent||'#1ed760');
         const flags=row(),art=field('Accent from album art','checkbox','',flags),shape=field('Waveform seek bar (FFmpeg)','checkbox','',flags);art.checked=appearance.artAccent;shape.checked=appearance.waveform;
         const palette=field('Theme JSON (optional)','textarea',JSON.stringify(appearance.theme||{},null,2));
         const css=field('Local custom CSS (optional)','textarea',appearance.css||'');
         button('Apply and save',async()=>{const theme=JSON.parse(palette.value||'{}');theme.accent=accent.value;
-            applyAppearance(await call('appearanceSave',{visualizer:mode.value,artAccent:art.checked,waveform:shape.checked,theme,css:css.value}));status.textContent='Appearance saved.';},body);
+            applyAppearance(await call('appearanceSave',{brand:brand.value,visualizer:mode.value,artAccent:art.checked,waveform:shape.checked,theme,css:css.value}));status.textContent='Appearance saved.';},body);
         button('Now Playing full screen',()=>nowPlaying(),body);
     }
     const parametric=new window.RhythmParametric.Parametric(engine,actions.equalizer);
