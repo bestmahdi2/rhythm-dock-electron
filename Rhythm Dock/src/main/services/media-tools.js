@@ -5,7 +5,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const {spawn} = require('node:child_process');
 
-const EXTRA_FORMATS = ['.ape', '.wv', '.dsf', '.dff', '.mod', '.xm', '.it', '.s3m'];
+const EXTRA_FORMATS = ['.ape', '.wv', '.dsf', '.dff', '.mod', '.xm', '.it', '.s3m','.mid','.midi'];
 const ENCODERS = {'.wav': ['pcm_s24le', 'wav'], '.flac': ['flac', 'flac'],
     '.mp3': ['libmp3lame', 'mp3'], '.m4a': ['aac', 'ipod'], '.ogg': ['libvorbis', 'ogg']};
 const MAX_OUTPUT_BYTES = 1024 * 1024 * 1024;
@@ -30,7 +30,7 @@ function loudnessResult(stderr, target = -18) {
 }
 
 function run(executable, args, {signal, onProgress = () => {}, outputPath, timeoutMs = 30 * 60000,
-    spawnImpl = spawn} = {}) {
+    spawnImpl = spawn,toolName='FFmpeg'} = {}) {
     return new Promise((resolve, reject) => {
         if (signal?.aborted) return reject(new Error('Operation cancelled.'));
         const child = spawnImpl(executable || 'ffmpeg', args, {windowsHide: true, shell: false,
@@ -57,12 +57,12 @@ function run(executable, args, {signal, onProgress = () => {}, outputPath, timeo
         child.stderr.on('data', (data) => { stderr = (stderr + data).slice(-65536); });
         child.once('error', (error) => {
             clean(); reject(new Error(error.code === 'ENOENT' ?
-                'FFmpeg is not installed. Choose its executable in Settings → Audio tools.' : error.message));
+                `${toolName} is not installed. Choose its executable in the audio tools.` : error.message));
         });
         child.once('close', (code) => {
             clean();
             if (failure) return reject(failure);
-            if (code !== 0) return reject(new Error('FFmpeg could not process this file. Check its format and your FFmpeg build.'));
+            if (code !== 0) return reject(new Error(`${toolName} could not process this file. Check its format and your tool configuration.`));
             resolve({stdout, stderr});
         });
     });
@@ -130,6 +130,7 @@ function pruneCache(root, protectedFiles = []) {
 }
 
 async function prepare(filePath, root, options = {}) {
+    if(/\.midi?$/i.test(filePath))return require('./midi-render').prepare(filePath,root,options);
     if (!EXTRA_FORMATS.includes(path.extname(filePath).toLowerCase())) return {filePath};
     const stat = fs.statSync(localFile(filePath));
     const key = crypto.createHash('sha256').update(`${filePath}:${stat.size}:${stat.mtimeMs}`).digest('hex');

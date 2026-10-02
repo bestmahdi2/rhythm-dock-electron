@@ -1346,7 +1346,8 @@ ipcMain.handle('media-tools-check', async () => {
 });
 ipcMain.handle('media-tools-cancel', () => { mediaOperation?.abort(); return true; });
 ipcMain.handle('media-prepare', (_event, filePath) => withMediaOperation(async (options) => {
-    const result = await mediaTools.prepare(filePath, path.join(paths.getDataRoot(), 'decoded-cache'), options);
+    const result = await mediaTools.prepare(filePath, path.join(paths.getDataRoot(), 'decoded-cache'), {...options,
+        synthesizer:store.get('fluidsynthPath','')||'fluidsynth',soundfont:store.get('soundfontPath','')});
     // Update the relay before playback publishes new state, so guests receive
     // decoded bytes before the next catalog snapshot arrives.
     if (roomClient?.isHost) for (const [id, source] of roomClient.trackSources) {

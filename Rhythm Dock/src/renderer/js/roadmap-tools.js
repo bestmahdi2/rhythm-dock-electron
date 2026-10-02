@@ -166,6 +166,10 @@ function install(actions) {
         const first=engine.ctx.currentTime+.1,interval=60/bpm;for(let i=0;i<4;i++)click(first+i*interval,i===0);
         countTimer=setTimeout(()=>{countTimer=null;if(!actions.isLocked())engine.play();},(4*interval+.1)*1000);}
     async function practice(){
+        const midi=await call('midiSettings'),midiInfo=el('p',`MIDI renderer: ${midi.synthesizer} · SoundFont: ${midi.soundfont||'Not selected'}`);body.append(midiInfo);
+        button('Choose FluidSynth executable',async()=>{await call('midiPick','synthesizer');const value=await call('midiSettings');midiInfo.textContent=`MIDI renderer: ${value.synthesizer} · SoundFont: ${value.soundfont||'Not selected'}`;},body);
+        button('Choose SoundFont (SF2/SF3)',async()=>{await call('midiPick','soundfont');const value=await call('midiSettings');midiInfo.textContent=`MIDI renderer: ${value.synthesizer} · SoundFont: ${value.soundfont||'Not selected'}`;},body);
+        body.append(el('p','MIDI is rendered to cached audio before playback. Use a SoundFont whose license permits your use; no synthesizer or SoundFont is bundled.'));
         body.append(el('p','Use A–B repeat and pitch-preserving speed on the player. Count-in gives four beats before playback.'));
         const controls=row(),tempo=field('Tempo (BPM)','number',String(bpm),controls);tempo.min='30';tempo.max='300';
         tempo.addEventListener('change',()=>{bpm=Math.max(30,Math.min(300,Number(tempo.value)||120));tempo.value=bpm;});

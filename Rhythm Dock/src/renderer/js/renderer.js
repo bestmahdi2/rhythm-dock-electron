@@ -1740,7 +1740,7 @@ function applyReplayGainFor(songData) {
         ((replayGainMode === 'album' ? songData?.analysis?.albumGainDb : null) ?? songData?.analysis?.gainDb ?? 0));
 }
 
-const NEEDS_DECODER = /\.(ape|wv|dsf|dff|mod|xm|it|s3m)$/i;
+const NEEDS_DECODER = /\.(ape|wv|dsf|dff|mod|xm|it|s3m|mid|midi)$/i;
 const preparedAudio = new Map();
 
 function initMediaTools() {

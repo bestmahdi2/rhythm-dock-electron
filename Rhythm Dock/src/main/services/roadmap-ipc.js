@@ -125,6 +125,10 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             if(!app.isPackaged) throw new Error('Launch at login is available in the installed app.');
             if(process.platform==='linux')return require('./linux-autostart').set(Boolean(enabled),process.env.APPIMAGE||app.getPath('exe'));
             app.setLoginItemSettings({openAtLogin:Boolean(enabled),args:['--hidden']});return app.getLoginItemSettings().openAtLogin;},
+        midiSettings:()=>({synthesizer:store().get('fluidsynthPath','')||'fluidsynth',soundfont:store().get('soundfontPath','')}),
+        midiPick:async type=>{if(!['synthesizer','soundfont'].includes(type))throw new Error('Choose a MIDI tool.');
+            const result=await dialog.showOpenDialog(getWindow(),{properties:['openFile'],...(type==='soundfont'?{filters:[{name:'SoundFont',extensions:['sf2','sf3']}]}:{})});
+            if(!result.canceled)store().set(type==='soundfont'?'soundfontPath':'fluidsynthPath',result.filePaths[0]);return !result.canceled;},
         folderPick:async()=>{const r=await dialog.showOpenDialog(getWindow(),{properties:['openDirectory']});return r.canceled?null:r.filePaths[0];},
         filePreview:async options=>{
             const preview=await files().preview(options);

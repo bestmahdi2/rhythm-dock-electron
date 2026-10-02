@@ -181,7 +181,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 ### Phase 15 — musician/native tools
 
 - [ ] Native exclusive/bit-perfect output backend with device format negotiation; separate bypass path for effects and multi-output mixing.
-- [ ] MIDI rendering with chosen synthesizer, soundfont picker/licensing, and sample cache. MIDI is not claimed as a supported input yet.
+- [x] Optional MIDI/MID playback preparation through selected FluidSynth and SF2/SF3 SoundFont, cached WAV output, source/font cache invalidation, cancellation and render size/time limits. Real WSL synthesis/cache tests pass; no synthesizer or SoundFont is bundled.
+- [ ] Accept configured MIDI playback on packaged Windows/macOS/Linux and its audible SoundFont quality; MIDI-specific editing/export remains outside the playback renderer.
 - [x] Practice mode with slowdown/A–B and four-click count-in; rate-aware manual-tempo WebAudio metronome with pause/end/unload cancellation.
 - [x] Offline ±12-semitone pitch-shift export with preserved duration through optional FFmpeg; real fixture passes.
 - [x] Optional spectrogram visualizer, named bookmark save/jump/delete, Ctrl+Shift+B and backup restore.
