@@ -42,6 +42,13 @@ function install(actions) {
     function paths(){const list=[...selected];return list.length?list:actions.track()?.filePath?[actions.track().filePath]:[];}
     const pages={Library:library,Appearance:appearancePage,Practice:practice,Editor:editor,Broadcasts:broadcasts,Online:online,Files:filePage,Accounts:accounts,Setup:setup,Layouts:layouts,Settings:settingsPage};
     async function online(ticket){
+        body.append(el('h3','Direct audio links'));
+        const direct=field('Direct HTTPS audio file URL','url','');
+        button('Play direct audio now',async()=>{const value=await call('remoteStreamAddress',direct.value);dialog.close();actions.playStream(value.url,value.title);},body);
+        button('Download into queue',async()=>{const result=await api.remoteAudioAdd(direct.value);if(!result.ok)throw new Error(result.error);
+            await actions.enqueue(result.filePath);status.textContent='Downloaded into the two-day cache and queued. Save the cached file to keep it.';},body);
+        body.append(el('p','Play now buffers progressively; it needs the server to allow browser audio access. Download into queue waits for a complete cached file and can then share it with a room.'));
+        body.append(el('h3','YouTube'));
         body.append(el('p','YouTube opens its visible official player in a separate window. Provider playback uses its own controls and output; shared listening and file downloads use local audio.'));
         const url=field('YouTube video or playlist URL','url',''),key=field('YouTube Data API key (optional for playlist browsing)','password','');
         const state=await call('youtubeStatus');if(!isCurrent(ticket))return;

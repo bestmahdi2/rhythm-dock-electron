@@ -62,6 +62,9 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         }catch(_){return false;}finally{reporting=false;}
     };
     const handlers={
+        remoteStreamAddress:value=>{const url=require('./remote-cache').validateUrl(value);
+            if(!/\.(mp3|m4a|flac|wav|ogg|opus|aac)(?:$)/i.test(url.pathname))throw new Error('Use a direct MP3, M4A, FLAC, WAV, OGG, Opus or AAC file URL.');
+            return {url:url.href,title:decodeURIComponent(url.pathname.split('/').pop()).slice(0,200)};},
         lanStatus:()=>lan.status(),lanStart:()=>lan.start(),lanStop:async()=>{await lan.stop();return true;},
         hlsFetch:async value=>{
             if(typeof value?.id!=='string'||!/^hls-[a-f0-9-]{36}$/.test(value.id)||hlsRequests.has(value.id)||hlsRequests.size>=12)throw new Error('Invalid or excessive stream requests.');

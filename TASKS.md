@@ -183,7 +183,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [ ] Accept public live HLS stations and their codec/encryption/CDN behavior; this loader requires public HTTPS and IPv4 connectivity.
 - [x] Standalone LAN room server launched as an owned subprocess from desktop Setup, using an OS-assigned port, one-room capacity and rotated creation secret; Telegram/persistence/reporting are disabled. Existing browser/desktop room controls and relay are reused. Copy link uses a LAN address. Actual subprocess/auth/room/member/browser/stop/restart tests pass.
 - [ ] Accept packaged LAN startup, Windows firewall/network access and real phone listening/control on the same trusted network. LAN sessions use HTTP, without VPS TLS.
-- [ ] Progressive remote-file start and a casting route still need code.
+- [x] Direct HTTPS audio Play now action starts progressive browser buffering without waiting for cache completion; separate Download into queue action preserves the existing complete-file cache/share/save route. A throttled real Electron WAV test began playback after 6% of the file transferred. Browser-compatible codec and server CORS/range support are required; progressive playback is local and is not relayed into a shared room.
+- [ ] A casting route still needs code.
 - [ ] Configure/accept live Last.fm, ListenBrainz, MusicBrainz, Radio Browser, podcast feeds and Discord application/client visibility. Fixture/API-shape/IPC tests and direct-stream playback are complete; service connectivity remains deferred.
 
 ### Phase 15 — musician/native tools
