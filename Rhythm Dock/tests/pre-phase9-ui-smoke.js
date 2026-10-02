@@ -364,11 +364,30 @@ app.whenReady().then(async () => {
             await window.webContents.executeJavaScript(`loadPlaylistAndPlay([${JSON.stringify(tonePath)}],0,{startPaused:true})`);
         } finally {radioServer.closeAllConnections();await new Promise(r=>radioServer.close(r));}
         console.log('PASS: 10,000-track queue windowing, actual drag/drop handlers, paused CLI batch, podcast resume and real streamed radio');
+        await window.webContents.executeJavaScript(`(async()=>{
+            await window.roadmapTools.open('Editor');
+            const inputs=[...document.querySelectorAll('#rd-body input')];inputs[0].value='0.1';inputs[0].dispatchEvent(new Event('change'));
+            inputs[1].value='0.7';inputs[1].dispatchEvent(new Event('change'));
+            const name=[...document.querySelectorAll('#rd-body label')].find(l=>l.textContent==='Project name').querySelector('input');name.value='Restart fixture';
+            [...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Save project').click();
+        })()`);
+        let savedDraft;const projectDeadline=Date.now()+5000;
+        do {await new Promise(r=>setTimeout(r,50));savedDraft=await window.webContents.executeJavaScript(`window.api.roadmap('editorProjects',${JSON.stringify(tonePath)})`);
+        }while(!savedDraft.data?.length&&Date.now()<projectDeadline);
+        assert.ok(savedDraft.data?.length,await window.webContents.executeJavaScript(`JSON.stringify({track:currentSongData.filePath,status:document.querySelector('.rd-status').textContent})`));
+        assert.equal(savedDraft.data[0].name,'Restart fixture');assert.equal(savedDraft.data[0].sections[0].end,.7);
+        const loaded=await window.webContents.executeJavaScript(`(()=>{
+            const first=document.querySelector('#rd-body input');first.value='0.2';first.dispatchEvent(new Event('change'));
+            [...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Load Restart fixture').click();
+            const restored=document.querySelector('#rd-body input').value==='0.1';document.getElementById('roadmap-dialog').close();return restored;
+        })()`);assert.equal(loaded,true,'the real editor must load the saved sections');
         const organizeSource=path.join(scratch,'organize.wav'),organizeDestination=path.join(scratch,'organized');
         fs.writeFileSync(organizeSource,wav);fs.mkdirSync(organizeDestination);
         handle.prepare(`INSERT INTO tracks(filePath,basename,title,addedAt,lastSeenAt) VALUES(?,?,?,datetime('now'),datetime('now'))`)
             .run(organizeSource,'organize.wav','Organize fixture');
         libraryTools.bookmark({filePath:organizeSource,seconds:1,label:'Preserved bookmark'});
+        const linkedProject=await window.webContents.executeJavaScript(`window.api.roadmap('editorProjectSave',{filePath:${JSON.stringify(organizeSource)},name:'Moved draft',pitch:0,sections:[{start:0,end:1}]})`);
+        assert.equal(linkedProject.ok,true,linkedProject.error);
         await window.webContents.executeJavaScript(`playlist=[${JSON.stringify(organizeSource)}];originalPlaylist=[...playlist];currentIndex=-1;`);
         const organize=await window.webContents.executeJavaScript(`window.api.roadmap('filePreview',{files:[${JSON.stringify(organizeSource)}],mode:'organise',destination:${JSON.stringify(organizeDestination)},template:'Moved song'})`);
         assert.equal(organize.ok,true,organize.error);const movedPath=organize.data.rows[0].target;
@@ -377,12 +396,14 @@ app.whenReady().then(async () => {
         await new Promise(r=>setTimeout(r,100));
         assert.deepEqual(await window.webContents.executeJavaScript('playlist'),[movedPath]);
         assert.equal(libraryTools.bookmarks(movedPath)[0].label,'Preserved bookmark');
+        assert.equal((await window.webContents.executeJavaScript(`window.api.roadmap('editorProjects',${JSON.stringify(movedPath)})`)).data[0].id,linkedProject.data.id);
         assert.ok(handle.prepare('SELECT rootId FROM tracks WHERE filePath=?').get(movedPath).rootId);
         const undone=await window.webContents.executeJavaScript(`window.api.roadmap('fileUndo',${JSON.stringify(organize.data.id)})`);
         assert.equal(undone.ok,true,undone.error);assert.deepEqual(fs.readFileSync(organizeSource),wav);
         await new Promise(r=>setTimeout(r,100));
         assert.deepEqual(await window.webContents.executeJavaScript('playlist'),[organizeSource]);
         assert.equal(libraryTools.bookmarks(organizeSource)[0].label,'Preserved bookmark');
+        assert.equal((await window.webContents.executeJavaScript(`window.api.roadmap('editorProjects',${JSON.stringify(organizeSource)})`)).data[0].id,linkedProject.data.id);
         console.log('PASS: real organizer IPC updates the library root, bookmarks and live queue, and undo restores original audio');
         if(process.env.FFMPEG_TEST_BINARY){
             const shape=await window.webContents.executeJavaScript(`window.api.roadmap('waveform',${JSON.stringify(tonePath)})`);
@@ -462,6 +483,7 @@ app.whenReady().then(async () => {
         const recovered = await window.webContents.executeJavaScript('({queue: playlist, playing: audio.isPlaying()})');
         assert.deepEqual(recovered.queue, [tonePath, secondTonePath]);
         assert.equal(recovered.playing, false, 'crash recovery must restore paused');
+        assert.equal((await window.webContents.executeJavaScript(`window.api.roadmap('editorProjects',${JSON.stringify(tonePath)})`)).data[0].sections[0].start,.1);
         console.log('PASS: settings switch, lock, queue positions, and wall dock in the real renderer');
         app.exit(0);
     } catch (error) {

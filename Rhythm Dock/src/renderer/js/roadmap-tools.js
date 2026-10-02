@@ -170,7 +170,7 @@ function install(actions) {
         button('Bypass parametric EQ',()=>{parametric.apply({...parametric.state,enabled:false});api.setStoreValue('parametricEQ',parametric.state);draw();},body);draw();
     }
     let editState=null,editUndo=[];
-    async function editor(){
+    async function editor(ticket){
         const track=actions.track();if(!track?.filePath)throw new Error('Open a song first.');
         if(editState?.filePath!==track.filePath){editState={filePath:track.filePath,sections:[{start:0,end:engine.duration(),gain:0,fadeIn:0,fadeOut:0}],pitch:0};editUndo=[];}
         body.append(el('p','Export a new file from one or more sections, in this order. Fades and gain apply to each section. Pitch shift preserves duration and is rendered with FFmpeg; the original song stays untouched.'));
@@ -187,10 +187,20 @@ function install(actions) {
         button('Add section from A–B',()=>{const loop=engine.getLoop();if(loop.start==null||loop.end==null)throw new Error('Set A and B on the player first.');
             history();editState.sections.push({start:loop.start,end:loop.end,gain:0,fadeIn:0,fadeOut:0});paint();},body);
         button('Add section at playhead',()=>{history();editState.sections.push({start:engine.seek(),end:engine.duration(),gain:0,fadeIn:0,fadeOut:0});paint();},body);
-        button('Undo editor change',()=>{if(editUndo.length){editState=editUndo.pop();paint();}},body);
+        button('Undo editor change',()=>{if(editUndo.length){editState=editUndo.pop();pitch.value=editState.pitch;paint();}},body);
         button('Stop preview',()=>{engine.pause();engine.clearLoop();},body);
         const pitch=field('Pitch shift (semitones)','number',String(editState.pitch));pitch.min='-12';pitch.max='12';pitch.step='1';
         pitch.addEventListener('change',()=>{history();editState.pitch=Number(pitch.value);});
+        const projectName=field('Project name','text',track.title||'My edit');
+        body.append(el('p','Saved projects keep your cuts, fades and pitch after restarting. Saving the same name for this song updates that project.'));
+        const savedProjects=el('div');body.append(savedProjects);
+        const showProjects=async()=>{const saved=await call('editorProjects',track.filePath);if(!isCurrent(ticket))return;
+            savedProjects.replaceChildren();for(const p of saved){const r=row(savedProjects);
+                button('Load '+p.name,()=>{history();editState={filePath:p.filePath,sections:structuredClone(p.sections),pitch:p.pitch};
+                    projectName.value=p.name;pitch.value=p.pitch;paint();status.textContent='Project loaded. Review sections before export.';},r);
+                button('Delete '+p.name,async()=>{await call('editorProjectDelete',p.id);await showProjects();},r);}};
+        button('Save project',async()=>{await call('editorProjectSave',{...editState,name:projectName.value});await showProjects();status.textContent='Project saved. It will be available after restarting.';},body);
+        await showProjects();if(!isCurrent(ticket))return;
         const format=select('Export format',[['.flac','FLAC'],['.wav','WAV'],['.mp3','MP3'],['.m4a','M4A'],['.ogg','OGG']]);
         button('Export edited audio',async()=>{const result=await api.timelineExport({...editState,extension:format.value});
             if(!result.ok)throw new Error(result.error);if(!result.canceled)status.textContent=`Exported ${result.duration.toFixed(1)} seconds. Your original is preserved.`;},body);

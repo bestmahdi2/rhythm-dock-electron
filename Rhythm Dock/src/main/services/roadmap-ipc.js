@@ -12,6 +12,7 @@ const {FileTools}=require('./file-tools');
 const paths=require('../core/paths');
 function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresence}) {
     const store=()=>getStore();
+    const projects=()=>new (require('./editor-projects').EditorProjects)(store());
     const credentials=()=> {
         try {const encrypted=store().get('providerCredentials','');
             return encrypted?JSON.parse(safeStorage.decryptString(Buffer.from(encrypted,'base64'))):{};} catch(_) {return {};}
@@ -30,6 +31,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
                     throw new Error('A destination has existing library history. Choose another filename pattern.');
         },onChange:(oldPath,newPath)=>{
         if(oldPath!==newPath) {
+            projects().move(oldPath,newPath);
             const db=database.handle();
             db.transaction(()=>{
                 for(const table of ['tracks','track_stats','track_ratings','track_preferences','book_positions','bookmarks','playlist_items','play_history'])
@@ -57,6 +59,10 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         }catch(_){return false;}finally{reporting=false;}
     };
     const handlers={
+        editorProjects:filePath=>projects().list(filePath),
+        editorProjectSave:async value=>{const meta=await require('music-metadata').parseFile(value.filePath,{duration:true,skipCovers:true});
+            return projects().save(value,meta.format.duration);},
+        editorProjectDelete:id=>projects().remove(id),
         discordGet:()=>({...store().get('discordPresence',{enabled:false,clientId:''}),...discordPresence.status()}),
         discordSave:value=>{const result=require('./discord-presence').config(value);store().set('discordPresence',result);discordPresence.configure();return result;},
         catalog:libraryTools.catalog, smartList:libraryTools.smartList, smartSave:libraryTools.saveSmart,smartDelete:libraryTools.deleteSmart,
