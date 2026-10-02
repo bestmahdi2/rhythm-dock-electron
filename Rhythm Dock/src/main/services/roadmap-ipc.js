@@ -24,6 +24,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
     };
     const scrobbler=new providers.Scrobbler({getConfig:credentials});
     const youtube=require('./youtube-player').create({BrowserWindow,getWindow});
+    const hlsRequests=new Map();
     let fileTools;
     const files=()=>fileTools ||= new FileTools(path.join(paths.getDataRoot(),'file-operations'),{
         validateTarget:target=>{
@@ -60,6 +61,12 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         }catch(_){return false;}finally{reporting=false;}
     };
     const handlers={
+        hlsFetch:async value=>{
+            if(typeof value?.id!=='string'||!/^hls-[a-f0-9-]{36}$/.test(value.id)||hlsRequests.has(value.id)||hlsRequests.size>=12)throw new Error('Invalid or excessive stream requests.');
+            const controller=new AbortController();hlsRequests.set(value.id,controller);
+            try{return await require('./hls-network').request(value.url,{binary:value.binary===true,start:value.start,end:value.end,signal:controller.signal});}finally{hlsRequests.delete(value.id);}
+        },
+        hlsCancel:id=>{hlsRequests.get(id)?.abort();return true;},
         youtubeOpen:value=>youtube.open(value),
         youtubeStatus:()=>({configured:Boolean(credentials().youtube?.key)}),
         youtubeKeySave:key=>{const c=credentials();if(typeof key!=='string'||key.length>200)throw new Error('Enter a valid API key.');
@@ -233,7 +240,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             return {ok:true,data:await handlers[operation](value)};}catch(error){return {ok:false,error:error.message||'Could not complete this action.'};}
     });
     const timer=setInterval(()=>{if(database.handle()&&store())scrobbler.flush().catch(()=>{});},60000);timer.unref();
-    app.on('before-quit',()=>{waveAbort?.abort();fingerprintAbort?.abort();featureAbort?.abort();youtube.close();clearInterval(timer);});
+    app.on('before-quit',()=>{waveAbort?.abort();fingerprintAbort?.abort();featureAbort?.abort();for(const controller of hlsRequests.values())controller.abort();youtube.close();clearInterval(timer);});
     return {scrobbler,reportCrash};
 }
 module.exports={install};

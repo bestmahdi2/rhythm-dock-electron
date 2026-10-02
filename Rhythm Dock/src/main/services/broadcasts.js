@@ -41,7 +41,7 @@ async function radioSearch(query,fetchImpl=fetch) {
     const url=new URL('https://de1.api.radio-browser.info/json/stations/search');
     const result=await require('./connected-providers').jsonRequest(url,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({name:String(query||'').slice(0,100),limit:30,hidebroken:true,order:'clickcount',reverse:true})},fetchImpl);
-    return result.filter(s=>!s.hls).flatMap(s=>{try{return [{id:s.stationuuid,title:String(s.name).slice(0,300),
+    return result.flatMap(s=>{try{return [{id:s.stationuuid,title:String(s.name).slice(0,300),
         url:remote.validateUrl(s.url_resolved||s.url).href,country:s.country,tags:s.tags}];}catch(_){return [];}});
 }
 module.exports={decode,parseFeed,feed,radioSearch};

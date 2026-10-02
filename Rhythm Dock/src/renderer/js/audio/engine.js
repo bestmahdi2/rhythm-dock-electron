@@ -756,6 +756,7 @@ class AudioEngine {
      * before applying their result.
      */
     load(filePath, {autoplay = false, seek = 0} = {}) {
+        this.hls?.destroy();this.hls=null;
         this._ensureGraph();
         clearTimeout(this._pauseTimer);
 
@@ -795,10 +796,12 @@ class AudioEngine {
 
         const deck = this._deck;
         deck.filePath = filePath;
-        deck.element.src = toFileURL(filePath);
+        const isHls=/^https:\/\/.*\.m3u8(?:[?#]|$)/i.test(filePath);
+        if(isHls){deck.element.removeAttribute('src');deck.element.load();this.hls=window.RhythmHls.attach(this,filePath);}
+        else deck.element.src = toFileURL(filePath);
         deck.element.playbackRate = this.rate;
         this._applyPreservePitch(deck.element);
-        deck.element.load();
+        if(!isHls)deck.element.load();
 
         // The idle deck must not keep an old file buffered behind the new one.
         this._releaseIdleDeck();
@@ -1056,6 +1059,7 @@ class AudioEngine {
 
     /** Releases both decks without tearing down the graph. */
     unload() {
+        this.hls?.destroy();this.hls=null;
         if (!this.element) return;
         clearTimeout(this._pauseTimer);
         this._handoffPath = null;
