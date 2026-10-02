@@ -6,6 +6,7 @@ function install(actions) {
     const call=async(name,value)=>{const r=await api.roadmap(name,value);if(!r.ok)throw new Error(r.error);return r.data;};
     const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
     const button=(text,fn,parent)=>{const b=el('button',text);b.type='button';b.addEventListener('click',async()=>{
+        if(actions.isLocked())return;
         try{await fn();}catch(error){status.textContent=error.message;}});if(parent)parent.append(b);return b;};
     const field=(label,type='text',value='',parent=body)=>{const l=el('label',null,'rd-field');l.append(el('span',label));
         const input=el(type==='textarea'?'textarea':'input');if(type!=='textarea')input.type=type;input.value=value;l.append(input);parent.append(l);return input;};
@@ -42,6 +43,15 @@ function install(actions) {
     function paths(){const list=[...selected];return list.length?list:actions.track()?.filePath?[actions.track().filePath]:[];}
     const pages={Library:library,Appearance:appearancePage,Practice:practice,Editor:editor,Broadcasts:broadcasts,Online:online,Files:filePage,Accounts:accounts,Setup:setup,Layouts:layouts,Settings:settingsPage};
     async function online(ticket){
+        body.append(el('h3','Cast to a DLNA speaker'));
+        body.append(el('p','Connect your speaker to the same trusted network. Casting sends the selected local file to one speaker using its own decoder; it uses separate playback controls.'));
+        const speakers=el('div');body.append(speakers);
+        button('Find speakers',async()=>{status.textContent='Looking for speakers…';const found=await call('castDiscover');if(!isCurrent(ticket))return;speakers.replaceChildren();
+            for(const device of found)button('Play on '+device.name,async()=>{
+                if(actions.isLocked())return;const track=actions.track();if(!track?.filePath)throw new Error('Choose a local song first.');
+                const result=await call('castPlay',{deviceId:device.id,filePath:track.filePath,title:track.title});engine.pause();status.textContent='Playing on '+result.name;},speakers);
+            status.textContent=found.length?'Choose a speaker.':'No DLNA speakers found. Check Wi-Fi and Windows firewall access.';},body);
+        const castControls=row();button('Pause speaker',()=>call('castControl','Pause'),castControls);button('Resume speaker',()=>call('castControl','Play'),castControls);button('Stop casting',()=>call('castControl','Stop'),castControls);
         body.append(el('h3','Direct audio links'));
         const direct=field('Direct HTTPS audio file URL','url','');
         button('Play direct audio now',async()=>{const value=await call('remoteStreamAddress',direct.value);dialog.close();actions.playStream(value.url,value.title);},body);

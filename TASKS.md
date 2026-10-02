@@ -143,6 +143,7 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 
 - [x] Audio converter, A–B trim/export and chapter/CUE splitting were promoted before Phase 9. FFmpeg is optional, not bundled.
 - [x] Organizer move/undo also updates saved companion lyric paths and preserves derived fingerprint/tempo/key caches; real database/renderer regression tested.
+- [x] Partial lyric preferences default a new song's timing offset to zero and preserve existing offsets when omitted; migration/reopen regression tested.
 - [x] Shared batch tags and filename→tag patterns; mandatory preview, preserved-byte backups and hash-guarded undo.
 - [x] Tag→filename/folder organization with collision checks, copy verification, interrupted-copy rollback and library/root/queue path updates. Optional matching LRC and UTF-8 single-file CUE moves use the same preview/journal/undo; CUE filenames are rewritten and original bytes backed up. Shared or unrelated CUE references are rejected.
 - [x] User-reviewed MusicBrainz recording/release matching, AcoustID/fpcalc adapter, Cover Art Archive fetch/embed and named tag presets.
@@ -186,7 +187,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Standalone LAN room server launched as an owned subprocess from desktop Setup, using an OS-assigned port, one-room capacity and rotated creation secret; Telegram/persistence/reporting are disabled. Existing browser/desktop room controls and relay are reused. Copy link uses a LAN address. Actual subprocess/auth/room/member/browser/stop/restart tests pass.
 - [ ] Accept packaged LAN startup, Windows firewall/network access and real phone listening/control on the same trusted network. LAN sessions use HTTP, without VPS TLS.
 - [x] Direct HTTPS audio Play now action starts progressive browser buffering without waiting for cache completion; separate Download into queue action preserves the existing complete-file cache/share/save route. A throttled real Electron WAV test began playback after 6% of the file transferred. Browser-compatible codec and server CORS/range support are required; progressive playback is local and is not relayed into a shared room.
-- [ ] A casting route still needs code.
+- [x] DLNA speaker discovery, selected local-file casting, pause/resume/stop and token-protected range relay implemented; real local HTTP/SOAP fixture tests pass.
+- [ ] Accept DLNA discovery/audio formats/firewall access on a physical speaker. Chromecast and AirPlay protocols are separate future routes.
 - [ ] Configure/accept live Last.fm, ListenBrainz, MusicBrainz, Radio Browser, podcast feeds and Discord application/client visibility. Fixture/API-shape/IPC tests and direct-stream playback are complete; service connectivity remains deferred.
 
 ### Phase 15 — musician/native tools

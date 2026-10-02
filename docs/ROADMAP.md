@@ -22,7 +22,7 @@ estimates to the existing persistent library. Actual Electron/media/server-resta
 tests pass. Local duplicate comparison, rating/ReplayGain sync, companion moves,
 rendered editor preview, Linux autostart/MPRIS, MIDI synthesis, YouTube visible
 playback/playlist discovery and HLS now have implementations and focused tests.
-Spotify authorization/player, casting, native exclusive output,
+Spotify authorization/player, native exclusive output,
 live pitch, complete i18n/accessibility and auto-update remain unfinished.
 
 The 2026-10-02 [VPS deployment](VPS-DEPLOYMENT.md) now provisions private room/bot
@@ -267,7 +267,7 @@ gaps rather than additions.
 | Internet radio | M | Stream URLs plus a directory (Radio Browser API). Reuses the whole playback path. | [x] Direct station + Radio Browser; live directory pending |
 | Podcast support | L | RSS subscriptions, episode list, download management, per-episode resume. This is genuinely a second app inside your app — scope carefully. | [x] RSS/Atom follow/download/save/resume |
 | Remote control web UI | M | A tiny page served on the LAN so a phone can control the player. Your room server already establishes the pattern. | [ ] Standalone LAN control remains; rooms already provide web controls |
-| Chromecast / DLNA / AirPlay | L | Cast to speakers. Three different protocols; pick one and do it properly. | [ ] Choose and implement casting route |
+| Chromecast / DLNA / AirPlay | L | DLNA discovery, local-file playback and speaker transport controls. | [x] DLNA route and local HTTP/SOAP tests; physical speaker acceptance pending. Chromecast/AirPlay remain separate |
 | Recommendations | L | Offline recommendations and feedback/mood learning implemented early. Last.fm similar-artist enrichment is implemented with local-library matching; live setup remains. | [x] Offline + Last.fm similar-artist/local matching; live setup pending |
 
 ---
@@ -369,7 +369,7 @@ implementation is not a substitute for testing the installed app with real devic
 | Queue at top / next / end | Implemented as actions on library rows. |
 | Control lock | Implemented with lock button and Ctrl+L. Verify alongside edge mode in the installed app. |
 | Offline/online recommendations | Offline songs/albums now include manual mood filters, learned More/Less feedback and reset. Last.fm similar-artist enrichment with local matching is implemented; live setup remains Phase 14 acceptance. |
-| YouTube/Spotify URLs and playlists, temporary cache, saved imports | Direct HTTPS audio/playlist and Telegram imports use bounded cache/save. YouTube visible playback and paged playlist discovery now have code; Spotify authorization/player and progressive remote files remain open. Provider audio is separate from the local cache. |
+| YouTube/Spotify URLs and playlists, temporary cache, saved imports | Direct HTTPS audio/playlist and Telegram imports use bounded cache/save. Progressive direct-file playback, YouTube visible playback and paged playlist discovery now have code; Spotify authorization/player remains open. Provider audio is separate from the local cache. |
 | Missing “Controls” button | Permanent Show Lyrics Controls action added in Settings; lyrics menu retains Show/Hide Controls. |
 | Highlight A–B range | Implemented in the player progress track on 2026-09-24; check theme contrast and narrow layouts. |
 | Export A–B section | Implemented before Phase 9 with optional FFmpeg and WAV/FLAC/MP3/M4A/OGG output; original preservation and actual duration tested. |

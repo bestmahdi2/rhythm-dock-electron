@@ -24,6 +24,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
     };
     const scrobbler=new providers.Scrobbler({getConfig:credentials});
     const youtube=require('./youtube-player').create({BrowserWindow,getWindow});
+    const casting=new (require('./dlna-casting').Casting)();
     const hlsRequests=new Map();
     const lan=new (require('./lan-listening').LanListening)({entry:app.isPackaged?path.join(process.resourcesPath,'lan-server','src','index.js'):undefined});
     let fileTools;
@@ -69,6 +70,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         }catch(_){return false;}finally{reporting=false;}
     };
     const handlers={
+        castDiscover:()=>casting.discover(),castPlay:value=>casting.play(value),castControl:action=>casting.control(action),
         remoteStreamAddress:value=>{const url=require('./remote-cache').validateUrl(value);
             if(!/\.(mp3|m4a|flac|wav|ogg|opus|aac)(?:$)/i.test(url.pathname))throw new Error('Use a direct MP3, M4A, FLAC, WAV, OGG, Opus or AAC file URL.');
             return {url:url.href,title:decodeURIComponent(url.pathname.split('/').pop()).slice(0,200)};},
@@ -252,7 +254,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             return {ok:true,data:await handlers[operation](value)};}catch(error){return {ok:false,error:error.message||'Could not complete this action.'};}
     });
     const timer=setInterval(()=>{if(database.handle()&&store())scrobbler.flush().catch(()=>{});},60000);timer.unref();
-    app.on('before-quit',()=>{lan.stop();waveAbort?.abort();fingerprintAbort?.abort();featureAbort?.abort();for(const controller of hlsRequests.values())controller.abort();youtube.close();clearInterval(timer);});
+    app.on('before-quit',()=>{casting.stop();lan.stop();waveAbort?.abort();fingerprintAbort?.abort();featureAbort?.abort();for(const controller of hlsRequests.values())controller.abort();youtube.close();clearInterval(timer);});
     return {scrobbler,reportCrash};
 }
 module.exports={install};

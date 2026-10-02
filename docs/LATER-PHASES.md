@@ -234,6 +234,15 @@ Wayland acceptance and automatic updating remain open. Preference import uses an
 allowlist and confirmation, preserving accounts/device routing/queue; restart to
 apply everything. Interface i18n and a full assistive-technology audit are unfinished.
 
+Online music now offers DLNA speaker discovery on a trusted private IPv4 network.
+Select a local song, find speakers and choose Play on the desired device. Pause,
+resume and stop use the speaker's transport. A temporary HTTP listener serves only
+that file to the selected speaker address with a random URL, byte ranges and changed-file
+checks. Stop closes the listener. The speaker decodes the original format; this route
+does not apply desktop effects or synchronized multi-output mixing. Multicast/firewall,
+speaker codec support and real device playback remain acceptance tasks. The transport
+uses [UPnP AVTransport](https://upnp.org/specs/av/UPnP-av-AVTransport-v3-Service.pdf).
+
 ## Reproduce local verification
 
 PowerShell, from the repository root:
