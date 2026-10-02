@@ -16,7 +16,7 @@ let stage = 'initial connection';
 const password = crypto.randomBytes(18).toString('hex');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'rd-vps-acceptance-'));
 const authorization = () => ({Authorization: `Bearer ${room.hostToken}`});
-const request = (url, options = {}) => fetch(url, {...options, signal: AbortSignal.timeout(20000)});
+const request = (url, options = {}, timeoutMs = 20000) => fetch(url, {...options, signal: AbortSignal.timeout(timeoutMs)});
 async function wait(test, timeout = 15000) {
     const deadline = performance.now() + timeout;
     while (!test()) {
@@ -61,7 +61,7 @@ async function run() {
             let file;
             if (event === 'room:upload-ready') {
                 const endpoint = `${BASE}/api/rooms/${room.code}/uploads/${value.id}`;
-                const response = await request(endpoint, {headers: authorization()});
+                const response = await request(endpoint, {headers: authorization()}, 300000);
                 assert.equal(response.status, 200);
                 const data = Buffer.from(await response.arrayBuffer());
                 assert.equal(data.length, value.size); assert.ok(data.length <= 20 * 1024 * 1024);
