@@ -32,8 +32,10 @@ const cache = require('../src/main/services/remote-cache');
         cache.prune(path.join(scratch, 'cache'));
         assert.equal(fs.existsSync(first.filePath), false);
         assert.equal(fs.existsSync(saved), true);
-        console.log('PASS: direct audio cache is bounded, reusable, expiring, and saveable');
     } finally {
-        fs.rmSync(scratch, {recursive: true, force: true});
+        const resolved=path.resolve(scratch),temporaryRoot=path.resolve(os.tmpdir())+path.sep;
+        assert.ok(resolved.startsWith(temporaryRoot)&&path.basename(resolved).startsWith('rhythm-remote-test-'),'cleanup must stay inside its own temporary fixture');
+        fs.rmSync(resolved, {recursive: true, force: true, maxRetries:5, retryDelay:100});
     }
+    console.log('PASS: direct audio cache is bounded, reusable, expiring, and saveable');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
