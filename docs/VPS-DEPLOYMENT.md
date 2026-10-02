@@ -9,13 +9,21 @@
 | Project directory | `/opt/prod/rythm_dock` |
 | Source | `/opt/prod/rythm_dock/server` |
 | Service | `rythm-dock.service`, enabled at boot, running as `parez` |
-| Listener | `127.0.0.1:8420` |
+| Listener | `127.0.0.1:8111` |
 | Configuration | `/opt/prod/rythm_dock/.env`, mode `0600` |
 | Room snapshots | `/opt/prod/rythm_dock/state/rooms.json`, seven-day retention |
 | Telegram offset | `/opt/prod/rythm_dock/state/telegram-offset.json` |
 | State and temporary directories | Project-local, mode `0700` |
 | Limits | 512 MB memory, 64 tasks, 50 rooms |
 | Telegram bot | `https://t.me/rhythemmusicbot` |
+
+The [port allocation audit](VPS-PORTS.md) moved this native deployment from 8420
+to 8111, matching the production web range, at 14:29 UTC on 2026-10-02. Deployment
+templates now use native 8111 or optional Docker host 8307; Docker keeps its
+internal 8420. Public HTTPS/WSS, Windows queue/relay/reconnect and Telegram Bot
+API/pairing readiness passed again after migration. Telegram polling shares the
+queue server process and opens no separate inbound listener. The migration
+preserved all other Nginx file hashes and retained its private rollback backup.
 
 The existing CDN provides verified public HTTPS. The music domain keeps its
 existing self-signed origin certificate and HTTP/HTTPS origin listeners, which
