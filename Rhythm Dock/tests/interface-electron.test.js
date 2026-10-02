@@ -21,6 +21,12 @@ app.whenReady().then(async()=>{try{await Promise.race([ready,delay(20000).then((
         missing=await win.webContents.executeJavaScript(`(${audit.toString()})()`);assert.deepEqual(missing,[],page+' controls need accessible names: '+JSON.stringify(missing));}
     const rtl=await win.webContents.executeJavaScript(`(()=>{const d=document.getElementById('roadmap-dialog'),r=d.getBoundingClientRect();return{width:r.width,viewport:innerWidth,overflow:d.scrollWidth>d.clientWidth+2};})()`);
     assert.ok(rtl.width<=rtl.viewport+1);assert.equal(rtl.overflow,false,'dialog should not overflow horizontally');
+    const extension=await win.webContents.executeJavaScript(`(async()=>{const pack={format:'rhythm-dock-actions',version:1,id:'smoke',name:'Acceptance',actions:[{id:'slow',label:'Slow practice',steps:[{type:'rate',value:.75}]}]};
+        const preview=await window.api.roadmap('actionPackPreview',JSON.stringify(pack));if(!preview.ok)throw Error(preview.error);
+        await window.api.roadmap('actionPackSave',preview.data);document.querySelector('[data-page=Settings]').click();await new Promise(r=>setTimeout(r,80));
+        const button=[...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Slow practice');button.click();await new Promise(r=>setTimeout(r,20));
+        const rate=audio.rate,packs=(await window.api.roadmap('actionPacksGet')).data;
+        await window.api.roadmap('actionPackDelete','smoke');return {rate,count:packs.length};})()`);assert.equal(extension.rate,.75);assert.equal(extension.count,1);
     await win.webContents.executeJavaScript(`document.getElementById('roadmap-dialog').close();setActiveTab('player');document.getElementById('app-dropdown-btn').focus()`);
     win.webContents.sendInputEvent({type:'keyDown',keyCode:'Down'});await delay(20);assert.ok(await win.webContents.executeJavaScript('document.getElementById("app-dropdown-menu").contains(document.activeElement)'),'menu trigger Down should enter the menu');
     win.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'});await delay(20);assert.equal(await win.webContents.executeJavaScript('document.activeElement.id'),'app-dropdown-btn');

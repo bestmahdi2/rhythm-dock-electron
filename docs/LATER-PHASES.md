@@ -341,3 +341,35 @@ make background controls inert, keep Tab inside and restore focus on close. Focu
 the edge-dock drag handle to move with arrows, change walls with Left/Right or expand
 with Enter. Automated tests check control names on every tool page and actual Chromium
 accessibility-tree labels; NVDA/VoiceOver/Orca use in packaged builds is still required.
+
+Custom action packs are in Tools → Settings & logs and Ctrl+K. Paste a JSON pack,
+preview its normalized contents, then save; editing clears approval. At most ten
+packs, twenty actions per pack and eight steps per action are retained. This is a
+declarative extension API: it grants no file, network, shell, JavaScript or credential
+access. Playback steps recheck the lock, local/host control and unchanged source.
+Transport must be last because switching songs starts asynchronous loading. Failed
+later steps keep earlier effects; packs are not transactions. There are no automatic
+triggers or background execution. Delete a pack to revoke its palette actions.
+
+```json
+{
+  "format": "rhythm-dock-actions",
+  "version": 1,
+  "id": "practice",
+  "name": "Practice",
+  "actions": [{
+    "id": "slowdown",
+    "label": "Slow practice",
+    "steps": [
+      {"type": "view", "value": "player"},
+      {"type": "rate", "value": 0.75},
+      {"type": "seekRelative", "value": -10}
+    ]
+  }]
+}
+```
+
+`view` accepts player/playlist/settings; `rate` is 0.5–2; `seek` is 0–43,200
+seconds; `seekRelative` is ±600 seconds and clamps to song bounds; final `transport`
+accepts prev/next/play-pause. Names and labels are user content. Packs survive ordinary
+settings backups; private preference import/export intentionally excludes them.

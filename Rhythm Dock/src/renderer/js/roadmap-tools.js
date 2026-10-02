@@ -462,6 +462,16 @@ function install(actions) {
             button(i18nText("Delete"),async()=>{await call('layoutDelete',p.name);open('Layouts');},r);}
     }
     async function settingsPage(){
+        body.append(el('h3',i18nText('Custom action packs')));
+        body.append(el('p',i18nText('Build reusable player controls with JSON. Preview before saving. Packs use only views, speed, seek and transport; transport must be the final step.')));
+        const packs=await call('actionPacksGet'),packList=el('div');body.append(packList);
+        for(const pack of packs){const r=row(packList);r.append(el('strong',pack.name));for(const action of pack.actions)button(action.label,()=>runPack(pack,action.id),r);
+            button(i18nText('Delete'),async()=>{await call('actionPackDelete',pack.id);open('Settings');},r);}
+        const packInput=field(i18nText('Action pack JSON'),'textarea',JSON.stringify({format:'rhythm-dock-actions',version:1,id:'practice',name:'Practice',actions:[{id:'slowdown',label:'Slow practice',steps:[{type:'view',value:'player'},{type:'rate',value:.75},{type:'seekRelative',value:-10}]}]},null,2));
+        let reviewed=null,reviewedText='';const preview=el('pre',null,'rd-preview');body.append(preview);
+        button(i18nText('Preview action pack'),async()=>{reviewed=await call('actionPackPreview',packInput.value);reviewedText=packInput.value;preview.textContent=JSON.stringify(reviewed,null,2);savePack.disabled=false;},body);
+        const savePack=button(i18nText('Save reviewed action pack'),async()=>{if(!reviewed||reviewedText!==packInput.value)throw new Error(i18nText('Preview the current action pack first.'));await call('actionPackSave',reviewed);open('Settings');},body);savePack.disabled=true;
+        packInput.addEventListener('input',()=>{reviewed=null;savePack.disabled=true;preview.textContent='';});
         body.append(el('h3',i18nText('Interface language')));
         const language=select(i18nText('Interface language'),[['en',i18nText("English")],['fa','فارسی'],['fr',i18nText("Français")],['ar','العربية']]);language.value=window.RhythmI18n.getLocale();
         button(i18nText('Save interface language'),async()=>{await api.setStoreValue('interfaceLanguage',language.value);status.textContent=i18nText('Language saved. Restart the app to apply it.');},body);
@@ -493,6 +503,7 @@ function install(actions) {
         if(actions.isLocked())return;await open('Library');body.replaceChildren();heading.textContent=i18nText("Command palette");
         const search=field(i18nText("Find an action"),'search',''),results=el('div');body.append(results);
         const commands=[...Object.keys(names).map(name=>({name:names[name],run:()=>open(name)})),{name:i18nText("Now Playing full screen"),run:()=>nowPlaying()}];
+        for(const pack of await call('actionPacksGet'))for(const action of pack.actions)commands.push({name:pack.name+' · '+action.label,run:()=>runPack(pack,action.id)});
         const seen=new Set(commands.map(c=>c.name));
         for(const b of document.querySelectorAll('button')){
             if(b.closest('.rd-dialog,.rd-full')||b.disabled)continue;
@@ -501,9 +512,11 @@ function install(actions) {
         }
         let visible=[];
         function paint(){results.replaceChildren();visible=commands.filter(c=>c.name.toLowerCase().includes(search.value.toLowerCase())).slice(0,40);
-            for(const c of visible)button(c.name,()=>{dialog.close();c.run();},results);}
-        search.addEventListener('input',paint);search.addEventListener('keydown',e=>{if(e.key==='Enter'&&visible[0]){e.preventDefault();dialog.close();visible[0].run();}});paint();search.focus();
+            for(const c of visible)button(c.name,async()=>{dialog.close();await c.run();},results);}
+        search.addEventListener('input',paint);search.addEventListener('keydown',e=>{if(e.key==='Enter'&&visible[0]){e.preventDefault();dialog.close();Promise.resolve(visible[0].run()).catch(error=>{open('Settings').then(()=>status.textContent=error.message);});}});paint();search.focus();
     }
+    async function runPack(pack,id){if(dialog.open)dialog.close();try{return await window.RhythmActionPacks.run(pack,id,{trackKey:()=>actions.track()?.filePath||'',isLocked:actions.isLocked,canControl:actions.canControl,
+        view:actions.tab,rate:actions.rate,seek:value=>engine.seek(value),duration:()=>engine.duration(),position:()=>engine.seek()||0,transport:actions.transport});}catch(error){actions.notify(error.message);throw error;}}
     const visual=el('canvas');visual.id='rd-visual';visual.width=512;visual.height=64;visual.setAttribute('aria-label',i18nText("Audio visualizer"));visual.hidden=true;
     const wave=el('canvas');wave.id='rd-waveform';wave.width=512;wave.height=52;wave.tabIndex=0;wave.setAttribute('role','slider');wave.setAttribute('aria-label',i18nText("Waveform seek"));wave.hidden=true;
     const progress=document.getElementById('progress-bar');progress?.parentElement.append(wave,visual);

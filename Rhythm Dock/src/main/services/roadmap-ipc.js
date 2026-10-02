@@ -80,6 +80,14 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         }catch(_){return false;}finally{reporting=false;}
     };
     const handlers={
+        actionPacksGet:()=>{const packs=store().get('actionPacks',[]);if(!Array.isArray(packs)||packs.length>10)throw new Error(i18nText('Invalid saved action packs.'));
+            return packs.map(pack=>require('../../shared/action-packs').validate(pack));},
+        actionPackPreview:value=>require('../../shared/action-packs').validate(value),
+        actionPackSave:value=>{const pack=require('../../shared/action-packs').validate(value),packs=store().get('actionPacks',[]);
+            if(!Array.isArray(packs))throw new Error(i18nText('Invalid saved action packs.'));const next=packs.filter(p=>p.id!==pack.id);if(next.length>=10)throw new Error(i18nText('Keep at most ten action packs. Delete one first.'));
+            next.push(pack);store().set('actionPacks',next);return next;},
+        actionPackDelete:id=>{if(typeof id!=='string'||!/^[a-z][a-z0-9-]{0,47}$/.test(id))throw new Error(i18nText('Invalid saved action packs.'));
+            const packs=store().get('actionPacks',[]);if(!Array.isArray(packs))throw new Error(i18nText('Invalid saved action packs.'));store().set('actionPacks',packs.filter(p=>p.id!==id));return true;},
         updateStatus:()=>({...updates.status(),automatic:Boolean(store().get('automaticUpdateChecks',false))}),updateCheck:()=>updates.check(),updateDownload:()=>updates.download(),updateCancel:()=>updates.cancel(),updateInstall:()=>updates.install(),
         updateAutomatic:enabled=>{if(enabled&&!updates.status().installAllowed)throw new Error(i18nText("Automatic updates remain disabled until installer safety acceptance."));store().set('automaticUpdateChecks',Boolean(enabled));return Boolean(enabled);},
         nativeSettings:()=>({executable:store().get('mpvPath','')||'mpv',...nativeOutput.status()}),nativeDevices:()=>nativeOutput.devices(),nativePlay:value=>nativeOutput.play(value),nativeControl:value=>nativeOutput.control(value),

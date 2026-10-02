@@ -290,7 +290,7 @@ here.
 | Parametric EQ | M | Beyond the current 10-band graphic EQ: arbitrary bands, Q control, a response curve display, and importable AutoEQ profiles for headphones. | [x] 16 bands/Q/preamp/curve + PK/LS/HS text import |
 | Audio export of a selection | M | Implemented early: export the A–B region to a new audio file with optional FFmpeg. | [x] Existing selection export |
 | Native exclusive output / MIDI | XL | Separate native output backend and optional MIDI synth/soundfont configuration. | [x] FluidSynth MIDI and managed mpv native bypass/format reporting; hardware fidelity acceptance open |
-| Scriptable actions / plugin API | XL | Let users extend the player. Powerful, and a permanent maintenance and security commitment. Think hard. | [ ] Future scoped extension API decision |
+| Scriptable actions / plugin API | XL | Reusable declarative JSON action packs: preview/save, palette actions, view/rate/seek/final transport. | [x] Scoped extension API decision and implementation; arbitrary scripts/native plugins are outside this scope |
 
 ---
 

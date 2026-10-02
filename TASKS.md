@@ -206,7 +206,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Bounded offline BPM/key estimates through optional FFmpeg plus a worker, cached with source invalidation; silence/uncertainty handling, BPM/key sorting and smart rules. Reviewable detected-tempo application aligns metronome starts and re-aligns after seek/rate changes. Synthetic known-tempo/key, real decode, worker cancellation and SQLite filter/stale-cache tests pass.
 - [ ] Accept live pitch sound quality/delay, music-estimate accuracy and audible detected-beat alignment with real songs.
 - [ ] Accept audible metronome alignment, pitch-render sound quality and AutoEQ response with real headphones; native hardware tools remain separate implementations.
-- [x] A–B audio export promoted to the pre-9 work; plugin/script API remains a future scoped decision.
+- [x] A–B audio export promoted to the pre-9 work.
+- [x] Scoped extension API implemented as reviewed, reusable JSON action packs: views, speed, bounded seek and final transport; preview/save/delete and command-palette integration, persistence, lock/room/source-change guards. Arbitrary scripts/native plugins remain outside this extension API.
 
 ### Phase 16 — quality and accessibility
 

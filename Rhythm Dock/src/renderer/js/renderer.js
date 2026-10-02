@@ -5620,6 +5620,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
     await window.RhythmI18n.ready;
     window.roadmapTools = window.RhythmRoadmap.install({engine:audio,equalizer,
         track:()=>currentSongData,isLocked:()=>isLocked,canControl:()=>!room.connected||room.isHost,
+        rate:setPlaybackRate,
+        notify:showToast,
         tab:setActiveTab,playPaths:loadPlaylistAndPlay,enqueue:path=>enqueue(path,QUEUE_POSITIONS.END),
         playStream:(url,title)=>{
             if(room.connected)throw new Error(i18nText("Leave the shared room before starting a radio stream."));

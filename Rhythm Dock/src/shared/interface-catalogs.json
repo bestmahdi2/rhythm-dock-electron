@@ -1345,7 +1345,20 @@
     "No LAN address found. Connect to Wi-Fi first.": "No LAN address found. Connect to Wi-Fi first.",
     "Moved to the top of the queue": "Moved to the top of the queue",
     "Playing next": "Playing next",
-    "Added to the queue": "Added to the queue"
+    "Added to the queue": "Added to the queue",
+    "Invalid action pack. Use the documented controls and limits.": "Invalid action pack. Use the documented controls and limits.",
+    "Unlock controls before running an action.": "Unlock controls before running an action.",
+    "The song changed. Action stopped.": "The song changed. Action stopped.",
+    "This action needs control of local playback.": "This action needs control of local playback.",
+    "Open a local song before seeking.": "Open a local song before seeking.",
+    "Invalid saved action packs.": "Invalid saved action packs.",
+    "Keep at most ten action packs. Delete one first.": "Keep at most ten action packs. Delete one first.",
+    "Custom action packs": "Custom action packs",
+    "Build reusable player controls with JSON. Preview before saving. Packs use only views, speed, seek and transport; transport must be the final step.": "Build reusable player controls with JSON. Preview before saving. Packs use only views, speed, seek and transport; transport must be the final step.",
+    "Action pack JSON": "Action pack JSON",
+    "Preview action pack": "Preview action pack",
+    "Save reviewed action pack": "Save reviewed action pack",
+    "Preview the current action pack first.": "Preview the current action pack first."
   },
   "fa": {
     "Play": "پخش",
@@ -2693,7 +2706,20 @@
     "No LAN address found. Connect to Wi-Fi first.": "نشانی شبکهٔ محلی پیدا نشد. ابتدا به وای‌فای وصل شوید.",
     "Moved to the top of the queue": "به ابتدای صف منتقل شد",
     "Playing next": "آهنگ بعدی صف",
-    "Added to the queue": "به صف اضافه شد"
+    "Added to the queue": "به صف اضافه شد",
+    "Invalid action pack. Use the documented controls and limits.": "بستهٔ عملیات نامعتبر است. از کنترل‌ها و محدودیت‌های مستند استفاده کنید.",
+    "Unlock controls before running an action.": "پیش از اجرای عملیات، قفل کنترل‌ها را باز کنید.",
+    "The song changed. Action stopped.": "آهنگ تغییر کرد. عملیات متوقف شد.",
+    "This action needs control of local playback.": "این عملیات به کنترل پخش محلی نیاز دارد.",
+    "Open a local song before seeking.": "پیش از جابجایی زمان، آهنگ محلی باز کنید.",
+    "Invalid saved action packs.": "بسته‌های عملیات ذخیره‌شده نامعتبرند.",
+    "Keep at most ten action packs. Delete one first.": "حداکثر ده بستهٔ عملیات نگه دارید. ابتدا یکی را حذف کنید.",
+    "Custom action packs": "بسته‌های عملیات سفارشی",
+    "Build reusable player controls with JSON. Preview before saving. Packs use only views, speed, seek and transport; transport must be the final step.": "با JSON کنترل‌های قابل استفادهٔ مجدد بسازید. پیش از ذخیره پیش‌نمایش را ببینید. بسته‌ها فقط نما، سرعت، جابجایی زمان و کنترل پخش دارند؛ کنترل پخش باید آخرین مرحله باشد.",
+    "Action pack JSON": "JSON بستهٔ عملیات",
+    "Preview action pack": "پیش‌نمایش بستهٔ عملیات",
+    "Save reviewed action pack": "ذخیرهٔ بستهٔ بررسی‌شده",
+    "Preview the current action pack first.": "ابتدا پیش‌نمایش بستهٔ فعلی را ببینید."
   },
   "fr": {
     "Play": "Lire",
@@ -4041,7 +4067,20 @@
     "No LAN address found. Connect to Wi-Fi first.": "Aucune adresse LAN. Connectez-vous d’abord au Wi-Fi.",
     "Moved to the top of the queue": "Déplacé en tête de file",
     "Playing next": "Lecture suivante",
-    "Added to the queue": "Ajouté à la file"
+    "Added to the queue": "Ajouté à la file",
+    "Invalid action pack. Use the documented controls and limits.": "Pack d’actions invalide. Respectez les commandes et limites documentées.",
+    "Unlock controls before running an action.": "Déverrouillez les commandes avant d’exécuter une action.",
+    "The song changed. Action stopped.": "Le morceau a changé. Action arrêtée.",
+    "This action needs control of local playback.": "Cette action nécessite le contrôle de la lecture locale.",
+    "Open a local song before seeking.": "Ouvrez un morceau local avant de changer de position.",
+    "Invalid saved action packs.": "Packs d’actions enregistrés invalides.",
+    "Keep at most ten action packs. Delete one first.": "Gardez au maximum dix packs. Supprimez-en un d’abord.",
+    "Custom action packs": "Packs d’actions personnalisés",
+    "Build reusable player controls with JSON. Preview before saving. Packs use only views, speed, seek and transport; transport must be the final step.": "Créez des commandes réutilisables en JSON. Prévisualisez avant d’enregistrer. Vues, vitesse, position et lecture uniquement ; la lecture doit être la dernière étape.",
+    "Action pack JSON": "JSON du pack d’actions",
+    "Preview action pack": "Prévisualiser le pack",
+    "Save reviewed action pack": "Enregistrer le pack vérifié",
+    "Preview the current action pack first.": "Prévisualisez d’abord le pack actuel."
   },
   "ar": {
     "Play": "تشغيل",
@@ -5389,6 +5428,19 @@
     "No LAN address found. Connect to Wi-Fi first.": "لا يوجد عنوان شبكة محلية. اتصل بالواي فاي أولاً.",
     "Moved to the top of the queue": "تم النقل إلى أول الطابور",
     "Playing next": "التشغيل التالي",
-    "Added to the queue": "تمت الإضافة إلى الطابور"
+    "Added to the queue": "تمت الإضافة إلى الطابور",
+    "Invalid action pack. Use the documented controls and limits.": "حزمة إجراءات غير صالحة. استخدم الأدوات والحدود الموثقة.",
+    "Unlock controls before running an action.": "افتح قفل الأدوات قبل تشغيل إجراء.",
+    "The song changed. Action stopped.": "تغيرت الأغنية. توقف الإجراء.",
+    "This action needs control of local playback.": "يتطلب هذا الإجراء التحكم في التشغيل المحلي.",
+    "Open a local song before seeking.": "افتح أغنية محلية قبل تغيير الموضع.",
+    "Invalid saved action packs.": "حزم الإجراءات المحفوظة غير صالحة.",
+    "Keep at most ten action packs. Delete one first.": "احتفظ بعشر حزم كحد أقصى. احذف واحدة أولاً.",
+    "Custom action packs": "حزم إجراءات مخصصة",
+    "Build reusable player controls with JSON. Preview before saving. Packs use only views, speed, seek and transport; transport must be the final step.": "أنشئ أدوات قابلة لإعادة الاستخدام بـ JSON. عاين قبل الحفظ. العروض والسرعة والموضع والتشغيل فقط؛ يجب أن يكون التشغيل الخطوة الأخيرة.",
+    "Action pack JSON": "JSON حزمة الإجراءات",
+    "Preview action pack": "معاينة الحزمة",
+    "Save reviewed action pack": "حفظ الحزمة المراجعة",
+    "Preview the current action pack first.": "عاين الحزمة الحالية أولاً."
   }
 }

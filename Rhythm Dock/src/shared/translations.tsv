@@ -1268,3 +1268,16 @@ No LAN address found. Connect to Wi-Fi first.|نشانی شبکهٔ محلی پ�
 Moved to the top of the queue|به ابتدای صف منتقل شد|Déplacé en tête de file|تم النقل إلى أول الطابور
 Playing next|آهنگ بعدی صف|Lecture suivante|التشغيل التالي
 Added to the queue|به صف اضافه شد|Ajouté à la file|تمت الإضافة إلى الطابور
+Invalid action pack. Use the documented controls and limits.|بستهٔ عملیات نامعتبر است. از کنترل‌ها و محدودیت‌های مستند استفاده کنید.|Pack d’actions invalide. Respectez les commandes et limites documentées.|حزمة إجراءات غير صالحة. استخدم الأدوات والحدود الموثقة.
+Unlock controls before running an action.|پیش از اجرای عملیات، قفل کنترل‌ها را باز کنید.|Déverrouillez les commandes avant d’exécuter une action.|افتح قفل الأدوات قبل تشغيل إجراء.
+The song changed. Action stopped.|آهنگ تغییر کرد. عملیات متوقف شد.|Le morceau a changé. Action arrêtée.|تغيرت الأغنية. توقف الإجراء.
+This action needs control of local playback.|این عملیات به کنترل پخش محلی نیاز دارد.|Cette action nécessite le contrôle de la lecture locale.|يتطلب هذا الإجراء التحكم في التشغيل المحلي.
+Open a local song before seeking.|پیش از جابجایی زمان، آهنگ محلی باز کنید.|Ouvrez un morceau local avant de changer de position.|افتح أغنية محلية قبل تغيير الموضع.
+Invalid saved action packs.|بسته‌های عملیات ذخیره‌شده نامعتبرند.|Packs d’actions enregistrés invalides.|حزم الإجراءات المحفوظة غير صالحة.
+Keep at most ten action packs. Delete one first.|حداکثر ده بستهٔ عملیات نگه دارید. ابتدا یکی را حذف کنید.|Gardez au maximum dix packs. Supprimez-en un d’abord.|احتفظ بعشر حزم كحد أقصى. احذف واحدة أولاً.
+Custom action packs|بسته‌های عملیات سفارشی|Packs d’actions personnalisés|حزم إجراءات مخصصة
+Build reusable player controls with JSON. Preview before saving. Packs use only views, speed, seek and transport; transport must be the final step.|با JSON کنترل‌های قابل استفادهٔ مجدد بسازید. پیش از ذخیره پیش‌نمایش را ببینید. بسته‌ها فقط نما، سرعت، جابجایی زمان و کنترل پخش دارند؛ کنترل پخش باید آخرین مرحله باشد.|Créez des commandes réutilisables en JSON. Prévisualisez avant d’enregistrer. Vues, vitesse, position et lecture uniquement ; la lecture doit être la dernière étape.|أنشئ أدوات قابلة لإعادة الاستخدام بـ JSON. عاين قبل الحفظ. العروض والسرعة والموضع والتشغيل فقط؛ يجب أن يكون التشغيل الخطوة الأخيرة.
+Action pack JSON|JSON بستهٔ عملیات|JSON du pack d’actions|JSON حزمة الإجراءات
+Preview action pack|پیش‌نمایش بستهٔ عملیات|Prévisualiser le pack|معاينة الحزمة
+Save reviewed action pack|ذخیرهٔ بستهٔ بررسی‌شده|Enregistrer le pack vérifié|حفظ الحزمة المراجعة
+Preview the current action pack first.|ابتدا پیش‌نمایش بستهٔ فعلی را ببینید.|Prévisualisez d’abord le pack actuel.|عاين الحزمة الحالية أولاً.
