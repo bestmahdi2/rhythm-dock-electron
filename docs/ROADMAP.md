@@ -15,7 +15,7 @@ provider adapter still has an unchecked live-account acceptance task in
 [the prioritized checklist](../TASKS.md). [LATER-PHASES.md](LATER-PHASES.md)
 explains onboarding, optional tools, tests and remaining implementations.
 
-Additional delivered items include the multi-cut/gain/fade editor, optional durable
+Additional delivered items include the multi-cut/gain/fade editor with saved named projects, optional durable
 room snapshots and encrypted desktop host resume, protected playing downloads, and
 restricted settings transfer. Schema 13 preserves smart playlists, chronological
 history, bookmarks and submission retries. Actual Electron/media/server-restart tests
@@ -362,7 +362,7 @@ implementation is not a substitute for testing the installed app with real devic
 | Missing “Controls” button | Permanent Show Lyrics Controls action added in Settings; lyrics menu retains Show/Hide Controls. |
 | Highlight A–B range | Implemented in the player progress track on 2026-09-24; check theme contrast and narrow layouts. |
 | Export A–B section | Implemented before Phase 9 with optional FFmpeg and WAV/FLAC/MP3/M4A/OGG output; original preservation and actual duration tested. |
-| Audio editor and converter | Basic A–B preview/trim, full-track conversion and chapter splitting implemented. Multi-cut/reorder/gain/fade editor and offline pitch render are implemented; live effects/persisted projects remain Phase 12. |
+| Audio editor and converter | Basic A–B preview/trim, full-track conversion and chapter splitting implemented. Multi-cut/reorder/gain/fade editor and offline pitch render are implemented; live effects remain Phase 12. |
 | Recently added playlist/view | Already implemented as the “Added” library view, ordered from library added timestamps. |
 
 

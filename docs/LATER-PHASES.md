@@ -46,8 +46,13 @@ hidden; reduced-motion preferences hide their canvas.
 The editor exports 1–32 sections to a **new** WAV/FLAC/MP3/M4A/OGG file. Gain and
 fades apply per cut; ±12-semitone pitch rendering keeps the summed duration. Preview
 loops the selected original section; it does not audition export effects or pitch.
-Drafts/50-step undo are session-only. Source files and occupied output names are
-preserved. Real FFmpeg fixtures check duration, metadata and original bytes.
+Save a named project to retain cuts, gain, fades and pitch after restarting. Load
+or delete it from the current song's editor; saving the same name updates it.
+Projects follow organizer moves and undo, with a 100-project limit. They are stored
+in app settings separately from library backups and are excluded from preference
+exports because they contain local paths. Unsaved drafts/50-step undo are session-only.
+Source files and occupied output names are preserved. Real FFmpeg fixtures check
+duration, metadata and original bytes.
 
 Practice tempo is manually selected (30–300 BPM). The click uses the common audio
 master and follows playback rate, with four clicks before starting. Pause/end/
@@ -78,7 +83,7 @@ or occupied original names stop undo and preserve files for review.
 
 Organization moves **audio files only**. Companion LRC/CUE files remain in their
 original folders; moving them with an album still needs implementation. Automatic
-rating/ReplayGain tag sync and persistent editor projects are also open.
+rating/ReplayGain tag sync is also open.
 
 MusicBrainz matching and cover selection only fill preview fields; they do not
 silently overwrite tags. Audio identification requires a Chromaprint **fpcalc**

@@ -134,7 +134,8 @@ Updated **2026-10-02** after the source audit and local implementation/test pass
 - [x] User-reviewed MusicBrainz recording/release matching, AcoustID/fpcalc adapter, Cover Art Archive fetch/embed and named tag presets.
 - [x] Multi-cut editor: add/reorder/remove sections, gain/fades, 50-step session undo, selected-section loop preview, optional FFmpeg export/cancel preserving originals.
 - [ ] Configure AcoustID key/fpcalc and accept live metadata/cover lookup. Optional tool/API adapters exist; actual fpcalc execution/live results are not yet accepted.
-- [ ] Optional rating/ReplayGain tag sync, companion-file organization, persisted editor projects and broader interactive effects/live pitch preview still need code.
+- [x] Persisted named audio-editor projects: save/update/load/delete cuts, gain, fades and pitch; validate against measured file duration; follow organizer moves/undo. Limit 100 projects; persistence/reopen and real editor/organizer/recovery tests pass.
+- [ ] Optional rating/ReplayGain tag sync, companion-file organization and broader interactive effects/live pitch preview still need code.
 
 ### Phase 13 — desktop integration
 
