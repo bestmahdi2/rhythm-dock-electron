@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('api', {
     diagnosticEvent: (event, details) => ipcRenderer.send('diagnostic-event', event, details),
     diagnosticsExport: () => ipcRenderer.invoke('diagnostics-export'),
     sendPlaybackState: (state) => ipcRenderer.send('playback-state-changed', state), // <-- ADD THIS LINE
+    sendNativePosition:state=>ipcRenderer.send('native-position',state),
     getMetadata: (filePath) => ipcRenderer.invoke('get-metadata', filePath),
     mediaToolsPick: () => ipcRenderer.invoke('media-tools-pick'),
     mediaToolsCheck: () => ipcRenderer.invoke('media-tools-check'),

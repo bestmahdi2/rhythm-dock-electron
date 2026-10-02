@@ -239,7 +239,7 @@ gaps rather than additions.
 
 | Feature | Effort | Description | Current status (2026-10-02) |
 |---|---|---|---|
-| **MPRIS (Linux)** | M | Without it there are no media-key or desktop-widget controls on Linux at all. You ship `.deb` and `.rpm`, so this is a real gap, not a nicety. | [ ] Native MPRIS needs implementation |
+| **MPRIS (Linux)** | M | Native desktop-widget transport, metadata, position, seek, rate and volume. | [x] Implemented and tested over a real WSL session bus; packaged desktop acceptance remains open |
 | **macOS Now Playing** | M | `MPNowPlayingInfoCenter` integration — Control Centre, lock screen, AirPods controls. Same gap, other platform. | [ ] Native MPNowPlayingInfoCenter needs implementation |
 | Auto-update | M | `electron-updater` against your existing GitHub Releases. Given that an update once wiped the database, do this only with the Phase 7 migration path proven. | [ ] Code + installer upgrade gate remain |
 | Launch at login | S | Windows/macOS login settings; managed Linux desktop entry. | [x] Installed preference implemented on all three platforms; packaged desktop-login acceptance remains open |

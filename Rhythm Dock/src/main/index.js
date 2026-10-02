@@ -555,6 +555,7 @@ app.on('before-quit', () => {
     tray.setQuitting(true);
     rootWatcher.close();
     discordPresence.close();
+    platformControls.close();
     // Flushes the strip's position before the window is torn down.
     if (store) lyricsOverlay.close(store);
 });
@@ -578,6 +579,7 @@ app.on('window-all-closed', () => {
 // --- IPC Handlers ---
 
 // NEW: Listen for playback state changes from the renderer
+ipcMain.on('native-position',(_event,state)=>platformControls.position(state));
 ipcMain.on('playback-state-changed', (_event, state) => {
     remoteCache.protect([state.trackId,state.nextPath]);
     isPlaying = state.isPlaying;

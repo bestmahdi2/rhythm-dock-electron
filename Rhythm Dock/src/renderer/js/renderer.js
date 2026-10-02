@@ -1077,6 +1077,7 @@ function reportPlaybackState() {
         trackId:currentSongData?.filePath,
         nextPath:playlist[currentIndex+1],
         cover:currentSongData?.cover,
+        duration:audio?.duration()||0,position:audio?.seek()||0,rate:playbackRate,volume:playbackVolume,locked:isLocked,album:currentSongData?.album,
     });
 }
 
@@ -1135,7 +1136,10 @@ function updateOffsetDisplay() {
  * was near-invisible against the background (#24). We drive an explicit gradient stop
  * from JS so the elapsed portion is always brand green with real contrast.
  */
+let nativePositionAt=0;
 function updateProgressFill(seek, duration) {
+    if(Date.now()-nativePositionAt>1000){nativePositionAt=Date.now();window.api.sendNativePosition({isPlaying,title:currentSongData?.title,artist:currentSongData?.artist,
+        album:currentSongData?.album,trackId:currentSongData?.filePath,duration,position:seek,rate:playbackRate,volume:playbackVolume,locked:isLocked});}
     const percent = duration > 0 ? Math.min(100, (seek / duration) * 100) : 0;
     progressBar.style.setProperty('--progress-percent', `${percent}%`);
 
@@ -5508,7 +5512,16 @@ window.addEventListener('beforeunload', () => {
 // API Listeners from Main Process
 window.api.onMediaKey((command) => {
     if (isLocked) return;
+    if(command&&typeof command==='object'){
+        if(command.type==='seek'&&Number.isFinite(command.seconds)){audio.seek(Math.min(audio.duration()||0,Math.max(0,command.seconds)));reportPlaybackState();}
+        if(command.type==='rate'&&Number.isFinite(command.value))setPlaybackRate(command.value);
+        if(command.type==='volume'&&Number.isFinite(command.value)){volumeSlider.value=String(command.value);volumeSlider.dispatchEvent(new Event('input'));}
+        return;
+    }
     const actions = {
+        'play':()=>{if(!isPlaying)playPauseBtn.click();},
+        'pause':()=>{if(isPlaying)playPauseBtn.click();},
+        'stop':()=>{if(isPlaying)playPauseBtn.click();audio.seek(0);reportPlaybackState();},
         'play-pause': () => playPauseBtn.click(),
         'next': () => nextBtn.click(),
         'prev': () => prevBtn.click()

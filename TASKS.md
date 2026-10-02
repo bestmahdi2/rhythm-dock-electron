@@ -155,7 +155,9 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [x] Multiple launch files, `--play`, `--enqueue`, `--hidden`, second-instance queueing and batched macOS open-file handling; actual paused batch IPC tested.
 - [x] Installed Windows/macOS launch-at-login preference and packaged-only portable marker/data directory logic.
 - [x] Opt-in silent track notifications with artwork/click-to-restore, macOS notification transport actions and Touch Bar transport code.
-- [ ] Native Linux MPRIS and macOS Now Playing/Control Centre integrations still need code.
+- [x] Native Linux MPRIS metadata, playback status/position, transport, seek, rate, volume and raise controls; stale-track seeks rejected, renderer lock respected. Real isolated WSL session-bus calls and Electron regression tests pass.
+- [ ] Accept MPRIS controls in packaged Linux desktop widgets and media-key environments.
+- [ ] macOS Now Playing/Control Centre integration still needs code.
 - [x] Installed Linux desktop-entry autostart, including AppImage path, XDG config directory, quoted executable, background launch and safe removal of only the managed entry. Windows and real Linux filesystem tests pass.
 - [ ] Accept Linux desktop login actually launching the packaged application on a desktop session.
 - [ ] Auto-update still needs implementation after the P0 installer data-safety gate.
