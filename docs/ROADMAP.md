@@ -17,10 +17,13 @@ explains onboarding, optional tools, tests and remaining implementations.
 
 Additional delivered items include the multi-cut/gain/fade editor with saved named projects, optional durable
 room snapshots and encrypted desktop host resume, protected playing downloads, and
-restricted settings transfer. Schema 13 preserves smart playlists, chronological
-history, bookmarks and submission retries. Actual Electron/media/server-restart tests
-pass; full native platform integration, service players, casting, MIDI, live pitch,
-BPM/key analysis, complete i18n/accessibility and auto-update remain unfinished.
+restricted settings transfer. Schema 15 adds cached audio fingerprints and tempo/key
+estimates to the existing persistent library. Actual Electron/media/server-restart
+tests pass. Local duplicate comparison, rating/ReplayGain sync, companion moves,
+rendered editor preview, Linux autostart/MPRIS, MIDI synthesis, YouTube visible
+playback/playlist discovery and HLS now have implementations and focused tests.
+macOS Now Playing, Spotify authorization/player, casting, native exclusive output,
+live pitch, complete i18n/accessibility and auto-update remain unfinished.
 
 The 2026-10-02 [VPS deployment](VPS-DEPLOYMENT.md) now provisions private room/bot
 configuration and durable snapshots at `/opt/prod/rythm_dock`, serving
@@ -209,7 +212,7 @@ dock and starts being a library manager. Worth pausing to decide.
 | Folder tree browser | S | Some libraries are organised by folder and no amount of tag inference beats just showing the tree. | [x] Lazy hierarchy and folder filtering |
 | Sorting, filtering, multi-select | M | Column sorting, filter-as-you-type, shift/ctrl selection, bulk operations. | [x] Sort/search, checkbox/visible Shift and bulk |
 | Play history | S | A chronological log. Cheap once play counts exist. | [x] 10000 retained; latest 200 shown |
-| Duplicate detection | M | By tags, by file size/duration, or by audio fingerprint. Offer a review screen — never auto-delete. | [x] Tag/duration candidates; fingerprint matching open |
+| Duplicate detection | M | Tag/duration and optional Chromaprint candidates for review. | [x] Selected audio comparison with cached fingerprints, cancellation and actual cross-format fixtures |
 | Recently added / recently played | S | Two queries against Phase 7 data. | [x] Existing added/recent views |
 
 ---
@@ -228,7 +231,7 @@ dock and starts being a library manager. Worth pausing to decide.
 | Album art fetching | M | Download missing covers, embed or save as `folder.jpg`. | [x] Chosen-release PNG/JPEG cover fetch/embed |
 | Tag presets & templates | S | Reusable field sets for a series or a bootleg collection. | [x] Named shared field sets |
 | Format conversion | L | Implemented early via optional FFmpeg: full-song conversion, A–B trim/export and chapter/CUE split. Existing files are preserved; multi-cut/fade editing and optional pitch export now exist. | [x] Optional FFmpeg converter and multi-cut/fade editor |
-| ReplayGain scan UI | S | Implemented early for song, indexed album and queue; progress and cancellation. | [x] Existing song/album/queue scan; tag sync open |
+| ReplayGain scan UI | S | Song/album/queue scan plus optional previewed tag export. | [x] Measured tag export and rating import/export with verified writes and original-byte undo |
 
 ---
 
@@ -287,7 +290,7 @@ here.
 | Bookmarks & cue points | S | Named positions within a track, with keyboard jumps. | [x] Named bookmarks, jump/delete, shortcut, backup |
 | Parametric EQ | M | Beyond the current 10-band graphic EQ: arbitrary bands, Q control, a response curve display, and importable AutoEQ profiles for headphones. | [x] 16 bands/Q/preamp/curve + PK/LS/HS text import |
 | Audio export of a selection | M | Implemented early: export the A–B region to a new audio file with optional FFmpeg. | [x] Existing selection export |
-| Native exclusive output / MIDI | XL | Deferred Phase 8 investigations: separate native output backend and MIDI synth/soundfont configuration. Neither is supplied by the WebAudio path. | [ ] Separate native backend and MIDI synth remain |
+| Native exclusive output / MIDI | XL | Separate native output backend and optional MIDI synth/soundfont configuration. | [x] FluidSynth/SoundFont MIDI rendering and cache; [ ] Native exclusive backend remains |
 | Scriptable actions / plugin API | XL | Let users extend the player. Powerful, and a permanent maintenance and security commitment. Think hard. | [ ] Future scoped extension API decision |
 
 ---
@@ -366,11 +369,11 @@ implementation is not a substitute for testing the installed app with real devic
 | Queue at top / next / end | Implemented as actions on library rows. |
 | Control lock | Implemented with lock button and Ctrl+L. Verify alongside edge mode in the installed app. |
 | Offline/online recommendations | Offline songs/albums now include manual mood filters, learned More/Less feedback and reset. Last.fm similar-artist enrichment with local matching is implemented; live setup remains Phase 14 acceptance. |
-| YouTube/Spotify URLs and playlists, temporary cache, saved imports | Direct HTTPS audio plus M3U/PLS/XSPF and Telegram links are implemented with bounded two-day cache/save. Progressive remote start and YouTube/Spotify adapters remain Phase 14 implementation, beyond credential setup. |
+| YouTube/Spotify URLs and playlists, temporary cache, saved imports | Direct HTTPS audio/playlist and Telegram imports use bounded cache/save. YouTube visible playback and paged playlist discovery now have code; Spotify authorization/player and progressive remote files remain open. Provider audio is separate from the local cache. |
 | Missing “Controls” button | Permanent Show Lyrics Controls action added in Settings; lyrics menu retains Show/Hide Controls. |
 | Highlight A–B range | Implemented in the player progress track on 2026-09-24; check theme contrast and narrow layouts. |
 | Export A–B section | Implemented before Phase 9 with optional FFmpeg and WAV/FLAC/MP3/M4A/OGG output; original preservation and actual duration tested. |
-| Audio editor and converter | Basic A–B preview/trim, full-track conversion and chapter splitting implemented. Multi-cut/reorder/gain/fade editor and offline pitch render are implemented; live effects remain Phase 12. |
+| Audio editor and converter | A–B trim, conversion, chapter splitting, saved multi-cut/gain/fade projects and rendered effect/pitch preview implemented; live independent pitch remains open. |
 | Recently added playlist/view | Already implemented as the “Added” library view, ordered from library added timestamps. |
 
 

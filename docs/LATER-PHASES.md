@@ -27,11 +27,13 @@ The library uses SQL paging (maximum 200 tracks/request); rendered lists keep 40
 track rows. Album/artist browsing loads 40 groups at a time, up to 2,000 groups.
 Shift selects the visible loaded range; selection persists across pages. History
 keeps 10,000 records and displays the newest 200. Duplicate candidates compare
-title, artist and rounded duration and require manual file review.
+title, artist and rounded duration. Optional Chromaprint comparison accepts 2–50
+selected songs, requires `fpcalc`, caches unchanged sources and shows audio-match
+candidates for review. No online AcoustID key is needed for local duplicate review.
 
 Smart playlists apply AND rules for artist/album/genre, minimum rating, unplayed
 days and maximum duration. Smart playlists, history and bookmarks are included in
-library backup/merge restore (backup format 6, additive database schema 13).
+library backup/merge restore (backup format 6, additive database schema 15).
 
 ## Optional audio tools
 
@@ -45,7 +47,10 @@ hidden; reduced-motion preferences hide their canvas.
 
 The editor exports 1–32 sections to a **new** WAV/FLAC/MP3/M4A/OGG file. Gain and
 fades apply per cut; ±12-semitone pitch rendering keeps the summed duration. Preview
-loops the selected original section; it does not audition export effects or pitch.
+loops the selected original section. **Render and hear edits** auditions cuts,
+gain, fades and pitch in a temporary WAV (maximum three minutes/100 MB), using
+the system default output. Closing/navigating removes the preview; cancellation
+cleans incomplete renders. It is separate from the shared-room/multi-output player.
 Save a named project to retain cuts, gain, fades and pitch after restarting. Load
 or delete it from the current song's editor; saving the same name updates it.
 Projects follow organizer moves and undo, with a 100-project limit. They are stored
@@ -56,8 +61,12 @@ duration, metadata and original bytes.
 
 Practice tempo is manually selected (30–300 BPM). The click uses the common audio
 master and follows playback rate, with four clicks before starting. Pause/end/
-unload cancels scheduled clicks. Automatic BPM/key detection and live independent
-pitch shifting still need implementation. Hardware listening is required to accept
+unload cancels scheduled clicks. **Estimate tempo and key** analyses up to the first
+90 seconds using optional FFmpeg and a background worker. Estimates are cached
+until the source changes; silent/uncertain results stay unset. Review the tempo
+before applying it for beat-aligned metronome starts and seek/rate re-alignment.
+BPM/key sorting and smart-playlist rules use valid cached estimates. Live independent
+pitch shifting still needs implementation. Hardware listening is required to accept
 audible timing and sound quality.
 
 Parametric EQ supports up to 16 bands, Q 0.1–20, gain ±24 dB and preamp −36–0 dB.
@@ -81,9 +90,18 @@ removing originals and updates library roots, history, bookmarks, playlists and
 the live queue. A safely verified interrupted copy can be undone. Changed files
 or occupied original names stop undo and preserve files for review.
 
-Organization moves **audio files only**. Companion LRC/CUE files remain in their
-original folders; moving them with an album still needs implementation. Automatic
-rating/ReplayGain tag sync is also open.
+Organization can optionally move matching `.lrc` and UTF-8 single-file `.cue`
+companions. Preview checks collisions and CUE references; rewritten CUE filenames
+have original-byte backups for undo. Shared/multi-file CUE references are rejected.
+Optional previewed rating import/export and measured ReplayGain export support
+MP3/FLAC/OGG/Opus. MP3 ratings use a separate Rhythm Dock POPM owner, Vorbis ratings
+use 0–100. Re-reading verifies tag writes before replacing the original. Other
+players may interpret rating scales differently; verify interoperability.
+
+**MIDI:** select FluidSynth and an SF2/SF3 SoundFont in Practice. MIDI/MID files
+render to cached WAV before normal playback. Cache keys include MIDI and SoundFont
+size/time; rendering supports cancellation and bounded duration/output size.
+No synthesizer or SoundFont is bundled. Choose a font licensed for your use.
 
 MusicBrainz matching and cover selection only fill preview fields; they do not
 silently overwrite tags. Audio identification requires a Chromaprint **fpcalc**
@@ -134,6 +152,17 @@ Protocol references: [Last.fm authorization](https://www.last.fm/api/webauth),
 
 ## Radio and podcasts
 
+HTTPS `.m3u8` HLS streams use pinned hls.js and the normal audio engine. A main-process
+loader pins public IPv4 DNS results and bounds requests, redirects, byte ranges and
+responses; renderer script policy stays restricted. Real generated-segment Electron
+play/seek/unload tests pass. Public live station/CDN/codec acceptance remains open.
+
+**YouTube:** open Online music, paste a video/playlist link and open its visible
+official player window. Optional playlist browsing uses a YouTube Data API key
+saved in OS secure storage; each page contains at most 50 items. Provider playback
+uses its own controls/output and is separate from file caching/shared listening.
+Live provider/API acceptance remains open. No download/extraction adapter is added.
+
 Radio uses direct public HTTPS audio streams compatible with Chromium. Saved
 stations and Radio Browser lookup are implemented; live directory availability is
 an acceptance check. Leave a shared room before playing radio. Radio plays locally
@@ -181,8 +210,9 @@ without a server.
 
 ## Desktop settings
 
-Installed Windows/macOS applications can enable launch at login; Linux autostart
-still needs a desktop-entry implementation. Launch accepts multiple audio
+Installed Windows/macOS/Linux applications can enable launch at login. Linux uses
+a managed desktop entry in the XDG autostart directory, preserves unmanaged
+entries and uses the original AppImage path when applicable. Launch accepts multiple audio
 paths plus `--play` (replace/play), `--enqueue` (append without starting an empty
 queue) and `--hidden`. A running app queues file-manager batches in one window.
 Packaged portable builds recognize `rhythm-dock.portable` beside the executable
@@ -191,7 +221,10 @@ profile data. OS-encrypted credentials are tied to their machine, including in
 portable mode. Packaged/platform acceptance is pending.
 
 Track notifications are disabled by default; macOS action buttons and Touch Bar
-transport code are present but untested on a real Mac. MPRIS/macOS Now Playing,
+transport code are present but untested on a real Mac. Linux MPRIS now publishes
+metadata/status/position and accepts transport, seek, rate, volume and raise;
+real isolated WSL session-bus tests pass, packaged desktop acceptance remains open.
+macOS Now Playing,
 Wayland acceptance and automatic updating remain open. Preference import uses an
 allowlist and confirmation, preserving accounts/device routing/queue; restart to
 apply everything. Interface i18n and a full assistive-technology audit are unfinished.
