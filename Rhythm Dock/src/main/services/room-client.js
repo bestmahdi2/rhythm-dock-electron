@@ -71,6 +71,7 @@ class RoomClient {
         this.activeStreams = new Map();
 
         this.reconnectTimer = null;
+        this.keepaliveTimer = null;
         this.reconnectDelay = 1000;
         this.shouldReconnect = false;
     }
@@ -132,6 +133,7 @@ class RoomClient {
     connect({role, name}, {retry = false} = {}) {
         return new Promise((resolve, reject) => {
             clearTimeout(this.reconnectTimer);
+            clearInterval(this.keepaliveTimer);
             for (const stream of this.activeStreams.values()) stream.cancelled = true;
             this.activeStreams.clear();
             if (this.socket) this.socket.terminate();
@@ -184,6 +186,12 @@ class RoomClient {
                     this.role = message.role;
                     this.memberId = message.memberId;
                     this.uploadToken = message.uploadToken || null;
+                    // Application frames keep paused rooms alive through CDNs
+                    // which may not count WebSocket control pings as activity.
+                    this.keepaliveTimer = setInterval(() => {
+                        if (this.socket === socket && this.connected) this._send({type: 'ping'});
+                    }, 20000);
+                    this.keepaliveTimer.unref?.();
                     resolve(message);
                 }
                 if (message.type === 'error' && message.fatal) {
@@ -198,6 +206,7 @@ class RoomClient {
             socket.on('close', (code) => {
                 clearTimeout(handshake);
                 if (this.socket !== socket) return;
+                clearInterval(this.keepaliveTimer);
                 if (!welcomed) reject(new Error('The room connection closed before joining.'));
                 this.connected = false;
                 this.emit('room:disconnected', {code});
@@ -225,6 +234,7 @@ class RoomClient {
     leave() {
         this.shouldReconnect = false;
         clearTimeout(this.reconnectTimer);
+        clearInterval(this.keepaliveTimer);
         for (const stream of this.activeStreams.values()) stream.cancelled = true;
         this.activeStreams.clear();
         if (this.socket) {
