@@ -1396,6 +1396,14 @@ ipcMain.handle('media-export', async (_event, {filePath, start = 0, end = null, 
     return withMediaOperation((options) => mediaTools.convert(filePath, selected.filePath, {start, end, ...options}));
 });
 
+ipcMain.handle('timeline-preview',(_event,options={})=>withMediaOperation(settings=>{
+    const root=path.join(paths.getDataRoot(),'editor-previews');mediaTools.pruneCache(root);
+    return require('./services/timeline').previewTimeline(options,root,settings);
+}));
+ipcMain.handle('timeline-preview-release',(_event,filePath)=>{
+    const root=path.join(paths.getDataRoot(),'editor-previews');
+    if(typeof filePath==='string'&&path.dirname(filePath)===root&&/^[a-f0-9-]{36}\.wav$/.test(path.basename(filePath)))fs.rmSync(filePath,{force:true});
+});
 ipcMain.handle('timeline-export',async (_event,options={})=>{
     try {
         const extension=['.wav','.flac','.mp3','.m4a','.ogg'].includes(options.extension)?options.extension:'.flac';

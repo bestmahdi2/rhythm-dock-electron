@@ -40,4 +40,15 @@ async function exportTimeline({filePath,targetPath,sections,pitch=0},options={})
         fs.copyFileSync(temporary,targetPath,fs.constants.COPYFILE_EXCL);return {filePath:targetPath,duration:edit.duration};
     }finally{fs.rmSync(temporary,{force:true});}
 }
-module.exports={plan,exportTimeline};
+async function previewTimeline(value,root,options={}){
+    const meta=await mm.parseFile(value.filePath,{duration:true,skipCovers:true});
+    if(plan(value.sections,meta.format.duration,value.pitch||0).duration>180)throw new Error('Choose at most three minutes of sections for a preview.');
+    fs.mkdirSync(root,{recursive:true});
+    const targetPath=path.join(root,crypto.randomUUID()+'.wav');
+    try{
+        const result=await exportTimeline({...value,targetPath}, {...options,timeoutMs:120000});
+        const size=fs.statSync(targetPath).size;if(size>100*1024*1024)throw new Error('Preview exceeds 100 MB. Choose shorter sections.');
+        return {...result,preview:true};
+    }catch(error){fs.rmSync(targetPath,{force:true});throw error;}
+}
+module.exports={plan,exportTimeline,previewTimeline};

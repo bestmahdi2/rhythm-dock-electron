@@ -148,7 +148,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [ ] Configure AcoustID key/fpcalc and accept live metadata/cover lookup. Optional tool/API adapters exist; actual fpcalc execution/live results are not yet accepted.
 - [x] Persisted named audio-editor projects: save/update/load/delete cuts, gain, fades and pitch; validate against measured file duration; follow organizer moves/undo. Limit 100 projects; persistence/reopen and real editor/organizer/recovery tests pass.
 - [x] Optional previewed library↔file rating sync and measured ReplayGain track gain/peak plus valid album gain export for MP3/FLAC/OGG/Opus. Temporary-file verification, backups and guarded undo preserve originals; real MP3/FLAC/OGG round trips pass. MP3 uses a separate Rhythm Dock POPM owner; Vorbis ratings use 0–100. Player-specific interoperability remains an acceptance check.
-- [ ] Broader interactive effects/live independent pitch preview still need code.
+- [x] Rendered editor effect preview through optional FFmpeg: cuts, gain, fades and independent pitch before export; bounded to three minutes/100 MB, cancellable and cleaned on close/navigation. Actual render duration/source/cancellation tests and Electron regression suite pass. Preview uses the system default output, separate from the shared-room/multi-output player.
+- [ ] Live independent pitch preview without rendering still needs code.
 
 ### Phase 13 — desktop integration
 

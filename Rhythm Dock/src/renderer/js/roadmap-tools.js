@@ -18,6 +18,9 @@ function install(actions) {
     const nav=el('nav',null,'rd-nav');nav.setAttribute('aria-label','Tools');const body=el('div');body.id='rd-body';
     dialog.append(head,nav,status,body);document.body.append(dialog);button('Close',()=>dialog.close(),head);
     let pageTicket=0,selected=new Set(),appearance={},peaks=null,trackKey='',waveTicket=0,full=null,fullTimer=null,lastFocus;
+    let effectPreview=null,effectPreviewPath=null,previewTicket=0;
+    function stopEffectPreview(){previewTicket++;if(effectPreview){effectPreview.pause();effectPreview.removeAttribute('src');effectPreview.load();effectPreview.remove();effectPreview=null;}
+        if(effectPreviewPath){api.timelinePreviewRelease(effectPreviewPath).catch(()=>{});effectPreviewPath=null;}}
     const names={Library:'Library',Appearance:'Appearance',Practice:'Practice',Editor:'Audio editor',Broadcasts:'Radio & podcasts',Files:'Tags & files',Accounts:'Accounts',Setup:'Getting started',Layouts:'Layouts',Settings:'Settings & logs'};
     for(const [key,name] of Object.entries(names))button(name,()=>open(key),nav).dataset.page=key;
     const card=el('section',null,'settings-block');card.id='roadmap-tools-card';
@@ -26,9 +29,10 @@ function install(actions) {
     button('Open tools',()=>open('Library'),card);button('Command palette (Ctrl+K)',()=>palette(),card);
     const settingsPanel=document.getElementById('tab-settings') || document.querySelector('#settings-content') || document.querySelector('.settings-block')?.parentElement;
     settingsPanel?.append(card);
-    dialog.addEventListener('close',()=>{pageTicket++;lastFocus?.focus();});
+    dialog.addEventListener('close',()=>{pageTicket++;stopEffectPreview();lastFocus?.focus();});
     async function open(page='Library') {
         if(actions.isLocked())return;
+        stopEffectPreview();
         if(!dialog.open){lastFocus=document.activeElement;actions.tab('settings');await new Promise(r=>setTimeout(r,80));dialog.showModal();}
         const ticket=++pageTicket;body.replaceChildren();status.textContent='';heading.textContent=names[page]||page;
         for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.page===page?'page':'false');
@@ -232,9 +236,18 @@ function install(actions) {
             history();editState.sections.push({start:loop.start,end:loop.end,gain:0,fadeIn:0,fadeOut:0});paint();},body);
         button('Add section at playhead',()=>{history();editState.sections.push({start:engine.seek(),end:engine.duration(),gain:0,fadeIn:0,fadeOut:0});paint();},body);
         button('Undo editor change',()=>{if(editUndo.length){editState=editUndo.pop();pitch.value=editState.pitch;paint();}},body);
-        button('Stop preview',()=>{engine.pause();engine.clearLoop();},body);
+        button('Stop preview',()=>{stopEffectPreview();engine.pause();engine.clearLoop();},body);
         const pitch=field('Pitch shift (semitones)','number',String(editState.pitch));pitch.min='-12';pitch.max='12';pitch.step='1';
         pitch.addEventListener('change',()=>{history();editState.pitch=Number(pitch.value);});
+        button('Render and hear edits',async()=>{
+            stopEffectPreview();const request=previewTicket;engine.pause();engine.clearLoop();status.textContent='Rendering a preview…';
+            const result=await api.timelinePreview(structuredClone(editState));
+            if(!result.ok)throw new Error(result.error);
+            if(request!==previewTicket||!isCurrent(ticket)||actions.isLocked()){await api.timelinePreviewRelease(result.filePath);return;}
+            effectPreviewPath=result.filePath;effectPreview=document.createElement('audio');effectPreview.controls=true;effectPreview.setAttribute('aria-label','Rendered audio edits preview');
+            const url=new URL('file:///');url.pathname=result.filePath.replace(/\\/g,'/');effectPreview.src=url.href;
+            body.append(effectPreview);await effectPreview.play();status.textContent='Previewing rendered cuts, gain, fades and pitch. Preview audio uses the system default output.';
+        },body);
         const projectName=field('Project name','text',track.title||'My edit');
         body.append(el('p','Saved projects keep your cuts, fades and pitch after restarting. Saving the same name for this song updates that project.'));
         const savedProjects=el('div');body.append(savedProjects);

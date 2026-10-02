@@ -3,6 +3,8 @@ const {contextBridge, ipcRenderer, webUtils} = require('electron');
 contextBridge.exposeInMainWorld('api', {
     roadmap: (operation, value) => ipcRenderer.invoke('roadmap-call', operation, value),
     timelineExport: options => ipcRenderer.invoke('timeline-export',options),
+    timelinePreview:options=>ipcRenderer.invoke('timeline-preview',options),
+    timelinePreviewRelease:filePath=>ipcRenderer.invoke('timeline-preview-release',filePath),
     onFileMoved: callback => ipcRenderer.on('file-moved',(_event,value)=>callback(value)),
     onLaunchFiles: callback => ipcRenderer.on('launch-files',(_event,value)=>callback(value)),
     // Renderer to Main
