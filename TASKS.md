@@ -194,7 +194,8 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 
 ### Phase 15 — musician/native tools
 
-- [ ] Native exclusive/bit-perfect output backend with device format negotiation; separate bypass path for effects and multi-output mixing.
+- [x] Optional managed mpv native backend requests exclusive output, enumerates platform devices, reports source/output format negotiation and provides pause/resume/seek/volume/stop. Separate bypass path excludes effects/multi-output/shared relay; actual mpv null-output decoding/IPC tested.
+- [ ] Accept WASAPI/CoreAudio/direct ALSA hardware exclusivity and original-level sample fidelity with matching device formats. Drivers can reject or ignore exclusive requests; format display and code tests do not prove bit-perfect hardware output.
 - [x] Optional MIDI/MID playback preparation through selected FluidSynth and SF2/SF3 SoundFont, cached WAV output, source/font cache invalidation, cancellation and render size/time limits. Real WSL synthesis/cache tests pass; no synthesizer or SoundFont is bundled.
 - [ ] Accept configured MIDI playback on packaged Windows/macOS/Linux and its audible SoundFont quality; MIDI-specific editing/export remains outside the playback renderer.
 - [x] Practice mode with slowdown/A–B and four-click count-in; rate-aware manual-tempo WebAudio metronome with pause/end/unload cancellation.

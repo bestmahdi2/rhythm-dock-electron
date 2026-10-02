@@ -22,8 +22,7 @@ estimates to the existing persistent library. Actual Electron/media/server-resta
 tests pass. Local duplicate comparison, rating/ReplayGain sync, companion moves,
 rendered editor preview, Linux autostart/MPRIS, MIDI synthesis, YouTube visible
 playback/playlist discovery and HLS now have implementations and focused tests.
-Native exclusive output,
-complete i18n/accessibility and auto-update remain unfinished.
+Complete i18n/accessibility and gated auto-update remain unfinished.
 
 The 2026-10-02 [VPS deployment](VPS-DEPLOYMENT.md) now provisions private room/bot
 configuration and durable snapshots at `/opt/prod/rythm_dock`, serving
@@ -290,7 +289,7 @@ here.
 | Bookmarks & cue points | S | Named positions within a track, with keyboard jumps. | [x] Named bookmarks, jump/delete, shortcut, backup |
 | Parametric EQ | M | Beyond the current 10-band graphic EQ: arbitrary bands, Q control, a response curve display, and importable AutoEQ profiles for headphones. | [x] 16 bands/Q/preamp/curve + PK/LS/HS text import |
 | Audio export of a selection | M | Implemented early: export the A–B region to a new audio file with optional FFmpeg. | [x] Existing selection export |
-| Native exclusive output / MIDI | XL | Separate native output backend and optional MIDI synth/soundfont configuration. | [x] FluidSynth/SoundFont MIDI rendering and cache; [ ] Native exclusive backend remains |
+| Native exclusive output / MIDI | XL | Separate native output backend and optional MIDI synth/soundfont configuration. | [x] FluidSynth MIDI and managed mpv native bypass/format reporting; hardware fidelity acceptance open |
 | Scriptable actions / plugin API | XL | Let users extend the player. Powerful, and a permanent maintenance and security commitment. Think hard. | [ ] Future scoped extension API decision |
 
 ---

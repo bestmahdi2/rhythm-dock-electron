@@ -245,6 +245,18 @@ uses [UPnP AVTransport](https://upnp.org/specs/av/UPnP-av-AVTransport-v3-Service
 
 ## Reproduce local verification
 
+Practice also offers an optional mpv native player. Choose an installed executable,
+find WASAPI/CoreAudio/ALSA devices, then play the current local song. The source and
+negotiated output formats are visible through Refresh native format. Native output
+starts at 30% volume; 100% disables attenuation. No EQ, ReplayGain, speed change,
+mixed outputs or shared relay is inserted. Pause/resume/seek/volume/stop are separate
+controls, and starting normal playback stops the native process. Stop and app exit
+release the owned process and IPC endpoint. Exclusive requests are driver dependent;
+on Linux choose a direct hardware ALSA device instead of a mixer plugin. Matching
+rates/channel formats at original level still needs hardware acceptance before claiming
+bit-perfect output. Real mpv decoding/IPC tests use a null sink and prove no hardware fidelity.
+See [mpv audio output](https://mpv.io/manual/stable/#audio).
+
 Spotify in Online music uses browser PKCE with an ephemeral loopback callback.
 Create a Spotify developer application, register `http://127.0.0.1/spotify/callback`
 (without a port, following Spotify's dynamic-loopback rules), save its client ID and

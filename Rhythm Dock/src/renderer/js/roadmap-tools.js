@@ -242,6 +242,22 @@ function install(actions) {
         const first=engine.ctx.currentTime+.1,interval=60/bpm;for(let i=0;i<4;i++)click(first+i*interval,i===0);
         countTimer=setTimeout(()=>{countTimer=null;if(!actions.isLocked())engine.play();},(4*interval+.1)*1000);}
     async function practice(){
+        body.append(el('h3','Native audio output'));
+        body.append(el('p','An optional mpv player requests exclusive output and negotiates the song format. It bypasses the desktop EQ, live pitch, mixed outputs and shared listening. Use these separate controls; Stop releases the device. Starts at 30% volume. Original-level output needs 100% and matching hardware formats.'));
+        const nativeDevice=select('Native device',[['','Default native device']]),nativeInfo=el('p');body.append(nativeInfo);
+        const showNative=async()=>{const value=await call('nativeSettings');
+            const format=f=>f?`${f.samplerate||'?'} Hz · ${f.channels||f['channel-count']||'?'} · ${f.format||'?'}`:'Not negotiated';
+            nativeInfo.textContent=value.error||`${value.executable} · ${value.running?(value.ended?'Finished':value.paused?'Paused':'Playing'):'Stopped'} · Source: ${format(value.sourceFormat)} · Output: ${format(value.outputFormat)} · Volume: ${value.volume??30}%`;};
+        await showNative();button('Choose mpv executable',async()=>{await call('nativePick');await showNative();},body);
+        button('Find native devices',async()=>{const values=await call('nativeDevices');nativeDevice.replaceChildren();for(const value of [{id:'',name:'Default native device'},...values]){const option=el('option',value.name);option.value=value.id;nativeDevice.append(option);}},body);
+        button('Play current song on native output',async()=>{const track=actions.track();if(!track?.filePath)throw new Error('Choose a local song first.');
+            const room=await api.roomStatus();if(room?.connected||room?.roomCode)throw new Error('Leave shared listening before starting native output.');
+            engine.pause();await call('nativePlay',{filePath:track.filePath,device:nativeDevice.value});await showNative();},body);
+        const nativeControls=row();for(const [action,label] of [['pause','Pause native player'],['resume','Resume native player'],['stop','Stop native player']])button(label,async()=>{await call('nativeControl',{action});await showNative();},nativeControls);
+        const nativeVolume=field('Native volume (%)','number','30');nativeVolume.min='0';nativeVolume.max='100';
+        button('Set native volume',async()=>{await call('nativeControl',{action:'volume',volume:Number(nativeVolume.value)});await showNative();},body);
+        const nativeSeek=field('Native position (seconds)','number','0');nativeSeek.min='0';button('Seek native player',()=>call('nativeControl',{action:'seek',seconds:Number(nativeSeek.value)}),body);
+        button('Refresh native format',showNative,body);
         const midi=await call('midiSettings'),midiInfo=el('p',`MIDI renderer: ${midi.synthesizer} · SoundFont: ${midi.soundfont||'Not selected'}`);body.append(midiInfo);
         button('Choose FluidSynth executable',async()=>{await call('midiPick','synthesizer');const value=await call('midiSettings');midiInfo.textContent=`MIDI renderer: ${value.synthesizer} · SoundFont: ${value.soundfont||'Not selected'}`;},body);
         button('Choose SoundFont (SF2/SF3)',async()=>{await call('midiPick','soundfont');const value=await call('midiSettings');midiInfo.textContent=`MIDI renderer: ${value.synthesizer} · SoundFont: ${value.soundfont||'Not selected'}`;},body);
@@ -529,7 +545,8 @@ function install(actions) {
             .catch(error=>{if(ticket===waveTicket)wave.title=error.message;});
         updateArtAccent();
     },80);
-    engine.on('statechange',({state})=>{if(['ended','paused','error','idle','loading'].includes(state))stopClick();});
+    engine.on('statechange',({state})=>{if(['ended','paused','error','idle','loading'].includes(state))stopClick();
+        if(state==='playing')call('nativeControl',{action:'stop'}).catch(()=>{});});
     document.getElementById('eq-enabled')?.addEventListener('change',()=>{parametric.state.enabled=false;api.setStoreValue('parametricEQ',parametric.state);});
     document.addEventListener('keydown',e=>{
         if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();palette();}
