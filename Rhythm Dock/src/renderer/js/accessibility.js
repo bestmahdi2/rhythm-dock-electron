@@ -3,6 +3,10 @@
     const focusable='button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],[tabindex]:not([tabindex="-1"])';
     const visible=e=>e.getClientRects().length&&!e.closest('[inert]')&&getComputedStyle(e).visibility!=='hidden';
     let modal=null,returnFocus=null;const savedInert=new Map();
+    let keyboardMode=false;
+    function updateVolume(){const wrapper=document.querySelector('.volume-control-wrapper');wrapper?.classList.toggle('keyboard-open',keyboardMode&&wrapper.contains(document.activeElement));}
+    document.addEventListener('focusin',updateVolume);
+    document.addEventListener('pointerdown',()=>{keyboardMode=false;updateVolume();},true);
     function updateModal(){
         const next=[...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].reverse().find(e=>e.tagName!=='DIALOG'&&visible(e))||null;
         if(next===modal)return;
@@ -26,6 +30,7 @@
     }
     document.addEventListener('keydown',event=>{
         if(event.defaultPrevented)return;const target=event.target;
+        keyboardMode=true;updateVolume();
         if(event.key==='Tab'&&modal){const items=[...modal.querySelectorAll(focusable)].filter(visible);if(!items.length){event.preventDefault();return;}
             const first=items[0],last=items.at(-1);if(event.shiftKey&&(target===first||!modal.contains(target))){event.preventDefault();last.focus();}
             else if(!event.shiftKey&&(target===last||!modal.contains(target))){event.preventDefault();first.focus();}return;}
