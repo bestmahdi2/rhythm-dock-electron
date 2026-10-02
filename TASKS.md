@@ -181,7 +181,9 @@ Updated **2026-10-02** after the source audit, local implementation/tests and sc
 - [ ] Spotify OAuth/authorized player/local-library matching still need implementation and provider setup. See provider planning in `docs/ROADMAP.md`.
 - [x] HTTPS `.m3u8` HLS radio playback through pinned hls.js and the existing audio engine. Main-process requests pin a public IPv4 DNS result, validate redirects, bound manifests/segments/time/concurrency and support cancellation. Real Electron generated-segment decode, play, seek and unload tests pass; streams remain outside shared file rooms.
 - [ ] Accept public live HLS stations and their codec/encryption/CDN behavior; this loader requires public HTTPS and IPv4 connectivity.
-- [ ] Progressive remote-file start, standalone LAN remote control and a casting route still need code.
+- [x] Standalone LAN room server launched as an owned subprocess from desktop Setup, using an OS-assigned port, one-room capacity and rotated creation secret; Telegram/persistence/reporting are disabled. Existing browser/desktop room controls and relay are reused. Copy link uses a LAN address. Actual subprocess/auth/room/member/browser/stop/restart tests pass.
+- [ ] Accept packaged LAN startup, Windows firewall/network access and real phone listening/control on the same trusted network. LAN sessions use HTTP, without VPS TLS.
+- [ ] Progressive remote-file start and a casting route still need code.
 - [ ] Configure/accept live Last.fm, ListenBrainz, MusicBrainz, Radio Browser, podcast feeds and Discord application/client visibility. Fixture/API-shape/IPC tests and direct-stream playback are complete; service connectivity remains deferred.
 
 ### Phase 15 — musician/native tools

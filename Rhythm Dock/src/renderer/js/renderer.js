@@ -4964,9 +4964,13 @@ document.addEventListener('DOMContentLoaded', () => {
         renderRoomUI();
     });
 
-    roomCopyLinkBtn?.addEventListener('click', () => {
+    roomCopyLinkBtn?.addEventListener('click', async () => {
         if (!room.code || !room.serverUrl) return;
-        window.api.copyToClipboard(`${room.serverUrl}/r/${room.code}`);
+        const lan=await window.api.roadmap('lanStatus');
+        const local=lan.ok&&lan.data.running&&room.serverUrl===`http://127.0.0.1:${lan.data.port}`;
+        const base=local?lan.data.urls[0]:room.serverUrl;
+        if(!base){showToast('No LAN address found. Connect to Wi-Fi first.');return;}
+        window.api.copyToClipboard(`${base}/r/${room.code}`);
         roomCopyLinkBtn.classList.add('copy-success');
         setTimeout(() => roomCopyLinkBtn.classList.remove('copy-success'), 1200);
     });

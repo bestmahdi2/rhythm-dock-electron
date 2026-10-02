@@ -135,6 +135,11 @@ app.whenReady().then(async () => {
         assert.equal(queueCheck.moved, 'one.mp3|four.mp3|two.mp3|three.mp3');
         assert.equal(queueCheck.remaining, 'one.mp3|four.mp3|three.mp3');
         assert.equal(queueCheck.stored, queueCheck.remaining, 'queue order must survive restart');
+        const lanStart=await window.webContents.executeJavaScript("window.api.roadmap('lanStart')");assert(lanStart.ok&&lanStart.data.running,'real Electron LAN subprocess must start');
+        assert.equal((await fetch(lanStart.data.localUrl+'/healthz')).status,200);
+        const lanStop=await window.webContents.executeJavaScript("window.api.roadmap('lanStop')");assert(lanStop.ok);
+        assert.equal((await window.webContents.executeJavaScript("window.api.roadmap('lanStatus')")).data.running,false);
+        console.log('PASS: actual Electron launches and stops the isolated standalone LAN room server');
         await window.webContents.executeJavaScript('playlist = []; originalPlaylist = []; currentIndex = -1; savePlaybackState();');
         const docked = await window.webContents.executeJavaScript('window.api.edgeDockToggle()');
         assert.equal(docked, true);

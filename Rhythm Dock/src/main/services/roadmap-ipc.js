@@ -25,6 +25,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
     const scrobbler=new providers.Scrobbler({getConfig:credentials});
     const youtube=require('./youtube-player').create({BrowserWindow,getWindow});
     const hlsRequests=new Map();
+    const lan=new (require('./lan-listening').LanListening)({entry:app.isPackaged?path.join(process.resourcesPath,'lan-server','src','index.js'):undefined});
     let fileTools;
     const files=()=>fileTools ||= new FileTools(path.join(paths.getDataRoot(),'file-operations'),{
         validateTarget:target=>{
@@ -61,6 +62,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         }catch(_){return false;}finally{reporting=false;}
     };
     const handlers={
+        lanStatus:()=>lan.status(),lanStart:()=>lan.start(),lanStop:async()=>{await lan.stop();return true;},
         hlsFetch:async value=>{
             if(typeof value?.id!=='string'||!/^hls-[a-f0-9-]{36}$/.test(value.id)||hlsRequests.has(value.id)||hlsRequests.size>=12)throw new Error('Invalid or excessive stream requests.');
             const controller=new AbortController();hlsRequests.set(value.id,controller);
@@ -240,7 +242,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             return {ok:true,data:await handlers[operation](value)};}catch(error){return {ok:false,error:error.message||'Could not complete this action.'};}
     });
     const timer=setInterval(()=>{if(database.handle()&&store())scrobbler.flush().catch(()=>{});},60000);timer.unref();
-    app.on('before-quit',()=>{waveAbort?.abort();fingerprintAbort?.abort();featureAbort?.abort();for(const controller of hlsRequests.values())controller.abort();youtube.close();clearInterval(timer);});
+    app.on('before-quit',()=>{lan.stop();waveAbort?.abort();fingerprintAbort?.abort();featureAbort?.abort();for(const controller of hlsRequests.values())controller.abort();youtube.close();clearInterval(timer);});
     return {scrobbler,reportCrash};
 }
 module.exports={install};

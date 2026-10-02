@@ -375,6 +375,13 @@ function install(actions) {
         },body);
     }
     async function setup(){
+        body.append(el('h3','Listen together on this Wi-Fi'));
+        const lanInfo=el('p');body.append(lanInfo);let lan=await call('lanStatus');
+        const paintLan=()=>{lanInfo.textContent=lan.running?`LAN listener running. Phone addresses: ${lan.urls.join(' · ')||'No network address found'}`:'LAN listener is stopped. Start it to create a local room without a VPS.';};paintLan();
+        button('Start local listening server',async()=>{lan=await call('lanStart');paintLan();
+            document.getElementById('room-server').value=lan.localUrl;document.getElementById('room-secret').value=lan.secret;
+            status.textContent='Local server ready. Open Sharing and create a room; use a displayed phone address followed by /r/ROOMCODE to join. Local sessions use HTTP on a trusted network.';},body);
+        button('Stop local listening server',async()=>{await call('lanStop');lan={running:false};paintLan();status.textContent='Local rooms stopped; create a new room after restarting the listener.';},body);
         const saved=await api.roomSavedHost();
         if(saved)button(`Resume hosted room ${saved.code}`,async()=>{const result=await api.roomResumeHost();
             if(!result.ok)throw new Error(result.error);status.textContent='Room resumed. Playback stays paused until you press Play.';},body);
