@@ -112,6 +112,8 @@ window.RhythmSettings = (() => {
         section('tools', 'Media tools', [take('ffmpeg-pick')], true);
         const tools = section('tools', 'More tools', []);
         const support = section('tools', 'Preferences & diagnostics', []);
+        const network = section('tools', 'Network proxy', [], true);
+        window.RhythmProxy.install(network);
 
         // Separate these actions from the long Playback block without replacing
         // any input or handler. The relevant hints travel with their controls.

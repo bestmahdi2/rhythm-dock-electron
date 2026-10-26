@@ -1,4 +1,8 @@
 /* Settings category navigation. Original form controls keep their IDs/handlers. */
+.proxy-settings-form { display: grid; gap: 10px; }
+.proxy-settings-form fieldset { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.proxy-settings-form label { display: grid; gap: 5px; font-size: 12px; }
+.proxy-settings-form input, .proxy-settings-form select { width: 100%; min-width: 0; padding: 8px; color: var(--text-1); background: var(--bg-2); border: 1px solid var(--text-3); border-radius: 6px; }
 #tab-settings, #tab-settings * { box-sizing: border-box; }
 .container[data-active-tab="settings"] { min-width: 0; border-radius: 18px; }
 .container[data-active-tab="settings"] > .content-wrapper,

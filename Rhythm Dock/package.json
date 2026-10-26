@@ -9,6 +9,7 @@
     "url": "https://github.com/bestmahdi2/rhythm-dock-electron.git"
   },
   "scripts": {
+    "test:proxy": "node tests/proxy.test.js",
     "start": "electron .",
     "icons": "node scripts/generate-icons.js",
     "prebuild": "npm run icons",
@@ -50,6 +51,8 @@
     "electron-store": "^7.0.0",
     "music-metadata": "^7.14.0",
     "node-taglib-sharp": "^5.2.0",
+    "proxy-agent": "^6.5.0",
+    "proxy-chain": "^2.7.1",
     "ws": "^8.18.0"
   },
   "devDependencies": {

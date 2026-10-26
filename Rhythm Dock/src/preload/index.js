@@ -1,6 +1,8 @@
 const {contextBridge, ipcRenderer, webUtils} = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
+    getProxy: () => ipcRenderer.invoke('proxy-get'),
+    setProxy: value => ipcRenderer.invoke('proxy-set', value),
     midiToolsPick: kind => ipcRenderer.invoke('midi-tools-pick',kind),
     midiToolsCheck: () => ipcRenderer.invoke('midi-tools-check'),
     lyricsImportFile: () => ipcRenderer.invoke('lyrics-import-file'),
