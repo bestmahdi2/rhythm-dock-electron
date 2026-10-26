@@ -9,6 +9,10 @@
     "url": "https://github.com/bestmahdi2/rhythm-dock-electron.git"
   },
   "scripts": {
+    "pwa:phase1": "node scripts/serve-pwa-phase1.js",
+    "pwa:phase1:icons": "node scripts/generate-pwa-phase1-icons.js",
+    "test:pwa-phase1": "node tests/pwa/phase1.test.js",
+    "test:pwa-phase1:remote": "node tests/pwa/phase1.remote.test.js",
     "test:proxy": "node tests/proxy.test.js",
     "start": "electron .",
     "icons": "node scripts/generate-icons.js",

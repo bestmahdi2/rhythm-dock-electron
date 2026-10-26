@@ -1,6 +1,6 @@
 # Offline PWA implementation plan
 
-Status: Phase 0 complete (2026-10-26); Phase 1 not started. No PWA implementation or physical-device feasibility pass is implied by this document.
+Status: Phase 0 complete; Phase 1 prototype implemented, desktop-tested and deployed (2026-10-26). Physical-device feasibility gate pending; the user deferred phone testing. Phases 2–12 not started.
 Prepared: 2026-10-23.
 
 ## Phase progress
@@ -8,7 +8,7 @@ Prepared: 2026-10-23.
 | Phase | Status | Evidence / decisions |
 | --- | --- | --- |
 | 0 — Audit and scope | Complete, 2026-10-26 | [Audit and capability/dependency matrices](offline-pwa-phase-0.md); [complete API/IPC inventory](offline-pwa-api-inventory.md). Samsung A54 / Android 16 / Chrome, approximately 1 GB; local imports first; `https://music.alibadiee.ir/` at `/` confirmed by the user. |
-| 1 — Feasibility | Not started | Physical-device format/background tests, exact Chrome build and HTTPS hosting verification remain pending. |
+| 1 — Feasibility | Prototype ready; phone gate pending, 2026-10-26 | [Implementation, desktop results, staging/rollback and A54 procedure](offline-pwa-phase-1.md). Live at `https://music.alibadiee.ir/rhythm-phase1/` (user-approved isolated path); original root preserved. User deferred physical-phone tests. |
 | 2–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
 
 After each phase, update this table, check only verified work, record decisions/results/limitations in the corresponding phase report, and commit the phase changes. Baseline desktop checks include an existing UI smoke failure; see the Phase 0 report before using that command as a green gate.
@@ -87,17 +87,22 @@ Exit criterion: every desktop capability has an explicit web disposition; no sil
 
 Build a disposable but measurable vertical slice before a large port:
 
-- [ ] Play selected local MP3, AAC/M4A, WAV and FLAC examples using an HTML audio element; record actual support.
-- [ ] Save one selected track into app-owned storage and play it after closing and reopening the app offline.
-- [ ] Cache a minimal shell and cold-launch it in airplane mode.
-- [ ] Add Media Session handlers for play, pause, previous, next and supported seek actions.
+- [x] Build the independent `pwa/phase1/` prototype and deploy it at the user-approved `/rhythm-phase1/` staging path without replacing the existing root site.
+- [x] Play and seek generated local MP3, AAC-LC/M4A, raw AAC, WAV and FLAC samples in desktop Chrome using an HTML audio element; record desktop results separately from phone support.
+- [ ] Validate those formats on the physical A54; advertised phone format support remains unconfirmed (user deferred).
+- [x] Save selected tracks into app-owned OPFS and IndexedDB Blob fallback, fully close the desktop browser, reopen with browser networking offline and play/seek successfully.
+- [x] Cache and validate the ten-asset shell; verify desktop process-close/offline launch locally and through the real HTTPS/CDN staging path. Test failed shell updates and recovery.
+- [ ] Confirm physical-phone airplane-mode cold launch in installed and tab modes (user deferred).
+- [x] Add Media Session handlers for play, pause, previous, next and supported seek actions; verify software dispatch in desktop Chrome. Physical buttons remain pending.
 - [ ] Test a multi-track queue with the screen locked, including automatic transitions.
 - [ ] Test wired/Bluetooth headset buttons, disconnects, incoming audio interruptions and switching audio apps.
 - [ ] Test installed and browser-tab behavior separately on a real Android phone.
-- [ ] Measure startup time, memory where tooling allows, battery behavior and imported-audio storage overhead.
+- [x] Instrument startup, optional JS heap, storage/persistence, imports, playback events and local notes/report export; measure desktop ~1 GiB synthetic import/reopen, storage overhead and actual desktop transition behavior.
+- [ ] Measure phone startup time, memory where tooling allows, battery behavior and imported-audio storage overhead (user deferred).
 - [ ] Run a long playback session with the phone's normal battery settings and document interruptions.
+- [x] Rerun desktop API audit, Player/Playlist/Settings layouts, migration and proxy checks; all pass. No shared desktop modules changed.
 
-Exit criterion: offline cold launch and queue playback meet agreed expectations on the target phone. If screen-locked transitions fail consistently, evaluate Capacitor plus native Media3 playback before completing the port. A service worker cannot replace an always-running native playback service.
+Exit criterion: offline cold launch and queue playback meet agreed expectations on the target phone. **Not yet met: user deferred A54 testing.** Prototype work is committed with the gate explicitly pending; desktop checks do not authorize a phone feasibility claim. If screen-locked transitions fail consistently, evaluate Capacitor plus native Media3 playback before completing the port. A service worker cannot replace an always-running native playback service.
 
 ## Phase 2 — Platform boundary and independent web build
 

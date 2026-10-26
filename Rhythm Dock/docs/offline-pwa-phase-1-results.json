@@ -1,0 +1,65 @@
+{
+  "at": "2026-10-26T20:03:08.127Z",
+  "browserVersion": "155.0.8059.85",
+  "results": [
+    "OPFS import without upload/autoplay, real WAV playback, seek/speed, software-dispatched Media Session actions, state save and second-tab exclusion",
+    "Entire browser process closed/reopened offline: shell, OPFS audio, position restore, actual ended-to-next transition and Media Session registration",
+    "Missing bytes, injected quota failure and interrupted-write recovery never claim ready offline",
+    "Incomplete shell update rejected; old shell/library survives offline; no arbitrary-route fallback",
+    "IndexedDB Blob fallback survives full browser close and offline relaunch with real playback",
+    "Real MP3, AAC-LC/M4A, raw AAC and FLAC fixtures played and sought in desktop Chrome",
+    "Synthetic 1 GiB / 64-file OPFS import survives browser close and offline playback; desktop timings/JS heap recorded"
+  ],
+  "formats": [
+    {
+      "file": "tone.mp3",
+      "played": true,
+      "sought": true
+    },
+    {
+      "file": "tone.m4a",
+      "played": true,
+      "sought": true
+    },
+    {
+      "file": "tone.aac",
+      "played": true,
+      "sought": true
+    },
+    {
+      "file": "tone.flac",
+      "played": true,
+      "sought": true
+    }
+  ],
+  "largeLibrary": {
+    "bytes": 1073741824,
+    "count": 64,
+    "elapsedMs": 2910,
+    "peakObservedJSHeapBytes": 195768557,
+    "storage": {
+      "usage": 1074952021,
+      "quota": 11812370261,
+      "usageDetails": {
+        "caches": 68864,
+        "fileSystem": 1073755960,
+        "indexedDB": 1124957,
+        "serviceWorkerRegistrations": 2240
+      },
+      "persistent": false,
+      "audioBytes": 1073741824
+    }
+  },
+  "physicalPhone": "NOT TESTED",
+  "environment": "Windows desktop Chrome, headless, 393x852 viewport; normal autoplay/TLS policy; synthetic fixtures",
+  "staging": {
+    "cacheControl": "no-cache, max-age=0, must-revalidate",
+    "normalTlsValidation": true,
+    "originalRootResponseHashPreserved": true,
+    "url": "https://music.alibadiee.ir/rhythm-phase1/",
+    "coldOfflinePlayback": true,
+    "originalRootSha256": "e83dfacbc70a783cc70d4c3ec6b705dae803834d39d8de08979db954669c4e99",
+    "cdn": "ArvanCloud BYPASS",
+    "workerScope": "https://music.alibadiee.ir/rhythm-phase1/"
+  }
+}
