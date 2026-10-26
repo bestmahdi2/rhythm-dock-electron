@@ -1,7 +1,17 @@
 # Offline PWA implementation plan
 
-Status: planned; no PWA implementation is implied by this document.
+Status: Phase 0 complete (2026-10-26); Phase 1 not started. No PWA implementation or physical-device feasibility pass is implied by this document.
 Prepared: 2026-10-23.
+
+## Phase progress
+
+| Phase | Status | Evidence / decisions |
+| --- | --- | --- |
+| 0 — Audit and scope | Complete, 2026-10-26 | [Audit and capability/dependency matrices](offline-pwa-phase-0.md); [complete API/IPC inventory](offline-pwa-api-inventory.md). Samsung A54 / Android 16 / Chrome, approximately 1 GB; local imports first; `https://music.alibadiee.ir/` at `/` confirmed by the user. |
+| 1 — Feasibility | Not started | Physical-device format/background tests, exact Chrome build and HTTPS hosting verification remain pending. |
+| 2–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
+
+After each phase, update this table, check only verified work, record decisions/results/limitations in the corresponding phase report, and commit the phase changes. Baseline desktop checks include an existing UI smoke failure; see the Phase 0 report before using that command as a green gate.
 
 ## Objective
 
@@ -58,16 +68,17 @@ Avoid copying the entire renderer into a second application. Extract bounded mod
 
 ## Phase 0 — Audit and scope decisions
 
-- [ ] Inventory every `window.api` call and its preload/IPC implementation.
-- [ ] Classify each capability as shared, web replacement, online-only, desktop-only or deferred.
-- [ ] Inspect `src/preload/index.js`, `src/renderer/js/renderer.js`, the audio modules and `src/main/services/`.
-- [ ] Identify browser-safe dependencies; exclude Node filesystem, Electron, `better-sqlite3`, native tagging and child-process tools from the web bundle.
-- [ ] Audit `library-store.js`, `database.js`, `lyrics.js`, `media-metadata.js`, `remote-cache.js`, `remote-playlist.js`, `room-client.js` and `playlist-formats.js` for reusable logic.
-- [ ] Record target phones, Android versions, browsers and representative library sizes.
-- [ ] Define the supported format list through device tests; distinguish metadata parsing support from audio decoding support.
-- [ ] Decide whether the initial release includes only imported music or also first-party downloadable remote files.
-- [ ] Decide the deployment origin/base path before implementing caches. Changing origins does not carry browser storage across automatically.
-- [ ] Record baseline desktop checks and preserve them after shared-code changes.
+- [x] Inventory every `window.api` call and its preload/IPC implementation (160 methods, 298 static renderer references; separate overlay and 62 roadmap operations included).
+- [x] Classify each capability as shared, web replacement, online-only, desktop-only or deferred.
+- [x] Inspect `src/preload/index.js`, `src/renderer/js/renderer.js`, the audio modules and `src/main/services/`.
+- [x] Identify browser-safe dependency candidates and define the web exclusion boundary for Node filesystem, Electron, `better-sqlite3`, native tagging and child-process tools; enforce it when the web build exists.
+- [x] Audit `library-store.js`, `database.js`, `lyrics.js`, `media-metadata.js`, `remote-cache.js`, `remote-playlist.js`, `room-client.js` and `playlist-formats.js` for reusable logic.
+- [x] Record target phones, Android versions, browsers and representative library sizes (Samsung A54 / Android 16 / Chrome; approximately 1 GB; exact build/count recorded during Phase 1).
+- [x] Define a candidate format matrix and the device-test acceptance method; distinguish metadata parsing support from audio decoding support.
+- [ ] Validate the advertised supported format list through physical-device tests (carried into Phase 1; no support claim yet).
+- [x] Decide whether the initial release includes only imported music or also first-party downloadable remote files (local imports only; Phase 7 deferred).
+- [x] Decide the deployment origin/base path before implementing caches (`https://music.alibadiee.ir/`, base `/`; DNS/TLS remain to be verified). Changing origins does not carry browser storage across automatically.
+- [x] Record baseline desktop checks; preserve them after future shared-code changes. Player/Playlist/Settings and migration checks pass; broader UI smoke fails at `page flow chosen` before PWA implementation.
 
 Deliverable: dependency/capability matrix and agreed first-release scope.
 Exit criterion: every desktop capability has an explicit web disposition; no silent deletion of abilities.
