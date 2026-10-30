@@ -1,6 +1,6 @@
 # Offline PWA implementation plan
 
-Status: Phases 0, 2 and 4 complete; Phase 1 phone feasibility and Phase 3 physical installed-PWA acceptance remain pending. Storage foundation and offline shell are desktop/HTTPS verified and deployed. User deferred phone testing and requested further phases. Phases 5–12 not started. Updated 2026-10-30.
+Status: Phases 0, 2, 4 and 5 implemented and desktop/HTTPS verified; Phase 1 phone feasibility and Phase 3 physical installed-PWA acceptance remain pending. User deferred phone testing and requested further phases. Phases 6–12 not started. Updated 2026-10-30.
 Prepared: 2026-10-23.
 
 Desktop prerequisite update (2026-10-30, before Phase 3): Next on a lone local-file queue discovers naturally sorted siblings first, begins the next track, then fills the queue recursively. Explicit saved playlists are not expanded. Folder-created queues scan beyond the former 12-level limit while retaining the 50,000-file cap, symlink protection and opt-out markers. Focused discovery/race/deep-scan tests and desktop Player/Playlist regressions pass. Phase 3 had not started at that prerequisite checkpoint.
@@ -14,7 +14,8 @@ Desktop prerequisite update (2026-10-30, before Phase 3): Next on a lone local-f
 | 2 — Platform boundary and independent build | Complete, 2026-10-30 | [Interfaces, adapters, independent web shell and verification](offline-pwa-phase-2.md). Phase 1 phone gate remains pending. |
 | 3 — Installable/offline shell | Implementation ready, 2026-10-30; phone acceptance pending | [Lifecycle, deployment, verification and limits](offline-pwa-phase-3.md). Live at `https://music.alibadiee.ir/rhythm-web/`; root and lab preserved. |
 | 4 — Storage foundation | Complete, 2026-10-30 | [Repositories, migrations, recovery, source leases, manager and failure tests](offline-pwa-phase-4.md). A54-specific storage behavior remains unverified. |
-| 5–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
+| 5 — Local import and offline library | Complete for desktop/HTTPS acceptance, 2026-10-30 | [Import/worker, metadata/artwork, library/playlists/lyrics, limits and tests](offline-pwa-phase-5.md). Real A54 collection still pending. |
+| 6–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
 
 After each phase, update this table, check only verified work, record decisions/results/limitations in the corresponding phase report, and commit the phase changes. Baseline desktop checks include an existing UI smoke failure; see the Phase 0 report before using that command as a green gate.
 
@@ -163,21 +164,21 @@ Exit criterion: interruption, migration and quota tests leave a recoverable libr
 
 ## Phase 5 — Local import and offline library
 
-- [ ] Implement explicit multi-file selection; directory selection is an optional enhancement only after Android compatibility testing.
-- [ ] Validate size/type, handle misleading extensions and report unsupported/corrupt files per item.
-- [ ] Copy selected bytes into app-owned storage so reopening does not depend on the file picker session.
-- [ ] Explain that importing normally creates an additional copy; estimate required space before large batches.
-- [ ] Extract metadata/artwork using a browser-compatible parser, preferably in a worker for expensive work.
-- [ ] Bound concurrency and memory; avoid loading the entire library or multiple large files into RAM.
-- [ ] Add progress, cancellation, partial-success reporting and recovery after interruption.
-- [ ] Detect duplicates using a defined fingerprint policy; never silently overwrite tracks.
-- [ ] Add library search, sort, filtering, unavailable-file recovery and accessible virtualized lists where necessary.
-- [ ] Import LRC/plain lyrics; retain manual matching and show ambiguous matches.
-- [ ] Implement playlists, likes, queue edits, shuffle/repeat and persistent playback positions offline.
-- [ ] Support playlist import with ID mapping; mark desktop paths that cannot resolve on the phone.
-- [ ] Treat tag edits as app-library metadata initially; distinguish them from rewriting original audio files.
+- [x] Explicit multi-file selection; directory selection omitted pending Android compatibility testing.
+- [x] Size/content/codec/duration parsing and browser probe; report unsupported/corrupt files individually. Extension alone is not support proof.
+- [x] Copy bytes into OPFS/IndexedDB; offline reopening needs no original picker session.
+- [x] Confirm batch count/size and extra-copy requirement; enforce estimated quota plus margin before import.
+- [x] Browser metadata/artwork worker bundled locally with independent pinned dependencies; desktop parser unchanged.
+- [x] One file/worker at a time, sampled bounded fingerprints, artwork/size/time budgets and paged DOM. Physical-device peak-memory profiling remains pending.
+- [x] Progress, worker/stream cancellation, partial-success reporting and Phase 4 interrupted-write recovery.
+- [x] Versioned size/start/end sampled fingerprint policy; explicit possible-duplicate skip and no overwrite. Heuristic collision limits documented.
+- [x] Search/title-or-recent sorting, availability/liked/playlist filters, explicit reimport and bounded 40-row pagination (rather than an unbounded DOM).
+- [x] LRC/TXT and embedded lyric import, explicit/manual confirmation, ambiguous-match choices and local timed-line display.
+- [x] Named playlists, likes, queue selection/removal/up moves, shuffle/repeat and bounded position saves with paused offline restore. Phone lifecycle controls remain Phase 6.
+- [x] M3U/PLS/XSPF/JSON playlist import maps exact IDs/unique relative basenames and retains unresolved desktop/remote/ambiguous entries.
+- [x] App-library metadata edit dialog explicitly preserves original audio tags/files.
 
-Exit criterion: users can import a representative batch, restart offline, find tracks and play them without selecting the originals again.
+Exit criterion: users can import a representative batch, restart offline, find tracks and play them without selecting the originals again. **Met in desktop Chrome and HTTPS staging, including 1 GiB synthetic import/reopen; actual A54 collection acceptance remains deferred.**
 
 ## Phase 6 — Playback and phone integration
 

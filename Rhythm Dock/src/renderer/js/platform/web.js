@@ -20,7 +20,7 @@
         const supportedActions=[];
         const library=await new root.RhythmWebStorage.WebLibrary().open();
         return validate({kind:'web',version:1,
-            capabilities:Object.freeze({settings:true,library:true,localImport:false,metadata:false,lyrics:true,
+            capabilities:Object.freeze({settings:true,library:true,localImport:Boolean(navigator.locks&&root.Worker),metadata:true,lyrics:true,
                 backup:false,mediaSession:'mediaSession' in navigator,nativeWindows:false,systemProxy:false,onlineServices:false}),
             settings:{get:async(key,fallback)=>(await preference('readonly',key))??fallback,
                 set:async(key,value)=>{if(!['theme','activeTab'].includes(key))throw new Error('Unknown shell preference.');
@@ -28,7 +28,7 @@
                     if(key==='activeTab'&&!['player','library','settings'].includes(value))throw new Error('Invalid tab.');
                     await preference('readwrite',key,value);}},
             library:{list:()=>library.all('tracks'),get:id=>library.get('tracks',id)},
-            sources:{open:id=>library.source(id)},metadata:{read:unavailable('Metadata parsing')},
+            sources:{open:id=>library.source(id)},metadata:{read:async id=>(await library.get('tracks',id))?.metadata},
             lyrics:{get:id=>library.repos.lyrics.get(id),save:(id,text)=>library.repos.lyrics.put({id,text})},
             storage:library,
             transfer:{pickAudio:()=>new Promise(resolve=>{

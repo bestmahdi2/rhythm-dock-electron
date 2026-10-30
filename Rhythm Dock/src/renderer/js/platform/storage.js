@@ -175,6 +175,13 @@ class WebLibrary {
         const all=await this.all('artwork');if(all.reduce((sum,a)=>sum+(a.id===id?0:a.blob.size),0)+blob.size>32*1024*1024)throw new Error('Artwork budget reached (32 MiB). Remove artwork before adding more.');
         await this.reserve(blob.size);await this.put('artwork',{id,blob});
     });}
+    async updateTrack(id,patch){return this.lock(async()=>{
+        const track=await this.get('tracks',id);if(!track)throw new Error('Track no longer exists.');
+        const allowed=['metadata','duration','container','fingerprint','liked','availability','error'];
+        for(const key of Object.keys(patch))if(!allowed.includes(key))throw new Error('Invalid track update.');
+        if(patch.availability&&!STATES.includes(patch.availability))throw new Error('Invalid availability.');
+        await this.put('tracks',{...track,...patch,updatedAt:Date.now()});
+    });}
     close(){for(const lease of this.leases)lease.release();this.db.close();this.closed=true;}
 }
 root.RhythmWebStorage={WebLibrary,NAME,VERSION,STORES,STATES};

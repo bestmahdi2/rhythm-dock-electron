@@ -27,7 +27,8 @@
         const route=location.pathname.split('/').pop();
         await show(['player','library','settings'].includes(route)?route:await platform.settings.get('activeTab','player'));
         document.getElementById('import').disabled=!platform.capabilities.localImport;
-        document.getElementById('edition').textContent=`Web foundation · platform contract v${platform.version}. Library storage and local settings available; import UI and backups arrive in later phases.`;
+        document.getElementById('edition').textContent=`Local music library · platform contract v${platform.version}. Imports, playlists, likes and lyrics stay on this device. Full backups arrive in a later phase.`;
+        const libraryUI=await RhythmLibrary.install(platform);
         const format=bytes=>`${(bytes/1048576).toFixed(1)} MiB`;
         const storageSummary=document.getElementById('storage-summary');
         const refreshStorage=async()=>{
@@ -39,13 +40,14 @@
                 text.textContent=`${track.originalName} · ${track.availability} · ${format(track.byteSize)}${track.error?' · '+track.error:''}`;
                 remove.textContent='Remove';remove.addEventListener('click',async()=>{
                     if(!confirm('Delete this app-owned audio copy? The original file is kept.'))return;
-                    try{await platform.storage.remove(track.id);await refreshStorage();}catch(error){storageSummary.textContent=error.message;}
+                    try{await platform.storage.remove(track.id);await refreshStorage();window.dispatchEvent(new Event('web-library-removed'));}catch(error){storageSummary.textContent=error.message;}
                 });row.append(text,remove);list.append(row);
             }
         };
         document.getElementById('storage-refresh').addEventListener('click',async()=>{try{await platform.storage.recover();await refreshStorage();}catch(error){storageSummary.textContent=error.message;}});
         document.getElementById('storage-persist').addEventListener('click',async()=>{try{await navigator.storage?.persist?.();await refreshStorage();}catch(error){storageSummary.textContent=error.message;}});
         await refreshStorage();
+        window.addEventListener('web-library-changed',()=>refreshStorage().catch(error=>{storageSummary.textContent=error.message;}));
         status.textContent='Web shell ready. Your preferences stay on this device.';
         document.body.dataset.ready='true';
         window.addEventListener('pagehide',()=>platform.close(),{once:true});

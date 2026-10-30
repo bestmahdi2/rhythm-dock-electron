@@ -3,7 +3,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {build,files}=require('./build-pwa');
 function createServer({base='/',transform,buildAssets=true}={}){
     if(!base.startsWith('/')||!base.endsWith('/'))throw new Error('Base path must start/end with slash.');
-    const root=buildAssets?build():path.resolve(__dirname,'../dist/web'),allowed=new Set([...Object.keys(files),'assets.json','sw.js']);
+    const root=buildAssets?build():path.resolve(__dirname,'../dist/web'),allowed=new Set([...Object.keys(files),'assets.json','sw.js','metadata-worker.js']);
     return http.createServer(async(req,res)=>{
         try{
             if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return;}

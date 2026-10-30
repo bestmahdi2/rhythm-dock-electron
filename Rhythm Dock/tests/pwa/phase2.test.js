@@ -32,14 +32,14 @@ let context;const server=createServer();
     await page.goto(url);await page.waitForSelector('body[data-ready=true]');
     assert.equal(await page.evaluate(()=>typeof window.api),'undefined');
     await page.getByRole('button',{name:'Library',exact:true}).click();assert.equal(await page.locator('#library').isVisible(),true);
-    assert.equal(await page.locator('#import').isDisabled(),true);
+    assert.equal(await page.locator('#import').isDisabled(),false);
     await page.getByRole('button',{name:'Settings',exact:true}).click();await page.locator('#theme').selectOption('light');
     await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
     // Wait for committed preferences before destroying the page.
     await page.evaluate(async()=>{const p=await RhythmWebPlatform.create();for(let i=0;i<100;i++){if(await p.settings.get('theme')==='light')break;await new Promise(r=>setTimeout(r,10));}if(await p.settings.get('theme')!=='light')throw new Error('Preference not committed');p.close();});
     await page.reload();await page.waitForSelector('body[data-ready=true]');
     assert.equal(await page.locator('#settings').isVisible(),true);assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
-    const capability=await page.evaluate(async()=>{const p=await RhythmWebPlatform.create();try{await p.metadata.read('missing');}catch(e){p.close();return {name:e.name,capability:e.capability};}});
+    const capability=await page.evaluate(async()=>{const p=await RhythmWebPlatform.create();try{await p.transfer.exportMetadata();}catch(e){p.close();return {name:e.name,capability:e.capability};}});
     assert.equal(capability.name,'CapabilityError');
     const chooser=page.waitForEvent('filechooser');
     await page.evaluate(()=>{window.testSelection=RhythmWebPlatform.create().then(async p=>{try{return (await p.transfer.pickAudio()).map(file=>({name:file.name,size:file.size}));}finally{p.close();}});});
