@@ -1,6 +1,6 @@
 # Offline PWA implementation plan
 
-Status: Phase 0 complete; Phase 1 prototype implemented, desktop-tested and deployed (2026-10-26). Physical-device feasibility gate pending; the user deferred phone testing. Phases 2–12 not started.
+Status: Phases 0 and 2 complete; Phase 1 prototype implemented, desktop-tested and deployed (2026-10-26). Physical-device feasibility gate pending; the user deferred phone testing and explicitly requested Phase 2. Phases 3–12 not started. Updated 2026-10-30.
 Prepared: 2026-10-23.
 
 ## Phase progress
@@ -9,7 +9,8 @@ Prepared: 2026-10-23.
 | --- | --- | --- |
 | 0 — Audit and scope | Complete, 2026-10-26 | [Audit and capability/dependency matrices](offline-pwa-phase-0.md); [complete API/IPC inventory](offline-pwa-api-inventory.md). Samsung A54 / Android 16 / Chrome, approximately 1 GB; local imports first; `https://music.alibadiee.ir/` at `/` confirmed by the user. |
 | 1 — Feasibility | Prototype ready; phone gate pending, 2026-10-26 | [Implementation, desktop results, staging/rollback and A54 procedure](offline-pwa-phase-1.md). Live at `https://music.alibadiee.ir/rhythm-phase1/` (user-approved isolated path); original root preserved. User deferred physical-phone tests. |
-| 2–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
+| 2 — Platform boundary and independent build | Complete, 2026-10-30 | [Interfaces, adapters, independent web shell and verification](offline-pwa-phase-2.md). Phase 1 phone gate remains pending. |
+| 3–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
 
 After each phase, update this table, check only verified work, record decisions/results/limitations in the corresponding phase report, and commit the phase changes. Baseline desktop checks include an existing UI smoke failure; see the Phase 0 report before using that command as a green gate.
 
@@ -106,18 +107,18 @@ Exit criterion: offline cold launch and queue playback meet agreed expectations 
 
 ## Phase 2 — Platform boundary and independent web build
 
-- [ ] Define explicit interfaces for settings, library, audio sources, metadata, lyrics, import/export and media controls.
-- [ ] Use stable track IDs, not absolute desktop paths, as domain identifiers.
-- [ ] Keep desktop paths inside the Electron adapter; web tracks reference app-owned storage keys.
-- [ ] Replace direct `window.api` calls only within the modules being ported; keep existing Electron contracts compatible.
-- [ ] Provide capability flags that drive meaningful UI states and explanations.
-- [ ] Use web menus/dialogs and browser file inputs; remove web reliance on native menu popups.
-- [ ] Ensure the web entry does not load Electron preload assumptions or Node-only modules.
-- [ ] Add separate web build/dev scripts without changing desktop packaging outputs.
-- [ ] Bundle runtime dependencies, fonts and icons locally; audit CDN and network dependencies.
-- [ ] Run desktop regressions after each extraction.
+- [x] Define explicit interfaces for settings, library, audio sources, metadata, lyrics, import/export and media controls (contract v1 and two validated adapters).
+- [x] Define ID-based domain descriptors and isolate desktop paths; the opt-in desktop adapter has instance-stable UUIDs. Persistent production track IDs/storage keys are implemented with Phase 4 repositories, not fabricated in this shell.
+- [x] Keep desktop paths inside the Electron adapter; specify app-owned keys and transient source leases for future web tracks.
+- [x] New shell uses only the adapter; existing desktop `window.api` contracts and entry remain intact, with no broad renderer rewrite.
+- [x] Provide capability flags, explanatory UI and explicit unavailable errors rather than successful no-ops.
+- [x] Use browser controls and implement browser File selection; durable import remains disabled until storage/import phases. No native popup reliance in web.
+- [x] Ensure the web entry does not load Electron preload assumptions or Node-only modules; allowlisted build excludes the desktop adapter.
+- [x] Add `web:build`, `web:dev` and `test:pwa-phase2` without changing desktop packaging outputs.
+- [x] Package all six runtime assets locally; no third-party runtime/CDN/fonts or backend requests. Deterministic asset hashes recorded at build time.
+- [x] Rerun desktop API audit, Player/Playlist/Settings layouts and migration checks; all pass. Opt-in adapters do not alter existing entry behavior.
 
-Exit criterion: the web shell renders and core navigation works without Electron or an active backend.
+Exit criterion: the web shell renders and core navigation works without Electron or an active backend. **Met 2026-10-30**, verified in desktop Chrome with persistent preferences and responsive navigation. Phase 1 physical-phone gate remains pending.
 
 ## Phase 3 — Installable shell and offline lifecycle
 
