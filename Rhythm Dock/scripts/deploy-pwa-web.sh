@@ -16,7 +16,7 @@ STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 RELEASE=$(mktemp -d "$ROOT/releases/$STAMP-XXXXXX"); chmod 755 "$RELEASE"
 python3 - "$ARCHIVE" "$RELEASE" <<'PY'
 import tarfile,pathlib,sys,json,hashlib
-allowed={'index.html','app.js','style.css','offline.js','manifest.webmanifest','sw.js','assets.json','shared/platform-contract.js','platform/web.js','platform/storage.js','assets/icon.svg','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable.png','library.js','lyrics-parser.js','metadata-worker.js'}
+allowed={'index.html','app.js','style.css','offline.js','manifest.webmanifest','sw.js','assets.json','shared/platform-contract.js','platform/web.js','platform/storage.js','assets/icon.svg','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable.png','library.js','lyrics-parser.js','metadata-worker.js','playback.js'}
 with tarfile.open(sys.argv[1]) as archive:
     members=archive.getmembers()
     if {m.name for m in members}!=allowed or len(members)!=len(allowed) or any(not m.isfile() for m in members):

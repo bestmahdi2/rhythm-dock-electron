@@ -50,6 +50,7 @@
         window.addEventListener('web-library-changed',()=>refreshStorage().catch(error=>{storageSummary.textContent=error.message;}));
         status.textContent='Web shell ready. Your preferences stay on this device.';
         document.body.dataset.ready='true';
-        window.addEventListener('pagehide',()=>platform.close(),{once:true});
+        // IndexedDB connections follow document lifetime. Do not close them in
+        // pagehide: lifecycle saves may still be committing and BFCache can resume.
     }catch(error){status.textContent=`Could not open browser storage: ${error.message}. Check whether site storage is allowed, then reload. Keep site data if an upgrade or temporary API failure is involved.`;}
 })();

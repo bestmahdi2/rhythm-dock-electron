@@ -10,6 +10,7 @@ const files={
     'assets/icon-192.png':'pwa/phase1/icon-192.png','assets/icon-512.png':'pwa/phase1/icon-512.png',
     'assets/icon-maskable.png':'pwa/phase1/icon-maskable.png'
     ,'library.js':'pwa/app/library.js','lyrics-parser.js':'src/renderer/js/lyrics-parser.js'
+    ,'playback.js':'pwa/app/playback.js'
 };
 function build(){
     const hashes={};

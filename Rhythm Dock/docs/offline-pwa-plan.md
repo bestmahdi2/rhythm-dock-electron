@@ -1,6 +1,6 @@
 # Offline PWA implementation plan
 
-Status: Phases 0, 2, 4 and 5 implemented and desktop/HTTPS verified; Phase 1 phone feasibility and Phase 3 physical installed-PWA acceptance remain pending. User deferred phone testing and requested further phases. Phases 6–12 not started. Updated 2026-10-30.
+Status: Phases 0, 2, 4 and 5 implemented and desktop/HTTPS verified; Phase 6 playback implementation ready with desktop/HTTPS checks. Physical phone acceptance for Phases 1, 3 and 6 remains pending. User deferred phone testing and requested further phases. Phases 7–12 not started. Updated 2026-10-30.
 Prepared: 2026-10-23.
 
 Desktop prerequisite update (2026-10-30, before Phase 3): Next on a lone local-file queue discovers naturally sorted siblings first, begins the next track, then fills the queue recursively. Explicit saved playlists are not expanded. Folder-created queues scan beyond the former 12-level limit while retaining the 50,000-file cap, symlink protection and opt-out markers. Focused discovery/race/deep-scan tests and desktop Player/Playlist regressions pass. Phase 3 had not started at that prerequisite checkpoint.
@@ -15,7 +15,8 @@ Desktop prerequisite update (2026-10-30, before Phase 3): Next on a lone local-f
 | 3 — Installable/offline shell | Implementation ready, 2026-10-30; phone acceptance pending | [Lifecycle, deployment, verification and limits](offline-pwa-phase-3.md). Live at `https://music.alibadiee.ir/rhythm-web/`; root and lab preserved. |
 | 4 — Storage foundation | Complete, 2026-10-30 | [Repositories, migrations, recovery, source leases, manager and failure tests](offline-pwa-phase-4.md). A54-specific storage behavior remains unverified. |
 | 5 — Local import and offline library | Complete for desktop/HTTPS acceptance, 2026-10-30 | [Import/worker, metadata/artwork, library/playlists/lyrics, limits and tests](offline-pwa-phase-5.md). Real A54 collection still pending. |
-| 6–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
+| 6 — Playback and phone integration | Implementation ready, 2026-10-30; A54 matrix pending | [Controller, Media Session, lifecycle/recovery and verification](offline-pwa-phase-6.md). Desktop/HTTPS checks do not certify phone screen-lock/headset behavior. |
+| 7–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
 
 After each phase, update this table, check only verified work, record decisions/results/limitations in the corresponding phase report, and commit the phase changes. Baseline desktop checks include an existing UI smoke failure; see the Phase 0 report before using that command as a green gate.
 
@@ -182,20 +183,20 @@ Exit criterion: users can import a representative batch, restart offline, find t
 
 ## Phase 6 — Playback and phone integration
 
-- [ ] Centralize playback in one controller using an HTML audio element as the source of truth.
-- [ ] Implement play/pause, seek, next/previous, repeat, shuffle, speed and clear decode-error handling.
-- [ ] Handle user-gesture/autoplay restrictions and restore state without unexpected autoplay.
-- [ ] Update Media Session metadata, artwork, position and supported action handlers.
+- [x] Centralize playback in `RhythmPlayback`, using actual HTML audio state/events as source of truth.
+- [x] Play/pause/seek/next/previous/Stop, repeat, available-track shuffle, speed and differentiated decode/read error guidance.
+- [x] User-action/autoplay-denial guidance; process/lifecycle restoration stays paused. Targeted rejection recovery tested.
+- [x] Media Session metadata/artwork/playback/position state and supported action handlers; software invocation tested in real desktop Chrome.
 - [ ] Validate track-to-track handoff with the screen off; avoid assumptions that UI timers keep running.
-- [ ] Reconcile state after background suspension, page restoration, interrupted playback and source loss.
-- [ ] Keep queue/position saves bounded and include lifecycle saves without assuming unload events always run.
+- [x] Implement visibility/resume/page restoration and missing-source reconciliation; simulated lifecycle and real source-loss tests pass. Physical suspension behavior remains pending.
+- [x] Five-second playback tick saves plus event/lifecycle requests; coalesce pending writes. No unload/force-stop persistence guarantee.
 - [ ] Test audio focus and headphone disconnection behavior; do not claim native interruption guarantees unavailable to the browser.
-- [ ] Route audio through the OS-selected device. Direct Bluetooth pairing and arbitrary device selection are outside the initial scope.
-- [ ] Port equalizer/visualization only after measuring Web Audio effects on background reliability, battery and audio latency.
-- [ ] Document whether gapless playback/crossfade is supported; do not promise either without measurements.
-- [ ] Keep CPU-heavy lyrics/artwork/visualizer work paused or reduced when hidden without interrupting audio.
+- [x] Use OS-selected output; expose no Bluetooth pairing or arbitrary routing UI.
+- [x] Keep EQ/visualization deferred until physical reliability/battery/latency measurements; no Web Audio graph introduced.
+- [x] Document gapless/crossfade as unsupported in this web edition; retain desktop behavior.
+- [x] Skip lyric-line computation while hidden; bounded artwork per transition and no continuous visualization. Visibility itself never pauses native audio.
 
-Exit criterion: the target-phone playback matrix passes and any remaining browser limitations are described in the product.
+Exit criterion: the target-phone playback matrix passes and remaining browser limitations are described in the product. **Implementation and desktop/HTTPS tests complete; physical A54 screen-lock/headset/audio-focus/battery matrix remains pending.** Limitations are visible in Player help and the phase report.
 
 ## Phase 7 — Explicit remote downloads, if included
 
