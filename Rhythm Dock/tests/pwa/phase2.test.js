@@ -39,7 +39,7 @@ let context;const server=createServer();
     await page.evaluate(async()=>{const p=await RhythmWebPlatform.create();for(let i=0;i<100;i++){if(await p.settings.get('theme')==='light')break;await new Promise(r=>setTimeout(r,10));}if(await p.settings.get('theme')!=='light')throw new Error('Preference not committed');p.close();});
     await page.reload();await page.waitForSelector('body[data-ready=true]');
     assert.equal(await page.locator('#settings').isVisible(),true);assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
-    const capability=await page.evaluate(async()=>{const p=await RhythmWebPlatform.create();try{await p.library.list();}catch(e){p.close();return {name:e.name,capability:e.capability};}});
+    const capability=await page.evaluate(async()=>{const p=await RhythmWebPlatform.create();try{await p.metadata.read('missing');}catch(e){p.close();return {name:e.name,capability:e.capability};}});
     assert.equal(capability.name,'CapabilityError');
     const chooser=page.waitForEvent('filechooser');
     await page.evaluate(()=>{window.testSelection=RhythmWebPlatform.create().then(async p=>{try{return (await p.transfer.pickAudio()).map(file=>({name:file.name,size:file.size}));}finally{p.close();}});});

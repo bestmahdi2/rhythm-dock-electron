@@ -9,6 +9,7 @@
             if(!['player','library','settings'].includes(tab))tab='player';
             active=tab;
             for(const name of ['player','library','settings'])document.getElementById(name).hidden=name!==tab;
+            document.getElementById('storage-panel').hidden=tab!=='settings';
             for(const button of document.querySelectorAll('[data-tab]')){
                 if(button.dataset.tab===tab)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
             }
@@ -26,9 +27,27 @@
         const route=location.pathname.split('/').pop();
         await show(['player','library','settings'].includes(route)?route:await platform.settings.get('activeTab','player'));
         document.getElementById('import').disabled=!platform.capabilities.localImport;
-        document.getElementById('edition').textContent=`Web foundation · platform contract v${platform.version}. Local settings available; library, imports and backups are not implemented yet.`;
+        document.getElementById('edition').textContent=`Web foundation · platform contract v${platform.version}. Library storage and local settings available; import UI and backups arrive in later phases.`;
+        const format=bytes=>`${(bytes/1048576).toFixed(1)} MiB`;
+        const storageSummary=document.getElementById('storage-summary');
+        const refreshStorage=async()=>{
+            const usage=await platform.storage.estimate();
+            storageSummary.textContent=`Audio ${format(usage.audioBytes)} · artwork ${format(usage.artworkBytes)} · origin usage ${usage.usage===undefined?'unavailable':format(usage.usage)} · shell/cache ${usage.usageDetails?.caches===undefined?'unavailable':format(usage.usageDetails.caches)} · quota ${usage.quota===undefined?'unavailable':format(usage.quota)} · persistence ${usage.persistent?'granted':'not granted'} · ${usage.backend}${usage.safeWrites?'':' · safe writes unavailable in this browser'}. Estimates are approximate.`;
+            const list=document.getElementById('storage-tracks');list.replaceChildren();
+            for(const track of await platform.library.list()){
+                const row=document.createElement('li'),text=document.createElement('span'),remove=document.createElement('button');
+                text.textContent=`${track.originalName} · ${track.availability} · ${format(track.byteSize)}${track.error?' · '+track.error:''}`;
+                remove.textContent='Remove';remove.addEventListener('click',async()=>{
+                    if(!confirm('Delete this app-owned audio copy? The original file is kept.'))return;
+                    try{await platform.storage.remove(track.id);await refreshStorage();}catch(error){storageSummary.textContent=error.message;}
+                });row.append(text,remove);list.append(row);
+            }
+        };
+        document.getElementById('storage-refresh').addEventListener('click',async()=>{try{await platform.storage.recover();await refreshStorage();}catch(error){storageSummary.textContent=error.message;}});
+        document.getElementById('storage-persist').addEventListener('click',async()=>{try{await navigator.storage?.persist?.();await refreshStorage();}catch(error){storageSummary.textContent=error.message;}});
+        await refreshStorage();
         status.textContent='Web shell ready. Your preferences stay on this device.';
         document.body.dataset.ready='true';
         window.addEventListener('pagehide',()=>platform.close(),{once:true});
-    }catch(error){status.textContent=`Could not open browser preferences: ${error.message}. Check whether site storage is allowed, then reload.`;}
+    }catch(error){status.textContent=`Could not open browser storage: ${error.message}. Check whether site storage is allowed, then reload. Keep site data if an upgrade or temporary API failure is involved.`;}
 })();

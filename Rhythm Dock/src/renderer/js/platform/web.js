@@ -18,17 +18,19 @@
             tx.oncomplete=()=>resolve(operation.result);tx.onabort=tx.onerror=()=>reject(tx.error||operation.error);
         });
         const supportedActions=[];
+        const library=await new root.RhythmWebStorage.WebLibrary().open();
         return validate({kind:'web',version:1,
-            capabilities:Object.freeze({settings:true,library:false,localImport:false,metadata:false,lyrics:false,
+            capabilities:Object.freeze({settings:true,library:true,localImport:false,metadata:false,lyrics:true,
                 backup:false,mediaSession:'mediaSession' in navigator,nativeWindows:false,systemProxy:false,onlineServices:false}),
             settings:{get:async(key,fallback)=>(await preference('readonly',key))??fallback,
                 set:async(key,value)=>{if(!['theme','activeTab'].includes(key))throw new Error('Unknown shell preference.');
                     if(key==='theme'&&!['dark','light'].includes(value))throw new Error('Invalid theme.');
                     if(key==='activeTab'&&!['player','library','settings'].includes(value))throw new Error('Invalid tab.');
                     await preference('readwrite',key,value);}},
-            library:{list:unavailable('Library storage'),get:unavailable('Library storage')},
-            sources:{open:unavailable('Saved audio')},metadata:{read:unavailable('Metadata parsing')},
-            lyrics:{get:unavailable('Lyrics storage'),save:unavailable('Lyrics storage')},
+            library:{list:()=>library.all('tracks'),get:id=>library.get('tracks',id)},
+            sources:{open:id=>library.source(id)},metadata:{read:unavailable('Metadata parsing')},
+            lyrics:{get:id=>library.repos.lyrics.get(id),save:(id,text)=>library.repos.lyrics.put({id,text})},
+            storage:library,
             transfer:{pickAudio:()=>new Promise(resolve=>{
                 // Selection is not durable import. The caller must copy File
                 // bytes through the future import repository before marking ready.
@@ -43,7 +45,7 @@
                     try{navigator.mediaSession.setActionHandler(action,handler);supportedActions.push(action);}catch(_){/* Optional action. */}
                 }return [...supportedActions];},
                 setPosition:value=>{if('mediaSession' in navigator&&navigator.mediaSession.setPositionState)navigator.mediaSession.setPositionState(value);}},
-            close:()=>db.close()
+            close:()=>{library.close();db.close();}
         });
     }
     root.RhythmWebPlatform={create};

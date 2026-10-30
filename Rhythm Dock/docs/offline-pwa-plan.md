@@ -1,6 +1,6 @@
 # Offline PWA implementation plan
 
-Status: Phases 0 and 2 complete; Phase 1 prototype ready, phone feasibility pending. Phase 3 installable/offline shell implemented, desktop/HTTPS verified and deployed; physical installed-PWA acceptance pending. User deferred phone testing and requested further phases. Phases 4–12 not started. Updated 2026-10-30.
+Status: Phases 0, 2 and 4 complete; Phase 1 phone feasibility and Phase 3 physical installed-PWA acceptance remain pending. Storage foundation and offline shell are desktop/HTTPS verified and deployed. User deferred phone testing and requested further phases. Phases 5–12 not started. Updated 2026-10-30.
 Prepared: 2026-10-23.
 
 Desktop prerequisite update (2026-10-30, before Phase 3): Next on a lone local-file queue discovers naturally sorted siblings first, begins the next track, then fills the queue recursively. Explicit saved playlists are not expanded. Folder-created queues scan beyond the former 12-level limit while retaining the 50,000-file cap, symlink protection and opt-out markers. Focused discovery/race/deep-scan tests and desktop Player/Playlist regressions pass. Phase 3 had not started at that prerequisite checkpoint.
@@ -13,7 +13,8 @@ Desktop prerequisite update (2026-10-30, before Phase 3): Next on a lone local-f
 | 1 — Feasibility | Prototype ready; phone gate pending, 2026-10-26 | [Implementation, desktop results, staging/rollback and A54 procedure](offline-pwa-phase-1.md). Live at `https://music.alibadiee.ir/rhythm-phase1/` (user-approved isolated path); original root preserved. User deferred physical-phone tests. |
 | 2 — Platform boundary and independent build | Complete, 2026-10-30 | [Interfaces, adapters, independent web shell and verification](offline-pwa-phase-2.md). Phase 1 phone gate remains pending. |
 | 3 — Installable/offline shell | Implementation ready, 2026-10-30; phone acceptance pending | [Lifecycle, deployment, verification and limits](offline-pwa-phase-3.md). Live at `https://music.alibadiee.ir/rhythm-web/`; root and lab preserved. |
-| 4–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
+| 4 — Storage foundation | Complete, 2026-10-30 | [Repositories, migrations, recovery, source leases, manager and failure tests](offline-pwa-phase-4.md). A54-specific storage behavior remains unverified. |
+| 5–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
 
 After each phase, update this table, check only verified work, record decisions/results/limitations in the corresponding phase report, and commit the phase changes. Baseline desktop checks include an existing UI smoke failure; see the Phase 0 report before using that command as a green gate.
 
@@ -144,21 +145,21 @@ Exit criterion: a fully closed installed PWA can reopen in airplane mode and ren
 
 Recommended starting design: IndexedDB for structured records; OPFS for large audio when supported, with an IndexedDB Blob fallback selected through testing. Cache Storage holds the shell and selected HTTP resources. Do not use localStorage for audio or the main library.
 
-- [ ] Define repositories for tracks, playlists, queue, lyrics, artwork, settings, import jobs and download jobs.
-- [ ] Define track fields: ID, source type, original name, MIME/container, byte size, metadata, duration, storage key, availability, creation/update timestamps and optional content fingerprint.
-- [ ] Model availability explicitly: importing, ready offline, online only, downloading, missing, failed and unsupported.
-- [ ] Store no temporary Blob URLs as durable identifiers; regenerate them when opening tracks and revoke them after use.
-- [ ] Implement schema versions, transactional metadata migrations and compatibility checks.
-- [ ] Use staged writes: write bytes, validate completion, then mark the track ready. Recover interrupted jobs and orphaned data on startup.
-- [ ] Define cross-tab ownership/locking for imports, downloads, migrations and playback where supported.
-- [ ] Query storage estimates and request persistent storage when appropriate; display the actual granted state.
-- [ ] Handle denied persistence, quota errors, low storage, private browsing and unavailable APIs.
-- [ ] Add a storage manager showing audio/artwork/cache usage estimates and per-track deletion.
-- [ ] Never automatically evict user-imported or explicitly saved audio to update the shell.
-- [ ] Keep a safety margin and use bounded caches for regenerable artwork and optional resources.
-- [ ] Detect metadata whose audio has disappeared and offer reimport/recovery.
+- [x] Define ID-keyed repositories for tracks, playlists, queue, lyrics, artwork, settings and import/download jobs; remote download execution remains deferred.
+- [x] Define track fields including byte/storage identity, availability and timestamps; parser metadata, duration and fingerprints are filled by Phase 5 rather than invented.
+- [x] Explicit availability states: importing, ready-offline, online-only, downloading, missing, failed, unsupported.
+- [x] Regenerate Blob URL source leases and revoke/release them; reject persisted Blob URLs.
+- [x] Version 2 database with transactional v1 migration, version-change coordination and unsupported-newer-schema guidance. Upgrade abort rollback tested.
+- [x] Stage metadata/jobs before bytes, validate completion before readiness, recover interrupted writes/orphans and missing bytes on startup.
+- [x] Cross-tab write, playback and per-track locks; IndexedDB upgrade coordination. Reject unsafe writes without Web Locks.
+- [x] Show storage estimates and actual persistence status with explicit request action.
+- [x] Handle quota/low-space failures, denied persistence status, OPFS fallback and unavailable API errors; warn about private-browsing/site-data retention. Physical Android/private-mode validation remains pending.
+- [x] Settings storage manager with audio/artwork/cache estimates, recheck and per-track deletion.
+- [x] Shell lifecycle never evicts imported or explicitly saved audio.
+- [x] Reserve at least 16 MiB or 10% write headroom; enforce 2 MiB per-artwork / 32 MiB artwork budget. No optional remote cache exists yet.
+- [x] Missing audio becomes a recoverable missing state with original-file/reimport guidance. Reimport picker/matching UI follows in Phase 5.
 
-Exit criterion: interruption, migration and quota tests leave a recoverable library with no false offline-ready tracks.
+Exit criterion: interruption, migration and quota tests leave a recoverable library with no false offline-ready tracks. **Met in desktop Chrome failure/recovery tests, 2026-10-30.** Physical-device storage/persistence behavior remains unverified.
 
 ## Phase 5 — Local import and offline library
 

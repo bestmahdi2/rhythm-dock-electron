@@ -5,6 +5,7 @@ const files={
     'index.html':'pwa/app/index.html','app.js':'pwa/app/app.js','style.css':'pwa/app/style.css',
     'shared/platform-contract.js':'src/shared/platform-contract.js',
     'platform/web.js':'src/renderer/js/platform/web.js','assets/icon.svg':'pwa/phase1/icon.svg'
+    ,'platform/storage.js':'src/renderer/js/platform/storage.js'
     ,'offline.js':'pwa/app/offline.js','manifest.webmanifest':'pwa/app/manifest.webmanifest',
     'assets/icon-192.png':'pwa/phase1/icon-192.png','assets/icon-512.png':'pwa/phase1/icon-512.png',
     'assets/icon-maskable.png':'pwa/phase1/icon-maskable.png'
