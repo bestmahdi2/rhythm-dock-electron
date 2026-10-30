@@ -550,9 +550,10 @@ app.on('open-file',(event,filePath)=>{
  * Replaces the old single-level readdir, which never saw an Artist/Album/track.mp3
  * layout at all (request #8).
  */
-async function scanAndIndex(dirPath) {
+async function scanAndIndex(dirPath, options = {}) {
     try {
         const {files, truncated} = await scanner.scanDirectory(dirPath, SUPPORTED_EXTENSIONS, {
+            maxDepth: options.shallow ? 0 : Number.MAX_SAFE_INTEGER,
             onProgress: ({found, current}) => sendToRenderer('scan-progress', {found, current}),
         });
 
@@ -1371,7 +1372,7 @@ ipcMain.handle('toggle-exclusion', (_event, filePath) => {
     return {excluded, directory};
 });
 
-ipcMain.handle('scan-folder-path', async (_event, dirPath) => scanAndIndex(dirPath));
+ipcMain.handle('scan-folder-path', async (_event, dirPath, options) => scanAndIndex(dirPath, {shallow: options?.shallow === true}));
 
 // --- Persistent library (Phase 7) -------------------------------------------------
 //

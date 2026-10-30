@@ -75,7 +75,7 @@ contextBridge.exposeInMainWorld('api', {
     libraryTracksByArtist: (artistKey) => ipcRenderer.invoke('library-tracks-by-artist', artistKey),
     libraryGetTrack: (filePath) => ipcRenderer.invoke('library-get-track', filePath),
     libraryResolveTrack: (filePath) => ipcRenderer.invoke('library-resolve-track', filePath),
-    scanFolderPath: (dirPath) => ipcRenderer.invoke('scan-folder-path', dirPath),
+    scanFolderPath: (dirPath, options) => ipcRenderer.invoke('scan-folder-path', dirPath, options),
     onLibraryUpdated: (callback) => ipcRenderer.on('library-updated', (_e, payload) => callback(payload)),
     onScanProgress: (callback) => ipcRenderer.on('scan-progress', (_e, payload) => callback(payload)),
     onScanTruncated: (callback) => ipcRenderer.on('scan-truncated', (_e, payload) => callback(payload)),

@@ -3,6 +3,8 @@
 Status: Phases 0 and 2 complete; Phase 1 prototype implemented, desktop-tested and deployed (2026-10-26). Physical-device feasibility gate pending; the user deferred phone testing and explicitly requested Phase 2. Phases 3–12 not started. Updated 2026-10-30.
 Prepared: 2026-10-23.
 
+Desktop prerequisite update (2026-10-30, before Phase 3): Next on a lone local-file queue discovers naturally sorted siblings first, begins the next track, then fills the queue recursively. Explicit saved playlists are not expanded. Folder-created queues scan beyond the former 12-level limit while retaining the 50,000-file cap, symlink protection and opt-out markers. Focused discovery/race/deep-scan tests and desktop Player/Playlist regressions pass. Phase 3 has not started.
+
 ## Phase progress
 
 | Phase | Status | Evidence / decisions |
