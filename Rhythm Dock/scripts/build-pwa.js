@@ -5,6 +5,9 @@ const files={
     'index.html':'pwa/app/index.html','app.js':'pwa/app/app.js','style.css':'pwa/app/style.css',
     'shared/platform-contract.js':'src/shared/platform-contract.js',
     'platform/web.js':'src/renderer/js/platform/web.js','assets/icon.svg':'pwa/phase1/icon.svg'
+    ,'offline.js':'pwa/app/offline.js','manifest.webmanifest':'pwa/app/manifest.webmanifest',
+    'assets/icon-192.png':'pwa/phase1/icon-192.png','assets/icon-512.png':'pwa/phase1/icon-512.png',
+    'assets/icon-maskable.png':'pwa/phase1/icon-maskable.png'
 };
 function build(){
     const hashes={};
@@ -17,7 +20,12 @@ function build(){
     // Fail closed on leftover outputs rather than ship an old service worker or
     // script. No recursive cleanup can accidentally target desktop dist files.
     const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(dir,entry.name)):[path.relative(output,path.join(dir,entry.name)).replace(/\\/g,'/')]);
-    for(const file of walk(output))if(!(file in files)&&file!=='assets.json')throw new Error(`Unexpected web output: ${file}; review it before building.`);
+    for(const file of walk(output))if(!(file in files)&&!['assets.json','sw.js'].includes(file))throw new Error(`Unexpected web output: ${file}; review it before building.`);
+    const template=fs.readFileSync(path.join(root,'pwa/app/sw.template.js'),'utf8');
+    const version=crypto.createHash('sha256').update(JSON.stringify(hashes)+template).digest('hex').slice(0,20);
+    const worker=template.replace('__SHELL_VERSION__',version).replace('__SHELL_ENTRIES__',JSON.stringify(hashes));
+    fs.writeFileSync(path.join(output,'sw.js'),worker);
+    hashes['sw.js']=crypto.createHash('sha256').update(worker).digest('hex');
     fs.writeFileSync(path.join(output,'assets.json'),JSON.stringify({format:'rhythm-web-assets',version:1,files:hashes},null,2)+'\n');
     return output;
 }

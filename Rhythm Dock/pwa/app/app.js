@@ -1,5 +1,6 @@
 'use strict';
 (async()=>{
+    RhythmOffline.start();
     const status=document.getElementById('status');
     try {
         const platform=await RhythmWebPlatform.create();
@@ -22,7 +23,8 @@
             document.documentElement.dataset.theme=theme.value;
             platform.settings.set('theme',theme.value).catch(error=>{status.textContent=error.message;});
         });
-        await show(await platform.settings.get('activeTab','player'));
+        const route=location.pathname.split('/').pop();
+        await show(['player','library','settings'].includes(route)?route:await platform.settings.get('activeTab','player'));
         document.getElementById('import').disabled=!platform.capabilities.localImport;
         document.getElementById('edition').textContent=`Web foundation · platform contract v${platform.version}. Local settings available; library, imports and backups are not implemented yet.`;
         status.textContent='Web shell ready. Your preferences stay on this device.';

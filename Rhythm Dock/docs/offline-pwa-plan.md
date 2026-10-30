@@ -1,9 +1,9 @@
 # Offline PWA implementation plan
 
-Status: Phases 0 and 2 complete; Phase 1 prototype implemented, desktop-tested and deployed (2026-10-26). Physical-device feasibility gate pending; the user deferred phone testing and explicitly requested Phase 2. Phases 3–12 not started. Updated 2026-10-30.
+Status: Phases 0 and 2 complete; Phase 1 prototype ready, phone feasibility pending. Phase 3 installable/offline shell implemented, desktop/HTTPS verified and deployed; physical installed-PWA acceptance pending. User deferred phone testing and requested further phases. Phases 4–12 not started. Updated 2026-10-30.
 Prepared: 2026-10-23.
 
-Desktop prerequisite update (2026-10-30, before Phase 3): Next on a lone local-file queue discovers naturally sorted siblings first, begins the next track, then fills the queue recursively. Explicit saved playlists are not expanded. Folder-created queues scan beyond the former 12-level limit while retaining the 50,000-file cap, symlink protection and opt-out markers. Focused discovery/race/deep-scan tests and desktop Player/Playlist regressions pass. Phase 3 has not started.
+Desktop prerequisite update (2026-10-30, before Phase 3): Next on a lone local-file queue discovers naturally sorted siblings first, begins the next track, then fills the queue recursively. Explicit saved playlists are not expanded. Folder-created queues scan beyond the former 12-level limit while retaining the 50,000-file cap, symlink protection and opt-out markers. Focused discovery/race/deep-scan tests and desktop Player/Playlist regressions pass. Phase 3 had not started at that prerequisite checkpoint.
 
 ## Phase progress
 
@@ -12,7 +12,8 @@ Desktop prerequisite update (2026-10-30, before Phase 3): Next on a lone local-f
 | 0 — Audit and scope | Complete, 2026-10-26 | [Audit and capability/dependency matrices](offline-pwa-phase-0.md); [complete API/IPC inventory](offline-pwa-api-inventory.md). Samsung A54 / Android 16 / Chrome, approximately 1 GB; local imports first; `https://music.alibadiee.ir/` at `/` confirmed by the user. |
 | 1 — Feasibility | Prototype ready; phone gate pending, 2026-10-26 | [Implementation, desktop results, staging/rollback and A54 procedure](offline-pwa-phase-1.md). Live at `https://music.alibadiee.ir/rhythm-phase1/` (user-approved isolated path); original root preserved. User deferred physical-phone tests. |
 | 2 — Platform boundary and independent build | Complete, 2026-10-30 | [Interfaces, adapters, independent web shell and verification](offline-pwa-phase-2.md). Phase 1 phone gate remains pending. |
-| 3–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
+| 3 — Installable/offline shell | Implementation ready, 2026-10-30; phone acceptance pending | [Lifecycle, deployment, verification and limits](offline-pwa-phase-3.md). Live at `https://music.alibadiee.ir/rhythm-web/`; root and lab preserved. |
+| 4–12 | Not started | Preserve the checkpoints and release gates below. Phase 7 is deferred from the local-import first release. |
 
 After each phase, update this table, check only verified work, record decisions/results/limitations in the corresponding phase report, and commit the phase changes. Baseline desktop checks include an existing UI smoke failure; see the Phase 0 report before using that command as a green gate.
 
@@ -124,19 +125,20 @@ Exit criterion: the web shell renders and core navigation works without Electron
 
 ## Phase 3 — Installable shell and offline lifecycle
 
-- [ ] Add a web app manifest: name, short name, start URL, scope, standalone display, theme/background colors and appropriate regular/maskable icons.
-- [ ] Serve production over HTTPS; use localhost for development.
-- [ ] Register a service worker with a scope matching the deployed app path.
-- [ ] Precache the minimum complete shell: HTML, scripts, styles, icons and essential fallback assets.
-- [ ] Validate all shell entries before reporting offline readiness; never cache error pages as successful assets.
-- [ ] Provide offline navigation fallback only for app routes, not arbitrary API/audio requests.
-- [ ] Version shell caches and keep an app-version compatibility policy.
-- [ ] Add visible states: preparing offline app, ready offline, update available and update failed.
-- [ ] Offer installation instructions when a browser does not expose an install prompt.
-- [ ] Handle first visit without network gracefully; explain that initial setup needs a connection.
-- [ ] Test deployment under its real subpath, route reloads and stale/open tabs.
+- [x] Add a web app manifest: name, short name, relative start URL/scope/ID, standalone display, theme/background colors and local regular/maskable icons.
+- [x] Serve the independent web shell over HTTPS at isolated staging `/rhythm-web/`; use localhost for development. Existing root remains intact; production root cutover is deferred.
+- [x] Register a service worker with a scope matching the deployed app path.
+- [x] Precache the complete eleven-asset shell; music remains separate and unimplemented in this edition.
+- [x] Validate HTTP status, redirect, MIME and SHA-256 before reporting readiness; reject disguised error pages or corrupt assets.
+- [x] Provide offline fallback only for exact app routes; API/audio/unknown routes never receive HTML.
+- [x] Content-derived cache versions include the worker template. Document current schema compatibility and natural waiting lifecycle.
+- [x] Visible preparing/ready/failure states and waiting-update notice; no forced activation/reload.
+- [x] Install prompt plus menu/share instructions when no prompt exists.
+- [x] Explain initial connection requirement and partial-install failure. A never-visited offline origin necessarily shows the browser network-error page; see phase report.
+- [x] Verify actual HTTPS subpath, root-local build, direct route reloads, full desktop-browser-close offline relaunch, corrupt installs/updates and old/open tabs.
+- [ ] Verify fully closed installed PWA relaunch in airplane mode on the physical A54 (phone tests deferred by user).
 
-Exit criterion: a fully closed installed PWA can reopen in airplane mode and render all core screens.
+Exit criterion: a fully closed installed PWA can reopen in airplane mode and render all core screens. **Desktop browser-close/offline equivalent passes; physical A54 installed-app acceptance remains pending.** Implementation and automated verification are committed without claiming that phone result.
 
 ## Phase 4 — Storage foundation and migrations
 

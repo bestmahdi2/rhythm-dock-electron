@@ -9,6 +9,8 @@
     "url": "https://github.com/bestmahdi2/rhythm-dock-electron.git"
   },
   "scripts": {
+    "test:pwa-phase3": "node tests/pwa/phase3.test.js",
+    "test:pwa-phase3:remote": "node tests/pwa/phase3.remote.test.js",
     "test:folder-next": "node tests/folder-next.test.js",
     "web:build": "node scripts/build-pwa.js",
     "web:dev": "node scripts/serve-pwa.js",

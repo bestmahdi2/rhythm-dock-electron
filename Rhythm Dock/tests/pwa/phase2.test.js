@@ -45,7 +45,8 @@ let context;const server=createServer();
     await page.evaluate(()=>{window.testSelection=RhythmWebPlatform.create().then(async p=>{try{return (await p.transfer.pickAudio()).map(file=>({name:file.name,size:file.size}));}finally{p.close();}});});
     await (await chooser).setFiles({name:'selected.wav',mimeType:'audio/wav',buffer:Buffer.from([1,2,3])});
     assert.deepEqual(await page.evaluate(()=>window.testSelection),[{name:'selected.wav',size:3}]);
-    assert.equal(await page.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).length),0);
+    await page.waitForFunction(()=>document.getElementById('offline-state').dataset.state==='ready');
+    assert.equal(await page.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).length),1);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.screenshot({path:path.join(profile,'phase2-mobile.png'),fullPage:true});
     for(const width of [320,768,1280]){await page.setViewportSize({width,height:852});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
