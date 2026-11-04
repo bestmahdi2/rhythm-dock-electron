@@ -35,7 +35,8 @@ def main():
            f'test ! -L {ROOT}/server && test -f {ROOT}/.env && '
            f'test "$(stat -c %a {ROOT}/.env)" = 600 && '
            f'test ! -e {stage} && test ! -e {backup} && '
-           f'install -d -m 700 {stage} {backup}')
+           f'install -d -m 700 {stage} && '
+           f'sudo -n install -d -m 700 -o "$(id -un)" -g "$(id -gn)" {backup}')
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode='w:gz') as bundle:
         for folder in ('src', 'public', 'test', 'deploy'):
