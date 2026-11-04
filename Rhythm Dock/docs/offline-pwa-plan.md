@@ -1,5 +1,10 @@
 # Offline PWA implementation plan
 
+2026-11-04: [Cloud sharing](../../docs/CLOUD-SHARED-LISTENING.md) now has a separate
+delivery plan for durable uploads, Telegram and server-owned listening rooms.
+Add it as an explicit online mode; retain local-import/offline ownership and the
+phone acceptance gates below. This update does not mark cloud mode implemented.
+
 Status: Phases 0, 2, 4 and 5 implemented and desktop/HTTPS verified; Phase 6 playback implementation ready with desktop/HTTPS checks. Physical phone acceptance for Phases 1, 3 and 6 remains pending. User deferred phone testing and requested further phases. Phases 7–12 not started. Updated 2026-10-30.
 Prepared: 2026-10-23.
 

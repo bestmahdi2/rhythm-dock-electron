@@ -1,5 +1,10 @@
 # Rhythm Dock — Room Server
 
+For the existing `music.alibadiee.ir` installation, use the
+[verified VPS record](../docs/VPS-DEPLOYMENT.md) rather than provisioning a second
+service. For persistent cloud uploads and shared playback without a desktop host,
+follow the [cloud development plan](../docs/CLOUD-SHARED-LISTENING.md).
+
 Turn your laptop into a listening room. Your VPS is the meeting point; your laptop
 streams the music; anyone in the room listens in sync from a phone, a laptop, or the
 app on any OS.
