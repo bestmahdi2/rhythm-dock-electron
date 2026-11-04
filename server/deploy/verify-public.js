@@ -106,8 +106,15 @@ async function run() {
     send(second, {type: 'control', action: 'next'});
     assert.match((await until(second, 'error')).error, /listen-only/);
     console.log('PASS listen-only permission enforcement');
-    const pair = await request(`${endpoint}/telegram-pair`, {method: 'POST', headers: authorization});
-    assert.equal(pair.status, 200); assert.ok((await pair.json()).botUsername, 'Configured bot identity is required');
+    let botUsername;
+    for (let attempt = 0; attempt < 3 && !botUsername; attempt++) {
+        try {
+            const pair = await request(`${endpoint}/telegram-pair`, {method: 'POST', headers: authorization});
+            if (pair.status === 200) botUsername = (await pair.json()).botUsername;
+        } catch (_) { /* Retry a transient external Bot API timeout, never print its URL. */ }
+        if (!botUsername && attempt < 2) await pause(2000);
+    }
+    assert.ok(botUsername, 'Configured bot identity is required');
     console.log('PASS live Telegram Bot API and authenticated pairing-code issuance (chat delivery still requires a user)');
     first.socket.close(); await pause(250);
     const rejoined = await join({name: 'Acceptance friend reconnect'});
