@@ -8,6 +8,7 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tarfile
 from datetime import datetime, timezone
 
@@ -95,4 +96,5 @@ echo "Updated only Rhythm Dock. Source: {revision}. Backup: $BACKUP"
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     main()
