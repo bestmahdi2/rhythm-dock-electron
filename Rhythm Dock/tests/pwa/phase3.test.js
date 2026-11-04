@@ -1,0 +1,72 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {chromium}=require(process.env.PWA_PLAYWRIGHT_MODULE||'playwright');
+const {createServer}=require('../../scripts/serve-pwa');
+const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'rhythm-phase3-'));
+let revision='',corrupt=false,corruptAsset='app.js',context;
+const errors=[],results=[];
+const server=createServer({base:'/web/',transform:(name,bytes)=>{
+    if(name==='sw.js'&&revision)return bytes.toString().replace(/const VERSION='([^']+)'/,(_all,value)=>`const VERSION='${value}${revision}'`);
+    if(name===corruptAsset&&corrupt)return Buffer.from('/* truncated/wrong CDN response */');
+    return bytes;
+}});
+const launch=profile=>chromium.launchPersistentContext(path.join(scratch,profile),{
+    executablePath:process.env.PWA_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,viewport:{width:393,height:852}});
+const ready=async(page,url)=>{
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.goto(url);await page.waitForSelector('body[data-ready=true]');
+    await page.waitForFunction(()=>document.getElementById('offline-state').dataset.state==='ready',null,{timeout:20000});
+};
+(async()=>{
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    const origin=`http://127.0.0.1:${server.address().port}`,url=origin+'/web/';
+    context=await launch('persistent');let page=context.pages()[0];await ready(page,url);
+    const version=await page.locator('#offline-state').getAttribute('data-version');
+    assert.equal(await page.evaluate(async()=>(await navigator.serviceWorker.getRegistration()).scope),url);
+    const manifest=await(await context.request.get(url+'manifest.webmanifest')).json();
+    assert.equal(manifest.scope,'./');assert.equal(manifest.start_url,'./');assert.equal(manifest.display,'standalone');
+    for(const icon of manifest.icons)assert.equal((await context.request.get(new URL(icon.src,url).href)).status(),200);
+    const worker=await context.request.get(url+'sw.js');assert.equal(worker.headers()['service-worker-allowed'],'/web/');
+    assert.match(worker.headers()['cache-control'],/no-cache/);
+    // Isolated foreign cache must survive this worker's cleanup.
+    await page.evaluate(async()=>{const cache=await caches.open('other-app-cache');await cache.put('foreign',new Response('keep'));});
+    await page.getByRole('button',{name:'Settings',exact:true}).click();await page.locator('#theme').selectOption('light');
+    await page.waitForFunction(async()=>{const p=await RhythmWebPlatform.create();const value=await p.settings.get('theme');p.close();return value==='light';});
+    await page.screenshot({path:path.join(scratch,'phase3-ready.png'),fullPage:true});
+    results.push('Manifest/icons and scoped worker; readiness only after complete validated shell');
+    await context.close();context=await launch('persistent');await context.setOffline(true);page=context.pages()[0];await ready(page,url);
+    assert.equal(await page.locator('#settings').isVisible(),true);assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    for(const route of ['player','library','settings']){await ready(page,url+route);assert.equal(await page.locator('#'+route).isVisible(),true);}
+    assert.equal(await page.evaluate(async()=>{try{await fetch('./api/library');return true;}catch(_){return false;}}),false);
+    const unknown=await context.newPage();await assert.rejects(()=>unknown.goto(url+'audio/song.mp3'));await unknown.close();
+    results.push('Entire Chrome process closed/reopened offline; all declared routes, preferences and assets work; API/audio paths have no HTML fallback');
+    await context.setOffline(false);await ready(page,url);
+    corrupt=true;revision='-bad';
+    await page.evaluate(async()=>(await navigator.serviceWorker.getRegistration()).update());
+    await page.waitForFunction(()=>document.getElementById('update-state').textContent.includes('failed'),null,{timeout:20000});
+    assert.equal(await page.evaluate(async()=>(await caches.keys()).some(key=>key.endsWith('-bad'))),false);
+    assert.equal(await page.locator('#offline-state').getAttribute('data-version'),version);
+    await context.setOffline(true);await ready(page,url);assert.equal(await page.locator('#offline-state').getAttribute('data-version'),version);
+    results.push('Corrupt shell update rejected by digest, partial cache removed, previous offline version remains usable');
+    await context.setOffline(false);corrupt=false;revision='-next';
+    const second=await context.newPage();await ready(second,url);
+    await page.evaluate(async()=>(await navigator.serviceWorker.getRegistration()).update());
+    await page.waitForFunction(()=>document.getElementById('update-state').textContent.includes('Update ready'),null,{timeout:20000});
+    assert.equal(await page.locator('#offline-state').getAttribute('data-version'),version);
+    assert.equal(await second.locator('#offline-state').getAttribute('data-version'),version);
+    await second.close();assert.equal(await page.locator('#offline-state').getAttribute('data-version'),version);
+    await context.close();context=await launch('persistent');await context.setOffline(true);page=context.pages()[0];await ready(page,url);
+    assert.equal(await page.locator('#offline-state').getAttribute('data-version'),version+'-next');
+    const keys=await page.evaluate(()=>caches.keys());assert.ok(keys.includes('other-app-cache'));assert.ok(!keys.some(key=>key.endsWith(':'+version)));
+    results.push('Two old tabs stay on their working shell; update activates after all close; only own obsolete caches removed');
+    await context.close();context=await launch('first-failure');corrupt=true;corruptAsset='assets/icon-maskable.png';revision='-first-bad';page=context.pages()[0];
+    await page.goto(url);await page.waitForSelector('body[data-ready=true]');
+    await page.waitForFunction(()=>document.getElementById('offline-state').dataset.state==='failed',null,{timeout:20000});
+    assert.equal(await page.evaluate(async()=>(await caches.keys()).some(key=>key.startsWith('rhythm-web-shell:'))),false);
+    corrupt=false;revision='-repaired';await ready(page,url);
+    results.push('First-install corrupt asset never reports ready; reconnect/reload repairs the installation');
+    await context.close();
+    assert.deepEqual(errors,[]);
+    fs.writeFileSync(path.join(scratch,'summary.json'),JSON.stringify({at:new Date().toISOString(),results,phone:'Pending',installedAndroid:'Pending'},null,2));
+    results.forEach(result=>console.log('PASS: '+result));console.log('Evidence: '+scratch);
+})().catch(error=>{console.error(error);process.exitCode=1;}).finally(async()=>{await context?.close();await new Promise(resolve=>server.close(resolve));});

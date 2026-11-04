@@ -53,6 +53,7 @@ class RoomClient {
      * @param {(event: string, payload: any) => void} options.emit  Forwards to the renderer.
      */
     constructor(options = {}) {
+        this.proxyAgent = options.agent;
         this.emit = options.emit || (() => {});
 
         this.socket = null;
@@ -138,7 +139,7 @@ class RoomClient {
             if (this.socket) this.socket.terminate();
             this.connected = false;
             const wsUrl = this.serverUrl.replace(/^http/, 'ws') + '/ws';
-            const socket = new WebSocket(wsUrl);
+            const socket = new WebSocket(wsUrl, {agent: this.proxyAgent});
             this.socket = socket;
             this.shouldReconnect = true;
             this._pendingHello = {role, name};

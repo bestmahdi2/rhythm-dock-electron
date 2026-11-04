@@ -13,6 +13,68 @@ let activePlaybackFilePath = null;
 let playlist = [];
 let originalPlaylist = [];
 let currentPlaylistName = 'Queue';
+let neighborDiscovery = null;
+
+// Read this directory first, start its successor, then fill in the recursive
+// queue. Never let a late scan replace a queue the user opened or edited.
+async function discoverNextFromFolder() {
+    if (neighborDiscovery) return;
+    const current = playlist[currentIndex];
+    if (playlist.length !== 1 || originalPlaylist.length !== 1 || currentPlaylistName !== 'Queue' ||
+        !current || /^(https?|blob|data):/i.test(current)) return;
+    const directory = current.replace(/[\\/][^\\/]*$/, '');
+    if (directory === current) return;
+    const token = {};
+    neighborDiscovery = token;
+    let expectedQueue = playlist;
+    let expectedContents = [...playlist];
+    let expectedCurrent = current;
+    const valid = () => neighborDiscovery === token && playlist === expectedQueue &&
+        playlist.length === expectedContents.length && playlist.every((file,index) => file === expectedContents[index]) &&
+        playlist[currentIndex] === expectedCurrent &&
+        !(room.connected && !room.isHost);
+    const filter = async files => {
+        const excluded = new Set();
+        for (const dir of new Set(files.map(file => file.replace(/[\\/][^\\/]*$/, ''))))
+            for (const file of await window.api.getExclusions(dir)) excluded.add(file);
+        return files.filter(file => !excluded.has(file));
+    };
+    let started = false;
+    const apply = files => {
+        if (!valid()) return false;
+        const merged = [...new Set([...playlist, ...files])];
+        playlist = merged; originalPlaylist = [...merged];
+        expectedQueue = playlist; expectedContents = [...playlist];
+        updateNextTrackHint(); publishRoomLibrary();
+        if (isPlaylistVisible) renderActiveLibraryView();
+        return true;
+    };
+    try {
+        const siblings = await filter(await window.api.scanFolderPath(directory, {shallow:true}));
+        if (!valid()) return;
+        const index = siblings.indexOf(current);
+        // Preserve the current file's natural position among its siblings.
+        if (index >= 0 && index + 1 < siblings.length) {
+            if (!apply(siblings.slice(index + 1))) return;
+            started = true;
+            const expectedRequest = playRequest + 1;
+            await playTrack(1);
+            if (playRequest !== expectedRequest) return;
+            expectedCurrent = playlist[currentIndex];
+        }
+        const all = await filter(await window.api.scanFolderPath(directory));
+        if (!valid()) return;
+        const remaining = all.filter(file => !playlist.includes(file));
+        // Subfolders come before earlier siblings when the current file was the
+        // last song in its directory; retain earlier songs in the complete queue.
+        remaining.sort((a,b) => Number(a.replace(/[\\/][^\\/]*$/, '') === directory) -
+            Number(b.replace(/[\\/][^\\/]*$/, '') === directory));
+        if (!apply(remaining)) return;
+        if (!started && playlist.length > 1) playTrack(1);
+        else if (!started) setPlaylistStatus('No next song found in this folder or its subfolders.');
+    } catch (error) { if (valid()) setPlaylistStatus(`Could not discover nearby songs: ${error.message}`); }
+    finally { if (neighborDiscovery === token) neighborDiscovery = null; }
+}
 function updateCurrentPlaylistLabel(){
     const button=document.getElementById('current-playlist');
     document.getElementById('current-playlist-name').textContent=currentPlaylistName;
@@ -4821,6 +4883,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const nextIndex = currentIndex + 1;
         if (nextIndex < playlist.length) {
             playTrack(nextIndex);
+        } else if (playlist.length === 1 && originalPlaylist.length === 1 && currentPlaylistName === 'Queue') {
+            discoverNextFromFolder();
         } else if (loopMode === 'all') {
             playTrack(0);
         }

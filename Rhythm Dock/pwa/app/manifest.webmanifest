@@ -1,0 +1,11 @@
+{
+  "id": "./", "name": "Rhythm Dock", "short_name": "Rhythm Dock",
+  "description": "A local-first music player. Offline shell foundation; music import is coming in later phases.",
+  "start_url": "./", "scope": "./", "display": "standalone",
+  "theme_color": "#101722", "background_color": "#101722",
+  "icons": [
+    {"src":"./assets/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./assets/icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

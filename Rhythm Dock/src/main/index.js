@@ -50,7 +50,7 @@ let roomClient = null;
 
 function getRoomClient() {
     if (!roomClient) {
-        roomClient = new RoomClient({emit: (event, payload) => {
+        roomClient = new RoomClient({agent: networkProxy.createAgent(), emit: (event, payload) => {
             if (event === 'room:welcome') payload = {...payload, serverUrl: roomClient.serverUrl};
             if (['room:connected', 'room:disconnected', 'room:error'].includes(event))
                 diagnostics?.record(event, {code: payload?.code, role: payload?.role});
@@ -87,6 +87,7 @@ Store.initRenderer();
 // `cwd` pins settings to <appData>/RhythmDock/config instead of the product-name
 // directory, so an update or a rename can no longer orphan them. See main/paths.js.
 let store;
+let networkProxy;
 
 let mainWindow;
 let persistWindowState = () => {};
@@ -433,12 +434,20 @@ if (!gotTheLock) {
     });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
     // Order matters: paths must exist before the store is pointed at them, and the
     // store must exist before createWindow() reads the saved geometry from it.
     database.initialize();
     // Import legacy settings before electron-store creates the new config file.
     store = new Store({cwd: paths.getConfigDir()});
+    const {session, net} = require('electron');
+    networkProxy = new (require('./services/proxy').ProxySettings)({session: session.defaultSession, store, safeStorage});
+    try { await networkProxy.apply(networkProxy.load(), false); }
+    catch (_) {
+        await session.defaultSession.setProxy({mode: 'fixed_servers', proxyRules: 'http://127.0.0.1:1'});
+        await dialog.showMessageBox({type: 'error', message: 'Could not load proxy settings. Online requests are blocked until you update Settings → Tools & support → Network proxy.'});
+    }
+    globalThis.fetch = (input, options) => net.fetch(input, options);
     audioInterruptions.configure();
     store.delete('radioPlaying');
     currentLayout = store.get('windowState.layout') === 'vertical' ? 'vertical' : 'horizontal';
@@ -541,9 +550,10 @@ app.on('open-file',(event,filePath)=>{
  * Replaces the old single-level readdir, which never saw an Artist/Album/track.mp3
  * layout at all (request #8).
  */
-async function scanAndIndex(dirPath) {
+async function scanAndIndex(dirPath, options = {}) {
     try {
         const {files, truncated} = await scanner.scanDirectory(dirPath, SUPPORTED_EXTENSIONS, {
+            maxDepth: options.shallow ? 0 : Number.MAX_SAFE_INTEGER,
             onProgress: ({found, current}) => sendToRenderer('scan-progress', {found, current}),
         });
 
@@ -798,6 +808,14 @@ ipcMain.handle('lyrics:set-offset', (_event, {songKey, offsetMs} = {}) => {
 });
 
 ipcMain.handle('get-store-value', (_event, key, fallback) => store.get(key, fallback));
+ipcMain.handle('proxy-get', () => networkProxy.read());
+ipcMain.handle('proxy-set', async (_event, value) => {
+    try {
+        const result = await networkProxy.apply(value);
+        roomClient?.leave();
+        return {ok: true, value: result};
+    } catch (error) { return {ok: false, error: error.message}; }
+});
 ipcMain.on('diagnostic-event', (_event, event, details) => diagnostics?.record(event, details));
 ipcMain.handle('diagnostics-export', async () => {
     const selected = await dialog.showSaveDialog(mainWindow, {title: 'Export diagnostics',
@@ -1354,7 +1372,7 @@ ipcMain.handle('toggle-exclusion', (_event, filePath) => {
     return {excluded, directory};
 });
 
-ipcMain.handle('scan-folder-path', async (_event, dirPath) => scanAndIndex(dirPath));
+ipcMain.handle('scan-folder-path', async (_event, dirPath, options) => scanAndIndex(dirPath, {shallow: options?.shallow === true}));
 
 // --- Persistent library (Phase 7) -------------------------------------------------
 //

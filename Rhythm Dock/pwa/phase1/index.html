@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101722">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <title>Rhythm Dock · Offline lab</title>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<main>
+  <header><img src="./icon.svg" width="44" height="44" alt=""><div><p class="eyebrow">RHYTHM DOCK / PHASE 1</p><h1>Offline listening lab</h1></div></header>
+  <p class="intro">Import a few tracks. Close the app. Turn off your connection. Your saved music should still play.</p>
+  <section class="readiness" aria-label="Offline readiness"><span id="offline-badge" class="badge">Preparing offline shell…</span><span id="connection">Checking connection…</span></section>
+  <p id="status" role="status" aria-live="polite">Opening local storage…</p>
+  <section class="card" aria-labelledby="now-heading">
+    <p class="eyebrow">NOW PLAYING</p><h2 id="now-heading">Choose a track</h2>
+    <p id="track-status" class="muted">No music uploaded. Everything stays on this device.</p>
+    <audio id="audio" controls preload="metadata"></audio>
+    <div class="transport"><button id="previous" type="button" disabled>Previous</button><button id="play" type="button" disabled>Play</button><button id="next" type="button" disabled>Next</button></div>
+    <div class="options"><label>Speed <select id="speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><label><input id="repeat" type="checkbox"> Repeat queue</label></div>
+  </section>
+  <section class="card" aria-labelledby="library-heading">
+    <div class="section-head"><h2 id="library-heading">Saved on this device</h2><span id="library-count" class="muted">0 tracks</span></div>
+    <label class="import-button">Import audio<input id="import" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm" multiple disabled></label>
+    <p class="muted">Importing creates an extra copy in browser storage. Start small, then try your ~1 GB collection. Keep this app open while importing. Clearing site data removes these copies.</p>
+    <progress id="import-progress" max="1" value="0" hidden></progress><button id="cancel-import" hidden type="button">Cancel after current track</button>
+    <ol id="queue" aria-label="Playback queue"></ol><p id="empty">No saved tracks yet. MP3, AAC/M4A, WAV and FLAC are test candidates, not certified phone formats.</p>
+  </section>
+  <section class="card" aria-labelledby="storage-heading">
+    <h2 id="storage-heading">Storage & installation</h2><p id="storage" class="muted">Measuring…</p>
+    <div class="actions"><button id="persist" type="button">Request persistent storage</button><button id="install" type="button" hidden>Install app</button></div>
+    <p id="install-help" class="muted">Chrome: open the menu → Add to Home screen / Install app. Prepare the offline shell before disconnecting. This lab uses a separate test path and storage from the future full player.</p>
+  </section>
+  <section class="card" aria-labelledby="evidence-heading">
+    <h2 id="evidence-heading">Phone test evidence</h2>
+    <p class="muted">Test both browser tab and installed app. Lock the screen and let tracks finish; try headset buttons, interruptions and a long session with normal battery settings.</p>
+    <label>Test notes<textarea id="notes" rows="3" maxlength="8000" placeholder="Chrome version, battery %, lock duration, headset, interruptions…"></textarea></label>
+    <div class="actions"><button id="save-note" type="button">Save notes</button><button id="export" type="button">Export local test report</button></div>
+    <p class="muted">The report contains filenames, browser details and local playback events. It downloads to your device; it is never sent to a server.</p>
+    <details><summary>Session measurements</summary><pre id="metrics"></pre></details>
+  </section>
+  <footer>Feasibility prototype · no background playback guarantee yet · no accounts, uploads, analytics or remote media</footer>
+</main>
+</body>
+</html>

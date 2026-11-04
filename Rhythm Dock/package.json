@@ -9,6 +9,20 @@
     "url": "https://github.com/bestmahdi2/rhythm-dock-electron.git"
   },
   "scripts": {
+    "test:pwa-phase6": "node tests/pwa/phase6.test.js",
+    "test:pwa-phase5": "node tests/pwa/phase5.test.js",
+    "test:pwa-phase4": "node tests/pwa/phase4.test.js",
+    "test:pwa-phase3": "node tests/pwa/phase3.test.js",
+    "test:pwa-phase3:remote": "node tests/pwa/phase3.remote.test.js",
+    "test:folder-next": "node tests/folder-next.test.js",
+    "web:build": "node scripts/build-pwa.js",
+    "web:dev": "node scripts/serve-pwa.js",
+    "test:pwa-phase2": "node tests/pwa/phase2.test.js",
+    "pwa:phase1": "node scripts/serve-pwa-phase1.js",
+    "pwa:phase1:icons": "node scripts/generate-pwa-phase1-icons.js",
+    "test:pwa-phase1": "node tests/pwa/phase1.test.js",
+    "test:pwa-phase1:remote": "node tests/pwa/phase1.remote.test.js",
+    "test:proxy": "node tests/proxy.test.js",
     "start": "electron .",
     "icons": "node scripts/generate-icons.js",
     "prebuild": "npm run icons",
@@ -50,6 +64,8 @@
     "electron-store": "^7.0.0",
     "music-metadata": "^7.14.0",
     "node-taglib-sharp": "^5.2.0",
+    "proxy-agent": "^6.5.0",
+    "proxy-chain": "^2.7.1",
     "ws": "^8.18.0"
   },
   "devDependencies": {
