@@ -233,12 +233,7 @@ const MIGRATIONS = [
         CREATE TABLE delivery_jobs (id INTEGER PRIMARY KEY, provider TEXT NOT NULL, payload TEXT NOT NULL,
             attempts INTEGER NOT NULL DEFAULT 0, nextAttempt INTEGER NOT NULL DEFAULT 0, createdAt TEXT NOT NULL);`);
     },
-    // 13 -> 14: derived audio fingerprints; invalidated when file size or time changes.
-    db=>db.exec(`CREATE TABLE audio_fingerprints (filePath TEXT PRIMARY KEY,
-        fileSize INTEGER NOT NULL, fileMtimeMs REAL NOT NULL, fingerprint TEXT NOT NULL)`),
-    // 14 -> 15: derived tempo/key estimates, never authoritative metadata.
-    db=>db.exec(`CREATE TABLE music_features (filePath TEXT PRIMARY KEY,
-        fileSize INTEGER NOT NULL, fileMtimeMs REAL NOT NULL, result TEXT NOT NULL)`),
+    (db) => db.exec('CREATE TABLE app_preferences (key TEXT PRIMARY KEY, value TEXT NOT NULL)'),
 ];
 
 const TARGET_VERSION = MIGRATIONS.length;
@@ -400,7 +395,8 @@ function runMigrations(handle, dbPath) {
     if (currentVersion === TARGET_VERSION) return;
 
     if (currentVersion > 0) {
-        backupDatabase(dbPath, `v${currentVersion}-to-v${TARGET_VERSION}`);
+        const backup=backupDatabase(dbPath, `v${currentVersion}-to-v${TARGET_VERSION}`);
+        if(!backup)throw new Error('Database upgrade stopped because a safety backup could not be created. Your existing database has not been migrated.');
     }
 
     const applyAll = handle.transaction(() => {
@@ -545,8 +541,8 @@ function saveLyricsPrefs(songKey, prefs = {}) {
     try {
         db.prepare(
             `INSERT INTO lyrics_prefs (songKey, offsetMs, source, sidecarPath, lastUpdated)
-             VALUES (?, COALESCE(?, 0), ?, ?, datetime('now'))
-             ON CONFLICT(songKey) DO UPDATE SET offsetMs    = COALESCE(?, lyrics_prefs.offsetMs),
+             VALUES (?, ?, ?, ?, datetime('now'))
+             ON CONFLICT(songKey) DO UPDATE SET offsetMs    = COALESCE(excluded.offsetMs, lyrics_prefs.offsetMs),
                                                 source      = COALESCE(excluded.source, lyrics_prefs.source),
                                                 sidecarPath = COALESCE(excluded.sidecarPath, lyrics_prefs.sidecarPath),
                                                 lastUpdated = excluded.lastUpdated`
@@ -554,8 +550,7 @@ function saveLyricsPrefs(songKey, prefs = {}) {
             songKey,
             Number.isFinite(prefs.offsetMs) ? Math.round(prefs.offsetMs) : null,
             prefs.source || null,
-            prefs.sidecarPath || null,
-            Number.isFinite(prefs.offsetMs) ? Math.round(prefs.offsetMs) : null
+            prefs.sidecarPath || null
         );
     } catch (error) {
         console.error('[db] Failed to save lyric preferences:', error);
@@ -594,7 +589,16 @@ function close() {
     }
 }
 
+function getAppPreference(key) {
+    const row = db?.prepare('SELECT value FROM app_preferences WHERE key = ?').get(key);
+    return row ? JSON.parse(row.value) : null;
+}
+function setAppPreference(key, value) {
+    db.prepare('INSERT INTO app_preferences(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(key, JSON.stringify(value));
+}
+
 module.exports = {
+    getAppPreference, setAppPreference,
     initialize,
     close,
     getLyrics,

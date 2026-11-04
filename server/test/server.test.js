@@ -409,13 +409,6 @@ async function until(inbox, type, ms = 2000) {
   phone.socket.close();
   friend.socket.close();
   await wait(200);
-  await check('guest cannot delete a room and host can close only its own room', async () => {
-    const endpoint = `${BASE()}/api/rooms/${created.code}`;
-    assert.strictEqual((await fetch(endpoint, {method: 'DELETE'})).status, 403);
-    assert.strictEqual((await fetch(endpoint, {method: 'DELETE', headers: {Authorization: 'Bearer wrong'}})).status, 403);
-    assert.strictEqual((await fetch(endpoint, {method: 'DELETE', headers: {Authorization: `Bearer ${created.hostToken}`}})).status, 204);
-    assert.strictEqual((await fetch(endpoint)).status, 404);
-  });
   console.log(`\n${pass} checks passed.`);
   server.close();
   process.exit(process.exitCode || 0);

@@ -15,24 +15,12 @@ provider adapter still has an unchecked live-account acceptance task in
 [the prioritized checklist](../TASKS.md). [LATER-PHASES.md](LATER-PHASES.md)
 explains onboarding, optional tools, tests and remaining implementations.
 
-Additional delivered items include the multi-cut/gain/fade editor with saved named projects, optional durable
+Additional delivered items include the multi-cut/gain/fade editor, optional durable
 room snapshots and encrypted desktop host resume, protected playing downloads, and
-restricted settings transfer. Schema 15 adds cached audio fingerprints and tempo/key
-estimates to the existing persistent library. Actual Electron/media/server-restart
-tests pass. Local duplicate comparison, rating/ReplayGain sync, companion moves,
-rendered editor preview, Linux autostart/MPRIS, MIDI synthesis, YouTube visible
-playback/playlist discovery and HLS now have implementations and focused tests.
-Desktop i18n, RTL/keyboard/accessibility code audits and scoped action packs are implemented.
-Signed update code exists behind a disabled installer safety gate. Real assistive-tech,
-hardware, account configuration and installer acceptance remain explicit tasks.
-
-The 2026-10-02 [VPS deployment](VPS-DEPLOYMENT.md) now provisions private room/bot
-configuration and durable snapshots at `/opt/prod/rythm_dock`, serving
-`https://music.alibadiee.ir`. Public HTTPS/WSS protocol, actual Windows room-client
-relay/reconnect and scoped systemd recovery passed. Telegram Bot API identity and
-actual chat pairing, forwarded audio import/acknowledgement and HTTPS-link import
-into both friends' queues passed. Real unpair revocation and human listening remain
-separate acceptance tasks.
+restricted settings transfer. Schema 13 preserves smart playlists, chronological
+history, bookmarks and submission retries. Actual Electron/media/server-restart tests
+pass; full native platform integration, service players, casting, MIDI, live pitch,
+BPM/key analysis, complete i18n/accessibility and auto-update remain unfinished.
 
 ## How to read this
 
@@ -139,7 +127,7 @@ code and real-device acceptance are separate; `TASKS.md` tracks the latter.
    discovery and a supported playable source; plan them in Phase 14. Do not label
    those sources implemented merely because direct media URLs work.
 
-## Phase 9 — Lyrics, properly ✅ *shipped in v1.6.0*
+## Phase 9 — Lyrics, properly *shipped in v1.6.0*
 
 Every row below has implementation; live provider and installed visual acceptance
 remain separate. This pass fixes tag-write temporary extensions and repeated
@@ -213,7 +201,7 @@ dock and starts being a library manager. Worth pausing to decide.
 | Folder tree browser | S | Some libraries are organised by folder and no amount of tag inference beats just showing the tree. | [x] Lazy hierarchy and folder filtering |
 | Sorting, filtering, multi-select | M | Column sorting, filter-as-you-type, shift/ctrl selection, bulk operations. | [x] Sort/search, checkbox/visible Shift and bulk |
 | Play history | S | A chronological log. Cheap once play counts exist. | [x] 10000 retained; latest 200 shown |
-| Duplicate detection | M | Tag/duration and optional Chromaprint candidates for review. | [x] Selected audio comparison with cached fingerprints, cancellation and actual cross-format fixtures |
+| Duplicate detection | M | By tags, by file size/duration, or by audio fingerprint. Offer a review screen — never auto-delete. | [x] Tag/duration candidates; fingerprint matching open |
 | Recently added / recently played | S | Two queries against Phase 7 data. | [x] Existing added/recent views |
 
 ---
@@ -232,7 +220,7 @@ dock and starts being a library manager. Worth pausing to decide.
 | Album art fetching | M | Download missing covers, embed or save as `folder.jpg`. | [x] Chosen-release PNG/JPEG cover fetch/embed |
 | Tag presets & templates | S | Reusable field sets for a series or a bootleg collection. | [x] Named shared field sets |
 | Format conversion | L | Implemented early via optional FFmpeg: full-song conversion, A–B trim/export and chapter/CUE split. Existing files are preserved; multi-cut/fade editing and optional pitch export now exist. | [x] Optional FFmpeg converter and multi-cut/fade editor |
-| ReplayGain scan UI | S | Song/album/queue scan plus optional previewed tag export. | [x] Measured tag export and rating import/export with verified writes and original-byte undo |
+| ReplayGain scan UI | S | Implemented early for song, indexed album and queue; progress and cancellation. | [x] Existing song/album/queue scan; tag sync open |
 
 ---
 
@@ -243,10 +231,10 @@ gaps rather than additions.
 
 | Feature | Effort | Description | Current status (2026-10-02) |
 |---|---|---|---|
-| **MPRIS (Linux)** | M | Native desktop-widget transport, metadata, position, seek, rate and volume. | [x] Implemented and tested over a real WSL session bus; packaged desktop acceptance remains open |
-| **macOS Now Playing** | M | Native helper publishes metadata/artwork/status and accepts transport, seek and speed commands. | [x] Source, protocol tests and Mac build hook implemented; Mac compilation and Control Centre acceptance pending |
-| Auto-update | M | Ed25519-signed manifests, bounded size/hash-verified downloads, opt-in checking and pre-install data backup. | [x] Source and tamper/backup tests; release publishing and real installer preservation gate remain disabled/pending |
-| Launch at login | S | Windows/macOS login settings; managed Linux desktop entry. | [x] Installed preference implemented on all three platforms; packaged desktop-login acceptance remains open |
+| **MPRIS (Linux)** | M | Without it there are no media-key or desktop-widget controls on Linux at all. You ship `.deb` and `.rpm`, so this is a real gap, not a nicety. | [ ] Native MPRIS needs implementation |
+| **macOS Now Playing** | M | `MPNowPlayingInfoCenter` integration — Control Centre, lock screen, AirPods controls. Same gap, other platform. | [ ] Native MPNowPlayingInfoCenter needs implementation |
+| Auto-update | M | `electron-updater` against your existing GitHub Releases. Given that an update once wiped the database, do this only with the Phase 7 migration path proven. | [ ] Code + installer upgrade gate remain |
+| Launch at login | S | Per-OS, via `app.setLoginItemSettings`. | [x] Installed Windows/macOS preference; Linux autostart open |
 | CLI arguments | S | `rhythm-dock /path/to/song.mp3 --play`. Also what makes "Open With" reliable. | [x] Multi-file --play/--enqueue/--hidden |
 | Portable mode | S | Detect a marker file and keep all data beside the executable. | [x] Packaged marker + isolated data; installed test pending |
 | Rich notifications | S | Track-change toasts with art and inline transport buttons. | [x] Opt-in art/toast/click; mac actions untested |
@@ -267,8 +255,8 @@ gaps rather than additions.
 | Discord Rich Presence | S | Shows what you are listening to. Trivial to implement, disproportionately good for word-of-mouth. | [x] Optional local IPC listening status; live ID/client acceptance pending |
 | Internet radio | M | Stream URLs plus a directory (Radio Browser API). Reuses the whole playback path. | [x] Direct station + Radio Browser; live directory pending |
 | Podcast support | L | RSS subscriptions, episode list, download management, per-episode resume. This is genuinely a second app inside your app — scope carefully. | [x] RSS/Atom follow/download/save/resume |
-| Remote control web UI | M | Managed standalone trusted-LAN listener with private access secret, browser room controls, queue and audio relay. | [x] Actual server/browser/member startup and stop tests; phone/firewall acceptance remains |
-| Chromecast / DLNA / AirPlay | L | DLNA discovery, local-file playback and speaker transport controls. | [x] DLNA route and local HTTP/SOAP tests; physical speaker acceptance pending. Chromecast/AirPlay remain separate |
+| Remote control web UI | M | A tiny page served on the LAN so a phone can control the player. Your room server already establishes the pattern. | [ ] Standalone LAN control remains; rooms already provide web controls |
+| Chromecast / DLNA / AirPlay | L | Cast to speakers. Three different protocols; pick one and do it properly. | [ ] Choose and implement casting route |
 | Recommendations | L | Offline recommendations and feedback/mood learning implemented early. Last.fm similar-artist enrichment is implemented with local-library matching; live setup remains. | [x] Offline + Last.fm similar-artist/local matching; live setup pending |
 
 ---
@@ -283,16 +271,16 @@ here.
 | Feature | Effort | Description | Current status (2026-10-02) |
 |---|---|---|---|
 | Practice mode | M | A–B loop + pitch-preserving slowdown + a count-in. Everything needed to learn a solo, in one screen. Depends on Phase 8. | [x] Existing loop/slowdown + four-click count-in |
-| Pitch / key shift | M | Transpose in semitones without changing tempo. For singers and for transposing instruments. | [x] Offline export and shared live AudioWorklet; audible quality acceptance remains |
-| BPM detection | M | Cached per-track estimate and tempo smart-playlist rules. | [x] Bounded worker analysis, silence/ambiguity handling, SQL filtering and sorting; real-song accuracy acceptance open |
-| Key detection | L | Chroma/key-profile estimate for DJ-style sorting. | [x] Worker chroma analysis, cached estimates and key rules; uncertain results remain unset |
-| Metronome / click track | S | Manual or reviewed detected tempo. | [x] Rate-aware click, estimated beat alignment and seek/rate re-alignment; human listening acceptance open |
+| Pitch / key shift | M | Transpose in semitones without changing tempo. For singers and for transposing instruments. | [x] Offline +/-12-semitone export; live shift remains |
+| BPM detection | M | Per track, stored in the DB. Enables tempo-based smart playlists and a running/workout mode. | [ ] Detector/storage/filtering remain |
+| Key detection | L | Musical key via chroma analysis. Pairs with BPM for DJ-style sorting. | [ ] Chroma analysis remains |
+| Metronome / click track | S | Synced to the detected BPM. | [x] Manual BPM, rate-aware click; detection sync open |
 | Spectrogram view | M | Frequency over time. Also the fastest way to spot a transcoded fake FLAC, which the audio-hoarder crowd cares about intensely. | [x] Optional analyser history visualizer |
 | Bookmarks & cue points | S | Named positions within a track, with keyboard jumps. | [x] Named bookmarks, jump/delete, shortcut, backup |
 | Parametric EQ | M | Beyond the current 10-band graphic EQ: arbitrary bands, Q control, a response curve display, and importable AutoEQ profiles for headphones. | [x] 16 bands/Q/preamp/curve + PK/LS/HS text import |
 | Audio export of a selection | M | Implemented early: export the A–B region to a new audio file with optional FFmpeg. | [x] Existing selection export |
-| Native exclusive output / MIDI | XL | Separate native output backend and optional MIDI synth/soundfont configuration. | [x] FluidSynth MIDI and managed mpv native bypass/format reporting; hardware fidelity acceptance open |
-| Scriptable actions / plugin API | XL | Reusable declarative JSON action packs: preview/save, palette actions, view/rate/seek/final transport. | [x] Scoped extension API decision and implementation; arbitrary scripts/native plugins are outside this scope |
+| Native exclusive output / MIDI | XL | Deferred Phase 8 investigations: separate native output backend and MIDI synth/soundfont configuration. Neither is supplied by the WebAudio path. | [ ] Separate native backend and MIDI synth remain |
+| Scriptable actions / plugin API | XL | Let users extend the player. Powerful, and a permanent maintenance and security commitment. Think hard. | [ ] Future scoped extension API decision |
 
 ---
 
@@ -308,9 +296,9 @@ list — pull items forward continuously.
 | Structured logging & log viewer | S | A user reporting a bug should be able to hand you a file. | [x] Bounded logs, local viewer/export |
 | Opt-in error reporting | M | Off by default, clearly explained, no telemetry beyond crashes. | [x] Opt-in sanitized sender + optional bounded receiver |
 | Automated tests | M | The critical-path test suite now passes. Coverage includes pure logic — `metadata.js` scoring, LRC parsing, tag round-trips. Those are where silent regressions hide. | [x] Expanded real/offline integration suite |
-| Screen reader support | M | Names for static/tool fields and controls, live statuses, modal background isolation and Chromium accessibility-tree checks. | [x] Code audit; actual screen-reader acceptance remains |
-| Full keyboard navigation | S | Native library/tag fields, roving RTL tabs, dropdown entry/return, lyric-row activation, modal focus, text-field guards and wall-dock arrow movement. | [x] Real Electron input checks; packaged assistive-tech acceptance remains |
-| Interface translation (i18n) | M | Shared catalogs for English, Persian, French and Arabic; saved interface language and RTL desktop layout. Song metadata stays unchanged. | [x] Desktop source, catalog parity and English regression; visual translation acceptance remains |
+| Screen reader support | M | ARIA roles and labels throughout. Currently the SVG-only buttons are largely unreadable to assistive tech. | [ ] Labels added; complete assistive-tech audit remains |
+| Full keyboard navigation | S | Partly done in Patch 3; extend to the library and the tag editor. | [ ] Palette/seek/dialog basics; full audit remains |
+| Interface translation (i18n) | M | Externalise strings. You already ship RTL lyrics rendering, so an RTL *interface* is a natural pairing. | [ ] Externalization/translations/RTL interface remain |
 | Settings import/export | S | Move a configuration between machines. | [x] Allowlisted import/export; secrets/paths/routing excluded |
 | Performance budget | M | Measure memory and CPU with a large library and hold a line. Electron players earn their reputation by ignoring this. | [x] Query/DOM regression budgets; full CPU/startup acceptance open |
 | Documentation site | S | Even a single well-organised page beats a README section once the feature count triples. | [x] Local index + maintained guides; hosted publish optional |
@@ -370,11 +358,11 @@ implementation is not a substitute for testing the installed app with real devic
 | Queue at top / next / end | Implemented as actions on library rows. |
 | Control lock | Implemented with lock button and Ctrl+L. Verify alongside edge mode in the installed app. |
 | Offline/online recommendations | Offline songs/albums now include manual mood filters, learned More/Less feedback and reset. Last.fm similar-artist enrichment with local matching is implemented; live setup remains Phase 14 acceptance. |
-| YouTube/Spotify URLs and playlists, temporary cache, saved imports | Progressive direct files, YouTube visible playback/playlist discovery and Spotify PKCE/Connect/owned-playlist browsing now have code. Spotify matches can queue reviewed local copies. Provider audio is separate from the local cache. |
+| YouTube/Spotify URLs and playlists, temporary cache, saved imports | Direct HTTPS audio plus M3U/PLS/XSPF and Telegram links are implemented with bounded two-day cache/save. Progressive remote start and YouTube/Spotify adapters remain Phase 14 implementation, beyond credential setup. |
 | Missing “Controls” button | Permanent Show Lyrics Controls action added in Settings; lyrics menu retains Show/Hide Controls. |
 | Highlight A–B range | Implemented in the player progress track on 2026-09-24; check theme contrast and narrow layouts. |
 | Export A–B section | Implemented before Phase 9 with optional FFmpeg and WAV/FLAC/MP3/M4A/OGG output; original preservation and actual duration tested. |
-| Audio editor and converter | A–B trim, conversion, chapter splitting, saved multi-cut/gain/fade projects, rendered effect/pitch preview and independent live pitch implemented; real-song sound acceptance remains open. |
+| Audio editor and converter | Basic A–B preview/trim, full-track conversion and chapter splitting implemented. Multi-cut/reorder/gain/fade editor and offline pitch render are implemented; live effects/persisted projects remain Phase 12. |
 | Recently added playlist/view | Already implemented as the “Added” library view, ordered from library added timestamps. |
 
 

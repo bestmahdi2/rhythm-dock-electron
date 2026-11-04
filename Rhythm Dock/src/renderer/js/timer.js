@@ -17,11 +17,11 @@
  */
 
 const TIMER_PRESETS = [
-    {label: i18nText("5 min"), minutes: 5},
-    {label: i18nText("15 min"), minutes: 15},
-    {label: i18nText("25 min"), minutes: 25},
-    {label: i18nText("45 min"), minutes: 45},
-    {label: i18nText("60 min"), minutes: 60},
+    {label: '5 min', minutes: 5},
+    {label: '15 min', minutes: 15},
+    {label: '25 min', minutes: 25},
+    {label: '45 min', minutes: 45},
+    {label: '60 min', minutes: 60},
 ];
 
 const FADE_SECONDS = 8;

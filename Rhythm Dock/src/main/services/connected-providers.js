@@ -1,14 +1,13 @@
 'use strict';
-const i18nText = require("../../shared/i18n-core").t;
 const crypto = require('node:crypto');
 const database = require('./database');
 const USER_AGENT = 'RhythmDock/1.6.0 (https://github.com/bestmahdi2/rhythm-dock-electron)';
 async function jsonRequest(url, options={}, fetchImpl=fetch) {
     const response = await fetchImpl(url, {...options, signal:AbortSignal.timeout(12000)});
-    if (!response.ok) throw new Error(i18nText("The service returned {0}. Check your connection and account settings.",{0:(response.status)}));
+    if (!response.ok) throw new Error(`The service returned ${response.status}. Check your connection and account settings.`);
     const bytes=[]; let size=0;
     for await (const chunk of response.body) {
-        size += chunk.length; if (size>2*1024*1024) throw new Error(i18nText("The service response is too large.")); bytes.push(Buffer.from(chunk));
+        size += chunk.length; if (size>2*1024*1024) throw new Error('The service response is too large.'); bytes.push(Buffer.from(chunk));
     }
     return JSON.parse(Buffer.concat(bytes).toString('utf8'));
 }
@@ -18,21 +17,21 @@ function signature(params, secret) {
     return crypto.createHash('md5').update(text,'utf8').digest('hex');
 }
 async function lastfm(method, params, config, fetchImpl=fetch) {
-    if (!config.apiKey || !config.apiSecret) throw new Error(i18nText("Enter your Last.fm API key and secret first."));
+    if (!config.apiKey || !config.apiSecret) throw new Error('Enter your Last.fm API key and secret first.');
     const fields={method,api_key:config.apiKey,...params};
     const body=new URLSearchParams({...fields,api_sig:signature(fields,config.apiSecret),format:'json'});
     const data=await jsonRequest('https://ws.audioscrobbler.com/2.0/',{method:'POST',body},fetchImpl);
-    if (data.error) throw new Error(i18nText("Last.fm rejected the request ({0}). Reconnect your account.",{0:(data.error)}));
+    if (data.error) throw new Error(`Last.fm rejected the request (${data.error}). Reconnect your account.`);
     return data;
 }
 let nextMusicBrainz = 0;
 async function musicBrainz({title='',artist='',album=''},fetchImpl=fetch) {
     const wait=Math.max(0,nextMusicBrainz-Date.now()); nextMusicBrainz=Math.max(nextMusicBrainz,Date.now())+1100;
-    if (wait>10000) throw new Error(i18nText("Too many lookups. Please wait a moment."));
+    if (wait>10000) throw new Error('Too many lookups. Please wait a moment.');
     if(wait) await new Promise(resolve => setTimeout(resolve,wait));
     const quote=v => '"'+String(v).slice(0,200).replace(/["\\]/g,'\\$&')+'"';
     const query=[title && 'recording:'+quote(title),artist && 'artist:'+quote(artist),album && 'release:'+quote(album)].filter(Boolean).join(' AND ');
-    if(!query) throw new Error(i18nText("Enter a title, artist or album to look up."));
+    if(!query) throw new Error('Enter a title, artist or album to look up.');
     const url=new URL('https://musicbrainz.org/ws/2/recording/');
     url.search=new URLSearchParams({query,fmt:'json',limit:'20'}).toString();
     const data=await jsonRequest(url,{headers:{'User-Agent':USER_AGENT}},fetchImpl);
@@ -41,34 +40,34 @@ async function musicBrainz({title='',artist='',album=''},fetchImpl=fetch) {
         album:r.releases?.[0]?.title || '', releaseId:r.releases?.[0]?.id || '', year:r['first-release-date']?.slice(0,4) || '', score:r.score}));
 }
 async function similarArtists(artist,apiKey,fetchImpl=fetch) {
-    if(!artist || !apiKey) throw new Error(i18nText("Set a Last.fm API key and choose an artist."));
+    if(!artist || !apiKey) throw new Error('Set a Last.fm API key and choose an artist.');
     const url=new URL('https://ws.audioscrobbler.com/2.0/'); url.search=new URLSearchParams({method:'artist.getSimilar',artist,
         api_key:apiKey,format:'json',limit:'20'}).toString();
     const data=await jsonRequest(url,{},fetchImpl);
-    if(data.error) throw new Error(i18nText("Could not find similar artists. Check the API key."));
+    if(data.error) throw new Error('Could not find similar artists. Check the API key.');
     return (data.similarartists?.artist || []).map(a => ({artist:a.name,match:Number(a.match)||0}));
 }
 async function acoustID({filePath,executable='fpcalc',client},fetchImpl=fetch) {
-    if(!client)throw new Error(i18nText("Set your AcoustID application key in Accounts."));
+    if(!client)throw new Error('Set your AcoustID application key in Accounts.');
     let result;
     try {result=await require('./media-tools').run(executable,['-json',filePath],{timeoutMs:30000});}
-    catch(_){throw new Error(i18nText("Choose a working Chromaprint fpcalc executable in Accounts."));}
+    catch(_){throw new Error('Choose a working Chromaprint fpcalc executable in Accounts.');}
     const fingerprint=JSON.parse(result.stdout);
-    if(!fingerprint.fingerprint || !Number.isFinite(fingerprint.duration))throw new Error(i18nText("No audio fingerprint was returned."));
+    if(!fingerprint.fingerprint || !Number.isFinite(fingerprint.duration))throw new Error('No audio fingerprint was returned.');
     const body=new URLSearchParams({client,duration:String(Math.round(fingerprint.duration)),fingerprint:fingerprint.fingerprint,
         meta:'recordings releases releasegroups',format:'json'});
     const data=await jsonRequest('https://api.acoustid.org/v2/lookup',{method:'POST',body},fetchImpl);
-    if(data.status!=='ok')throw new Error(i18nText("AcoustID rejected the lookup. Check the application key."));
+    if(data.status!=='ok')throw new Error('AcoustID rejected the lookup. Check the application key.');
     return (data.results||[]).flatMap(r=>(r.recordings||[]).map(t=>({id:t.id,title:t.title,
         artist:(t.artists||[]).map(a=>a.name).join('; '),album:t.releases?.[0]?.title||'',releaseId:t.releases?.[0]?.id||'',score:r.score})));
 }
 async function coverArt(releaseId,fetchImpl=fetch) {
-    if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(releaseId||''))throw new Error(i18nText("Choose a MusicBrainz release match."));
+    if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(releaseId||''))throw new Error('Choose a MusicBrainz release match.');
     const response=await fetchImpl(`https://coverartarchive.org/release/${releaseId}/front-250`,{signal:AbortSignal.timeout(12000)});
-    if(!response.ok)throw new Error(i18nText("This release has no available front cover."));
-    const mime=response.headers.get('content-type')?.split(';')[0];if(!['image/jpeg','image/png'].includes(mime))throw new Error(i18nText("Unsupported cover image."));
+    if(!response.ok)throw new Error('This release has no available front cover.');
+    const mime=response.headers.get('content-type')?.split(';')[0];if(!['image/jpeg','image/png'].includes(mime))throw new Error('Unsupported cover image.');
     const chunks=[];let size=0;
-    for await(const chunk of response.body){size+=chunk.length;if(size>5*1024*1024)throw new Error(i18nText("Cover exceeds 5 MB."));chunks.push(Buffer.from(chunk));}
+    for await(const chunk of response.body){size+=chunk.length;if(size>5*1024*1024)throw new Error('Cover exceeds 5 MB.');chunks.push(Buffer.from(chunk));}
     return {data:Buffer.concat(chunks).toString('base64'),mimeType:mime};
 }
 class Scrobbler {
@@ -100,17 +99,17 @@ class Scrobbler {
                 const p=JSON.parse(job.payload);
                 try {
                     if(job.provider==='listenbrainz') {
-                        if(!c.token) throw new Error(i18nText("Connect ListenBrainz first."));
+                        if(!c.token) throw new Error('Connect ListenBrainz first.');
                         const data=await jsonRequest('https://api.listenbrainz.org/1/submit-listens',{method:'POST',headers:{
                             Authorization:'Token '+c.token,'Content-Type':'application/json'},body:JSON.stringify({listen_type:'single',payload:[{
                                 listened_at:p.timestamp,track_metadata:{artist_name:p.artist,track_name:p.title,release_name:p.album,
                                     additional_info:{duration:p.duration,submission_client:'Rhythm Dock'}}}]})},this.fetch);
-                        if(data.status!=='ok') throw new Error(i18nText("ListenBrainz did not accept this listen."));
+                        if(data.status!=='ok') throw new Error('ListenBrainz did not accept this listen.');
                     } else {
-                        if(!c.sessionKey) throw new Error(i18nText("Connect Last.fm first."));
+                        if(!c.sessionKey) throw new Error('Connect Last.fm first.');
                         const data=await lastfm('track.scrobble',{artist:p.artist,track:p.title,album:p.album,
                             timestamp:p.timestamp,duration:p.duration,sk:c.sessionKey},c,this.fetch);
-                        if(Number(data.scrobbles?.['@attr']?.accepted)!==1) throw new Error(i18nText("Last.fm did not accept this listen."));
+                        if(Number(data.scrobbles?.['@attr']?.accepted)!==1) throw new Error('Last.fm did not accept this listen.');
                     }
                     database.handle().prepare('DELETE FROM delivery_jobs WHERE id=?').run(job.id); sent++;
                 } catch (_) {

@@ -1,5 +1,4 @@
 'use strict';
-const i18nText = require("../../shared/i18n-core").t;
 
 /**
  * Room client for the desktop app (main process).
@@ -35,7 +34,8 @@ const MIME_TYPES = {
     '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac',
     '.flac': 'audio/flac', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
     '.opus': 'audio/opus', '.wma': 'audio/x-ms-wma', '.aiff': 'audio/aiff',
-    '.mp4': 'video/mp4',
+    '.mp4': 'video/mp4', '.m4b':'audio/mp4', '.aif':'audio/aiff',
+    '.webm':'audio/webm', '.mka':'audio/x-matroska', '.mid':'audio/midi', '.midi':'audio/midi',
 };
 
 function mimeFor(filePath) {
@@ -72,7 +72,6 @@ class RoomClient {
         this.activeStreams = new Map();
 
         this.reconnectTimer = null;
-        this.keepaliveTimer = null;
         this.reconnectDelay = 1000;
         this.shouldReconnect = false;
     }
@@ -115,7 +114,7 @@ class RoomClient {
     /** Joins an existing room as a member. */
     async resumeRoom({serverUrl,code,hostToken,password='',name='Host'}) {
         if(!/^https?:\/\//.test(String(serverUrl))||!/^[A-Z0-9]{6}$/.test(String(code))||typeof hostToken!=='string'||hostToken.length<16)
-            throw new Error(i18nText("The saved room is invalid. Create a new room."));
+            throw new Error('The saved room is invalid. Create a new room.');
         this.serverUrl=String(serverUrl).replace(/\/+$/,'');this.roomCode=code;this.hostToken=hostToken;this.password=password;
         await this.connect({role:'host',name});return {code};
     }
@@ -131,10 +130,9 @@ class RoomClient {
         return {code: this.roomCode};
     }
 
-    connect({role, name}, {retry = false} = {}) {
+    connect({role, name}) {
         return new Promise((resolve, reject) => {
             clearTimeout(this.reconnectTimer);
-            clearInterval(this.keepaliveTimer);
             for (const stream of this.activeStreams.values()) stream.cancelled = true;
             this.activeStreams.clear();
             if (this.socket) this.socket.terminate();
@@ -146,11 +144,8 @@ class RoomClient {
             this._pendingHello = {role, name};
             let welcomed = false;
             const handshake = setTimeout(() => {
-                if (this.socket !== socket) return;
-                // An automatic reconnect may hit a temporarily slow CDN/server.
-                // Keep retrying it; initial joins still report a bounded failure.
-                if (!retry) this.shouldReconnect = false;
-                reject(new Error(i18nText("The room connection timed out. Check the server address.")));
+                this.shouldReconnect = false;
+                reject(new Error('The room connection timed out. Check the server address.'));
                 socket.terminate();
             }, 10000);
 
@@ -187,12 +182,6 @@ class RoomClient {
                     this.role = message.role;
                     this.memberId = message.memberId;
                     this.uploadToken = message.uploadToken || null;
-                    // Application frames keep paused rooms alive through CDNs
-                    // which may not count WebSocket control pings as activity.
-                    this.keepaliveTimer = setInterval(() => {
-                        if (this.socket === socket && this.connected) this._send({type: 'ping'});
-                    }, 20000);
-                    this.keepaliveTimer.unref?.();
                     resolve(message);
                 }
                 if (message.type === 'error' && message.fatal) {
@@ -207,8 +196,7 @@ class RoomClient {
             socket.on('close', (code) => {
                 clearTimeout(handshake);
                 if (this.socket !== socket) return;
-                clearInterval(this.keepaliveTimer);
-                if (!welcomed) reject(new Error(i18nText("The room connection closed before joining.")));
+                if (!welcomed) reject(new Error('The room connection closed before joining.'));
                 this.connected = false;
                 this.emit('room:disconnected', {code});
                 // 4000/4001 are deliberate closures (room gone, kicked); do not fight them.
@@ -227,7 +215,7 @@ class RoomClient {
         clearTimeout(this.reconnectTimer);
         this.reconnectTimer = setTimeout(() => {
             this.emit('room:reconnecting', {});
-            this.connect(this._pendingHello, {retry: true}).catch(() => { if (this.shouldReconnect) this._scheduleReconnect(); });
+            this.connect(this._pendingHello).catch(() => { if (this.shouldReconnect) this._scheduleReconnect(); });
         }, this.reconnectDelay);
         this.reconnectDelay = Math.min(this.reconnectDelay * 2, 15000);
     }
@@ -235,7 +223,6 @@ class RoomClient {
     leave() {
         this.shouldReconnect = false;
         clearTimeout(this.reconnectTimer);
-        clearInterval(this.keepaliveTimer);
         for (const stream of this.activeStreams.values()) stream.cancelled = true;
         this.activeStreams.clear();
         if (this.socket) {

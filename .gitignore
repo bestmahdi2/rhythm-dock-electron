@@ -58,8 +58,5 @@
 **/build/**
 Project_Backup.zip
 
-# Generated, isolated interface/media profiling fixtures (keep other .tmp files visible).
-/.tmp/interface-*.png
-/.tmp/interface-strings.json
-/.tmp/performance-*.json
-/.tmp/hls-fixture/
+# Retired design drafts are not runtime assets.
+/Rhythm Dock/src/assets/saved/

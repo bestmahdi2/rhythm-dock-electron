@@ -6,20 +6,25 @@
           content="default-src 'self'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src 'self' data: file: blob: http: https:; connect-src 'self';">
     <link rel="stylesheet" href="styles/app.css"/>
     <link rel="stylesheet" href="styles/roadmap.css"/>
-    <link rel="stylesheet" href="styles/i18n.css"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title data-i18n="Rhythm Dock">Rhythm Dock</title>
+    <title>Rhythm Dock</title>
+    <link rel="stylesheet" href="styles/icons.css"/>
+    <link rel="stylesheet" href="styles/player.css"/>
+    <link rel="stylesheet" href="styles/playlist.css"/>
+    <link rel="stylesheet" href="styles/settings.css"/>
+    <link rel="stylesheet" href="styles/menus.css"/>
+    <link rel="stylesheet" href="styles/fullscreen.css"/>
 </head>
 <body>
-<div id="container" class="container">
-    <div id="edge-strip" class="edge-strip" aria-label="Edge dock" data-i18n-aria-label="Edge dock">
-        <button id="edge-exit" class="edge-control" title="Exit edge dock (Ctrl+Alt+D)" data-i18n-title="Exit edge dock (Ctrl+Alt+D)" aria-label="Exit edge dock" data-i18n-aria-label="Exit edge dock">↗</button>
-        <div id="edge-handle" class="edge-handle" title="Drag up/down or to the other screen edge" data-i18n-title="Drag up/down or to the other screen edge" aria-label="Drag edge dock" data-i18n-aria-label="Drag edge dock"></div>
-        <div id="edge-title-viewport" class="edge-title-viewport"><span id="edge-title"><span data-i18n="No song loaded">No song loaded</span></span></div>
-        <button id="edge-prev" class="edge-control" title="Previous" data-i18n-title="Previous" aria-label="Previous" data-i18n-aria-label="Previous">⏮</button>
-        <button id="edge-play" class="edge-control" title="Play or pause" data-i18n-title="Play or pause" aria-label="Play or pause" data-i18n-aria-label="Play or pause">▶</button>
-        <button id="edge-next" class="edge-control" title="Next" data-i18n-title="Next" aria-label="Next" data-i18n-aria-label="Next">⏭</button>
-        <button id="edge-lock" class="edge-control" title="Lock controls" data-i18n-title="Lock controls" aria-label="Lock controls" data-i18n-aria-label="Lock controls">♙</button>
+<div id="container" class="container" data-active-tab="player">
+    <div id="edge-strip" class="edge-strip" aria-label="Edge dock">
+        <button id="edge-exit" class="edge-control" title="Exit edge dock (Ctrl+Alt+D)" aria-label="Exit edge dock"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7M21 3 10 14M10 3H3v18h18v-7"></path></svg></button>
+        <div id="edge-handle" class="edge-handle" title="Drag to the left, right or top screen edge" aria-label="Drag edge dock"></div>
+        <div id="edge-title-viewport" class="edge-title-viewport"><span id="edge-title">No song loaded</span></div>
+        <button id="edge-prev" class="edge-control" title="Previous" aria-label="Previous"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5v14M19 5 9 12l10 7Z"></path></svg></button>
+        <button id="edge-play" class="edge-control" title="Play or pause" aria-label="Play or pause"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5 19 12 8 19Z"></path></svg></button>
+        <button id="edge-next" class="edge-control" title="Next" aria-label="Next"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 5v14M5 5l10 7-10 7Z"></path></svg></button>
+        <button id="edge-lock" class="edge-control" title="Lock controls" aria-label="Lock controls"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10V7a5 5 0 0 1 9-3M5 10h14v11H5ZM12 14v3"></path></svg></button>
     </div>
 
     <!-- ====================================================================
@@ -29,57 +34,46 @@
          menu entry points; everything else moved to where it is used.
          ==================================================================== -->
     <div class="header-bar">
-        <div id="filename" class="filename"><span data-i18n="No song loaded">No song loaded</span></div>
+        <div id="filename" class="filename">No song loaded</div>
 
         <div class="window-controls">
             <div class="dropdown">
-                <button class="dropdown-toggle" id="speed-btn" title="Playback speed — scroll to nudge, [ and ]" data-i18n-title="Playback speed — scroll to nudge, [ and ]">
-                    <span id="speed-label" class="speed-label"><span data-i18n="1x">1x</span></span>
+                <button class="dropdown-toggle" id="speed-btn" title="Playback speed — scroll to nudge, [ and ]">
+                    <span id="speed-label" class="speed-label">1x</span>
                 </button>
             </div>
 
             <div class="dropdown">
-                <button class="dropdown-toggle" id="lyrics-dropdown-btn" title="Lyrics" data-i18n-title="Lyrics">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"></path>
-                    </svg>
+                <button class="dropdown-toggle" id="lyrics-dropdown-btn" title="Lyrics">
+                    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v18H4ZM8 7h8M8 11h8M8 15h5"></path></svg>
                 </button>
             </div>
 
             <div class="dropdown">
-                <button class="dropdown-toggle" id="app-dropdown-btn" title="App menu" data-i18n-title="App menu">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"></path>
-                    </svg>
+                <button class="dropdown-toggle" id="app-dropdown-btn" title="App menu">
+                    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5h.01M12 12h.01M12 19h.01"></path></svg>
                 </button>
             </div>
 
             <span class="titlebar-sep" aria-hidden="true"></span>
 
-            <button id="lock-btn" title="Lock the controls (Ctrl+L)" data-i18n-title="Lock the controls (Ctrl+L)">
-                <svg id="lock-open-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm6-9h-1V6A5 5 0 0 0 7.1 5.5a1 1 0 0 0 1.94.5A3 3 0 0 1 15 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2z"></path>
-                </svg>
-                <svg id="lock-closed-icon" viewBox="0 0 24 24" style="display: none;" aria-hidden="true">
-                    <path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM9 8V6a3 3 0 0 1 6 0v2H9z"></path>
-                </svg>
+            <button id="lock-btn" title="Lock the controls (Ctrl+L)">
+                <svg id="lock-open-icon" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10V7a5 5 0 0 1 9-3M5 10h14v11H5ZM12 14v3"></path></svg>
+                <svg id="lock-closed-icon" style="display: none;" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5ZM12 14v3"></path></svg>
             </button>
-            <button id="pin-btn" title="Keep on top" data-i18n-title="Keep on top">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"></path>
-                </svg>
+            <button id="pin-btn" title="Keep on top">
+                <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M9 3v6l-3 4v2h12v-2l-3-4V3M12 15v7"></path></svg>
             </button>
 
-            <button id="minimize-btn" title="Minimize" data-i18n-title="Minimize">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M6 12.75h12v-1.5H6z"></path>
-                </svg>
+            <button id="fullscreen-mode-btn" title="Full screen (F11)" aria-label="Full screen" aria-pressed="false">
+                <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"></path></svg>
+            </button>
+            <button id="minimize-btn" title="Minimize">
+                <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"></path></svg>
             </button>
 
-            <button id="close-btn" title="Close" data-i18n-title="Close">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path>
-                </svg>
+            <button id="close-btn" title="Close">
+                <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M6 18 18 6"></path></svg>
             </button>
         </div>
     </div>
@@ -89,7 +83,7 @@
          ==================================================================== -->
     <div class="content-wrapper">
         <div id="album-art-wrapper">
-            <img id="album-art" src="../assets/images/placeholder.png" alt="Album art" data-i18n-alt="Album art"/>
+            <img id="album-art" src="../assets/images/placeholder.png" alt="Album art"/>
             <div id="volume-overlay" class="volume-overlay">
                 <span id="volume-overlay-text">100%</span>
             </div>
@@ -100,8 +94,9 @@
 
         <div class="main-controls">
             <div class="track-info">
-                <div id="title"><span data-i18n="No song loaded">No song loaded</span></div>
-                <div id="artist"><span data-i18n="Open a file or folder">Open a file or folder</span></div>
+                <button id="current-playlist" class="current-playlist" title="Open current queue" aria-label="Current playlist: Queue. Open queue."><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h8M3 6h.01M3 12h.01M3 18h.01"></path></svg> <span id="current-playlist-name">Queue</span> <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"></path></svg></button>
+                <div id="title">No song loaded</div>
+                <div id="artist">Open a file or folder</div>
             </div>
             <div class="sliders">
                 <!-- The wrapper exists to give the 4px bar a ~24px hit area for
@@ -109,21 +104,21 @@
                 <div id="progress-wrapper" class="progress-wrapper">
                     <div class="progress-track">
                         <div id="progress-buffered" class="progress-buffered"></div>
-                        <div id="ab-range" class="ab-range" aria-hidden="true"></div>
                     </div>
                     <input id="progress-bar" type="range" min="0" value="0" step="0.1"
-                           aria-label="Seek" data-i18n-aria-label="Seek"/>
+                           aria-label="Seek"/>
+                    <div id="ab-range" class="ab-range" aria-hidden="true"></div>
                 </div>
                 <div class="time-display">
                     <span id="time-current">0:00</span>
                     <span id="speed-indicator" class="speed-indicator"></span>
-                    <span id="time-remaining" title="Click to switch between remaining and total" data-i18n-title="Click to switch between remaining and total">-0:00</span>
+                    <span id="time-remaining" title="Click to switch between remaining and total">-0:00</span>
                 </div>
                 <div id="chapter-nav" class="chapter-nav" hidden>
-                    <button id="chapter-prev" type="button" title="Previous chapter" data-i18n-title="Previous chapter" aria-label="Previous chapter" data-i18n-aria-label="Previous chapter">‹</button>
-                    <select id="chapter-select" aria-label="Choose chapter" data-i18n-aria-label="Choose chapter"></select>
-                    <button id="chapter-next" type="button" title="Next chapter" data-i18n-title="Next chapter" aria-label="Next chapter" data-i18n-aria-label="Next chapter">›</button>
-                    <button id="chapter-queue" type="button" title="Queue each chapter as a track" data-i18n-title="Queue each chapter as a track" aria-label="Queue each chapter as a track" data-i18n-aria-label="Queue each chapter as a track">＋</button>
+                    <button id="chapter-prev" type="button" title="Previous chapter" aria-label="Previous chapter"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5-7 7 7 7"></path></svg></button>
+                    <select id="chapter-select" aria-label="Choose chapter"></select>
+                    <button id="chapter-next" type="button" title="Next chapter" aria-label="Next chapter"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"></path></svg></button>
+                    <button id="chapter-queue" type="button" title="Queue each chapter as a track" aria-label="Queue each chapter as a track"><svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14"></path></svg></button>
                 </div>
             </div>
         </div>
@@ -133,36 +128,24 @@
              underneath. Play/pause is the only filled control anywhere. -->
         <div class="side-controls">
             <div class="playback-buttons">
-                <button id="prev-btn" title="Previous" data-i18n-title="Previous">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"></path>
-                    </svg>
+                <button id="prev-btn" title="Previous">
+                    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5v14M19 5 9 12l10 7Z"></path></svg>
                 </button>
-                <button id="play-pause-btn" title="Play / Pause (Space)" data-i18n-title="Play / Pause (Space)">
-                    <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M8 5v14l11-7z"></path>
-                    </svg>
-                    <svg id="pause-icon" viewBox="0 0 24 24" style="display: none;" aria-hidden="true">
-                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path>
-                    </svg>
+                <button id="play-pause-btn" title="Play / Pause (Space)">
+                    <svg id="play-icon" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5 19 12 8 19Z"></path></svg>
+                    <svg id="pause-icon" style="display: none;" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14"></path></svg>
                 </button>
-                <button id="next-btn" title="Next" data-i18n-title="Next">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M16 6h2v12h-2zm-4.5 6l-8.5 6V6z"></path>
-                    </svg>
+                <button id="next-btn" title="Next">
+                    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 5v14M5 5l10 7-10 7Z"></path></svg>
                 </button>
                 <div class="volume-control-wrapper">
-                    <button id="volume-btn" title="Mute / Unmute — scroll anywhere to change volume" data-i18n-title="Mute / Unmute — scroll anywhere to change volume">
-                        <svg id="volume-icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path>
-                        </svg>
-                        <svg id="volume-mute-icon" style="display: none;" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"></path>
-                        </svg>
+                    <button id="volume-btn" title="Mute / Unmute — scroll anywhere to change volume">
+                        <svg id="volume-icon" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 4 6 9H2v6h4l5 5ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"></path></svg>
+                        <svg id="volume-mute-icon" style="display: none;" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 4 6 9H2v6h4l5 5ZM17 9l6 6m0-6-6 6"></path></svg>
                     </button>
                     <div class="volume-slider-popup">
                         <input id="volume-slider" type="range" min="0" max="1" value="1" step="0.01"
-                               aria-label="Volume" data-i18n-aria-label="Volume"/>
+                               aria-label="Volume"/>
                     </div>
                 </div>
             </div>
@@ -171,37 +154,26 @@
                 <!-- Shuffle and loop were buried two clicks deep inside a
                      chevron menu. They are modes you toggle constantly, so they
                      belong on the surface where their state is visible. -->
-                <button id="shuffle-btn" title="Shuffle" data-i18n-title="Shuffle">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"></path>
-                    </svg>
+                <button id="shuffle-btn" title="Shuffle">
+                    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m17 3 4 4-4 4M3 17l5-5M14 7h7M3 7h4l10 10h4m-4-4 4 4-4 4"></path></svg>
                 </button>
-                <button id="loop-btn" title="Repeat: off → all → one" data-i18n-title="Repeat: off → all → one">
-                    <svg id="loop-off-icon" viewBox="0 0 24 24" style="display: none;" aria-hidden="true">
-                        <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"></path>
-                    </svg>
-                    <svg id="loop-all-icon" viewBox="0 0 24 24" style="display: none;" aria-hidden="true">
-                        <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"></path>
-                    </svg>
-                    <svg id="loop-one-icon" viewBox="0 0 24 24" style="display: none;" aria-hidden="true">
-                        <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v2.5H13z"></path>
-                    </svg>
+                <button id="loop-btn" title="Repeat: off → all → one">
+                    <svg id="loop-off-icon" style="display: none;" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m17 2 4 4-4 4M3 11V8a2 2 0 0 1 2-2h16M7 22l-4-4 4-4M21 13v3a2 2 0 0 1-2 2H3"></path></svg>
+                    <svg id="loop-all-icon" style="display: none;" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m17 2 4 4-4 4M3 11V8a2 2 0 0 1 2-2h16M7 22l-4-4 4-4M21 13v3a2 2 0 0 1-2 2H3"></path></svg>
+                    <svg id="loop-one-icon" style="display: none;" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m17 2 4 4-4 4M3 11V8a2 2 0 0 1 2-2h16M7 22l-4-4 4-4M21 13v3a2 2 0 0 1-2 2H3M10 10l2-1v6"></path></svg>
                 </button>
                 <!-- A-B repeat: one button cycling set-A -> set-B -> clear, which
                      is cheaper to learn than two buttons and a clear. -->
-                <button id="ab-repeat-btn" title="A-B repeat — loop a section. Click to set the start, again for the end, again to clear. (Repeat whole tracks is the loop button.)" data-i18n-title="A-B repeat — loop a section. Click to set the start, again for the end, again to clear. (Repeat whole tracks is the loop button.)">
-                    <span id="ab-repeat-label" class="ab-label"><span data-i18n="A-B">A-B</span></span>
+                <button id="ab-repeat-btn" title="A-B repeat — loop a section. Click to set the start, again for the end, again to clear. (Repeat whole tracks is the loop button.)">
+                    <span id="ab-repeat-label" class="ab-label">A-B</span>
                 </button>
-                <button id="like-btn" title="Add to favourites" data-i18n-title="Add to favourites">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
-                    </svg>
+                <button id="like-btn" title="Add to favourites">
+                    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"></path></svg>
                 </button>
                 <div class="dropdown">
-                    <button class="dropdown-toggle" id="file-dropdown-btn" title="Track and file actions" data-i18n-title="Track and file actions">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z"></path>
-                        </svg>
+                    <button class="dropdown-toggle" id="file-dropdown-btn" title="Track and file actions">
+                        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H4v20h16V8ZM14 2v6h6M8 13h8M8 17h5"></path></svg>
+                        <span class="player-action-label">Files</span>
                     </button>
                 </div>
             </div>
@@ -216,18 +188,18 @@
     <div class="lyrics-section">
         <div id="lyrics-container" class="lyrics-container"></div>
         <div class="lyrics-controls" id="lyrics-controls">
-            <button id="lyrics-offset-minus-btn" title="Lyrics earlier (-0.1s)" data-i18n-title="Lyrics earlier (-0.1s)">
+            <button id="lyrics-offset-minus-btn" title="Lyrics earlier (-0.1s)">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M19 13H5v-2h14v2z"></path>
                 </svg>
             </button>
-            <span id="lyrics-offset-display"><span data-i18n="0.0s">0.0s</span></span>
-            <button id="translate-toggle-btn" title="Translate lyrics" data-i18n-title="Translate lyrics">
+            <span id="lyrics-offset-display">0.0s</span>
+            <button id="translate-toggle-btn" title="Translate lyrics">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"></path>
                 </svg>
             </button>
-            <button id="lyrics-offset-plus-btn" title="Lyrics later (+0.1s)" data-i18n-title="Lyrics later (+0.1s)">
+            <button id="lyrics-offset-plus-btn" title="Lyrics later (+0.1s)">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path>
                 </svg>
@@ -242,7 +214,7 @@
          ==================================================================== -->
     <div id="tab-settings" class="tab-panel">
         <div class="panel-head">
-            <span class="panel-title"><span data-i18n="Settings">Settings</span></span>
+            <span class="panel-title">Settings</span>
             <span id="version-menu-display" class="settings-value">...</span>
         </div>
 
@@ -252,28 +224,28 @@
             <section class="settings-block">
                 <div class="settings-block-head">
                     <span class="settings-title">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"></path></svg><span data-i18n="Appearance">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"></path></svg>
                         Appearance
-                    </span></span>
+                    </span>
                 </div>
-                <span class="settings-hint"><span data-i18n="Ten palettes — five dark, five light. Picking one sets the whole app.">Ten palettes — five dark, five light. Picking one sets the whole app.</span></span>
+                <span class="settings-hint">Ten palettes — five dark, five light. Picking one sets the whole app.</span>
 
                 <div id="theme-grid" class="theme-grid"></div>
 
                 <div class="settings-row">
-                    <label for="transparency-slider"><span data-i18n="Opacity">Opacity</span></label>
+                    <label for="transparency-slider">Opacity</label>
                     <input type="range" id="transparency-slider" min="0.3" max="1.0" step="0.05" value="0.85"/>
                     <span id="transparency-value" class="settings-value">85%</span>
                 </div>
 
                 <button class="settings-action" id="light-mode-btn" role="switch" aria-checked="false">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5h-1v3h2V2h-1zm0 17h-1v3h2v-3h-1zM4.2 5.6 2.8 7l2.1 2.1L6.3 7.7 4.2 5.6zm13.5 13.5-1.4 1.4 2.1 2.1 1.4-1.4-2.1-2.1zM2 11v2h3v-2H2zm17 0v2h3v-2h-3zM4.9 19.1l2.1-2.1-1.4-1.4-2.1 2.1 1.4 1.4zM17.7 6.3l2.1-2.1-1.4-1.4-2.1 2.1 1.4 1.4z"></path></svg>
-                    <span id="light-mode-label"><span data-i18n="Enable Light Mode">Enable Light Mode</span></span>
+                    <span id="light-mode-label">Enable Light Mode</span>
                 </button>
 
                 <button class="settings-action" id="toggle-magnifier-btn">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg>
-                    <span id="toggle-magnifier-label"><span data-i18n="Disable Magnifier">Disable Magnifier</span></span>
+                    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"></path></svg>
+                    <span id="toggle-magnifier-label">Hide Album Art Preview on Hover</span>
                 </button>
             </section>
 
@@ -281,24 +253,24 @@
             <section class="settings-block">
                 <div class="settings-block-head">
                     <span class="settings-title">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"></path></svg><span data-i18n="Library">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"></path></svg>
                         Library
-                    </span></span>
-                    <span id="library-stats" class="settings-value"><span data-i18n="Empty">Empty</span></span>
+                    </span>
+                    <span id="library-stats" class="settings-value">Empty</span>
                 </div>
-                <span class="settings-hint"><span data-i18n="Folders are remembered and rescanned incrementally — only changed files are re-read.">Folders are remembered and rescanned incrementally — only changed files are re-read.</span></span>
+                <span class="settings-hint">Music source folders populate All Songs in Playlists. Subfolders are included and changes are scanned automatically.</span>
 
                 <div id="library-roots" class="library-roots"></div>
 
                 <div class="settings-row">
-                    <button id="library-add-root" class="settings-button primary"><span data-i18n="Add Folder">Add Folder</span></button>
-                    <button id="library-rescan-all" class="settings-button"><span data-i18n="Rescan All">Rescan All</span></button>
-                    <button id="library-cancel-scan" class="settings-button" disabled><span data-i18n="Cancel Scan">Cancel Scan</span></button>
-                    <button id="library-recheck" class="settings-button" title="Look for tracks that were missing and have come back" data-i18n-title="Look for tracks that were missing and have come back"><span data-i18n="Find Missing">Find Missing</span></button>
+                    <button id="library-add-root" class="settings-button primary">Add Folder</button>
+                    <button id="library-rescan-all" class="settings-button">Rescan All</button>
+                    <button id="library-cancel-scan" class="settings-button" disabled>Cancel Scan</button>
+                    <button id="library-recheck" class="settings-button" title="Look for tracks that were missing and have come back">Find Missing</button>
                 </div>
                 <div class="settings-row">
-                    <button id="library-export" class="settings-button"><span data-i18n="Back Up">Back Up</span></button>
-                    <button id="library-import" class="settings-button"><span data-i18n="Restore">Restore</span></button>
+                    <button id="library-export" class="settings-button">Back Up</button>
+                    <button id="library-import" class="settings-button">Restore</button>
                 </div>
                 <span id="library-status" class="settings-hint"></span>
             </section>
@@ -307,99 +279,114 @@
             <section class="settings-block">
                 <div class="settings-block-head">
                     <span class="settings-title">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path></svg><span data-i18n="Audio">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path></svg>
                         Audio
-                    </span></span>
+                    </span>
                 </div>
 
                 <div class="settings-row">
-                    <label for="output-device"><span data-i18n="Output">Output</span></label>
+                    <label for="output-device">Output</label>
                     <select id="output-device" class="settings-select"></select>
                 </div>
 
                 <div class="settings-row">
-                    <label for="primary-delay"><span data-i18n="Main output delay">Main output delay</span></label>
-                    <input id="primary-delay" class="settings-input" type="number" min="0" max="2000" step="10" value="0" aria-label="Main output delay in milliseconds" data-i18n-aria-label="Main output delay in milliseconds"/>
-                    <span><span data-i18n="ms">ms</span></span>
+                    <label for="primary-delay">Main output delay</label>
+                    <input id="primary-delay" class="settings-input" type="number" min="0" max="2000" step="10" value="0" aria-label="Main output delay in milliseconds"/>
+                    <span>ms</span>
                 </div>
-                <span class="settings-hint"><span data-i18n="Also play on — mirror audio to more devices. Delay the faster outputs until they match the slowest one. Bluetooth latency can change after reconnection.">Also play on — mirror audio to more devices. Delay the faster outputs until they match the slowest one. Bluetooth latency can change after reconnection.</span></span>
+                <span class="settings-hint">Also play on — mirror audio to more devices. Delay the faster outputs until they match the slowest one. Bluetooth latency can change after reconnection.</span>
                 <div id="extra-outputs" class="extra-outputs"></div>
 
                 <div class="settings-row">
-                    <label for="crossfade-slider"><span data-i18n="Crossfade">Crossfade</span></label>
+                    <label for="crossfade-slider">Crossfade</label>
                     <input type="range" id="crossfade-slider" min="0" max="12000" step="500" value="0"/>
-                    <span id="crossfade-value" class="settings-value"><span data-i18n="Off">Off</span></span>
+                    <span id="crossfade-value" class="settings-value">Off</span>
                 </div>
 
                 <div class="settings-row">
-                    <label for="balance-slider"><span data-i18n="Balance">Balance</span></label>
+                    <label for="balance-slider">Balance</label>
                     <input type="range" id="balance-slider" min="-1" max="1" step="0.05" value="0"/>
-                    <span id="balance-value" class="settings-value"><span data-i18n="Centre">Centre</span></span>
+                    <span id="balance-value" class="settings-value">Centre</span>
                 </div>
 
                 <label class="settings-check">
                     <input type="checkbox" id="gapless-toggle" checked/>
-                    <span><span data-i18n="Gapless playback — buffer the next track early">Gapless playback — buffer the next track early</span></span>
+                    <span>Gapless playback — buffer the next track early</span>
                 </label>
                 <label class="settings-check">
                     <input type="checkbox" id="preserve-pitch-toggle" checked/>
-                    <span><span data-i18n="Keep pitch when changing speed">Keep pitch when changing speed</span></span>
+                    <span>Keep pitch when changing speed</span>
                 </label>
                 <label class="settings-check">
                     <input type="checkbox" id="limiter-toggle" checked/>
-                    <span><span data-i18n="Safety limiter — stops volume boost clipping">Safety limiter — stops volume boost clipping</span></span>
+                    <span>Safety limiter — stops volume boost clipping</span>
                 </label>
                 <label class="settings-check">
                     <input type="checkbox" id="skip-silence-toggle"/>
-                    <span><span data-i18n="Skip silence at the start and end of tracks">Skip silence at the start and end of tracks</span></span>
+                    <span>Skip silence at the start and end of tracks</span>
                 </label>
                 <label class="settings-check">
                     <input type="checkbox" id="mono-toggle"/>
-                    <span><span data-i18n="Mono downmix">Mono downmix</span></span>
+                    <span>Mono downmix</span>
                 </label>
                 <label class="settings-check">
                     <input type="checkbox" id="swap-toggle"/>
-                    <span><span data-i18n="Swap left and right channels">Swap left and right channels</span></span>
+                    <span>Swap left and right channels</span>
                 </label>
 
                 <div class="settings-row">
-                    <label for="replaygain-mode"><span data-i18n="Volume levelling">Volume levelling</span></label>
+                    <label for="replaygain-mode">Volume levelling</label>
                     <select id="replaygain-mode" class="settings-select">
-                        <option value="album" data-i18n="Album gain (keeps album dynamics)">Album gain (keeps album dynamics)</option>
-                        <option value="track" data-i18n="Track gain (better for shuffle)">Track gain (better for shuffle)</option>
+                        <option value="album">Album gain (keeps album dynamics)</option>
+                        <option value="track">Track gain (better for shuffle)</option>
                     </select>
                 </div>
                 <label class="settings-check">
                     <input type="checkbox" id="replaygain-toggle" checked/>
-                    <span><span data-i18n="Apply ReplayGain tags when a file has them">Apply ReplayGain tags when a file has them</span></span>
+                    <span>Apply ReplayGain tags when a file has them</span>
                 </label>
-                <span class="settings-hint"><span data-i18n="Uses existing ReplayGain tags, or your saved loudness analysis for files without tags.">Uses existing ReplayGain tags, or your saved loudness analysis for files without tags.</span></span>
+                <span class="settings-hint">Uses existing ReplayGain tags, or your saved loudness analysis for files without tags.</span>
                 <div class="settings-row">
-                    <button id="analyse-current" class="settings-button"><span data-i18n="Analyse Song">Analyse Song</span></button>
-                    <button id="analyse-album" class="settings-button"><span data-i18n="Analyse Album">Analyse Album</span></button>
-                    <button id="analyse-queue" class="settings-button"><span data-i18n="Analyse Queue">Analyse Queue</span></button>
+                    <button id="analyse-current" class="settings-button">Analyse Song</button>
+                    <button id="analyse-album" class="settings-button">Analyse Album</button>
+                    <button id="analyse-queue" class="settings-button">Analyse Queue</button>
                 </div>
             </section>
 
             <section class="settings-block">
-                <span class="settings-title"><span data-i18n="Audio tools">Audio tools</span></span>
-                <span class="settings-hint"><span data-i18n="FFmpeg enables loudness analysis, extra formats, chapter tracks, and export. Choose an installed executable or use FFmpeg from PATH. Files are kept unchanged.">FFmpeg enables loudness analysis, extra formats, chapter tracks, and export. Choose an installed executable or use FFmpeg from PATH. Files are kept unchanged.</span></span>
+                <span class="settings-title">Audio tools</span>
+                <span class="settings-hint">FFmpeg enables loudness analysis, extra formats, chapter tracks, and export. Choose an installed executable or use FFmpeg from PATH. Files are kept unchanged.</span>
                 <div class="settings-row">
-                    <button id="ffmpeg-pick" class="settings-button"><span data-i18n="Choose FFmpeg">Choose FFmpeg</span></button>
-                    <button id="ffmpeg-check" class="settings-button"><span data-i18n="Check">Check</span></button>
-                    <button id="media-cancel" class="settings-button"><span data-i18n="Cancel Operation">Cancel Operation</span></button>
+                    <button id="ffmpeg-pick" class="settings-button">Choose FFmpeg</button>
+                    <button id="ffmpeg-check" class="settings-button">Check</button>
+                    <button id="media-cancel" class="settings-button">Cancel Operation</button>
                 </div>
-                <span id="media-tools-status" class="settings-hint" role="status"><span data-i18n="Ready">Ready</span></span>
+                <span class="settings-title">MIDI instruments</span>
+                <span class="settings-hint">MIDI playback uses FluidSynth with an SF2 or SF3 SoundFont. Choose instrument samples and an installed FluidSynth executable, or use FluidSynth from PATH.</span>
                 <div class="settings-row">
-                    <label for="export-format"><span data-i18n="Export format">Export format</span></label>
+                    <button id="midi-synth-pick" class="settings-button">Choose FluidSynth</button>
+                    <button id="midi-font-pick" class="settings-button">Choose SoundFont</button>
+                    <button id="midi-tools-check" class="settings-button">Check MIDI</button>
+                </div>
+                <span id="media-tools-status" class="settings-hint" role="status">Ready</span>
+                <span class="settings-title">YouTube &amp; Spotify links</span>
+                <span class="settings-hint">Use free yt-dlp for YouTube/YouTube Music and spotDL for Spotify track matching on YouTube. Requires FFmpeg and Deno on PATH for YouTube challenges. No personal API keys. Choose executables below or install them on PATH.</span>
+                <div class="settings-row">
+                    <button id="link-tool-ytdlp" class="settings-button">Choose yt-dlp</button>
+                    <button id="link-tool-spotdl" class="settings-button">Choose spotDL</button>
+                    <button id="link-tools-check" class="settings-button">Check Link Tools</button>
+                </div>
+                <span id="link-tools-status" class="settings-hint" role="status"></span>
+                <div class="settings-row">
+                    <label for="export-format">Export format</label>
                     <select id="export-format" class="settings-select">
-                        <option value=".flac" data-i18n="FLAC">FLAC</option><option value=".wav" data-i18n="WAV">WAV</option>
-                        <option value=".mp3" data-i18n="MP3">MP3</option><option value=".m4a" data-i18n="M4A">M4A</option><option value=".ogg" data-i18n="OGG">OGG</option>
+                        <option value=".flac">FLAC</option><option value=".wav">WAV</option>
+                        <option value=".mp3">MP3</option><option value=".m4a">M4A</option><option value=".ogg">OGG</option>
                     </select>
                 </div>
                 <div class="settings-row">
-                    <button id="export-current" class="settings-button"><span data-i18n="Convert Song">Convert Song</span></button>
-                    <button id="export-ab" class="settings-button"><span data-i18n="Export A–B">Export A–B</span></button>
+                    <button id="export-current" class="settings-button">Convert Song</button>
+                    <button id="export-ab" class="settings-button">Export A–B</button>
                 </div>
             </section>
 
@@ -407,23 +394,23 @@
             <section class="settings-block">
                 <div class="settings-block-head">
                     <span class="settings-title">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"></path></svg><span data-i18n="Equalizer">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"></path></svg>
                         Equalizer
-                    </span></span>
+                    </span>
                     <label class="switch">
-                        <input type="checkbox" id="eq-enabled" aria-label="Enable equalizer" data-i18n-aria-label="Enable equalizer"/>
+                        <input type="checkbox" id="eq-enabled" aria-label="Enable equalizer"/>
                         <span class="switch-track"></span>
                     </label>
                 </div>
                 <div class="settings-row">
-                    <label for="eq-preset"><span data-i18n="Preset">Preset</span></label>
+                    <label for="eq-preset">Preset</label>
                     <select id="eq-preset" class="settings-select"></select>
                 </div>
                 <div id="eq-bands" class="eq-bands"></div>
                 <div class="settings-row">
-                    <label for="eq-preamp"><span data-i18n="Preamp">Preamp</span></label>
+                    <label for="eq-preamp">Preamp</label>
                     <input type="range" id="eq-preamp" min="-12" max="12" step="0.5" value="0"/>
-                    <span id="eq-preamp-value" class="settings-value"><span data-i18n="0 dB">0 dB</span></span>
+                    <span id="eq-preamp-value" class="settings-value">0 dB</span>
                 </div>
             </section>
 
@@ -431,23 +418,23 @@
             <section class="settings-block">
                 <div class="settings-block-head">
                     <span class="settings-title">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4a9 9 0 1 0 7.03 3.39zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"></path></svg><span data-i18n="Sleep Timer">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4a9 9 0 1 0 7.03 3.39zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"></path></svg>
                         Sleep Timer
-                    </span></span>
-                    <span id="timer-readout" class="settings-value"><span data-i18n="Off">Off</span></span>
+                    </span>
+                    <span id="timer-readout" class="settings-value">Off</span>
                 </div>
-                <span class="settings-hint"><span data-i18n="Pause playback after a set time.">Pause playback after a set time.</span></span>
+                <span class="settings-hint">Pause playback after a set time.</span>
 
                 <div id="timer-presets" class="chip-row"></div>
                 <div class="settings-row">
                     <input type="number" id="timer-custom" class="settings-input"
-                           min="1" max="600" placeholder="Minutes" data-i18n-placeholder="Minutes" aria-label="Custom minutes" data-i18n-aria-label="Custom minutes"/>
-                    <button id="timer-start" class="settings-button primary"><span data-i18n="Start">Start</span></button>
-                    <button id="timer-cancel" class="settings-button"><span data-i18n="Cancel">Cancel</span></button>
+                           min="1" max="600" placeholder="Minutes" aria-label="Custom minutes"/>
+                    <button id="timer-start" class="settings-button primary">Start</button>
+                    <button id="timer-cancel" class="settings-button">Cancel</button>
                 </div>
                 <label class="settings-check">
                     <input type="checkbox" id="timer-finish-track"/>
-                    <span><span data-i18n="Finish the current song first">Finish the current song first</span></span>
+                    <span>Finish the current song first</span>
                 </label>
             </section>
 
@@ -455,98 +442,113 @@
             <section class="settings-block">
                 <div class="settings-block-head">
                     <span class="settings-title">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a9 9 0 0 0-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h3a3 3 0 0 0 3-3v-7a9 9 0 0 0-9-9z"></path></svg><span data-i18n="Playback">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a9 9 0 0 0-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h3a3 3 0 0 0 3-3v-7a9 9 0 0 0-9-9z"></path></svg>
                         Playback
-                    </span></span>
+                    </span>
                 </div>
                 <label class="settings-check">
                     <input type="checkbox" id="pause-on-unplug"/>
-                    <span><span data-i18n="Pause when headphones are removed">Pause when headphones are removed</span></span>
+                    <span>Pause when the active headphones disconnect</span>
                 </label>
+                <label class="settings-check"><input type="checkbox" id="pause-on-interruption" checked/>
+                    <span>Pause for calls and system audio interruptions</span></label>
+                <label class="settings-check"><input type="checkbox" id="pause-on-sleep" checked/>
+                    <span>Pause when the computer sleeps</span></label>
+                <span class="settings-hint">Ear removal works when your earbuds send a media-pause signal. Enable wear detection in their companion app. Calls/alarms pause music only when they expose an interruption signal. Playback stays paused until you resume.</span>
+                <span id="interruption-status" class="settings-hint" role="status"></span>
                 <label class="settings-check">
                     <input type="checkbox" id="auto-recommend-next"/>
-                    <span><span data-i18n="Suggest and play a song when the queue ends">Suggest and play a song when the queue ends</span></span>
+                    <span>Suggest and play a song when the queue ends</span>
                 </label>
                 <div class="settings-row">
-                    <label for="song-mood"><span data-i18n="Current song mood">Current song mood</span></label>
+                    <label for="song-mood">Current song mood</label>
                     <select id="song-mood" class="settings-select">
-                        <option value="" data-i18n="Not labelled">Not labelled</option><option value="calm" data-i18n="Calm">Calm</option>
-                        <option value="energetic" data-i18n="Energetic">Energetic</option><option value="focus" data-i18n="Focus">Focus</option>
-                        <option value="happy" data-i18n="Happy">Happy</option><option value="melancholy" data-i18n="Melancholy">Melancholy</option>
+                        <option value="">Not labelled</option><option value="calm">Calm</option>
+                        <option value="energetic">Energetic</option><option value="focus">Focus</option>
+                        <option value="happy">Happy</option><option value="melancholy">Melancholy</option>
                     </select>
                 </div>
                 <div class="settings-row">
-                    <label for="discovery-mood"><span data-i18n="Suggestions mood">Suggestions mood</span></label>
+                    <label for="discovery-mood">Suggestions mood</label>
                     <select id="discovery-mood" class="settings-select">
-                        <option value="" data-i18n="All moods">All moods</option><option value="calm" data-i18n="Calm">Calm</option>
-                        <option value="energetic" data-i18n="Energetic">Energetic</option><option value="focus" data-i18n="Focus">Focus</option>
-                        <option value="happy" data-i18n="Happy">Happy</option><option value="melancholy" data-i18n="Melancholy">Melancholy</option>
+                        <option value="">All moods</option><option value="calm">Calm</option>
+                        <option value="energetic">Energetic</option><option value="focus">Focus</option>
+                        <option value="happy">Happy</option><option value="melancholy">Melancholy</option>
                     </select>
                 </div>
-                <span class="settings-hint"><span data-i18n="Label songs by mood. Use More like this or Less like this in For You to teach your suggestions.">Label songs by mood. Use More like this or Less like this in For You to teach your suggestions.</span></span>
-                <button id="discovery-reset" class="settings-button"><span data-i18n="Reset Discovery Feedback">Reset Discovery Feedback</span></button>
-                <button id="diagnostics-export" class="settings-button"><span data-i18n="Export Diagnostics">Export Diagnostics</span></button>
-                <button id="lyrics-controls-setting" class="settings-button"><span data-i18n="Show Lyrics Controls">Show Lyrics Controls</span></button>
+                <span class="settings-hint">Label songs by mood. Use More like this or Less like this in For You to teach your suggestions.</span>
+                <button id="discovery-reset" class="settings-button">Reset Discovery Feedback</button>
+                <button id="diagnostics-export" class="settings-button">Export Diagnostics</button>
+                <button id="lyrics-controls-setting" class="settings-button">Show Lyrics Controls</button>
+                <label class="settings-row"><span>Queue mode — add opened files to Play Next without playing</span>
+                    <input type="checkbox" id="queue-mode"/>
+                </label>
+                <button id="install-file-menu" class="settings-button">Install “Add to Rhythm Dock Queue” File Menu</button>
+                <button id="remove-file-menu" class="settings-button">Remove File Menu</button>
+                <span class="settings-hint">File menu: Explorer on Windows, Finder Services on macOS, Dolphin/Nautilus/Nemo on Linux. Restart the file manager if needed.</span>
 
                 <button class="settings-action" id="volume-boost-btn">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm7 1.66L8.24 9H5v6h3.24L10 16.34V10.66zM14 12c0-1.28-.68-2.4-1.7-3.03v6.06c1.02-.63 1.7-1.75 1.7-3.03zM16.5 12c0 2.08-1.27 3.86-3.08 4.63v-9.26C15.23 8.14 16.5 9.92 16.5 12z"></path></svg>
-                    <span id="volume-boost-label"><span data-i18n="Enable Volume Boost">Enable Volume Boost</span></span>
+                    <span id="volume-boost-label">Enable Volume Boost</span>
                 </button>
 
                 <button class="settings-action" id="minimize-tray-btn">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16v-2H4v2zM4 13h16v-2H4v2zM4 6v2h16V6H4z"></path></svg>
-                    <span id="minimize-tray-label"><span data-i18n="Enable Minimize to Tray">Enable Minimize to Tray</span></span>
+                    <span id="minimize-tray-label">Enable Close to Tray</span>
                 </button>
+                <span class="settings-hint">When enabled, closing or minimizing the window keeps Rhythm Dock running in the system tray. Music continues playing. Reopen it from the tray icon; choose Quit in its menu to exit completely.</span>
             </section>
 
             <!-- Lyrics ------------------------------------------------------ -->
             <section class="settings-block">
                 <div class="settings-block-head">
                     <span class="settings-title">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"></path></svg><span data-i18n="Lyrics">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"></path></svg>
                         Lyrics
-                    </span></span>
+                    </span>
                     <span id="lyrics-source-value" class="settings-value">-</span>
                 </div>
-                <span class="settings-hint"><span data-i18n="Typography applies to the lyric strip, the full-screen view and the desktop overlay.">Typography applies to the lyric strip, the full-screen view and the desktop overlay.</span></span>
+                <span class="settings-hint">Typography applies to the lyric strip, the full-screen view and the desktop overlay.</span>
                 <div class="settings-row">
-                    <label for="lyrics-font-size"><span data-i18n="Size">Size</span></label>
+                    <label for="lyrics-font-size">Size</label>
                     <input type="range" id="lyrics-font-size" class="settings-range"
                            min="11" max="34" step="1"/>
-                    <span id="lyrics-font-size-value" class="settings-value"><span data-i18n="15px">15px</span></span>
+                    <span id="lyrics-font-size-value" class="settings-value">15px</span>
                 </div>
                 <div class="settings-row">
-                    <label for="lyrics-line-height"><span data-i18n="Spacing">Spacing</span></label>
+                    <label for="lyrics-line-height">Spacing</label>
                     <input type="range" id="lyrics-line-height" class="settings-range"
                            min="1" max="2.4" step="0.05"/>
                     <span id="lyrics-line-height-value" class="settings-value">1.4</span>
                 </div>
                 <div class="settings-row">
-                    <label for="lyrics-font-weight"><span data-i18n="Weight">Weight</span></label>
+                    <label for="lyrics-font-weight">Weight</label>
                     <select id="lyrics-font-weight" class="settings-select">
-                        <option value="400" data-i18n="Regular">Regular</option>
-                        <option value="500" data-i18n="Medium">Medium</option>
-                        <option value="600" data-i18n="Semibold">Semibold</option>
-                        <option value="700" data-i18n="Bold">Bold</option>
-                        <option value="800" data-i18n="Extrabold">Extrabold</option>
+                        <option value="400">Regular</option>
+                        <option value="500">Medium</option>
+                        <option value="600">Semibold</option>
+                        <option value="700">Bold</option>
+                        <option value="800">Extrabold</option>
                     </select>
                 </div>
                 <div class="settings-row">
-                    <label for="lyrics-align"><span data-i18n="Alignment">Alignment</span></label>
+                    <label for="lyrics-align">Alignment</label>
                     <select id="lyrics-align" class="settings-select">
-                        <option value="center" data-i18n="Centre">Centre</option>
-                        <option value="left" data-i18n="Left">Left</option>
-                        <option value="right" data-i18n="Right">Right</option>
+                        <option value="center">Centre</option>
+                        <option value="left">Left</option>
+                        <option value="right">Right</option>
                     </select>
                 </div>
-                <input type="text" id="lyrics-font-family" class="settings-input full"
-                       placeholder="Font family - blank to use the app font" data-i18n-placeholder="Font family - blank to use the app font"/>
-                <span class="settings-hint"><span data-i18n="Sources are tried in order until one has the song: your own .lrc file, the file's tags, then the online databases.">Sources are tried in order until one has the song: your own .lrc file, the file's tags, then the online databases.</span></span>
+                <input type="text" id="lyrics-font-family" list="lyrics-installed-fonts" aria-label="Lyrics font family" class="settings-input full"
+                       placeholder="Choose an installed font or use the app font"/>
+                <datalist id="lyrics-installed-fonts"></datalist>
+                <div id="lyrics-font-pins" class="settings-row"></div>
+                <span class="settings-hint">Sources are tried in order until one has the song: your own .lrc file, the file's tags, then the online databases.</span>
                 <input type="password" id="lyrics-genius-token" class="settings-input full"
-                       placeholder="Genius API token (optional, improves matching)" data-i18n-placeholder="Genius API token (optional, improves matching)"/>
+                       placeholder="Genius API token (optional, improves matching)"/>
                 <label class="settings-check">
                     <input type="checkbox" id="lyrics-autosave-lrc"/>
-                    <span><span data-i18n="Save an .lrc file beside the track when I edit lyrics">Save an .lrc file beside the track when I edit lyrics</span></span>
+                    <span>Save an .lrc file beside the track when I edit lyrics</span>
                 </label>
             </section>
 
@@ -554,34 +556,34 @@
             <section class="settings-block">
                 <div class="settings-block-head">
                     <span class="settings-title">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"></path></svg><span data-i18n="Lyrics Translation">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"></path></svg>
                         Lyrics Translation
-                    </span></span>
+                    </span>
                 </div>
                 <div class="settings-row">
-                    <label for="translate-language"><span data-i18n="Language">Language</span></label>
+                    <label for="translate-language">Language</label>
                     <select id="translate-language" class="settings-select"></select>
                 </div>
                 <div class="settings-row">
-                    <label for="translate-provider"><span data-i18n="Provider">Provider</span></label>
+                    <label for="translate-provider">Provider</label>
                     <select id="translate-provider" class="settings-select">
-                        <option value="google" data-i18n="Google (no setup)">Google (no setup)</option>
-                        <option value="libre" data-i18n="LibreTranslate (self-hosted)">LibreTranslate (self-hosted)</option>
+                        <option value="google">Google (no setup)</option>
+                        <option value="libre">LibreTranslate (self-hosted)</option>
                     </select>
                 </div>
                 <input type="text" id="translate-endpoint" class="settings-input full"
-                       placeholder="https://your-server/translate" data-i18n-placeholder="https://your-server/translate"/>
+                       placeholder="https://your-server/translate"/>
             </section>
 
             <!-- Shortcuts ------------------------------------------------- -->
             <section class="settings-block">
                 <div class="settings-block-head">
                     <span class="settings-title">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zM11 8h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"></path></svg><span data-i18n="Keyboard &amp; Mouse">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zM11 8h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"></path></svg>
                         Keyboard &amp; Mouse
-                    </span></span>
+                    </span>
                 </div>
-                <span class="settings-hint"><span data-i18n="Shortcuts work whenever the player has focus and you are not typing in a field.">Shortcuts work whenever the player has focus and you are not typing in a field.</span></span>
+                <span class="settings-hint">Shortcuts work whenever the player has focus and you are not typing in a field.</span>
                 <div id="shortcuts-list" class="shortcuts-list"></div>
             </section>
 
@@ -589,54 +591,54 @@
             <section class="settings-block">
                 <div class="settings-block-head">
                     <span class="settings-title">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-3-3c0 .24.04.47.09.7L8.04 9.81A3 3 0 1 0 6 15c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92z"></path></svg><span data-i18n="Listen Together">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-3-3c0 .24.04.47.09.7L8.04 9.81A3 3 0 1 0 6 15c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92z"></path></svg>
                         Listen Together
-                    </span></span>
-                    <span id="room-status" class="settings-value"><span data-i18n="Offline">Offline</span></span>
+                    </span>
+                    <span id="room-status" class="settings-value">Offline</span>
                 </div>
 
                 <div id="room-setup">
-                    <span class="settings-hint"><span data-i18n="Host a room, or join one with a six-character code.">Host a room, or join one with a six-character code.</span></span>
+                    <span class="settings-hint">Host a room, or join one with a six-character code.</span>
                     <input type="text" id="room-server" class="settings-input full"
-                           placeholder="Server — https://music.example.com" data-i18n-placeholder="Server — https://music.example.com"/>
+                           placeholder="Server — https://music.example.com"/>
                     <input type="password" id="room-secret" class="settings-input full"
-                           placeholder="Server secret (hosting only)" data-i18n-placeholder="Server secret (hosting only)"/>
+                           placeholder="Server secret (hosting only)"/>
                     <input type="text" id="room-name" class="settings-input full"
-                           placeholder="Your display name" data-i18n-placeholder="Your display name"/>
+                           placeholder="Your display name"/>
                     <input type="password" id="room-password" class="settings-input full"
-                           placeholder="Room password (optional)" data-i18n-placeholder="Room password (optional)"/>
+                           placeholder="Room password (optional)"/>
                     <label class="settings-check">
                         <input type="checkbox" id="room-everyone-controls" checked/>
-                        <span><span data-i18n="Everyone can control playback">Everyone can control playback</span></span>
+                        <span>Everyone can control playback</span>
                     </label>
                     <div class="settings-row">
-                        <button id="room-host-btn" class="settings-button primary"><span data-i18n="Start Room">Start Room</span></button>
+                        <button id="room-host-btn" class="settings-button primary">Start Room</button>
                     </div>
                     <div class="settings-row">
                         <input type="text" id="room-join-code" class="settings-input"
-                               maxlength="6" placeholder="Room code" data-i18n-placeholder="Room code"/>
-                        <button id="room-join-btn" class="settings-button"><span data-i18n="Join">Join</span></button>
+                               maxlength="6" placeholder="Room code"/>
+                        <button id="room-join-btn" class="settings-button">Join</button>
                     </div>
                 </div>
 
                 <div id="room-active" class="hidden">
                     <div class="room-code-display">
                         <span id="room-code-value">------</span>
-                        <button id="room-copy-link" class="settings-button"><span data-i18n="Copy Link">Copy Link</span></button>
+                        <button id="room-copy-link" class="settings-button">Copy Link</button>
                     </div>
                     <div id="room-members" class="room-members"></div>
                     <div id="room-telegram-controls" class="settings-row hidden">
-                        <button id="room-telegram-pair" class="settings-button"><span data-i18n="Pair Telegram chat">Pair Telegram chat</span></button>
+                        <button id="room-telegram-pair" class="settings-button">Pair Telegram chat</button>
                         <span id="room-telegram-code" class="settings-value" role="status"></span>
                     </div>
                     <div id="room-upload-controls" class="settings-row hidden">
-                        <button id="room-upload-song" class="settings-button"><span data-i18n="Add song from this device">Add song from this device</span></button>
-                        <select id="room-upload-position" class="settings-select" aria-label="Where to add song" data-i18n-aria-label="Where to add song">
-                            <option value="end" data-i18n="End of queue">End of queue</option><option value="next" data-i18n="Play next">Play next</option><option value="first" data-i18n="Top of queue">Top of queue</option>
+                        <button id="room-upload-song" class="settings-button">Add song from this device</button>
+                        <select id="room-upload-position" class="settings-select" aria-label="Where to add song">
+                            <option value="end">End of queue</option><option value="next">Play next</option><option value="first">Top of queue</option>
                         </select>
                     </div>
                     <div class="settings-row">
-                        <button id="room-leave-btn" class="settings-button danger"><span data-i18n="Leave Room">Leave Room</span></button>
+                        <button id="room-leave-btn" class="settings-button danger">Leave Room</button>
                     </div>
                 </div>
             </section>
@@ -648,43 +650,89 @@
          ==================================================================== -->
     <div id="playlist-panel" class="playlist-panel">
         <div class="playlist-header">
-            <input id="library-search-input" class="library-search-input" type="search"
-                   placeholder="Search artists and songs..." data-i18n-placeholder="Search artists and songs..." autocomplete="off"/>
-            <button id="close-playlist-btn" class="close-drawer-btn" title="Back to player" data-i18n-title="Back to player">
+            <div class="playlist-heading">
+                <span class="panel-title">Playlist</span>
+                <div id="playlist-status" class="playlist-status" role="status" aria-live="polite"></div>
+            </div>
+            <button id="playlist-options-open" class="settings-button">Options</button>
+            <button id="close-playlist-btn" class="close-drawer-btn" title="Back to player" aria-label="Back to player">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path>
                 </svg>
             </button>
         </div>
+        <input id="library-search-input" class="library-search-input" type="search"
+               placeholder="Search title, artist, album…" aria-label="Search songs" autocomplete="off"/>
         <div id="library-view-chips" class="chip-row library-view-chips"></div>
-        <div class="settings-row named-playlist-controls">
-            <select id="named-playlist-select" class="settings-select" aria-label="Named playlist" data-i18n-aria-label="Named playlist">
-                <option value="" data-i18n="Choose a playlist">Choose a playlist</option>
+        <div class="library-toolbar">
+            <select id="named-playlist-select" class="settings-select" aria-label="Named playlist">
+                <option value="">Choose a playlist</option>
             </select>
-            <button id="named-playlist-play" class="settings-button"><span data-i18n="Play All">Play All</span></button>
-            <button id="named-playlist-add-current" class="settings-button"><span data-i18n="Add Song">Add Song</span></button>
-            <button id="named-playlist-delete" class="settings-button danger"><span data-i18n="Delete List">Delete List</span></button>
+            <button id="playlist-browse-toggle" class="settings-button" aria-expanded="false"
+                    aria-controls="playlist-browse-panel" title="Browse and sort" aria-label="Browse and sort">
+                <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6"></path></svg>
+            </button>
         </div>
-        <div class="settings-row remote-audio-controls">
-            <input id="remote-audio-url" class="settings-input" type="url" placeholder="HTTPS audio or playlist link" data-i18n-placeholder="HTTPS audio or playlist link" aria-label="Audio or playlist link" data-i18n-aria-label="Audio or playlist link"/>
-            <select id="remote-audio-position" class="settings-select" aria-label="Add link to queue position" data-i18n-aria-label="Add link to queue position">
-                <option value="end" data-i18n="Queue End">Queue End</option><option value="next" data-i18n="Play Next">Play Next</option><option value="first" data-i18n="Queue Top">Queue Top</option>
-            </select>
-            <button id="remote-audio-add" class="settings-button"><span data-i18n="Add Link">Add Link</span></button>
-            <button id="remote-audio-save" class="settings-button"><span data-i18n="Save Current Link">Save Current Link</span></button>
+        <div id="playlist-browse-panel" hidden>
+            <div class="playlist-browse-controls">
+                <label>Filter<select id="playlist-filter" class="settings-select" aria-label="Filter playlist">
+                    <option value="all">All tracks</option><option value="liked">Liked tracks</option>
+                    <option value="long">5 minutes or longer</option><option value="short">Under 5 minutes</option>
+                </select></label>
+                <label>Sort<select id="playlist-sort" class="settings-select" aria-label="Sort playlist">
+                    <option value="original">Playlist order</option><option value="title">Title A–Z</option>
+                    <option value="artist">Artist A–Z</option><option value="album">Album A–Z</option>
+                    <option value="duration">Duration: shortest first</option><option value="duration-desc">Duration: longest first</option>
+                </select></label>
+            </div>
         </div>
-        <div class="settings-row named-playlist-controls">
-            <input id="named-playlist-name" class="settings-input" maxlength="80" placeholder="New playlist name" data-i18n-placeholder="New playlist name" aria-label="New playlist name" data-i18n-aria-label="New playlist name"/>
-            <button id="named-playlist-create" class="settings-button"><span data-i18n="Create">Create</span></button>
-            <button id="named-playlist-save-queue" class="settings-button"><span data-i18n="Save Queue">Save Queue</span></button>
-        </div>
-        <div class="settings-row named-playlist-controls">
-            <button id="named-playlist-import" class="settings-button"><span data-i18n="Import List">Import List</span></button>
-            <button id="named-playlist-export" class="settings-button"><span data-i18n="Export List">Export List</span></button>
-        </div>
+        <div class="playlist-list-heading"><span id="playlist-view-label">Current queue</span><span id="playlist-reorder-hint">Drag to reorder</span></div>
         <div id="playlist-results" class="playlist-results"></div>
-        <div id="playlist-status" class="playlist-status"></div>
     </div>
+
+    <section id="tab-playlist-options" class="tab-panel" aria-label="Playlist options">
+        <div class="panel-head">
+            <button id="playlist-options-back" class="settings-button">Back to songs</button>
+            <span id="playlist-options-title" class="panel-title">Playlist options</span>
+        </div>
+        <div class="settings-scroll playlist-options-content">
+            <details class="settings-block playlist-option-section" id="playlist-selected-actions" open><summary>This playlist</summary>
+        <div class="settings-row named-playlist-controls">
+
+            <button id="named-playlist-play" class="settings-button">Play All</button>
+            <button id="named-playlist-add-current" class="settings-button">Add Song</button>
+            <button id="named-playlist-delete" class="settings-button danger">Delete List</button>
+        </div>
+            </details>
+            <details class="settings-block playlist-option-section"><summary>Add music from a link</summary>
+        <div class="settings-row remote-audio-controls">
+            <input id="remote-audio-url" class="settings-input" type="url" placeholder="YouTube, YouTube Music, Spotify track or audio link" aria-label="Audio or platform link"/>
+            <select id="remote-audio-position" class="settings-select" aria-label="Add link to queue position">
+                <option value="end">Queue End</option><option value="next">Play Next</option><option value="first">Queue Top</option>
+            </select>
+            <button id="remote-audio-add" class="settings-button">Add Link</button>
+            <button id="remote-audio-play" class="settings-button">Play Link</button>
+            <button id="remote-audio-cancel" class="settings-button">Cancel Link</button>
+            <button id="remote-audio-save" class="settings-button">Save Current Link</button>
+            <button id="remote-audio-download" class="settings-button">Download MP3…</button>
+        </div>
+            </details>
+            <details class="settings-block playlist-option-section"><summary>Create a playlist</summary>
+        <div class="settings-row named-playlist-controls">
+            <input id="named-playlist-name" class="settings-input" maxlength="80" placeholder="New playlist name" aria-label="New playlist name"/>
+            <button id="named-playlist-create" class="settings-button">Create</button>
+            <button id="named-playlist-save-queue" class="settings-button">Save Queue</button>
+        </div>
+            </details>
+            <details class="settings-block playlist-option-section"><summary>Import and export</summary>
+        <div class="settings-row named-playlist-controls">
+            <button id="named-playlist-import" class="settings-button">Import List</button>
+            <button id="named-playlist-export" class="settings-button">Export List</button>
+        </div>
+            </details>
+        </div>
+        <p id="playlist-options-status" class="playlist-status" role="status"></p>
+    </section>
 
     <!-- ====================================================================
          TAG EDITOR TAB
@@ -694,74 +742,74 @@
          ==================================================================== -->
     <div id="tab-tags" class="tab-panel">
         <div class="panel-head">
-            <span class="panel-title"><span data-i18n="Edit Tags">Edit Tags</span></span>
+            <span class="panel-title">Edit Tags</span>
             <span id="tags-format" class="settings-value"></span>
-            <button id="tags-close" class="settings-button" title="Back to player" data-i18n-title="Back to player"><span data-i18n="Done">Done</span></button>
+            <button id="tags-close" class="settings-button" title="Back to player">Done</button>
         </div>
 
         <div class="settings-scroll">
             <div id="tags-empty" class="tags-empty">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"></path></svg>
-                <span><span data-i18n="Play a track to edit its tags.">Play a track to edit its tags.</span></span>
+                <span>Choose a song to edit its tags.</span>
             </div>
 
             <div id="tags-form" class="hidden">
                 <div class="tags-art-row">
                     <div class="tags-art">
-                        <img id="tags-cover" src="../assets/images/placeholder.png" alt="Album art" data-i18n-alt="Album art"/>
+                        <img id="tags-cover" src="../assets/images/placeholder.png" alt="Album art"/>
                     </div>
                     <div class="tags-art-actions">
                         <span id="tags-filename" class="tags-filename"></span>
-                        <button id="tags-pick-cover" class="settings-button"><span data-i18n="Replace Art">Replace Art</span></button>
-                        <button id="tags-clear-cover" class="settings-button danger"><span data-i18n="Remove Art">Remove Art</span></button>
+                        <button id="tags-pick-cover" class="settings-button">Replace Art</button>
+                        <button id="tags-clear-cover" class="settings-button danger">Remove Art</button>
                     </div>
                 </div>
 
                 <section class="settings-block">
                     <div class="settings-block-head">
-                        <span class="settings-title"><span data-i18n="Track">Track</span></span>
+                        <span class="settings-title">Track</span>
                     </div>
                     <div class="settings-row">
-                        <label for="tag-title"><span data-i18n="Title">Title</span></label>
+                        <label for="tag-title">Title</label>
                         <input type="text" id="tag-title" class="settings-input"/>
                     </div>
                     <div class="settings-row">
-                        <label for="tag-artist"><span data-i18n="Artist">Artist</span></label>
+                        <label for="tag-artist">Artist</label>
                         <input type="text" id="tag-artist" class="settings-input"/>
                     </div>
                     <div class="settings-row">
-                        <label for="tag-album-artist"><span data-i18n="Album artist">Album artist</span></label>
+                        <label for="tag-album-artist">Album artist</label>
                         <input type="text" id="tag-album-artist" class="settings-input"/>
                     </div>
                     <div class="settings-row">
-                        <label for="tag-album"><span data-i18n="Album">Album</span></label>
+                        <label for="tag-album">Album</label>
                         <input type="text" id="tag-album" class="settings-input"/>
                     </div>
-                    <span class="settings-hint"><span data-i18n="Separate multiple artists or genres with a semicolon.">Separate multiple artists or genres with a semicolon.</span></span>
+                    <span class="settings-hint">Separate multiple artists or genres with a semicolon.</span>
                 </section>
 
                 <section class="settings-block">
                     <div class="settings-block-head">
-                        <span class="settings-title"><span data-i18n="Details">Details</span></span>
+                        <span class="settings-title">Details</span>
                     </div>
                     <div class="settings-row">
-                        <label for="tag-track"><span data-i18n="Track">Track</span></label>
+                        <label for="tag-track">Track</label>
                         <input type="number" id="tag-track" class="settings-input" min="0" max="999"/>
-                        <label for="tag-track-count"><span data-i18n="of">of</span></label>
+                        <label for="tag-track-count">of</label>
                         <input type="number" id="tag-track-count" class="settings-input" min="0" max="999"/>
                     </div>
                     <div class="settings-row">
-                        <label for="tag-disc"><span data-i18n="Disc">Disc</span></label>
+                        <label for="tag-disc">Disc</label>
                         <input type="number" id="tag-disc" class="settings-input" min="0" max="99"/>
-                        <label for="tag-year"><span data-i18n="Year">Year</span></label>
+                        <label for="tag-year">Year</label>
                         <input type="number" id="tag-year" class="settings-input" min="0" max="2999"/>
                     </div>
                     <div class="settings-row">
-                        <label for="tag-genre"><span data-i18n="Genre">Genre</span></label>
+                        <label for="tag-genre">Genre</label>
                         <input type="text" id="tag-genre" class="settings-input"/>
                     </div>
                     <div class="settings-row">
-                        <label for="tag-comment"><span data-i18n="Comment">Comment</span></label>
+                        <label for="tag-comment">Comment</label>
                         <input type="text" id="tag-comment" class="settings-input"/>
                     </div>
                 </section>
@@ -770,8 +818,8 @@
 
         <div class="tags-footer">
             <span id="tags-status" class="tags-status"></span>
-            <button id="tags-revert" class="settings-button"><span data-i18n="Revert">Revert</span></button>
-            <button id="tags-save" class="settings-button primary"><span data-i18n="Save">Save</span></button>
+            <button id="tags-revert" class="settings-button">Revert</button>
+            <button id="tags-save" class="settings-button primary">Save</button>
         </div>
     </div>
 
@@ -780,186 +828,191 @@
          Same ids and data attributes the pager used, so the switching logic is
          unchanged — only the affordance is legible now.
          ==================================================================== -->
-    <nav class="tab-bar" id="tab-pager" role="tablist" aria-label="Sections" data-i18n-aria-label="Sections">
-        <button class="tab-dot tab-btn active" data-tab="player" title="Player" data-i18n-title="Player" aria-label="Player" data-i18n-aria-label="Player" role="tab" aria-selected="true">
+    <nav class="tab-bar" id="tab-pager" role="tablist" aria-label="Sections">
+        <button class="tab-dot tab-btn active" data-tab="player" title="Player" aria-label="Player" role="tab" aria-selected="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"></path></svg>
-            <span class="tab-btn-label"><span data-i18n="Player">Player</span></span>
+            <span class="tab-btn-label">Player</span>
         </button>
-        <button class="tab-dot tab-btn" data-tab="playlist" title="Playlist" data-i18n-title="Playlist" aria-label="Playlist" data-i18n-aria-label="Playlist" role="tab" aria-selected="false">
+        <button class="tab-dot tab-btn" data-tab="playlist" title="Playlist" aria-label="Playlist" role="tab" aria-selected="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18A3 3 0 1 0 19 17V8h3V6h-5z"></path></svg>
-            <span class="tab-btn-label"><span data-i18n="Playlist">Playlist</span></span>
+            <span class="tab-btn-label">Playlist</span>
         </button>
-        <button class="tab-dot tab-btn" data-tab="settings" title="Settings" data-i18n-title="Settings" aria-label="Settings" data-i18n-aria-label="Settings" role="tab" aria-selected="false">
+        <button class="tab-dot tab-btn" data-tab="settings" title="Settings (Ctrl+K)" aria-label="Settings" role="tab" aria-selected="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"></path></svg>
-            <span class="tab-btn-label"><span data-i18n="Settings">Settings</span></span>
+            <span class="tab-btn-label">Settings</span>
         </button>
     </nav>
 </div>
 
 <!-- ========================================================================
      MENUS
-     Sectioned with small-caps labels and right-aligned key hints. Each menu is
-     a direct child of <body> so it is never clipped by an ancestor's overflow;
-     the script clamps it to the window rectangle.
+     These definitions supply labels and actions to native desktop popups.
+     DOM rendering is retained as a fallback when the desktop bridge is absent.
      ======================================================================== -->
 
 <div class="dropdown-menu" id="speed-dropdown-menu" role="menu">
-    <span class="menu-label"><span data-i18n="Playback Speed">Playback Speed</span></span>
-    <button class="dropdown-item" data-rate="0.5" role="menuitem"><span><span data-i18n="0.5x">0.5x</span></span><span class="menu-key"><span data-i18n="Half">Half</span></span></button>
-    <button class="dropdown-item" data-rate="0.75" role="menuitem"><span><span data-i18n="0.75x">0.75x</span></span></button>
-    <button class="dropdown-item" data-rate="0.9" role="menuitem"><span><span data-i18n="0.9x">0.9x</span></span></button>
-    <button class="dropdown-item" data-rate="1" role="menuitem"><span><span data-i18n="1x">1x</span></span><span class="menu-key"><span data-i18n="Normal">Normal</span></span></button>
-    <button class="dropdown-item" data-rate="1.1" role="menuitem"><span><span data-i18n="1.1x">1.1x</span></span></button>
-    <button class="dropdown-item" data-rate="1.25" role="menuitem"><span><span data-i18n="1.25x">1.25x</span></span></button>
-    <button class="dropdown-item" data-rate="1.5" role="menuitem"><span><span data-i18n="1.5x">1.5x</span></span></button>
-    <button class="dropdown-item" data-rate="2" role="menuitem"><span><span data-i18n="2x">2x</span></span><span class="menu-key"><span data-i18n="Double">Double</span></span></button>
+    <span class="menu-label">Playback Speed</span>
+    <button class="dropdown-item" data-rate="0.5" role="menuitem"><span>0.5x</span><span class="menu-key">Half</span></button>
+    <button class="dropdown-item" data-rate="0.75" role="menuitem"><span>0.75x</span></button>
+    <button class="dropdown-item" data-rate="0.9" role="menuitem"><span>0.9x</span></button>
+    <button class="dropdown-item" data-rate="1" role="menuitem"><span>1x</span><span class="menu-key">Normal</span></button>
+    <button class="dropdown-item" data-rate="1.1" role="menuitem"><span>1.1x</span></button>
+    <button class="dropdown-item" data-rate="1.25" role="menuitem"><span>1.25x</span></button>
+    <button class="dropdown-item" data-rate="1.5" role="menuitem"><span>1.5x</span></button>
+    <button class="dropdown-item" data-rate="2" role="menuitem"><span>2x</span><span class="menu-key">Double</span></button>
     <hr class="dropdown-divider">
     <div class="dropdown-item version-display">
-        <span><span data-i18n="Scroll the pill to nudge">Scroll the pill to nudge</span></span>
+        <span>Scroll the pill to nudge</span>
         <span class="menu-key">[ ]</span>
     </div>
 </div>
 
 <div class="dropdown-menu" id="file-dropdown-menu" role="menu">
-    <span class="menu-label"><span data-i18n="Open">Open</span></span>
+    <span class="menu-label">Open</span>
     <button class="dropdown-item" id="open-file-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"></path></svg>
-        <span><span data-i18n="Open File...">Open File...</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H4v20h16V8ZM14 2v6h6M8 13h8M8 17h5"></path></svg>
+        <span>Open File...</span>
     </button>
     <button class="dropdown-item" id="open-folder-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path></svg>
-        <span><span data-i18n="Open Folder...">Open Folder...</span></span>
-        <span class="menu-key"><span data-i18n="O">O</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7V4h6l2 3h10v13H3Z"></path></svg>
+        <span>Open Folder...</span>
+        <span class="menu-key">O</span>
     </button>
     <button class="dropdown-item" id="play-favorites-btn" role="menuitem">
         <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
-        <span><span data-i18n="Play Liked Songs">Play Liked Songs</span></span>
+        <span>Play Liked Songs</span>
     </button>
     <button class="dropdown-item" id="toggle-playlist-btn" role="menuitem">
         <svg viewBox="0 0 24 24"><path d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z"></path></svg>
-        <span id="toggle-playlist-label"><span data-i18n="Show Playlist">Show Playlist</span></span>
+        <span id="toggle-playlist-label">Show Playlist</span>
     </button>
 
     <hr class="dropdown-divider">
-    <span class="menu-label"><span data-i18n="This Track">This Track</span></span>
+    <span class="menu-label">This Track</span>
     <button class="dropdown-item" id="edit-tags-btn" role="menuitem">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.41 11.58l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z"></path></svg>
-        <span><span data-i18n="Edit Tags">Edit Tags</span></span>
+        <span>Edit Tags</span>
     </button>
     <button class="dropdown-item" id="add-to-playlist-btn" role="menuitem">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12v2H3zm0 6h12v2H3zm0 6h8v2H3zm16-5v4h4v2h-4v4h-2v-4h-4v-2h4v-4z"></path></svg>
-        <span><span data-i18n="Add to Playlist">Add to Playlist</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14"></path></svg>
+        <span>Add to Playlist</span>
     </button>
     <button class="dropdown-item" id="show-file-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10z"></path></svg>
-        <span><span data-i18n="Show in Folder">Show in Folder</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7V4h6l2 3h10v13H3Z"></path></svg>
+        <span>Show in Folder</span>
     </button>
     <button class="dropdown-item" id="open-file-external-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"></path></svg>
-        <span><span data-i18n="Open in Default Player">Open in Default Player</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7M21 3 10 14M10 3H3v18h18v-7"></path></svg>
+        <span>Open in Default Player</span>
     </button>
     <button class="dropdown-item" id="open-folder-external-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path></svg>
-        <span><span data-i18n="Open Containing Folder">Open Containing Folder</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7M21 3 10 14M10 3H3v18h18v-7"></path></svg>
+        <span>Open Containing Folder</span>
     </button>
 
     <hr class="dropdown-divider">
-    <span class="menu-label"><span data-i18n="Copy">Copy</span></span>
+    <span class="menu-label">Copy</span>
     <button class="dropdown-item" id="copy-tags-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"></path></svg>
-        <span><span data-i18n="Title &amp; Artist">Title &amp; Artist</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4H5v18h14V4h-4M9 2h6v5H9Z"></path></svg>
+        <span>Title &amp; Artist</span>
     </button>
     <button class="dropdown-item" id="copy-filename-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"></path></svg>
-        <span><span data-i18n="File Name">File Name</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 9h12v12H9ZM15 9V3H3v12h6"></path></svg>
+        <span>File Name</span>
     </button>
     <button class="dropdown-item" id="copy-path-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"></path></svg>
-        <span><span data-i18n="File Path">File Path</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 9h12v12H9ZM15 9V3H3v12h6"></path></svg>
+        <span>File Path</span>
     </button>
     <button class="dropdown-item" id="copy-folder-path-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"></path></svg>
-        <span><span data-i18n="Folder Path">Folder Path</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 9h12v12H9ZM15 9V3H3v12h6"></path></svg>
+        <span>Folder Path</span>
     </button>
 
     <hr class="dropdown-divider">
     <button class="dropdown-item" id="exclude-track-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"></path></svg>
-        <span id="exclude-track-label"><span data-i18n="Exclude from This Folder">Exclude from This Folder</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"></path></svg>
+        <span id="exclude-track-label">Exclude from This Folder</span>
     </button>
     <button class="dropdown-item danger" id="delete-file-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"></path></svg>
-        <span><span data-i18n="Delete File...">Delete File...</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"></path></svg>
+        <span>Delete File...</span>
     </button>
 </div>
 
 <div class="dropdown-menu" id="lyrics-dropdown-menu" role="menu">
-    <span class="menu-label"><span data-i18n="Lyrics">Lyrics</span></span>
+    <span class="menu-label">Lyrics</span>
     <button class="dropdown-item" id="toggle-lyrics-section-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18zM18 14H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"></path></svg>
-        <span id="toggle-lyrics-label"><span data-i18n="Hide Lyrics">Hide Lyrics</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v18H4ZM8 7h8M8 11h8M8 15h5"></path></svg>
+        <span id="toggle-lyrics-label">Hide Lyrics</span>
     </button>
     <button class="dropdown-item" id="toggle-lyrics-controls-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"></path></svg>
-        <span id="toggle-lyrics-controls-label"><span data-i18n="Hide Controls">Hide Controls</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6"></path></svg>
+        <span id="toggle-lyrics-controls-label">Hide Controls</span>
     </button>
     <button class="dropdown-item" id="toggle-manual-scroll-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"></path></svg>
-        <span id="manual-scroll-label"><span data-i18n="Enable Manual Scroll">Enable Manual Scroll</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v18H4ZM8 7h8M8 11h8M8 15h5"></path></svg>
+        <span id="manual-scroll-label">Disable Auto Scroll</span>
     </button>
+    <button class="dropdown-item" id="toggle-lyrics-selection-btn" role="menuitem" aria-pressed="false">Enable Text Selection</button>
+    <button class="dropdown-item" id="import-lyrics-btn" role="menuitem">Import Lyrics…</button>
+    <button class="dropdown-item" id="export-lyrics-btn" role="menuitem">Export Lyrics…</button>
 
     <button class="dropdown-item" id="lyrics-overlay-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7v2H8v2h8v-2h-2v-2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 12H3V5h18v10z"></path></svg>
-        <span id="lyrics-overlay-label"><span data-i18n="Show Desktop Overlay">Show Desktop Overlay</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h18v18H3ZM9 3v18"></path></svg>
+        <span id="lyrics-overlay-label">Show Desktop Overlay</span>
     </button>
     <button class="dropdown-item" id="edit-lyrics-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path></svg>
-        <span><span data-i18n="Edit &amp; Sync Lyrics">Edit &amp; Sync Lyrics</span></span>
-        <kbd class="menu-key"><span data-i18n="E">E</span></kbd>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 3 5 5M3 21l5-1L21 7l-5-5L3 15Z"></path></svg>
+        <span>Edit &amp; Sync Lyrics</span>
+        <kbd class="menu-key">E</kbd>
     </button>
     <button class="dropdown-item" id="fullscreen-lyrics-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"></path></svg>
-        <span><span data-i18n="Full-Screen Lyrics">Full-Screen Lyrics</span></span>
-        <kbd class="menu-key"><span data-i18n="F">F</span></kbd>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"></path></svg>
+        <span>Full-Screen Lyrics</span>
+        <kbd class="menu-key">F</kbd>
     </button>
 
     <hr class="dropdown-divider">
     <button class="dropdown-item" id="refetch-lyrics-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"></path></svg>
-        <span><span data-i18n="Refetch Lyrics">Refetch Lyrics</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7a9 9 0 0 0-15-2L2 8M2 2v6h6M4 17a9 9 0 0 0 15 2l3-3m0 6v-6h-6"></path></svg>
+        <span>Refetch Lyrics</span>
     </button>
 </div>
 
 <div class="dropdown-menu" id="app-dropdown-menu" role="menu">
-    <span class="menu-label"><span data-i18n="View">View</span></span>
-    <button class="dropdown-item" id="orientation-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M16 1H8a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H8V5h8v14z"></path></svg>
-        <span id="orientation-label"><span data-i18n="Switch to Vertical">Switch to Vertical</span></span>
+    <span class="menu-label">View</span>
+    <button class="dropdown-item" id="orientation-btn" data-view-mode="vertical" role="menuitemradio" aria-checked="false">
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h18v18H3ZM9 3v18"></path></svg>
+        <span id="orientation-label">Vertical</span>
     </button>
-    <button class="dropdown-item" id="edge-dock-btn" role="menuitem">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h2v20H2zM7 4h13v16H7z"></path></svg>
-        <span><span data-i18n="Stick to screen edge (Ctrl+Alt+D)">Stick to screen edge (Ctrl+Alt+D)</span></span>
+    <button class="dropdown-item" data-view-mode="horizontal" role="menuitemradio" aria-checked="true">Horizontal</button>
+    <button class="dropdown-item" data-view-mode="dock" role="menuitemradio" aria-checked="false">Dock</button>
+    <button class="dropdown-item" data-view-mode="fullscreen" role="menuitemradio" aria-checked="false">Full screen (F11)</button>
+    <button class="dropdown-item" id="edge-dock-btn" data-view-mode="stick" role="menuitemradio" aria-checked="false">
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h18v18H3ZM9 3v18"></path></svg>
+        <span>Stick (Ctrl+Alt+D)</span>
     </button>
 
     <hr class="dropdown-divider">
-    <span class="menu-label"><span data-i18n="Window">Window</span></span>
+    <span class="menu-label">Window</span>
     <button class="dropdown-item" id="hide-to-tray-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27z"></path></svg>
-        <span><span data-i18n="Hide to Tray Now">Hide to Tray Now</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"></path></svg>
+        <span>Hide to Tray Now</span>
     </button>
     <button class="dropdown-item" id="settings-transparency-btn" role="menuitem">
         <svg viewBox="0 0 24 24"><path d="M12 2 4 7v10l8 5 8-5V7l-8-5zm0 2.3L18 8v8l-6 3.7L6 16V8l6-3.7z"></path></svg>
-        <span><span data-i18n="All Settings...">All Settings...</span></span>
+        <span>All Settings...</span>
     </button>
 
     <hr class="dropdown-divider">
     <button class="dropdown-item" id="go-to-github-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1.9 1.6 2.4 1.2 3 .9.1-.7.4-1.2.8-1.4-2.3-.3-4.7-1.1-4.7-5.1 0-1.1.4-2 1.1-2.8-.1-.3-.5-1.3.1-2.7 0 0 .9-.3 2.8 1.1.8-.2 1.7-.3 2.5-.3s1.7.1 2.5.3c2-.1 2.8-1.1 2.8-1.1.6 1.4.2 2.5.1 2.7.7.7 1.1 1.6 1.1 2.8 0 4-2.4 4.8-4.7 5.1.4.3.8.9.8 1.8v2.6c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"></path></svg>
-        <span><span data-i18n="Go to GitHub">Go to GitHub</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7M21 3 10 14M10 3H3v18h18v-7"></path></svg>
+        <span>Go to GitHub</span>
     </button>
     <button class="dropdown-item" id="about-me-btn" role="menuitem">
-        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg>
-        <span><span data-i18n="About Me">About Me</span></span>
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 11v6M12 7h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"></path></svg>
+        <span>About Me</span>
     </button>
 </div>
 
@@ -972,41 +1025,41 @@
      stamps, because the stamps live in the line model, not in the textarea.
      ==================================================================== -->
 <div id="lyrics-editor" class="lyrics-editor hidden" role="dialog"
-     aria-modal="true" aria-label="Edit and sync lyrics" data-i18n-aria-label="Edit and sync lyrics">
+     aria-modal="true" aria-label="Edit and sync lyrics">
     <div class="lyrics-editor-head">
         <div class="lyrics-editor-titles">
-            <div id="lyrics-editor-title" class="lyrics-editor-title"><span data-i18n="No song loaded">No song loaded</span></div>
+            <div id="lyrics-editor-title" class="lyrics-editor-title">No song loaded</div>
             <div id="lyrics-editor-artist" class="lyrics-editor-artist"></div>
         </div>
         <div class="lyrics-editor-modes" role="tablist">
             <button id="lyrics-editor-mode-text" class="lyrics-editor-mode active"
-                    role="tab"><span data-i18n="Text">Text</span></button>
+                    role="tab">Text</button>
             <button id="lyrics-editor-mode-sync" class="lyrics-editor-mode"
-                    role="tab"><span data-i18n="Sync">Sync</span></button>
+                    role="tab">Sync</button>
         </div>
         <button id="lyrics-editor-close" class="lyrics-editor-close"
-                title="Close (Esc)" data-i18n-title="Close (Esc)" aria-label="Close editor" data-i18n-aria-label="Close editor">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+                title="Close (Esc)" aria-label="Close editor">
+            <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M6 18 18 6"></path></svg>
         </button>
     </div>
 
     <div id="lyrics-editor-text-pane" class="lyrics-editor-pane">
         <textarea id="lyrics-editor-textarea" class="lyrics-editor-textarea" spellcheck="false"
-                  placeholder="Paste or type the lyrics, one line per line. Existing timestamps are kept." data-i18n-placeholder="Paste or type the lyrics, one line per line. Existing timestamps are kept."></textarea>
-        <span class="settings-hint"><span data-i18n="One line per lyric line. Blank lines are ignored. Switch to Sync to time them.">One line per lyric line. Blank lines are ignored. Switch to Sync to time them.</span></span>
+                  placeholder="Paste or type the lyrics, one line per line. Existing timestamps are kept."></textarea>
+        <span class="settings-hint">One line per lyric line. Blank lines are ignored. Switch to Sync to time them.</span>
     </div>
 
     <div id="lyrics-editor-sync-pane" class="lyrics-editor-pane hidden">
         <div class="lyrics-editor-transport">
-            <button id="lyrics-editor-play" class="settings-button" title="Play / pause (P)" data-i18n-title="Play / pause (P)"><span data-i18n="Play">Play</span></button>
-            <button id="lyrics-editor-back" class="settings-button" title="Back 3 seconds" data-i18n-title="Back 3 seconds"><span data-i18n="-3s">-3s</span></button>
+            <button id="lyrics-editor-play" class="settings-button" title="Play / pause (P)">Play</button>
+            <button id="lyrics-editor-back" class="settings-button" title="Back 3 seconds">-3s</button>
             <span id="lyrics-editor-clock" class="settings-value">0:00</span>
-            <button id="lyrics-editor-undo" class="settings-button" title="Undo last tap (Backspace)" data-i18n-title="Undo last tap (Backspace)"><span data-i18n="Undo">Undo</span></button>
-            <button id="lyrics-editor-restart" class="settings-button danger" title="Clear every timestamp" data-i18n-title="Clear every timestamp"><span data-i18n="Clear">Clear</span></button>
+            <button id="lyrics-editor-undo" class="settings-button" title="Undo last tap (Backspace)">Undo</button>
+            <button id="lyrics-editor-restart" class="settings-button danger" title="Clear every timestamp">Clear</button>
         </div>
         <div id="lyrics-editor-lines" class="lyrics-editor-lines" tabindex="0"></div>
-        <button id="lyrics-editor-tap" class="lyrics-editor-tap"><span data-i18n="Tap on the beat">
-            Tap on the beat</span><span class="lyrics-editor-tap-hint"><span data-i18n="Space or Enter">Space or Enter</span></span>
+        <button id="lyrics-editor-tap" class="lyrics-editor-tap">
+            Tap on the beat<span class="lyrics-editor-tap-hint">Space or Enter</span>
         </button>
     </div>
 
@@ -1014,13 +1067,13 @@
         <span id="lyrics-editor-status" class="lyrics-editor-status"></span>
         <label class="settings-check">
             <input type="checkbox" id="lyrics-editor-write-lrc"/>
-            <span><span data-i18n=".lrc file">.lrc file</span></span>
+            <span>.lrc file</span>
         </label>
         <label class="settings-check">
             <input type="checkbox" id="lyrics-editor-embed"/>
-            <span><span data-i18n="Embed in tags">Embed in tags</span></span>
+            <span>Embed in tags</span>
         </label>
-        <button id="lyrics-editor-save" class="settings-button primary"><span data-i18n="Save">Save</span></button>
+        <button id="lyrics-editor-save" class="settings-button primary">Save</button>
     </div>
 </div>
 
@@ -1034,20 +1087,20 @@
      duplicating them was how the two views drifted out of sync.
      ==================================================================== -->
 <div id="lyrics-fullscreen" class="lyrics-fullscreen hidden" role="dialog"
-     aria-modal="true" aria-label="Full-screen lyrics" data-i18n-aria-label="Full-screen lyrics">
+     aria-modal="true" aria-label="Full-screen lyrics">
     <div id="lyrics-fullscreen-backdrop" class="lyrics-fullscreen-backdrop"></div>
     <div class="lyrics-fullscreen-scrim"></div>
 
     <button id="lyrics-fullscreen-close" class="lyrics-fullscreen-close"
-            title="Exit full screen (Esc)" data-i18n-title="Exit full screen (Esc)" aria-label="Exit full screen" data-i18n-aria-label="Exit full screen">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+            title="Exit full screen (Esc)" aria-label="Exit full screen">
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M6 18 18 6"></path></svg>
     </button>
 
     <div class="lyrics-fullscreen-head">
         <img id="lyrics-fullscreen-art" class="lyrics-fullscreen-art"
              src="../assets/images/placeholder.png" alt=""/>
         <div class="lyrics-fullscreen-meta">
-            <div id="lyrics-fullscreen-title" class="lyrics-fullscreen-title"><span data-i18n="No song loaded">No song loaded</span></div>
+            <div id="lyrics-fullscreen-title" class="lyrics-fullscreen-title">No song loaded</div>
             <div id="lyrics-fullscreen-artist" class="lyrics-fullscreen-artist"></div>
         </div>
     </div>
@@ -1055,21 +1108,18 @@
     <div id="lyrics-fullscreen-body" class="lyrics-fullscreen-body"></div>
 </div>
 
-<script src="../shared/interface-catalogs.js"></script>
-<script src="../shared/i18n-core.js"></script>
-<script src="js/i18n.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/audio/engine.js"></script>
-<script src="vendor/hls-1.7.3.min.js"></script>
-<script src="js/audio/hls-stream.js"></script>
 <script src="js/audio/equalizer.js"></script>
 <script src="js/audio/parametric.js"></script>
 <script src="js/audio/devices.js"></script>
 <script src="js/timer.js"></script>
 <script src="js/lyrics-parser.js"></script>
 <script src="js/roadmap-tools.js"></script>
-<script src="../shared/action-packs.js"></script>
+<script src="js/settings-navigation.js"></script>
 <script src="js/art-accent.js"></script>
+<script src="js/native-popups.js"></script>
+<script src="../shared/media-formats.js"></script>
 <script src="js/renderer.js"></script>
-<script src="js/accessibility.js"></script>
 </body>
 </html>

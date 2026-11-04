@@ -13,10 +13,6 @@ try{
     const bytes=fs.readFileSync(stateFile,'utf8');assert.ok(!bytes.includes(token),'host secrets must be stored as hashes');
     assert.ok(!bytes.includes('private'));assert.ok(!bytes.includes('filePath'));
     second=new RoomRegistry({stateFile});const restored=second.get(room.code);
-    assert.equal(restored.hostToken, null);
-    assert.equal(restored.checkHostToken(token), true, 'HTTP host auth must survive hashed-token restore');
-    assert.equal(restored.checkHostToken('null'), false);
-    assert.equal(restored.checkHostToken(''), false);
     assert.equal(restored.name,'Persistent friends');assert.equal(restored.state.playing,false,'restored audio must never auto-play');
     assert.equal(restored.checkPassword('private'),true);assert.equal(restored.checkPassword('wrong'),false);
     assert.equal(restored.library.queue[0].id,'track-one');

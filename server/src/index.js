@@ -51,7 +51,7 @@ const registry = new RoomRegistry({stateFile:process.env.ROOM_STATE_FILE||'',
 const relay = new AudioRelay();
 const MAX_UPLOAD_BYTES = 30 * 1024 * 1024;
 const UPLOAD_TTL_MS = 2 * 24 * 60 * 60 * 1000;
-const UPLOAD_EXTENSIONS = new Set(['.mp3', '.m4a', '.flac', '.wav', '.ogg', '.opus', '.aac', '.wma', '.aiff']);
+const UPLOAD_EXTENSIONS = new Set(require('./audio-formats'));
 const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rhythm-dock-uploads-'));
 const uploads = new Map();
 function hasUploadCapacity(roomCode) {
@@ -81,7 +81,7 @@ const telegram = new TelegramIntake({token: process.env.TELEGRAM_BOT_TOKEN || ''
 
 // --- HTTP -----------------------------------------------------------------------
 
-app.get('/healthz', (_req, res) => res.json({ok: true, ...registry.stats(), telegram: telegram.status()}));
+app.get('/healthz', (_req, res) => res.json({ok: true, ...registry.stats()}));
 const crashReports=new (require('./crash-reports').CrashReports)(process.env.CRASH_REPORTS_DIR||'');
 app.post('/api/crash-reports',(req,res)=>{
     if(!crashReports.root)return res.status(404).json({error:'Crash reporting is disabled'});
@@ -115,28 +115,11 @@ app.get('/api/rooms/:code', (req, res) => {
     res.json(room.summary());
 });
 
-function isAuthenticatedHost(req, room) {
-    const authorization = req.get('Authorization') || '';
-    return authorization.startsWith('Bearer ') && Boolean(room?.checkHostToken(authorization.slice(7)));
-}
-
-// Hosts can explicitly close a durable room. This also lets deployment acceptance
-// remove only its own fixture rooms without editing a live snapshot file.
-app.delete('/api/rooms/:code', (req, res) => {
-    const room = registry.get(req.params.code);
-    if (!isAuthenticatedHost(req, room)) return res.sendStatus(403);
-    registry.destroy(room.code);
-    for (const [id, upload] of uploads) {
-        if (upload.roomCode !== room.code) continue;
-        uploads.delete(id);
-        fs.rm(upload.filePath, {force: true}, () => {});
-    }
-    res.sendStatus(204);
-});
-
 app.post('/api/rooms/:code/telegram-pair', async (req, res) => {
     const room = registry.get(req.params.code);
-    if (!isAuthenticatedHost(req, room)) return res.sendStatus(403);
+    const a = crypto.createHash('sha256').update(req.get('Authorization') || '').digest();
+    const b = crypto.createHash('sha256').update(`Bearer ${room?.hostToken || ''}`).digest();
+    if (!room || !crypto.timingSafeEqual(a, b)) return res.sendStatus(403);
     if (!telegram.enabled) return res.status(503).json({error: 'Telegram bot is not configured'});
     try {
         const bot = await telegram.call('getMe', {});
@@ -200,7 +183,9 @@ app.get('/api/rooms/:code/uploads/:id', (req, res) => {
     const room = registry.get(req.params.code);
     const upload = uploads.get(req.params.id);
     if (!room || !upload || upload.roomCode !== room.code) return res.sendStatus(404);
-    if (!isAuthenticatedHost(req, room)) return res.sendStatus(403);
+    const a = crypto.createHash('sha256').update(req.get('Authorization') || '').digest();
+    const b = crypto.createHash('sha256').update(`Bearer ${room.hostToken}`).digest();
+    if (!crypto.timingSafeEqual(a, b)) return res.sendStatus(403);
     res.set('Content-Type', 'application/octet-stream');
     res.set('Content-Length', String(upload.size));
     fs.createReadStream(upload.filePath).on('error', () => res.destroy()).pipe(res);
@@ -210,7 +195,9 @@ app.delete('/api/rooms/:code/uploads/:id', (req, res) => {
     const room = registry.get(req.params.code);
     const upload = uploads.get(req.params.id);
     if (!room || !upload || upload.roomCode !== room.code) return res.sendStatus(404);
-    if (!isAuthenticatedHost(req, room)) return res.sendStatus(403);
+    const a = crypto.createHash('sha256').update(req.get('Authorization') || '').digest();
+    const b = crypto.createHash('sha256').update(`Bearer ${room.hostToken}`).digest();
+    if (!crypto.timingSafeEqual(a, b)) return res.sendStatus(403);
     uploads.delete(req.params.id);
     fs.rm(upload.filePath, {force: true}, () => {});
     if (upload.memberId) send(room.members.get(upload.memberId)?.socket, 'upload:accepted', {id: req.params.id});

@@ -1,9 +1,8 @@
-const i18nText = require("../shared/i18n-core").t;
-const {app, BrowserWindow, ipcMain, dialog, globalShortcut, clipboard, shell, nativeTheme, Notification, screen, safeStorage} = require('electron');
+const {app, BrowserWindow, Menu, ipcMain, dialog, globalShortcut, clipboard, shell, nativeTheme, Notification, screen, safeStorage, powerMonitor} = require('electron');
 const path = require('path');
 const fs = require('fs');
 const {Worker} = require('worker_threads');
-const mm = require('music-metadata');
+const mm = {parseFile:(file,options)=>require('./services/media-metadata').parseFile(file,options,store?.get('ffmpegPath','')||'ffmpeg')};
 const Store = require('electron-store');
 const pkg = require('../../package.json');
 
@@ -36,7 +35,7 @@ let rendererRecoveryCount = 0;
 let mediaOperation = null;
 
 async function withMediaOperation(work) {
-    if (mediaOperation) return {ok: false, error: i18nText("An audio operation is already running. Wait or cancel it first.")};
+    if (mediaOperation) return {ok: false, error: 'An audio operation is already running. Wait or cancel it first.'};
     mediaOperation = new AbortController();
     const options = {executable: store.get('ffmpegPath', '') || 'ffmpeg', signal: mediaOperation.signal,
         onProgress: (seconds) => sendToRenderer('media-tools-progress', {seconds})};
@@ -57,7 +56,7 @@ function getRoomClient() {
                 diagnostics?.record(event, {code: payload?.code, role: payload?.role});
             if (event === 'room:upload-ready') {
                 importRoomUpload(payload).catch((error) =>
-                    sendToRenderer('room:error', {error: i18nText("Could not import song: {0}",{0:(error.message)})}));
+                    sendToRenderer('room:error', {error: `Could not import song: ${error.message}`}));
             } else if (event === 'room:link-ready') {
                 const sourceCode = roomClient.roomCode;
                 importRemoteAudio(payload.url).then((result) => {
@@ -66,7 +65,7 @@ function getRoomClient() {
                     const files = payload.position === 'first' || payload.position === 'next' ? [...result.files].reverse() : result.files;
                     for (const filePath of files) sendToRenderer('room:incoming-track',
                         {filePath, position: payload.position || 'end'});
-                }).catch(() => sendToRenderer('room:error', {error: i18nText("Could not import the Telegram audio link.")}));
+                }).catch(() => sendToRenderer('room:error', {error: 'Could not import the Telegram audio link.'}));
             } else sendToRenderer(event, payload);
         }});
     }
@@ -93,15 +92,16 @@ let mainWindow;
 let persistWindowState = () => {};
 let currentLayout = 'horizontal';
 let currentTab = 'player';
+let appFullscreenMode = false;
 let edgeDock = {active: false, expanded: false, side: 'right'};
 let normalBounds = null;
 let normalPinned = false;
 let normalResizable = true;
 let edgeSnapTimer = null;
 
-function edgeBounds(side, y, display = screen.getPrimaryDisplay(), width = edgeGeometry.COLLAPSED_WIDTH) {
+function edgeBounds(side, y, display = screen.getPrimaryDisplay(), width = edgeGeometry.COLLAPSED_WIDTH, x = mainWindow?.getBounds().x) {
     return edgeGeometry.boundsFor(side, y, display.workArea,
-        width === edgeGeometry.EXPANDED_WIDTH, currentTab === 'player' ? edgeGeometry.EXPANDED_WIDTH : 340);
+        width === edgeGeometry.EXPANDED_WIDTH, currentTab === 'player' ? edgeGeometry.EXPANDED_WIDTH : 340, x);
 }
 
 function setEdgeDock(active) {
@@ -115,12 +115,12 @@ function setEdgeDock(active) {
         edgeDock.expanded = false;
         const saved = store.get('edgeDock', {});
         const display = screen.getDisplayNearestPoint({x: normalBounds.x, y: normalBounds.y});
-        edgeDock.side = ['left', 'right'].includes(saved.side) ? saved.side
-            : edgeGeometry.sideForPoint(normalBounds.x + normalBounds.width / 2, display.workArea);
-        mainWindow.setMinimumSize(edgeGeometry.COLLAPSED_WIDTH, 110);
+        edgeDock.side = ['left', 'right', 'top'].includes(saved.side) ? saved.side
+            : edgeGeometry.sideForPoint(normalBounds.x + normalBounds.width / 2, display.workArea, normalBounds.y);
+        mainWindow.setMinimumSize(edgeGeometry.COLLAPSED_WIDTH, edgeGeometry.COLLAPSED_WIDTH);
         mainWindow.setResizable(false);
         mainWindow.setAlwaysOnTop(true);
-        mainWindow.setBounds(edgeBounds(edgeDock.side, saved.y ?? normalBounds.y, display));
+        mainWindow.setBounds(edgeBounds(edgeDock.side, saved.y ?? normalBounds.y, display, edgeGeometry.COLLAPSED_WIDTH, saved.x ?? normalBounds.x));
         if (!mainWindow.isVisible()) mainWindow.show();
     } else {
         edgeDock.active = false;
@@ -133,14 +133,15 @@ function setEdgeDock(active) {
         sendToRenderer('set-orientation-class', currentLayout === 'vertical');
     }
     store.set('edgeDock', {active: edgeDock.active, side: edgeDock.side,
-        y: mainWindow.getBounds().y});
+        x: mainWindow.getBounds().x, y: mainWindow.getBounds().y});
     sendToRenderer('edge-dock-changed', {...edgeDock});
     return edgeDock.active;
 }
 
 function expandEdgeDock(expanded) {
     if (!edgeDock.active || !mainWindow || mainWindow.isDestroyed()) return;
-    const wantedWidth = expanded ? (currentTab === 'player' ? edgeGeometry.EXPANDED_WIDTH : 340) : edgeGeometry.COLLAPSED_WIDTH;
+    const wantedWidth = expanded ? (currentTab === 'player' ? edgeGeometry.EXPANDED_WIDTH : 340)
+        : edgeDock.side === 'top' ? edgeGeometry.HEIGHT : edgeGeometry.COLLAPSED_WIDTH;
     if (edgeDock.expanded === Boolean(expanded) && mainWindow.getBounds().width === wantedWidth) return;
     edgeDock.expanded = Boolean(expanded);
     const old = mainWindow.getBounds();
@@ -155,12 +156,15 @@ function snapEdgeDock() {
     const bounds = mainWindow.getBounds();
     const center = {x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2};
     const display = screen.getDisplayNearestPoint(center);
-    edgeDock.side = edgeGeometry.sideForPoint(center.x, display.workArea);
+    // Use the nearest outside edge of the dragged strip, with a small top-edge
+    // threshold so an expanded top panel does not jump to a side when it opens.
+    edgeDock.side = bounds.y <= display.workArea.y + 32 ? 'top'
+        : edgeGeometry.sideForPoint(center.x, display.workArea, center.y);
     const target = edgeBounds(edgeDock.side, bounds.y, display,
         edgeDock.expanded ? edgeGeometry.EXPANDED_WIDTH : edgeGeometry.COLLAPSED_WIDTH);
-    if (target.x !== bounds.x || target.y !== bounds.y || target.height !== bounds.height)
+    if (target.x !== bounds.x || target.y !== bounds.y || target.height !== bounds.height || target.width !== bounds.width)
         mainWindow.setBounds(target);
-    store.set('edgeDock', {active: true, side: edgeDock.side, y: target.y});
+    store.set('edgeDock', {active: true, side: edgeDock.side, x: target.x, y: target.y});
     sendToRenderer('edge-dock-changed', {...edgeDock});
 }
 
@@ -187,15 +191,15 @@ const currentIconVariant = () => (nativeTheme.shouldUseDarkColors ? 'dark' : 'li
 // Kept in step with `build.fileAssociations` in package.json and with the FILE_TYPES
 // table in scripts/generate-icons.js. Previously this list was duplicated in three
 // places and only covered five formats.
-const SUPPORTED_EXTENSIONS = [
-    '.mp3', '.m4a', '.m4b', '.flac', '.wav', '.ogg', '.opus', '.aac', '.wma', '.aiff', '.mp4',
-    ...mediaTools.EXTRA_FORMATS,
-];
+const mediaFormats = require('../shared/media-formats');
+const inputFiles = require('./services/input-files');
+const SUPPORTED_EXTENSIONS = mediaFormats.audio;
+const isOpenableFile = file => mediaFormats.openable.includes(path.extname(file).toLowerCase());
 
 const isSupportedAudioFile = (filePath) =>
     SUPPORTED_EXTENSIONS.includes(path.extname(filePath).toLowerCase());
 const launchOptions = require('./core/launch-options');
-let pendingLaunch = launchOptions.parseArgs(process.argv, process.cwd(), isSupportedAudioFile);
+let pendingLaunch = launchOptions.parseArgs(process.argv, process.cwd(), isOpenableFile, file => inputFiles.expandFiles([file]));
 let rendererIsReady = false;
 
 const iconFor = (name) => path.join(mediaIconRoot, currentIconVariant(), `${name}.png`);
@@ -227,11 +231,11 @@ function updateThumbar() {
     };
 
     prevButton = {
-        tooltip: i18nText("Previous"), icon: icons.prev, click: () => sendToRenderer('media-key-event', 'prev'),
+        tooltip: 'Previous', icon: icons.prev, click: () => sendToRenderer('media-key-event', 'prev'),
     };
 
     nextButton = {
-        tooltip: i18nText("Next"), icon: icons.next, click: () => sendToRenderer('media-key-event', 'next'),
+        tooltip: 'Next', icon: icons.next, click: () => sendToRenderer('media-key-event', 'next'),
     };
 
     thumbarButtons = [prevButton, playPauseButton, nextButton];
@@ -269,6 +273,7 @@ const createWindow = () => {
             nodeIntegration: false,
             // Renderer-side spellcheck is dead weight for a music player.
             spellcheck: false,
+            backgroundThrottling: !store.get('lyricsOverlayEnabled', false),
         },
     });
 
@@ -276,6 +281,11 @@ const createWindow = () => {
     mainWindow.once('ready-to-show', () => {
         if (store.get('edgeDock', {}).active) setEdgeDock(true);
         if(!showOnReadyHidden)mainWindow.show();
+    });
+    // Some Bluetooth/USB accessories deliver separate pause/stop app commands.
+    // These must stay idempotent, even when the player's UI is locked.
+    mainWindow.on('app-command',(_event,command)=>{
+        if(command==='media-pause'||command==='media-stop')sendToRenderer('media-key-event','pause');
     });
     const showOnReadyHidden=pendingLaunch.hidden;
 
@@ -326,7 +336,7 @@ const createWindow = () => {
     // The OS can leave full-screen without asking us (the green button on macOS, F11
     // on Windows), so the renderer is told rather than assuming its own state holds.
     mainWindow.on('enter-full-screen', () => sendToRenderer('window:fullscreen-changed', true));
-    mainWindow.on('leave-full-screen', () => sendToRenderer('window:fullscreen-changed', false));
+    mainWindow.on('leave-full-screen', () => { appFullscreenMode = false; sendToRenderer('window:fullscreen-changed', false); });
 
     // Same treatment for the minimise button when the option is on.
     mainWindow.on('minimize', (event) => {
@@ -348,8 +358,10 @@ const createWindow = () => {
         lyricsOverlay.close(store);
     });
 
-    // Set initial thumbar buttons
-    updateThumbar();
+    // Windows needs a taskbar button before its thumbnail toolbar can be installed.
+    mainWindow.on('show', updateThumbar);
+    mainWindow.once('ready-to-show', updateThumbar);
+    platformControls.update({isPlaying});
 };
 
 // --- Helper function to safely send messages to the renderer ---
@@ -363,6 +375,7 @@ const sendToRenderer = (channel, ...args) => {
 };
 const platformControls=require('./services/platform-controls').create({electron:require('electron'),getStore:()=>store,
     getWindow:()=>mainWindow,send:sendToRenderer});
+const audioInterruptions=require('./services/audio-interruptions').create({powerMonitor,getStore:()=>store,send:sendToRenderer});
 const discordPresence=new (require('./services/discord-presence').DiscordPresence)({getConfig:()=>store?.get('discordPresence',{})||{}});
 
 const roadmap = require('./services/roadmap-ipc').install({
@@ -377,7 +390,8 @@ const roadmap = require('./services/roadmap-ipc').install({
         mainWindow.setBounds(bounds); if(!Number.isFinite(restored.x))mainWindow.center();
         mainWindow.setAlwaysOnTop(Boolean(preset.pinned));store.set('isPinned',Boolean(preset.pinned));
         sendToRenderer('set-orientation-class',currentLayout==='vertical');
-        if(preset.edge?.active){edgeDock.side=preset.edge.side==='left'?'left':'right';setEdgeDock(true);}
+        if(preset.edge?.active){edgeDock.side=['left','right','top'].includes(preset.edge.side)?preset.edge.side:'right';
+            store.set('edgeDock', {...store.get('edgeDock', {}),side:edgeDock.side});setEdgeDock(true);}
         persistWindowState();
     },
     updated:(oldPath,newPath)=>{
@@ -410,7 +424,7 @@ if (!gotTheLock) {
             mainWindow.focus();
 
             // Check if the second instance was launched with a file path
-            const launch = launchOptions.parseArgs(commandLine,workingDirectory,isSupportedAudioFile);
+            const launch = launchOptions.parseArgs(commandLine,workingDirectory,isOpenableFile,file=>inputFiles.expandFiles([file]));
             if (launch.files.length) {
                 if(rendererIsReady)sendToRenderer('launch-files',launch);
                 else pendingLaunch={...launch,files:[...pendingLaunch.files,...launch.files]};
@@ -425,7 +439,7 @@ app.whenReady().then(() => {
     database.initialize();
     // Import legacy settings before electron-store creates the new config file.
     store = new Store({cwd: paths.getConfigDir()});
-    require('../shared/i18n-core').setLocale(store.get('interfaceLanguage','en'));
+    audioInterruptions.configure();
     store.delete('radioPlaying');
     currentLayout = store.get('windowState.layout') === 'vertical' ? 'vertical' : 'horizontal';
     diagnostics = new Diagnostics(path.join(paths.getDataRoot(), 'logs'));
@@ -511,12 +525,13 @@ ipcMain.on('renderer-ready', () => {
 // macOS delivers one open-file event per item; combine a file-manager batch.
 let macOpenFiles=[],macOpenTimer;
 app.on('open-file',(event,filePath)=>{
-    event.preventDefault();if(!isSupportedAudioFile(filePath))return;
-    if(!rendererIsReady){pendingLaunch.files.push(filePath);return;}
-    macOpenFiles.push(filePath);clearTimeout(macOpenTimer);
+    event.preventDefault();if(!isOpenableFile(filePath))return;
+    const opened=inputFiles.expandFiles([filePath]);
+    if(!rendererIsReady){pendingLaunch.files.push(...opened);return;}
+    macOpenFiles.push(...opened);clearTimeout(macOpenTimer);
     macOpenTimer=setTimeout(()=>{
         if(!mainWindow||mainWindow.isDestroyed()){pendingLaunch.files.push(...macOpenFiles);macOpenFiles=[];createWindow();return;}
-        sendToRenderer('launch-files',{files:[...new Set(macOpenFiles)],enqueue:true});macOpenFiles=[];
+        sendToRenderer('launch-files',{files:[...new Set(macOpenFiles)]});macOpenFiles=[];
         if(mainWindow.isMinimized())mainWindow.restore();mainWindow.show();mainWindow.focus();
     },40);
 });
@@ -554,15 +569,16 @@ async function scanAndIndex(dirPath) {
 // Set the quitting flag first, so the window 'close' handler stops hiding the window
 // and lets it actually close.
 app.on('before-quit', () => {
+    platformImportAbort?.abort();
     tray.setQuitting(true);
     rootWatcher.close();
     discordPresence.close();
-    platformControls.close();
     // Flushes the strip's position before the window is torn down.
     if (store) lyricsOverlay.close(store);
 });
 
 app.on('will-quit', () => {
+    audioInterruptions.stop();
     shortcuts.unregisterAll();
     globalShortcut.unregisterAll();
     tray.destroy();
@@ -579,9 +595,36 @@ app.on('window-all-closed', () => {
 });
 
 // --- IPC Handlers ---
+require('./windows/native-popup').registerNativePopup({
+    ipcMain, Menu, screen, getWindow: () => mainWindow
+});
+
+ipcMain.handle('lyrics-export', async (_event, payload) => {
+    try {
+        if (!payload || typeof payload.text !== 'string' || !payload.text.trim()) return {error:'No lyrics available'};
+        const extension = payload.synced ? 'lrc' : 'txt';
+        const name = String(payload.title || 'Lyrics').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').slice(0, 160);
+        const result = await dialog.showSaveDialog(mainWindow, {title:'Export Lyrics', defaultPath:`${name}.${extension}`,
+            filters:[{name:payload.synced?'Synced Lyrics':'Lyrics Text', extensions:[extension]}]});
+        if (result.canceled || !result.filePath) return {canceled:true};
+        await fs.promises.writeFile(result.filePath, payload.text, 'utf8');
+        return {ok:true};
+    } catch (error) { return {error:error.message}; }
+});
+ipcMain.handle('file-menu-configure', async (_event, enabled) => {
+    try {
+        if (typeof enabled !== 'boolean') throw new Error('Invalid file menu setting');
+        const result = await require('./services/file-menu').configure({enabled,
+            command: app.isPackaged ? [process.env.APPIMAGE || process.execPath] : [process.execPath, app.getAppPath()],
+            extensions: mediaFormats.openable, home: app.getPath('home'), dataHome: process.env.XDG_DATA_HOME,
+            mimeTypes: [...new Set([...pkg.build.linux.mimeTypes, 'audio/*',
+                'application/x-mod', 'application/x-s3m', 'application/x-xm', 'application/x-it'])]});
+        store.set('fileMenuInstalled', enabled);
+        return result;
+    } catch (error) { return {error:error.message}; }
+});
 
 // NEW: Listen for playback state changes from the renderer
-ipcMain.on('native-position',(_event,state)=>platformControls.position(state));
 ipcMain.on('playback-state-changed', (_event, state) => {
     remoteCache.protect([state.trackId,state.nextPath]);
     isPlaying = state.isPlaying;
@@ -631,15 +674,18 @@ function getLyricsConfig() {
     return {
         ...LYRICS_DEFAULTS,
         ...stored,
-        typography: {...LYRICS_DEFAULTS.typography, ...(stored.typography || {})},
+        typography: {...LYRICS_DEFAULTS.typography, ...(stored.typography || {}), ...(database.getAppPreference('lyricsTypography') || {})},
     };
 }
+
+ipcMain.handle('lyrics:installed-fonts', () => require('./services/system-fonts').list(database));
 
 ipcMain.handle('lyrics:get-config', () => getLyricsConfig());
 
 ipcMain.handle('lyrics:set-config', (_event, config) => {
     const merged = {...getLyricsConfig(), ...(config || {})};
     merged.typography = {...getLyricsConfig().typography, ...((config || {}).typography || {})};
+    database.setAppPreference('lyricsTypography', merged.typography);
     store.set('lyrics', merged);
     return merged;
 });
@@ -709,7 +755,7 @@ ipcMain.handle('lyrics:resolve', async (_event, request = {}) => {
  */
 ipcMain.handle('lyrics:save', async (_event, payload = {}) => {
     const {songKey, filePath, text, saveSidecar, embed, artist, title} = payload;
-    if (!text) return {ok: false, error: i18nText("Nothing to save.")};
+    if (!text) return {ok: false, error: 'Nothing to save.'};
 
     const shape = {
         isSynced: lyrics.isSynced(text),
@@ -751,16 +797,20 @@ ipcMain.handle('lyrics:set-offset', (_event, {songKey, offsetMs} = {}) => {
     return true;
 });
 
-ipcMain.handle('get-store-value', (_event, key) => store.get(key));
+ipcMain.handle('get-store-value', (_event, key, fallback) => store.get(key, fallback));
 ipcMain.on('diagnostic-event', (_event, event, details) => diagnostics?.record(event, details));
 ipcMain.handle('diagnostics-export', async () => {
-    const selected = await dialog.showSaveDialog(mainWindow, {title: i18nText("Export diagnostics"),
-        defaultPath: 'rhythm-dock-diagnostics.jsonl', filters: [{name: i18nText("Diagnostics"), extensions: ['jsonl']}]});
+    const selected = await dialog.showSaveDialog(mainWindow, {title: 'Export diagnostics',
+        defaultPath: 'rhythm-dock-diagnostics.jsonl', filters: [{name: 'Diagnostics', extensions: ['jsonl']}]});
     if (selected.canceled) return {cancelled: true};
     try { fs.writeFileSync(selected.filePath, diagnostics?.text() || ''); return {ok: true}; }
     catch (error) { return {ok: false, error: error.message}; }
 });
-ipcMain.on('set-store-value', (_event, key, value) => store.set(key, value));
+ipcMain.on('set-store-value', (_event, key, value) => {
+    store.set(key, value);
+    if(key==='pauseOnInterruption'||key==='pauseOnSleep')audioInterruptions.configure();
+});
+ipcMain.handle('audio-interruption-status',()=>audioInterruptions.status());
 /**
  * Extracts ReplayGain from parsed tags (Phase 8).
  *
@@ -882,12 +932,12 @@ ipcMain.handle('get-metadata', async (_event, filePath) => {
 // temp-file dance in library/tags.js has to happen somewhere trusted.
 
 ipcMain.handle('read-tags', (_event, filePath) => {
-    if (typeof filePath !== 'string' || !filePath) return {ok: false, error: i18nText("No file loaded.")};
+    if (typeof filePath !== 'string' || !filePath) return {ok: false, error: 'No file loaded.'};
     return tags.read(filePath);
 });
 
 ipcMain.handle('write-tags', (_event, {filePath, tags: values, cover} = {}) => {
-    if (typeof filePath !== 'string' || !filePath) return {ok: false, error: i18nText("No file loaded.")};
+    if (typeof filePath !== 'string' || !filePath) return {ok: false, error: 'No file loaded.'};
 
     const result = tags.write(filePath, values || {}, cover);
 
@@ -911,9 +961,9 @@ ipcMain.handle('write-tags', (_event, {filePath, tags: values, cover} = {}) => {
 /** Picks a cover image and returns it as base64, ready to embed. */
 ipcMain.handle('pick-cover-image', async () => {
     const {canceled, filePaths} = await dialog.showOpenDialog({
-        title: i18nText("Choose album art"),
+        title: 'Choose album art',
         properties: ['openFile'],
-        filters: [{name: i18nText("Images"), extensions: ['jpg', 'jpeg', 'png']}],
+        filters: [{name: 'Images', extensions: ['jpg', 'jpeg', 'png']}],
     });
     if (canceled || !filePaths.length) return null;
 
@@ -931,12 +981,12 @@ ipcMain.handle('pick-cover-image', async () => {
 ipcMain.handle('open-files', async () => {
     const {canceled, filePaths} = await dialog.showOpenDialog({
         filters: [
-            {name: i18nText("Audio"), extensions: SUPPORTED_EXTENSIONS.map(ext => ext.slice(1))},
-            {name: i18nText("All Files"), extensions: ['*']},
+            {name: 'Audio, playlists and CUE', extensions: mediaFormats.openable.map(ext => ext.slice(1))},
+            {name: 'All Files', extensions: ['*']},
         ],
         properties: ['openFile', 'multiSelections']
     });
-    return (canceled || filePaths.length === 0) ? null : filePaths;
+    return (canceled || filePaths.length === 0) ? null : inputFiles.expandFiles(filePaths);
 });
 
 ipcMain.handle('open-folder', async () => {
@@ -946,10 +996,11 @@ ipcMain.handle('open-folder', async () => {
 });
 
 ipcMain.handle('process-dropped-paths', async (_event, droppedPaths) => {
-    const {files, truncated} = await scanner.resolvePaths(droppedPaths, SUPPORTED_EXTENSIONS, {
+    const {files: inputs, truncated} = await scanner.resolvePaths(droppedPaths, mediaFormats.openable, {
         onProgress: ({found, current}) => sendToRenderer('scan-progress', {found, current}),
     });
 
+    const files = inputFiles.expandFiles(inputs);
     library.ingest(files);
     if (truncated) sendToRenderer('scan-truncated', {count: files.length});
     sendToRenderer('library-updated', {
@@ -960,9 +1011,39 @@ ipcMain.handle('process-dropped-paths', async (_event, droppedPaths) => {
     return files;
 });
 
+function getViewMode() {
+    return appFullscreenMode ? 'fullscreen' : edgeDock.active ? 'stick' : currentLayout === 'vertical' ? 'vertical'
+        : store.get('horizontalViewMode', 'horizontal');
+}
+ipcMain.handle('get-view-mode', () => getViewMode());
+ipcMain.handle('select-view-mode', (_event, mode) => {
+    if (!mainWindow || mainWindow.isDestroyed() || store.get('isLocked', false) ||
+        !['horizontal', 'vertical', 'dock', 'stick', 'fullscreen'].includes(mode)) return getViewMode();
+    if (mode === 'fullscreen') {
+        if (edgeDock.active) setEdgeDock(false);
+        appFullscreenMode = true;
+        mainWindow.setFullScreen(true);
+        return 'fullscreen';
+    }
+    if (appFullscreenMode) { appFullscreenMode = false; mainWindow.setFullScreen(false); }
+    if (mode === 'stick') { setEdgeDock(true); return getViewMode(); }
+    if (edgeDock.active) setEdgeDock(false);
+    currentLayout = mode === 'vertical' ? 'vertical' : 'horizontal';
+    if (mode !== 'vertical') {
+        store.set('horizontalViewMode', mode);
+        store.set('playerTabHeight', windowState.PRESETS[mode === 'dock' ? 'horizontalCompact' : 'horizontal'].height);
+    }
+    windowState.applyPreset(mainWindow, mode === 'dock' ? 'horizontalCompact' : currentLayout);
+    if (currentTab !== 'player') mainWindow.setSize(mode === 'vertical' ? 340 : 380,
+        mode === 'vertical' ? windowState.PRESETS.vertical.height : 420);
+    persistWindowState();
+    sendToRenderer('set-orientation-class', currentLayout === 'vertical');
+    return getViewMode();
+});
 ipcMain.handle('toggle-orientation', async (_event, isVertical) => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     if (edgeDock.active) return;
+    if (appFullscreenMode) { appFullscreenMode = false; mainWindow.setFullScreen(false); }
 
     currentLayout = isVertical ? 'vertical' : 'horizontal';
 
@@ -980,19 +1061,11 @@ ipcMain.handle('edge-dock-toggle', () => {
     return setEdgeDock(!edgeDock.active);
 });
 ipcMain.handle('edge-dock-status', () => ({...edgeDock}));
-ipcMain.handle('edge-dock-move', (_event,movement={}) => {
-    if(!edgeDock.active||store.get('isLocked',false)||!mainWindow||mainWindow.isDestroyed())return {...edgeDock};
-    const bounds=mainWindow.getBounds(),display=screen.getDisplayMatching(bounds);
-    if(['left','right'].includes(movement.side))edgeDock.side=movement.side;
-    const delta=Number.isFinite(movement.delta)?Math.max(-60,Math.min(60,movement.delta)):0;
-    const target=edgeBounds(edgeDock.side,bounds.y+delta,display,edgeDock.expanded?edgeGeometry.EXPANDED_WIDTH:edgeGeometry.COLLAPSED_WIDTH);
-    mainWindow.setBounds(target);store.set('edgeDock',{active:true,side:edgeDock.side,y:target.y});
-    sendToRenderer('edge-dock-changed',{...edgeDock});return {...edgeDock};
-});
 ipcMain.on('edge-dock-expand', (_event, expanded) => expandEdgeDock(expanded));
 
 ipcMain.on('toggle-lyrics-visibility', (_event, isVisible) => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (appFullscreenMode) return;
     if (currentLayout !== 'horizontal') return;
 
     // Keep whatever width the user has chosen; only the height changes with the pane.
@@ -1049,6 +1122,7 @@ ipcMain.handle('overlay:toggle', (_event, enabled) => {
     const shouldOpen = enabled === undefined ? !lyricsOverlay.isOpen() : Boolean(enabled);
     const open = shouldOpen ? Boolean(lyricsOverlay.create(store)) : lyricsOverlay.close(store);
     store.set('lyricsOverlayEnabled', open);
+    mainWindow?.webContents.setBackgroundThrottling(!open);
 
     // A freshly created window has missed every push so far, so the player is asked
     // for the current line rather than leaving the strip blank until the next one.
@@ -1056,8 +1130,16 @@ ipcMain.handle('overlay:toggle', (_event, enabled) => {
     return open;
 });
 
+ipcMain.on('overlay:ready', () => sendToRenderer('overlay:request-state'));
+ipcMain.handle('overlay:resize', (event, bounds) => {
+    if (event.sender !== lyricsOverlay.get()?.webContents) return;
+    return lyricsOverlay.resize(bounds);
+});
+ipcMain.on('overlay:interactive', (event, interactive) => {
+    if (event.sender === lyricsOverlay.get()?.webContents) lyricsOverlay.setInteractive(Boolean(interactive));
+});
+
 ipcMain.handle('overlay:is-open', () => lyricsOverlay.isOpen());
-ipcMain.handle('overlay:language', () => store.get('interfaceLanguage','en'));
 
 ipcMain.on('overlay:update', (_event, payload) => lyricsOverlay.send('overlay:update', payload));
 ipcMain.on('overlay:style', (_event, payload) => lyricsOverlay.send('overlay:style', payload));
@@ -1073,6 +1155,7 @@ ipcMain.on('overlay:command', (_event, action) => sendToRenderer('media-key-even
 ipcMain.on('overlay:close', () => {
     lyricsOverlay.close(store);
     store.set('lyricsOverlayEnabled', false);
+    mainWindow?.webContents.setBackgroundThrottling(true);
     sendToRenderer('overlay:closed');
 });
 
@@ -1088,10 +1171,14 @@ ipcMain.handle('show-file-in-folder', (_event, filePath) => {
 ipcMain.handle('copy-to-clipboard', (_event, text) => clipboard.writeText(text));
 
 ipcMain.on('set-opacity', (_event, opacity) => {
+    if(!Number.isFinite(opacity)||opacity<0.3||opacity>1)return;
     if (mainWindow) {
         mainWindow.setOpacity(opacity);
         store.set('windowOpacity', opacity); // Save for persistence
     }
+});
+ipcMain.on('preview-opacity',(_event,opacity)=>{
+    if(Number.isFinite(opacity)&&opacity>=0.3&&opacity<=1&&mainWindow&&!mainWindow.isDestroyed())mainWindow.setOpacity(opacity);
 });
 
 ipcMain.on('open-github', () => { //
@@ -1119,6 +1206,37 @@ ipcMain.handle('get-app-version', () => {
 // --- Library IPC (requests #13, #16, #17) ---------------------------------------
 
 ipcMain.handle('library-search', (_event, query) => library.search(query || ''));
+ipcMain.handle('playlist-file-status',async(_event,files)=>{
+    if(!Array.isArray(files))return [];
+    return Promise.all(files.slice(0,250).filter(file=>typeof file==='string').map(async filePath=>{
+        if(/^https?:\/\//i.test(filePath))return {filePath,available:true};
+        try{
+            await fs.promises.access(filePath,fs.constants.R_OK);
+            const stat=await fs.promises.stat(filePath);
+            return {filePath,available:stat.isFile()&&stat.size>0};
+        }catch(_){return {filePath,available:false};}
+    }));
+});
+ipcMain.handle('library-track-details', async (_event, files) => {
+    if (!Array.isArray(files)) return [];
+    const stored = database.handle().prepare('SELECT * FROM tracks WHERE filePath IN (SELECT value FROM json_each(?))')
+        .all(JSON.stringify(files.filter(file => typeof file === 'string')));
+    const details = new Map(stored.map(row => [row.filePath,row]));
+    const pending = [...new Set(files.filter(file => typeof file === 'string' && !details.get(file)?.durationSeconds))];
+    let index=0;
+    await Promise.all(Array.from({length:Math.min(4,pending.length)},async()=>{
+        while(index<pending.length){
+            const filePath=pending[index++];
+            try {
+                const parsed=await mm.parseFile(filePath,{skipCovers:true});
+                details.set(filePath,{...details.get(filePath),filePath,basename:path.basename(filePath),
+                    title:parsed.common.title||path.basename(filePath),artist:parsed.common.artist||'',
+                    album:parsed.common.album||'',durationSeconds:parsed.format.duration||0});
+            } catch (_) { /* Missing files remain visible through their existing metadata or filename. */ }
+        }
+    }));
+    return [...details.values()];
+});
 ipcMain.handle('library-catalog', () => libraryStore.roomCatalog());
 
 ipcMain.handle('library-artists', () => library.listArtists());
@@ -1263,7 +1381,7 @@ async function performScanRoot(root) {
     const previous = libraryStore.scanSnapshot(root.id);
     const result = await new Promise((resolve, reject) => {
         const worker = new Worker(path.join(__dirname, 'library', 'scan-worker.js'), {
-            workerData: {rootPath: root.path, extensions: SUPPORTED_EXTENSIONS, previous},
+            workerData: {rootPath: root.path, extensions: SUPPORTED_EXTENSIONS, previous,ffmpeg:store.get('ffmpegPath','')||'ffmpeg'},
         });
         let settled = false;
         worker.on('message', (message) => {
@@ -1281,7 +1399,7 @@ async function performScanRoot(root) {
             }
         });
         worker.on('error', reject);
-        worker.on('exit', (code) => { if (!settled) reject(new Error(i18nText("Library scan worker exited ({0})",{0:(code)}))); });
+        worker.on('exit', (code) => { if (!settled) reject(new Error(`Library scan worker exited (${code})`)); });
         activeScanWorker = worker;
     }).finally(() => { activeScanWorker = null; });
     if (result.cancelled) return {seen: 0, added: 0, restored: 0, missing: 0, cancelled: true};
@@ -1314,11 +1432,11 @@ async function importRoomUpload(upload) {
     const address = `${client.serverUrl}/api/rooms/${encodeURIComponent(client.roomCode)}/uploads/${upload.id}`;
     const headers = {Authorization: `Bearer ${client.hostToken}`};
     const response = await fetch(address, {headers});
-    if (!response.ok) throw new Error(i18nText("server returned {0}",{0:(response.status)}));
+    if (!response.ok) throw new Error(`server returned ${response.status}`);
     const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes.length !== upload.size || bytes.length > 30 * 1024 * 1024) throw new Error(i18nText("incomplete file"));
+    if (bytes.length !== upload.size || bytes.length > 30 * 1024 * 1024) throw new Error('incomplete file');
     if (roomClient !== client || client.roomCode !== sourceCode || !client.isHost || !client.connected)
-        throw new Error(i18nText("The room changed during download."));
+        throw new Error('The room changed during download.');
     const incomingDir = path.join(paths.getDataRoot(), 'incoming');
     fs.mkdirSync(incomingDir, {recursive: true});
     const filePath = path.join(incomingDir, `${upload.id}${extension}`);
@@ -1330,7 +1448,7 @@ async function importRoomUpload(upload) {
         const root = libraryStore.addRoot(incomingDir);
         await scanRoot(root);
         if (roomClient !== client || client.roomCode !== sourceCode || !client.isHost || !client.connected)
-            throw new Error(i18nText("The room changed during import."));
+            throw new Error('The room changed during import.');
         sendToRenderer('room:incoming-track', {filePath, position: upload.position || 'end'});
         await fetch(address, {method: 'DELETE', headers});
     } catch (error) {
@@ -1339,9 +1457,50 @@ async function importRoomUpload(upload) {
 }
 
 ipcMain.handle('library-roots', () => libraryStore.listRoots());
+ipcMain.handle('midi-tools-pick', async (_event, kind) => {
+    if (!['synth','soundfont'].includes(kind)) return {ok:false,error:'Unknown MIDI setting.'};
+    const picked = await dialog.showOpenDialog(mainWindow, {
+        title:kind==='synth'?'Choose FluidSynth executable':'Choose MIDI SoundFont',properties:['openFile'],
+        filters:kind==='soundfont'?[{name:'SoundFont',extensions:['sf2','sf3']}]:
+            process.platform==='win32'?[{name:'Executable',extensions:['exe']}]:[]});
+    if (picked.canceled || !picked.filePaths.length) return {cancelled:true};
+    const file = picked.filePaths[0];
+    try {
+        if (kind==='synth') await mediaTools.run(file,['--version'],{timeoutMs:5000});
+        else {
+            const fd=await fs.promises.open(file,'r');
+            try {
+                const header=Buffer.alloc(12);await fd.read(header,0,12,0);
+                if(header.toString('ascii',0,4)!=='RIFF'||header.toString('ascii',8,12)!=='sfbk')
+                    throw new Error('Choose a valid SF2 or SF3 SoundFont.');
+            } finally {await fd.close();}
+        }
+        store.set(kind==='synth'?'fluidsynthPath':'midiSoundfont',file);
+        return {ok:true,name:path.basename(file)};
+    } catch(error){return {ok:false,error:error.message};}
+});
+ipcMain.handle('midi-tools-check', async () => {
+    try {
+        const font=store.get('midiSoundfont','');
+        if (!font || !fs.existsSync(font)) throw new Error('Choose a SoundFont before playing MIDI files.');
+        await mediaTools.run(store.get('fluidsynthPath','')||'fluidsynth',['--version'],{timeoutMs:5000});
+        return {ok:true,name:path.basename(font)};
+    } catch(error){return {ok:false,error:error.message};}
+});
+ipcMain.handle('lyrics-import-file', async () => {
+    const picked=await dialog.showOpenDialog(mainWindow,{title:'Import lyrics',properties:['openFile'],
+        filters:[{name:'Lyrics',extensions:['lrc','txt']}]});
+    if(picked.canceled||!picked.filePaths.length)return {cancelled:true};
+    try {
+        const file=picked.filePaths[0];
+        if((await fs.promises.stat(file)).size>2*1024*1024)throw new Error('Lyrics file exceeds 2 MB.');
+        return {ok:true,text:(await fs.promises.readFile(file,'utf8')).replace(/^\uFEFF/,'')};
+    }catch(error){return {ok:false,error:error.message};}
+});
+
 ipcMain.handle('media-tools-pick', async () => {
-    const picked = await dialog.showOpenDialog(mainWindow, {title: i18nText("Choose FFmpeg executable"),
-        properties: ['openFile'], filters: process.platform === 'win32' ? [{name: i18nText("Executable"), extensions: ['exe']}] : []});
+    const picked = await dialog.showOpenDialog(mainWindow, {title: 'Choose FFmpeg executable',
+        properties: ['openFile'], filters: process.platform === 'win32' ? [{name: 'Executable', extensions: ['exe']}] : []});
     if (picked.canceled) return {cancelled: true};
     const executable = picked.filePaths[0];
     try {
@@ -1359,7 +1518,7 @@ ipcMain.handle('media-tools-check', async () => {
 ipcMain.handle('media-tools-cancel', () => { mediaOperation?.abort(); return true; });
 ipcMain.handle('media-prepare', (_event, filePath) => withMediaOperation(async (options) => {
     const result = await mediaTools.prepare(filePath, path.join(paths.getDataRoot(), 'decoded-cache'), {...options,
-        synthesizer:store.get('fluidsynthPath','')||'fluidsynth',soundfont:store.get('soundfontPath','')});
+        fluidsynth:store.get('fluidsynthPath',''),soundfont:store.get('midiSoundfont','')});
     // Update the relay before playback publishes new state, so guests receive
     // decoded bytes before the next catalog snapshot arrives.
     if (roomClient?.isHost) for (const [id, source] of roomClient.trackSources) {
@@ -1369,7 +1528,7 @@ ipcMain.handle('media-prepare', (_event, filePath) => withMediaOperation(async (
 }));
 ipcMain.handle('media-analyse', (_event, files) => withMediaOperation(async (options) => {
     const unique = [...new Set(Array.isArray(files) ? files : [])].slice(0, 500);
-    if (!unique.length) throw new Error(i18nText("Choose a song or queue to analyse."));
+    if (!unique.length) throw new Error('Choose a song or queue to analyse.');
     const results = [];
     for (let index = 0; index < unique.length; index++) {
         const filePath = unique[index];
@@ -1378,7 +1537,7 @@ ipcMain.handle('media-analyse', (_event, files) => withMediaOperation(async (opt
         const measurement = await mediaTools.analyse(filePath, options);
         const after = fs.statSync(filePath);
         if (before.size !== after.size || before.mtimeMs !== after.mtimeMs)
-            throw new Error(i18nText("The file changed during analysis. Please analyse it again."));
+            throw new Error('The file changed during analysis. Please analyse it again.');
         audioAnalysis.save(filePath, measurement);
         results.push({filePath, ...measurement});
     }
@@ -1386,41 +1545,33 @@ ipcMain.handle('media-analyse', (_event, files) => withMediaOperation(async (opt
 }));
 ipcMain.handle('media-analyse-album', (_event, filePath) => withMediaOperation(async (options) => {
     const tags = (await mm.parseFile(filePath, {skipCovers: true})).common;
-    if (!tags.album) throw new Error(i18nText("This song has no album tag. Add album tags and a library folder first."));
+    if (!tags.album) throw new Error('This song has no album tag. Add album tags and a library folder first.');
     const files = libraryStore.roomCatalog().filter((track) => track.album === tags.album && track.artist === tags.artist)
         .map((track) => track.filePath);
-    if (files.length < 2) throw new Error(i18nText("Add the album folder to the library before analysing its tracks together."));
+    if (files.length < 2) throw new Error('Add the album folder to the library before analysing its tracks together.');
     const before = files.map((file) => fs.statSync(file));
     for (const file of files) if (!audioAnalysis.get(file)) audioAnalysis.save(file, await mediaTools.analyse(file, options));
     const measurement = await mediaTools.analyseAlbum(files, options);
     if (files.some((file, index) => { const stat = fs.statSync(file);
         return stat.size !== before[index].size || stat.mtimeMs !== before[index].mtimeMs; }))
-        throw new Error(i18nText("An album file changed during analysis. Please analyse it again."));
+        throw new Error('An album file changed during analysis. Please analyse it again.');
     audioAnalysis.saveAlbum(files, measurement);
     return {measurement, analysis: audioAnalysis.get(filePath)};
 }));
 ipcMain.handle('media-export', async (_event, {filePath, start = 0, end = null, extension = '.flac'} = {}) => {
-    if (!['.wav', '.flac', '.mp3', '.m4a', '.ogg'].includes(extension)) return {ok: false, error: i18nText("Unsupported output format.")};
-    const selected = await dialog.showSaveDialog(mainWindow, {title: i18nText("Export audio to a new file"),
+    if (!['.wav', '.flac', '.mp3', '.m4a', '.ogg'].includes(extension)) return {ok: false, error: 'Unsupported output format.'};
+    const selected = await dialog.showSaveDialog(mainWindow, {title: 'Export audio to a new file',
         defaultPath: `${path.basename(filePath, path.extname(filePath))}-export${extension}`,
-        filters: [{name: i18nText("Audio"), extensions: [extension.slice(1)]}]});
+        filters: [{name: 'Audio', extensions: [extension.slice(1)]}]});
     if (selected.canceled) return {cancelled: true};
     return withMediaOperation((options) => mediaTools.convert(filePath, selected.filePath, {start, end, ...options}));
 });
 
-ipcMain.handle('timeline-preview',(_event,options={})=>withMediaOperation(settings=>{
-    const root=path.join(paths.getDataRoot(),'editor-previews');mediaTools.pruneCache(root);
-    return require('./services/timeline').previewTimeline(options,root,settings);
-}));
-ipcMain.handle('timeline-preview-release',(_event,filePath)=>{
-    const root=path.join(paths.getDataRoot(),'editor-previews');
-    if(typeof filePath==='string'&&path.dirname(filePath)===root&&/^[a-f0-9-]{36}\.wav$/.test(path.basename(filePath)))fs.rmSync(filePath,{force:true});
-});
 ipcMain.handle('timeline-export',async (_event,options={})=>{
     try {
         const extension=['.wav','.flac','.mp3','.m4a','.ogg'].includes(options.extension)?options.extension:'.flac';
         const picked=await dialog.showSaveDialog(mainWindow,{defaultPath:path.basename(options.filePath,path.extname(options.filePath))+'-edit'+extension,
-            filters:[{name:i18nText("Audio"),extensions:[extension.slice(1)]}]});
+            filters:[{name:'Audio',extensions:[extension.slice(1)]}]});
         if(picked.canceled)return {ok:true,canceled:true};
         return withMediaOperation(settings=>require('./services/timeline').exportTimeline({...options,targetPath:picked.filePath},settings));
     }catch(error){return {ok:false,error:error.message};}
@@ -1430,7 +1581,7 @@ ipcMain.handle('media-chapter-tracks', (_event, filePath) => withMediaOperation(
     const list = chapters.mp4Chapters(parsed.format);
     if (!list.length && /\.(m4b|m4a|mp4)$/i.test(filePath)) list.push(...await chapters.readMp4Chapters(filePath));
     if (!list.length) list.push(...await cueChaptersFor(filePath));
-    if (list.length < 2) throw new Error(i18nText("No chapter list or matching CUE sheet was found."));
+    if (list.length < 2) throw new Error('No chapter list or matching CUE sheet was found.');
     const stat = fs.statSync(filePath);
     const crypto = require('node:crypto');
     const root = path.join(paths.getDataRoot(), 'chapter-cache');
@@ -1465,26 +1616,69 @@ ipcMain.handle('library-set-rating', (_event, filePath, rating) => libraryStore.
 ipcMain.handle('book-position-get', (_event, filePath) => libraryStore.getBookPosition(filePath));
 ipcMain.handle('book-position-set', (_event, filePath, seconds) => libraryStore.setBookPosition(filePath, seconds));
 let remoteImports = 0;
-async function importRemoteAudio(url) {
-    if (remoteImports >= 3) return {ok: false, error: i18nText("Three link imports are already running. Try again shortly.")};
-    remoteImports++;
+const platformAudio = require('./services/platform-audio');
+let platformImportAbort = null;
+function linkTools() {return {ytdlp:store.get('ytDlpPath',''),spotdl:store.get('spotdlPath',''),ffmpeg:store.get('ffmpegPath','')};}
+ipcMain.handle('link-tool-pick',async(_event,tool)=>{
+    const key={ytdlp:'ytDlpPath',spotdl:'spotdlPath'}[tool];
+    if(!key)return {error:'Unknown link tool'};
+    const picked=await dialog.showOpenDialog(mainWindow,{title:`Choose ${tool}`,properties:['openFile']});
+    if(picked.canceled)return {canceled:true};
+    store.set(key,picked.filePaths[0]);return {ok:true};
+});
+ipcMain.handle('link-tools-check',async()=>{
+    const tools=linkTools(),results=[];
+    for(const [name,executable,args] of [['yt-dlp',tools.ytdlp||'yt-dlp',['--version']],
+        ['spotDL',tools.spotdl||'spotdl',['--version']],['FFmpeg',tools.ffmpeg||'ffmpeg',['-version']],['Deno','deno',['--version']]]){
+        try {await platformAudio.run(executable,args,{timeoutMs:15000});results.push(`${name}: ready`);}
+        catch(_){results.push(`${name}: missing or could not start`);}
+    }
+    return {message:results.join(' · ')};
+});
+ipcMain.handle('remote-audio-cancel',()=>{platformImportAbort?.abort();return {ok:true};});
+ipcMain.handle('remote-audio-download',async(_event,filePath)=>{
     try {
+        const input=platformAudio.cachedFile(filePath,['remote-cache','platform-cache'].map(name=>path.join(paths.getDataRoot(),name)));
+        const result=await dialog.showSaveDialog(mainWindow,{title:'Download MP3',
+            defaultPath:path.join(app.getPath('downloads'),`${path.basename(input,path.extname(input))}.mp3`),
+            filters:[{name:'MP3 Audio',extensions:['mp3']}]});
+        if(result.canceled||!result.filePath)return {canceled:true};
+        if(path.resolve(input)===path.resolve(result.filePath))throw new Error('Choose a destination outside the temporary cache.');
+        if(path.extname(input).toLowerCase()==='.mp3')await fs.promises.copyFile(input,result.filePath);
+        else await mediaTools.convert(input,result.filePath,{executable:linkTools().ffmpeg});
+        return {ok:true,filePath:result.filePath};
+    }catch(error){return {error:error.message};}
+});
+async function importRemoteAudio(url) {
+    if (remoteImports >= 3) return {ok: false, error: 'Three link imports are already running. Try again shortly.'};
+    remoteImports++;
+    let controller;
+    try {
+        if(platformImportAbort)throw new Error('A link is already downloading. Wait or cancel it first.');
+        controller=new AbortController();platformImportAbort=controller;
         const cacheRoot = path.join(paths.getDataRoot(), 'remote-cache');
-        const result = await remotePlaylist.download(url, cacheRoot, fetch, (progress) =>
+        let result;
+        if(platformAudio.source(url)){
+            result=await platformAudio.download(url,path.join(paths.getDataRoot(),'platform-cache'),{
+                tools:linkTools(),signal:controller.signal,onProgress:progress=>sendToRenderer('remote-audio-progress',progress)});}
+        else result = await remotePlaylist.download(url, cacheRoot, (resource,options)=>fetch(resource,{...options,signal:controller.signal}), (progress) =>
             sendToRenderer('remote-audio-progress', progress));
+        if(controller.signal.aborted)throw new Error('Link download cancelled.');
         library.ingest(result.files);
         return {ok: true, ...result, filePath: result.files[0]};
     } catch (error) { return {ok: false, error: error.message}; }
-    finally { remoteImports--; }
+    finally { remoteImports--; if(platformImportAbort===controller)platformImportAbort=null; }
 }
 ipcMain.handle('remote-audio-add', (_event, url) => importRemoteAudio(url));
 ipcMain.handle('remote-audio-save', async (_event, filePath) => {
     try {
-        const cacheRoot = path.join(paths.getDataRoot(), 'remote-cache');
+        const roots=['remote-cache','platform-cache'].map(name=>path.join(paths.getDataRoot(),name));
+        platformAudio.cachedFile(filePath,roots);
+        const cacheRoot = roots.find(root=>{const relative=path.relative(root,filePath);return relative&&!relative.startsWith('..')&&!path.isAbsolute(relative);});
         const incoming = path.join(paths.getDataRoot(), 'incoming');
         const savedPath = remoteCache.save(filePath, cacheRoot, incoming);
         const root = libraryStore.addRoot(incoming);
-        if (!root) throw new Error(i18nText("Could not register saved songs folder."));
+        if (!root) throw new Error('Could not register saved songs folder.');
         await scanRoot(root);
         return {ok: true, filePath: savedPath};
     } catch (error) { return {ok: false, error: error.message}; }
@@ -1498,35 +1692,35 @@ ipcMain.handle('playlist-delete', async (_event, id) => {
     const item = libraryStore.listPlaylists().find((playlist) => playlist.id === Number(id));
     if (!item) return false;
     const result = await dialog.showMessageBox(mainWindow, {
-        type: 'warning', title: i18nText("Delete playlist?"),
-        message: i18nText("Delete “{0}”?",{0:(item.name)}),
-        detail: i18nText("The songs themselves will stay on disk."),
-        buttons: ['Cancel', i18nText("Delete Playlist")], defaultId: 0, cancelId: 0,
+        type: 'warning', title: 'Delete playlist?',
+        message: `Delete “${item.name}”?`,
+        detail: 'The songs themselves will stay on disk.',
+        buttons: ['Cancel', 'Delete Playlist'], defaultId: 0, cancelId: 0,
     });
     return result.response === 1 ? libraryStore.deletePlaylist(id) : false;
 });
 ipcMain.handle('playlist-import-file', async () => {
-    const picked = await dialog.showOpenDialog(mainWindow, {title: i18nText("Import playlist"),
-        properties: ['openFile'], filters: [{name: i18nText("Playlists"), extensions: ['m3u', 'm3u8', 'pls', 'xspf']}]});
+    const picked = await dialog.showOpenDialog(mainWindow, {title: 'Import playlist',
+        properties: ['openFile'], filters: [{name: 'Playlists', extensions: ['m3u', 'm3u8', 'pls', 'xspf']}]});
     if (picked.canceled || !picked.filePaths.length) return {cancelled: true};
     const source = picked.filePaths[0];
     try {
-        if ((await fs.promises.stat(source)).size > 5 * 1024 * 1024) throw new Error(i18nText("Playlist file is too large."));
+        if ((await fs.promises.stat(source)).size > 5 * 1024 * 1024) throw new Error('Playlist file is too large.');
         const paths = playlistFormats.parse(await fs.promises.readFile(source, 'utf8'),
             path.extname(source).toLowerCase(), path.dirname(source))
             .filter((filePath) => fs.existsSync(filePath));
-        if (!paths.length) return {ok: false, error: i18nText("No supported local songs were found in that playlist.")};
+        if (!paths.length) return {ok: false, error: 'No supported local songs were found in that playlist.'};
         const created = libraryStore.createPlaylist(path.basename(source, path.extname(source)), paths);
         return {...created, count: paths.length};
     } catch (error) { return {ok: false, error: error.message}; }
 });
 ipcMain.handle('playlist-export-file', async (_event, id) => {
     const item = libraryStore.listPlaylists().find((playlist) => playlist.id === Number(id));
-    if (!item) return {ok: false, error: i18nText("Choose a playlist first.")};
-    const picked = await dialog.showSaveDialog(mainWindow, {title: i18nText("Export playlist"),
+    if (!item) return {ok: false, error: 'Choose a playlist first.'};
+    const picked = await dialog.showSaveDialog(mainWindow, {title: 'Export playlist',
         defaultPath: `${item.name}.m3u8`, filters: [
-            {name: i18nText("M3U"), extensions: ['m3u8']}, {name: i18nText("PLS"), extensions: ['pls']},
-            {name: i18nText("XSPF"), extensions: ['xspf']},
+            {name: 'M3U', extensions: ['m3u8']}, {name: 'PLS', extensions: ['pls']},
+            {name: 'XSPF', extensions: ['xspf']},
         ]});
     if (picked.canceled || !picked.filePath) return {cancelled: true};
     try {
@@ -1616,14 +1810,14 @@ ipcMain.on('library-record-skip', (_event, filePath, listenedMs, startedAt) => {
 
 ipcMain.handle('library-export', async () => {
     const {canceled, filePath} = await dialog.showSaveDialog({
-        title: i18nText("Back up library"),
+        title: 'Back up library',
         defaultPath: `rhythm-dock-library-${new Date().toISOString().slice(0, 10)}.json`,
-        filters: [{name: i18nText("JSON"), extensions: ['json']}],
+        filters: [{name: 'JSON', extensions: ['json']}],
     });
     if (canceled || !filePath) return null;
 
     const snapshot = libraryStore.exportAll();
-    if (!snapshot) return {ok: false, error: i18nText("Could not read the library.")};
+    if (!snapshot) return {ok: false, error: 'Could not read the library.'};
 
     try {
         fs.writeFileSync(filePath, JSON.stringify(snapshot, null, 2), 'utf8');
@@ -1635,9 +1829,9 @@ ipcMain.handle('library-export', async () => {
 
 ipcMain.handle('library-import', async () => {
     const {canceled, filePaths} = await dialog.showOpenDialog({
-        title: i18nText("Restore library backup"),
+        title: 'Restore library backup',
         properties: ['openFile'],
-        filters: [{name: i18nText("JSON"), extensions: ['json']}],
+        filters: [{name: 'JSON', extensions: ['json']}],
     });
     if (canceled || filePaths.length === 0) return null;
 
@@ -1645,7 +1839,7 @@ ipcMain.handle('library-import', async () => {
         const payload = JSON.parse(fs.readFileSync(filePaths[0], 'utf8'));
         return libraryStore.importAll(payload);
     } catch (error) {
-        return {ok: false, error: i18nText("That file could not be read as JSON.")};
+        return {ok: false, error: 'That file could not be read as JSON.'};
     }
 });
 
@@ -1775,14 +1969,14 @@ ipcMain.handle('room-saved-host',()=>{
     const saved=savedHostedRoom();return saved?{code:saved.code,serverUrl:saved.serverUrl,name:saved.name}:null;
 });
 ipcMain.handle('room-resume-host',async()=>{
-    if(store.get('radioPlaying',false))return {ok:false,error:i18nText("Open a local song before hosting a shared room.")};
-    try {const saved=savedHostedRoom();if(!saved)throw new Error(i18nText("No saved hosted room is available."));
+    if(store.get('radioPlaying',false))return {ok:false,error:'Open a local song before hosting a shared room.'};
+    try {const saved=savedHostedRoom();if(!saved)throw new Error('No saved hosted room is available.');
         const room=await getRoomClient().resumeRoom(saved);return {ok:true,room};
     }catch(error){return {ok:false,error:error.message};}
 });
 
 ipcMain.handle('room-create', async (_event, options) => {
-    if(store.get('radioPlaying',false))return {ok:false,error:i18nText("Open a local song before hosting a shared room.")};
+    if(store.get('radioPlaying',false))return {ok:false,error:'Open a local song before hosting a shared room.'};
     try {
         const room = await getRoomClient().createRoom(options.serverUrl, options);
         let resumeSaved=false;
@@ -1809,14 +2003,14 @@ ipcMain.handle('room-join', async (_event, options) => {
 ipcMain.handle('room-upload-song', async (_event, position = 'end') => {
     const client = roomClient;
     if (!client?.connected || client.role !== 'controller' || !client.uploadToken)
-        return {ok: false, error: i18nText("This room is listen-only or disconnected")};
+        return {ok: false, error: 'This room is listen-only or disconnected'};
     const selection = await dialog.showOpenDialog(mainWindow, {
-        properties: ['openFile'], filters: [{name: i18nText("Audio"), extensions: SUPPORTED_EXTENSIONS.map((ext) => ext.slice(1))}],
+        properties: ['openFile'], filters: [{name: 'Audio', extensions: SUPPORTED_EXTENSIONS.map((ext) => ext.slice(1))}],
     });
     if (selection.canceled || !selection.filePaths.length) return {ok: false, cancelled: true};
     const filePath = selection.filePaths[0];
     const size = (await fs.promises.stat(filePath)).size;
-    if (size < 1 || size > 30 * 1024 * 1024) return {ok: false, error: i18nText("Song must be 30 MB or smaller")};
+    if (size < 1 || size > 30 * 1024 * 1024) return {ok: false, error: 'Song must be 30 MB or smaller'};
     const endpoint = `${client.serverUrl}/api/rooms/${encodeURIComponent(client.roomCode)}/uploads?position=${encodeURIComponent(position)}`;
     const response = await fetch(endpoint, {
         method: 'POST',
@@ -1831,7 +2025,7 @@ ipcMain.handle('room-upload-song', async (_event, position = 'end') => {
 
 ipcMain.handle('room-telegram-pair', async () => {
     const client = roomClient;
-    if (!client?.connected || !client.isHost) return {ok: false, error: i18nText("Start a room first")};
+    if (!client?.connected || !client.isHost) return {ok: false, error: 'Start a room first'};
     try {
         const response = await fetch(`${client.serverUrl}/api/rooms/${encodeURIComponent(client.roomCode)}/telegram-pair`, {
             method: 'POST', headers: {Authorization: `Bearer ${client.hostToken}`},
@@ -1879,7 +2073,9 @@ ipcMain.on('room-kick', (_e, {memberId}) => roomClient?.kickMember(memberId));
 ipcMain.handle('set-active-tab', (_event, tab) => {
     if (!mainWindow || mainWindow.isDestroyed()) return false;
     if (!['player', 'playlist', 'settings', 'tags'].includes(tab)) return false;
+    const previousTab = currentTab;
     currentTab = tab;
+    if (appFullscreenMode) return true;
     if (edgeDock.active) {
         expandEdgeDock(true);
         return true;
@@ -1892,10 +2088,11 @@ ipcMain.handle('set-active-tab', (_event, tab) => {
     }
 
     const bounds = mainWindow.getBounds();
-    const targetHeight = tab === 'player' ? (store.get('playerTabHeight', 180)) : 420;
+    const targetHeight = tab === 'player'
+        ? store.get('playerTabHeight', windowState.PRESETS.horizontal.height) : 420;
 
     // Remember the player height so a user who resized the dock keeps their size.
-    if (tab !== 'player' && bounds.height <= 260) {
+    if (tab !== 'player' && previousTab === 'player') {
         store.set('playerTabHeight', bounds.height);
     }
 

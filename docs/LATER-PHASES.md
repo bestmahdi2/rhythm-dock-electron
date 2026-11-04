@@ -27,13 +27,11 @@ The library uses SQL paging (maximum 200 tracks/request); rendered lists keep 40
 track rows. Album/artist browsing loads 40 groups at a time, up to 2,000 groups.
 Shift selects the visible loaded range; selection persists across pages. History
 keeps 10,000 records and displays the newest 200. Duplicate candidates compare
-title, artist and rounded duration. Optional Chromaprint comparison accepts 2–50
-selected songs, requires `fpcalc`, caches unchanged sources and shows audio-match
-candidates for review. No online AcoustID key is needed for local duplicate review.
+title, artist and rounded duration and require manual file review.
 
 Smart playlists apply AND rules for artist/album/genre, minimum rating, unplayed
 days and maximum duration. Smart playlists, history and bookmarks are included in
-library backup/merge restore (backup format 6, additive database schema 15).
+library backup/merge restore (backup format 6, additive database schema 13).
 
 ## Optional audio tools
 
@@ -47,26 +45,14 @@ hidden; reduced-motion preferences hide their canvas.
 
 The editor exports 1–32 sections to a **new** WAV/FLAC/MP3/M4A/OGG file. Gain and
 fades apply per cut; ±12-semitone pitch rendering keeps the summed duration. Preview
-loops the selected original section. **Render and hear edits** auditions cuts,
-gain, fades and pitch in a temporary WAV (maximum three minutes/100 MB), using
-the system default output. Closing/navigating removes the preview; cancellation
-cleans incomplete renders. It is separate from the shared-room/multi-output player.
-Save a named project to retain cuts, gain, fades and pitch after restarting. Load
-or delete it from the current song's editor; saving the same name updates it.
-Projects follow organizer moves and undo, with a 100-project limit. They are stored
-in app settings separately from library backups and are excluded from preference
-exports because they contain local paths. Unsaved drafts/50-step undo are session-only.
-Source files and occupied output names are preserved. Real FFmpeg fixtures check
-duration, metadata and original bytes.
+loops the selected original section; it does not audition export effects or pitch.
+Drafts/50-step undo are session-only. Source files and occupied output names are
+preserved. Real FFmpeg fixtures check duration, metadata and original bytes.
 
 Practice tempo is manually selected (30–300 BPM). The click uses the common audio
 master and follows playback rate, with four clicks before starting. Pause/end/
-unload cancels scheduled clicks. **Estimate tempo and key** analyses up to the first
-90 seconds using optional FFmpeg and a background worker. Estimates are cached
-until the source changes; silent/uncertain results stay unset. Review the tempo
-before applying it for beat-aligned metronome starts and seek/rate re-alignment.
-BPM/key sorting and smart-playlist rules use valid cached estimates. Live independent
-pitch shifting uses the shared AudioWorklet. Hardware listening is required to accept
+unload cancels scheduled clicks. Automatic BPM/key detection and live independent
+pitch shifting still need implementation. Hardware listening is required to accept
 audible timing and sound quality.
 
 Parametric EQ supports up to 16 bands, Q 0.1–20, gain ±24 dB and preamp −36–0 dB.
@@ -90,18 +76,9 @@ removing originals and updates library roots, history, bookmarks, playlists and
 the live queue. A safely verified interrupted copy can be undone. Changed files
 or occupied original names stop undo and preserve files for review.
 
-Organization can optionally move matching `.lrc` and UTF-8 single-file `.cue`
-companions. Preview checks collisions and CUE references; rewritten CUE filenames
-have original-byte backups for undo. Shared/multi-file CUE references are rejected.
-Optional previewed rating import/export and measured ReplayGain export support
-MP3/FLAC/OGG/Opus. MP3 ratings use a separate Rhythm Dock POPM owner, Vorbis ratings
-use 0–100. Re-reading verifies tag writes before replacing the original. Other
-players may interpret rating scales differently; verify interoperability.
-
-**MIDI:** select FluidSynth and an SF2/SF3 SoundFont in Practice. MIDI/MID files
-render to cached WAV before normal playback. Cache keys include MIDI and SoundFont
-size/time; rendering supports cancellation and bounded duration/output size.
-No synthesizer or SoundFont is bundled. Choose a font licensed for your use.
+Organization moves **audio files only**. Companion LRC/CUE files remain in their
+original folders; moving them with an album still needs implementation. Automatic
+rating/ReplayGain tag sync and persistent editor projects are also open.
 
 MusicBrainz matching and cover selection only fill preview fields; they do not
 silently overwrite tags. Audio identification requires a Chromaprint **fpcalc**
@@ -152,17 +129,6 @@ Protocol references: [Last.fm authorization](https://www.last.fm/api/webauth),
 
 ## Radio and podcasts
 
-HTTPS `.m3u8` HLS streams use pinned hls.js and the normal audio engine. A main-process
-loader pins public IPv4 DNS results and bounds requests, redirects, byte ranges and
-responses; renderer script policy stays restricted. Real generated-segment Electron
-play/seek/unload tests pass. Public live station/CDN/codec acceptance remains open.
-
-**YouTube:** open Online music, paste a video/playlist link and open its visible
-official player window. Optional playlist browsing uses a YouTube Data API key
-saved in OS secure storage; each page contains at most 50 items. Provider playback
-uses its own controls/output and is separate from file caching/shared listening.
-Live provider/API acceptance remains open. No download/extraction adapter is added.
-
 Radio uses direct public HTTPS audio streams compatible with Chromium. Saved
 stations and Radio Browser lookup are implemented; live directory availability is
 an acceptance check. Leave a shared room before playing radio. Radio plays locally
@@ -210,9 +176,8 @@ without a server.
 
 ## Desktop settings
 
-Installed Windows/macOS/Linux applications can enable launch at login. Linux uses
-a managed desktop entry in the XDG autostart directory, preserves unmanaged
-entries and uses the original AppImage path when applicable. Launch accepts multiple audio
+Installed Windows/macOS applications can enable launch at login; Linux autostart
+still needs a desktop-entry implementation. Launch accepts multiple audio
 paths plus `--play` (replace/play), `--enqueue` (append without starting an empty
 queue) and `--hidden`. A running app queues file-manager batches in one window.
 Packaged portable builds recognize `rhythm-dock.portable` beside the executable
@@ -221,78 +186,12 @@ profile data. OS-encrypted credentials are tied to their machine, including in
 portable mode. Packaged/platform acceptance is pending.
 
 Track notifications are disabled by default; macOS action buttons and Touch Bar
-transport code are present but untested on a real Mac. Linux MPRIS now publishes
-metadata/status/position and accepts transport, seek, rate, volume and raise;
-real isolated WSL session-bus tests pass, packaged desktop acceptance remains open.
-macOS Now Playing has a Swift MediaPlayer helper and bounded metadata/command bridge.
-Mac builds compile the helper with Xcode command-line tools for x64 or arm64 and include
-it in the signing binary list. Bridge tests run on Windows; native compilation and
-Control Centre behavior still require a Mac. LAN rooms can now start an owned local
-server from Sharing setup without a VPS, and direct HTTPS files can play progressively
-from Online music. Packaged LAN/firewall/phone acceptance remains open.
-Wayland acceptance and signed-release publishing/installer acceptance remain open. Preference import uses an
+transport code are present but untested on a real Mac. MPRIS/macOS Now Playing,
+Wayland acceptance and automatic updating remain open. Preference import uses an
 allowlist and confirmation, preserving accounts/device routing/queue; restart to
-apply everything. Desktop interface i18n and keyboard/accessibility code checks are
-implemented; real assistive-technology and visual translation acceptance remain open.
-
-Online music now offers DLNA speaker discovery on a trusted private IPv4 network.
-Select a local song, find speakers and choose Play on the desired device. Pause,
-resume and stop use the speaker's transport. A temporary HTTP listener serves only
-that file to the selected speaker address with a random URL, byte ranges and changed-file
-checks. Stop closes the listener. The speaker decodes the original format; this route
-does not apply desktop effects or synchronized multi-output mixing. Multicast/firewall,
-speaker codec support and real device playback remain acceptance tasks. The transport
-uses [UPnP AVTransport](https://upnp.org/specs/av/UPnP-av-AVTransport-v3-Service.pdf).
+apply everything. Interface i18n and a full assistive-technology audit are unfinished.
 
 ## Reproduce local verification
-
-Updates use `src/main/services/update-policy.json`, bundled with empty publishing
-configuration and all installer acceptance gates false. Set the public HTTPS manifest
-URL and Ed25519 public key when publishing a release. Each unsigned payload has stable
-`version`, millisecond `issuedAt`/`expiresAt` (up to 31 days apart) and `files` keyed by
-`win32-x64`, `darwin-arm64`, etc., containing HTTPS `url`, byte `size` and `sha256`.
-Supported installers are EXE, DMG and AppImage. Sign offline with
-`node scripts/sign-release.js unsigned.json private-key.pem release.json`; keep the
-private key offline. The app verifies signature, version, expiry, size and hash before
-offering a downloaded installer. Installation rechecks the hash and backs up SQLite
-plus settings. Set a platform's `installerSafety` true only after its actual upgrade/
-restore test passes. Automatic checking/notification is opt-in after that gate; opening
-an installer is explicit. Portable builds never install updates. No update server,
-private signing key or installer acceptance is provisioned by these source changes.
-
-Practice also offers an optional mpv native player. Choose an installed executable,
-find WASAPI/CoreAudio/ALSA devices, then play the current local song. The source and
-negotiated output formats are visible through Refresh native format. Native output
-starts at 30% volume; 100% disables attenuation. No EQ, ReplayGain, speed change,
-mixed outputs or shared relay is inserted. Pause/resume/seek/volume/stop are separate
-controls, and starting normal playback stops the native process. Stop and app exit
-release the owned process and IPC endpoint. Exclusive requests are driver dependent;
-on Linux choose a direct hardware ALSA device instead of a mixer plugin. Matching
-rates/channel formats at original level still needs hardware acceptance before claiming
-bit-perfect output. Real mpv decoding/IPC tests use a null sink and prove no hardware fidelity.
-See [mpv audio output](https://mpv.io/manual/stable/#audio).
-
-Spotify in Online music uses browser PKCE with an ephemeral loopback callback.
-Create a Spotify developer application, register `http://127.0.0.1/spotify/callback`
-(without a port, following Spotify's dynamic-loopback rules), save its client ID and
-connect. Credentials stay encrypted in the main process. Open Spotify on your desired
-device, find players and send track/album/playlist links to that player. Premium and
-application access are required for Connect controls. Playlist pages use the current
-`/items` endpoint, limited to owned/collaborative playlists under current API rules.
-Find local copy compares title, artist and available duration; review matches before
-queueing your local files. Spotify audio is not cached, altered or relayed by Rhythm Dock.
-Actual loopback/PKCE/state and API-shape tests pass; live account acceptance remains open.
-See [redirect registration](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri),
-[playlist access](https://developer.spotify.com/documentation/web-api/reference/get-playlists-items)
-and [Connect playback](https://developer.spotify.com/documentation/web-api/reference/start-a-users-playback).
-
-Practice includes live pitch from -12 to +12 semitones. A shared AudioWorklet uses
-overlapping read heads, so the media timeline/speed stays unchanged and all desktop
-outputs receive the effect. Zero bypasses it exactly; loading/seeking clears old audio.
-The granular effect adds up to roughly 180 ms of latency at 48 kHz and can color
-transients or sustained notes. Use the existing rendered editor preview/export when
-offline processing is preferable. Synthetic frequency tests and the real Electron
-worklet/graph pass; real-song listening acceptance remains open.
 
 PowerShell, from the repository root:
 
@@ -321,74 +220,3 @@ server suite. UI smoke uses isolated app data, 10,000-row library/queue fixtures
 real radio/media and organizer IPC, and crash recovery. FFmpeg tests assert actual
 durations, tags and byte-exact preservation. Live credentials, internet listening,
 hardware/packaging and whole-app CPU/long-session memory budgets stay unchecked.
-
-Interface language is in Tools → Settings & logs. Choose English, Persian, French or
-Arabic, save and restart. The desktop player, tools, system dialogs and overlay control
-names use shared catalogs; Persian/Arabic flip interface direction while URLs, numeric
-sliders, playback time and code retain left-to-right behavior. Song metadata and lyric
-content are never translated by this setting. Lyrics translation remains a separate
-provider feature. Provider/system error text unknown to the catalog stays unchanged.
-The separate room web client and Telegram replies keep their existing language.
-Maintain messages in `Rhythm Dock/src/shared/translations.tsv` (four pipe-separated
-columns), then run `node scripts/build-translations.js` from the app directory. The
-builder verifies placeholders; Node/browser catalogs stay identical. Runtime text uses
-textContent and attributes, never injected translated HTML. The development inventory
-can be refreshed with `node --expose-internals scripts/interface-inventory.js`.
-
-Keyboard controls retain native typing and button activation. Tabs use arrow/Home/End
-navigation with RTL-aware direction, menus open with Up/Down and return focus on
-Escape, and lyric sync rows activate with Enter/Space. Modal lyric/fullscreen views
-make background controls inert, keep Tab inside and restore focus on close. Focus
-the edge-dock drag handle to move with arrows, change walls with Left/Right or expand
-with Enter. Automated tests check control names on every tool page and actual Chromium
-accessibility-tree labels; NVDA/VoiceOver/Orca use in packaged builds is still required.
-
-Custom action packs are in Tools → Settings & logs and Ctrl+K. Paste a JSON pack,
-preview its normalized contents, then save; editing clears approval. At most ten
-packs, twenty actions per pack and eight steps per action are retained. This is a
-declarative extension API: it grants no file, network, shell, JavaScript or credential
-access. Playback steps recheck the lock, local/host control and unchanged source.
-Transport must be last because switching songs starts asynchronous loading. Failed
-later steps keep earlier effects; packs are not transactions. There are no automatic
-triggers or background execution. Delete a pack to revoke its palette actions.
-
-```json
-{
-  "format": "rhythm-dock-actions",
-  "version": 1,
-  "id": "practice",
-  "name": "Practice",
-  "actions": [{
-    "id": "slowdown",
-    "label": "Slow practice",
-    "steps": [
-      {"type": "view", "value": "player"},
-      {"type": "rate", "value": 0.75},
-      {"type": "seekRelative", "value": -10}
-    ]
-  }]
-}
-```
-
-`view` accepts player/playlist/settings; `rate` is 0.5–2; `seek` is 0–43,200
-seconds; `seekRelative` is ±600 seconds and clamps to song bounds; final `transport`
-accepts prev/next/play-pause. Names and labels are user content. Packs survive ordinary
-settings backups; private preference import/export intentionally excludes them.
-
-Opt-in resource profiling uses isolated temporary app data and a synthetic catalog:
-
-```powershell
-$env:RHYTHM_PROFILE_SECONDS = '600'
-$env:RHYTHM_PROFILE_TRACKS = '20000'
-$env:RHYTHM_PROFILE_VISIBLE = '1'
-npm run test:profile
-```
-
-The default is 60 seconds, 20,000 tracks and a hidden window. Supported duration is
-10–3600 seconds; track count is 1–100,000. The JSON report in `.tmp/performance-<platform>.json`
-contains per-process CPU/memory samples, mean/p95 CPU, source-main startup and catalog
-window size. Setup occurs before startup timing. It excludes Electron bootstrap,
-migration, real scanning/artwork/playback; synthetic hidden results must not be reported
-as real-library, packaged or long-session acceptance. Use actual libraries separately
-for those remaining gates. The 20-second Windows fixture used 40 rows and 584 ms source
-startup; mean idle CPU was 0.094%, with private memory 251→234 MiB.

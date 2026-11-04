@@ -1,11 +1,10 @@
 'use strict';
-const i18nText = require("../../shared/i18n-core").t;
 const net=require('node:net'),path=require('node:path'),crypto=require('node:crypto');
 const LIMIT=65536;
 function config(value={}) {
     const clientId=String(value.clientId||'').trim();
-    if(clientId&&!/^\d{17,20}$/.test(clientId))throw new Error(i18nText("Enter a valid Discord application ID."));
-    if(value.enabled&&!clientId)throw new Error(i18nText("Enter the Discord application ID before enabling presence."));
+    if(clientId&&!/^\d{17,20}$/.test(clientId))throw new Error('Enter a valid Discord application ID.');
+    if(value.enabled&&!clientId)throw new Error('Enter the Discord application ID before enabling presence.');
     return {enabled:Boolean(value.enabled),clientId};
 }
 function ipcPaths() {
@@ -15,7 +14,7 @@ function ipcPaths() {
 }
 function frame(opcode,data) {
     const body=Buffer.from(JSON.stringify(data)),header=Buffer.alloc(8);
-    if(body.length>LIMIT)throw new Error(i18nText("Presence message is too large."));
+    if(body.length>LIMIT)throw new Error('Presence message is too large.');
     header.writeUInt32LE(opcode);header.writeUInt32LE(body.length,4);return Buffer.concat([header,body]);
 }
 function activity(state) {

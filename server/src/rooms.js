@@ -106,11 +106,6 @@ class Room {
         return safeEqual(hashPassword(password, this.salt), this.passwordHash);
     }
 
-    checkHostToken(token) {
-        if (!token) return false;
-        return this.hostTokenHash ? safeEqual(crypto.createHash('sha256').update(String(token)).digest('hex'), this.hostTokenHash) : safeEqual(token, this.hostToken);
-    }
-
     /**
      * Adds a member.
      *
@@ -123,7 +118,7 @@ class Room {
 
         let resolvedRole = role;
         if (role === ROLES.HOST) {
-            const valid = this.checkHostToken(hostToken);
+            const valid = this.hostTokenHash ? safeEqual(crypto.createHash('sha256').update(String(hostToken||'')).digest('hex'),this.hostTokenHash) : safeEqual(hostToken,this.hostToken);
             if (!valid) {
                 return {error: 'invalid host token'};
             }

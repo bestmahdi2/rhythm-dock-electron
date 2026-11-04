@@ -1,9 +1,5 @@
 # Rhythm Dock — Room Server
 
-For the existing shared production VPS and `music.alibadiee.ir`, use the
-[scoped deployment guide](../docs/VPS-DEPLOYMENT.md). It records the live installation,
-private configuration, verified behavior, and remaining interactive acceptance.
-
 Turn your laptop into a listening room. Your VPS is the meeting point; your laptop
 streams the music; anyone in the room listens in sync from a phone, a laptop, or the
 app on any OS.
@@ -108,7 +104,7 @@ No reporting is enabled automatically by configuring the server.
 
 ```bash
 sudo docker compose up -d
-curl localhost:8307/healthz     # {"ok":true,"rooms":0,"members":0}
+curl localhost:8420/healthz     # {"ok":true,"rooms":0,"members":0}
 ```
 
 ### 5. TLS and reverse proxy
@@ -144,16 +140,11 @@ sudo ufw allow 80,443/tcp
 sudo ufw enable
 ```
 
-Docker's host port 8307 stays on loopback; nginx reaches it locally. The native
-production deployment uses 8111. The container's internal port remains 8420.
-See [the VPS port allocation](../docs/VPS-PORTS.md).
+Port 8420 stays closed to the world — nginx reaches it over localhost.
 
 Visit `https://YOUR-DOMAIN`. You should see the join screen.
 
 ### Without Docker
-
-Set the Nginx upstream in `deploy/nginx.conf` to `127.0.0.1:8111` for the native
-service. The provided generic proxy defaults to Docker's host port 8307.
 
 ```bash
 sudo useradd -r -s /usr/sbin/nologin rhythm
@@ -204,9 +195,9 @@ client and a laptop running the desktop app are equal members.
 
 | | Listen | Play/pause/seek/skip | Reorder queue | Manage members |
 |---|:--:|:--:|:--:|:--:|
-| **Host** | ✅ | ✅ | ✅ | ✅ |
-| **Controller** | ✅ | ✅ | ✅ | — |
-| **Listener** *(only-viewer)* | ✅ | — | — | — |
+| **Host** | Yes | Yes | Yes | Yes |
+| **Controller** | Yes | Yes | Yes | — |
+| **Listener** *(only-viewer)* | Yes | — | — | — |
 
 A **listener** receives everything — audio, lyrics, artwork, theme, queue — and can
 change nothing. Their own volume is local, so they can still turn themselves down.

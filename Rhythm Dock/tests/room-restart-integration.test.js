@@ -31,25 +31,12 @@ async function freePort(){const s=net.createServer();await new Promise(r=>s.list
         assert.equal(restored.library.queue.length,2);assert.equal(restored.state.playing,false);
         const relay=await fetch(`${base}/api/rooms/${room.code}/stream/${trackIdFor(one)}?password=fixture-password`,{headers:{Range:'bytes=0-7'},signal:AbortSignal.timeout(5000)});
         assert.equal(relay.status,206);assert.equal(await relay.text(),'playable');
-        const credentials={Authorization:`Bearer ${room.hostToken}`};
-        assert.equal((await fetch(`${base}/api/rooms/${room.code}/telegram-pair`,{method:'POST',headers:credentials})).status,503,
-            'restored host token must authenticate before reporting disabled Telegram');
-        assert.equal((await fetch(`${base}/api/rooms/${room.code}/telegram-pair`,{method:'POST',headers:{Authorization:'Bearer null'}})).status,403);
-        const member=guest.events.filter(e=>e.name==='room:welcome').at(-1).value;
-        const contribution=await fetch(`${base}/api/rooms/${room.code}/uploads`,{method:'POST',headers:{
-            'Content-Type':'application/octet-stream','X-File-Name':'restart.mp3',
-            'X-Member-Id':member.memberId,'X-Upload-Token':member.uploadToken},body:Buffer.from('restart contribution')});
-        assert.equal(contribution.status,201);const uploaded=await contribution.json();
-        const download=await fetch(`${base}/api/rooms/${room.code}/uploads/${uploaded.id}`,{headers:credentials});
-        assert.equal(download.status,200);assert.equal(await download.text(),'restart contribution');
-        assert.equal((await fetch(`${base}/api/rooms/${room.code}/uploads/${uploaded.id}`,{method:'DELETE',headers:credentials})).status,204);
         host.instance.leave();
         await new Promise(r=>setTimeout(r,100));
         const freshHost=client();await freshHost.instance.resumeRoom({serverUrl:base,code:room.code,hostToken:room.hostToken,password:'fixture-password'});
         freshHost.instance.publishLibrary([one,two],{[one]:{title:'One'},[two]:{title:'Two'}});
         assert.equal(freshHost.instance.isHost,true,'a fresh desktop client must reclaim the saved host identity');
         await assert.rejects(client().instance.resumeRoom({serverUrl:base,code:room.code,hostToken:'invalid'}),/invalid/);
-        assert.equal((await fetch(`${base}/api/rooms/${room.code}`,{method:'DELETE',headers:credentials})).status,204);
         console.log('PASS: actual server process restart preserves room/queue, reconnects both desktop clients, authenticates the host and relays original bytes');
     }finally{for(const c of clients)c.leave();await stop();fs.rmSync(scratch,{recursive:true,force:true});}
 })().then(()=>process.exit(0)).catch(error=>{console.error(error);process.exit(1);});

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const {app, BrowserWindow, screen, ipcMain} = require('electron');
+const {app, BrowserWindow, Menu, screen, ipcMain} = require('electron');
 const Database = require('better-sqlite3');
 
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'rhythm-ui-smoke-'));
@@ -35,7 +35,7 @@ const secondTonePath = path.join(scratch, 'second-tone.wav');
 fs.writeFileSync(secondTonePath, wav);
 // A sparse one-hour WAV exercises large-file startup without writing an hour of samples.
 const largeTonePath = path.join(scratch, 'large-streaming.wav');
-const largeBytes = sampleRate * 2 * 3600;
+const largeBytes = sampleRate * 2 * 4800;
 const largeHeader = Buffer.from(wav.subarray(0, 44));
 largeHeader.writeUInt32LE(largeBytes + 36, 4); largeHeader.writeUInt32LE(largeBytes, 40);
 const largeFd = fs.openSync(largeTonePath, 'w');
@@ -81,6 +81,84 @@ app.whenReady().then(async () => {
             'an empty first run must offer folder/server onboarding');
         await window.webContents.executeJavaScript(`document.getElementById('roadmap-dialog').close();
             window.api.setStoreValue('onboardingComplete',true);setActiveTab('player');`);
+        // Exercise renderer -> preload -> main native popup wiring without showing OS UI.
+        const originalPopup = Menu.prototype.popup;
+        let popupRows = 0;
+        let popupCalls = 0;
+        let popupChoice = 81;
+        Menu.prototype.popup = function (options) {
+            popupCalls++;
+            popupRows = this.items.length;
+            setImmediate(() => {
+                if (popupChoice !== null) this.items[popupChoice].click();
+                options.callback();
+            });
+        };
+        try {
+            const selection = await window.webContents.executeJavaScript(`(async () => {
+                const select = document.createElement('select');
+                select.id = 'native-popup-fixture';
+                for (let i = 0; i < 82; i++) select.add(new Option('Option ' + i, 'duplicate'));
+                select.options[1].disabled = true;
+                document.body.append(select);
+                let changes = 0, inputs = 0;
+                select.addEventListener('change', () => changes++);
+                select.addEventListener('input', () => inputs++);
+                select.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true, cancelable:true, button:0}));
+                await new Promise(resolve => setTimeout(resolve, 120));
+                const result = {index: select.selectedIndex, changes, inputs,
+                    collapsed: select.getAttribute('aria-expanded') === 'false'};
+                return result;
+            })()`);
+            assert.equal(popupRows, 82);
+            assert.deepEqual(selection, {index: 81, changes: 1, inputs: 1, collapsed: true});
+            popupChoice = null;
+            const cancelled = await window.webContents.executeJavaScript(`(async () => {
+                const select = document.getElementById('native-popup-fixture');
+                select.dispatchEvent(new KeyboardEvent('keydown', {key:'F4', bubbles:true, cancelable:true}));
+                await new Promise(resolve => setTimeout(resolve, 120));
+                const index = select.selectedIndex; return index;
+            })()`);
+            assert.equal(cancelled, 81);
+            const beforeLocked = popupCalls;
+            await window.webContents.executeJavaScript(`(async () => {
+                setLocked(true);
+                const select = document.getElementById('native-popup-fixture');
+                select.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true, cancelable:true, button:0}));
+                select.dispatchEvent(new KeyboardEvent('keydown', {key:'F4', bubbles:true, cancelable:true}));
+                await new Promise(resolve => setTimeout(resolve, 120));
+                select.remove(); setLocked(false);
+            })()`);
+            assert.equal(popupCalls, beforeLocked);
+            popupChoice = 6; // Heading followed by playback speeds; 1.25x is row 6.
+            const speed = await window.webContents.executeJavaScript(`(async () => {
+                document.getElementById('speed-btn').click();
+                await new Promise(resolve => setTimeout(resolve, 120));
+                const label = document.getElementById('speed-label').textContent;
+                document.querySelector('[data-rate="1"]').click();
+                return label;
+            })()`);
+            assert.equal(speed, '1.25x');
+            console.log('PASS: native combobox long-list selection, duplicate values, events, cancellation and menu actions');
+        } finally {
+            Menu.prototype.popup = originalPopup;
+        }
+
+        const menuSwitches = await window.webContents.executeJavaScript(`(() => {
+            document.getElementById('lyrics-dropdown-btn').click();
+            const menu=document.getElementById('lyrics-dropdown-menu');
+            const rect=menu.getBoundingClientRect();
+            const fits=menu.classList.contains('show')&&rect.left>=0&&rect.top>=0&&rect.right<=innerWidth&&rect.bottom<=innerHeight;
+            const button=document.getElementById('toggle-manual-scroll-btn');
+            const label=button.textContent;
+            const before=button.getAttribute('aria-pressed');button.click();
+            const stable=button.textContent===label&&button.getAttribute('aria-pressed')!==before;
+            const switchVisible=getComputedStyle(button,'::after').content!=='none';
+            button.click();closeAllMenus();
+            return {fits,stable,switchVisible};
+        })()`);
+        for(const [name,value] of Object.entries(menuSwitches))assert.equal(value,true,'menu switch '+name);
+        console.log('PASS: themed menu bounds, stable toggle labels and visible switches');
         const checks = await window.webContents.executeJavaScript(`(() => {
             const theme = document.getElementById('light-mode-btn');
             const lock = document.getElementById('lock-btn');
@@ -135,18 +213,13 @@ app.whenReady().then(async () => {
         assert.equal(queueCheck.moved, 'one.mp3|four.mp3|two.mp3|three.mp3');
         assert.equal(queueCheck.remaining, 'one.mp3|four.mp3|three.mp3');
         assert.equal(queueCheck.stored, queueCheck.remaining, 'queue order must survive restart');
-        const lanStart=await window.webContents.executeJavaScript("window.api.roadmap('lanStart')");assert(lanStart.ok&&lanStart.data.running,'real Electron LAN subprocess must start');
-        assert.equal((await fetch(lanStart.data.localUrl+'/healthz')).status,200);
-        const lanStop=await window.webContents.executeJavaScript("window.api.roadmap('lanStop')");assert(lanStop.ok);
-        assert.equal((await window.webContents.executeJavaScript("window.api.roadmap('lanStatus')")).data.running,false);
-        console.log('PASS: actual Electron launches and stops the isolated standalone LAN room server');
         await window.webContents.executeJavaScript('playlist = []; originalPlaylist = []; currentIndex = -1; savePlaybackState();');
         const docked = await window.webContents.executeJavaScript('window.api.edgeDockToggle()');
         assert.equal(docked, true);
         const bounds = window.getBounds();
         const work = screen.getDisplayMatching(bounds).workArea;
-        assert.ok(bounds.x === work.x || bounds.x + bounds.width === work.x + work.width,
-            'docked window must touch a screen wall');
+        assert.ok(bounds.x === work.x || bounds.x + bounds.width === work.x + work.width || bounds.y === work.y,
+            'docked window must touch the left, right or top edge');
         await window.webContents.executeJavaScript('window.api.edgeDockExpand(true)');
         await new Promise((resolve) => setTimeout(resolve, 350));
         assert.equal(window.getBounds().width, 220, 'hover expansion must have room for the vertical player');
@@ -154,7 +227,7 @@ app.whenReady().then(async () => {
         await new Promise((resolve) => setTimeout(resolve, 350));
         const panelBounds = window.getBounds();
         assert.equal(panelBounds.width, 340, 'docked settings must remain readable');
-        assert.ok(panelBounds.x === work.x || panelBounds.x + panelBounds.width === work.x + work.width);
+        assert.ok(panelBounds.x === work.x || panelBounds.x + panelBounds.width === work.x + work.width || panelBounds.y === work.y);
         await window.webContents.executeJavaScript('window.api.edgeDockToggle()');
         await window.webContents.executeJavaScript('window.api.toggleOrientation(true)');
         assert.equal(window.getBounds().width, 340);
@@ -213,10 +286,6 @@ app.whenReady().then(async () => {
             const resumed = engine.isPlaying();
             engine.setRate(1.5); engine.setPreservePitch(true);
             const pitch = engine.element.preservesPitch && engine.element.playbackRate === 1.5;
-            await engine.setPitch(7);
-            await wait(()=>engine.pitchNode?.parameters.get('semitones').value===7);
-            const livePitch=engine.pitchNode?.parameters.get('semitones').value===7&&engine.element.playbackRate===1.5;
-            await engine.setPitch(0);
             engine.setPrimaryDelay(180);
             const primaryDelay = engine.primaryDelayMs === 180;
             engine.setPrimaryDelay(0);
@@ -245,12 +314,32 @@ app.whenReady().then(async () => {
             await sleep(150);
             const advances = engine.isPlaying() && engine.seek() > 0.05;
             engine.unload();
-            return {replay, resumed, pitch, livePitch, primaryDelay, loop, gapless, handoff, advances, large};
+            return {replay, resumed, pitch, primaryDelay, loop, gapless, handoff, advances, large};
         })()`);
         console.log('[ui-smoke] engine:', engineCheck);
         assert.ok(engineCheck.large.duration > 3599 && engineCheck.large.readyMs < 5000);
         delete engineCheck.large;
-        assert.deepEqual(engineCheck, {replay: true, resumed: true, pitch: true, livePitch: true, primaryDelay: true,
+        const parser=require('music-metadata');
+        const realParseFile=parser.parseFile;
+        parser.parseFile=async(filePath,options)=>{
+            if(filePath===largeTonePath)await new Promise(resolve=>setTimeout(resolve,1800));
+            return realParseFile(filePath,options);
+        };
+        try{
+            const startup=await window.webContents.executeJavaScript(`(async()=>{
+                playlist=[${JSON.stringify(largeTonePath)}];originalPlaylist=[...playlist];
+                const started=performance.now();let metadataDone=false;
+                const loading=playTrack(0,{startAtBeginning:true}).then(()=>{metadataDone=true;});
+                while(!audio.isPlaying()&&performance.now()-started<4000)await new Promise(r=>setTimeout(r,10));
+                const result={startMs:performance.now()-started,playing:audio.isPlaying(),
+                    beforeMetadata:!metadataDone,transportReady:currentSound===audio,duration:audio.duration()};
+                audio.interrupt();await loading;return result;
+            })()`);
+            assert.ok(startup.playing&&startup.beforeMetadata&&startup.transportReady,JSON.stringify(startup));
+            assert.ok(startup.startMs<1500,JSON.stringify(startup));
+            console.log('PASS: 211 MB streamed playback starts before delayed metadata:',startup);
+        }finally{parser.parseFile=realParseFile;}
+        assert.deepEqual(engineCheck, {replay: true, resumed: true, pitch: true, primaryDelay: true,
             loop: true, gapless: true, handoff: true, advances: true});
         if (process.env.FFMPEG_TEST_BINARY) {
             const measurement = await window.webContents.executeJavaScript(`window.api.mediaAnalyse([${JSON.stringify(tonePath)}])`);
@@ -305,12 +394,10 @@ app.whenReady().then(async () => {
             const last=document.querySelectorAll('.rd-track').length;
             const scrolled=document.querySelector('.rd-track .rd-label').textContent.includes('098');
             await window.roadmapTools.open('Appearance');
-            const mode=[...document.querySelectorAll('#rd-body select')].find(s=>s.querySelector('option[value="scope"]'));mode.value='scope';
-            const identity=[...document.querySelectorAll('#rd-body select')].find(s=>s.querySelector('option[value="cadence"]'));identity.value='cadence';
+            const mode=document.querySelector('#rd-body select');mode.value='scope';
             const save=[...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Apply and save');save.click();
             await new Promise(r=>setTimeout(r,80));
             const visual=!(document.getElementById('rd-visual').hidden);
-            const brand=document.title==='Cadence'&&(await window.api.getStoreValue('roadmapAppearance')).brand==='cadence';
             const unsafe=await window.api.roadmap('appearanceSave',{visualizer:'scope',css:'@import url(https://example.test)'});
             await window.roadmapTools.open('Practice');
             [...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Read AutoEQ profile').click();
@@ -326,14 +413,303 @@ app.whenReady().then(async () => {
             await new Promise(r=>setTimeout(r,100));
             for(const page of ['Editor','Accounts','Broadcasts','Layouts','Settings'])await window.roadmapTools.open(page);
             document.getElementById('roadmap-dialog').close();
-            return {lyricRoundTrip,first,last,scrolled,visual,brand,unsafeRejected:!unsafe.ok,filters,bypass,full,closed:!document.querySelector('.rd-full')};
+            return {lyricRoundTrip,first,last,scrolled,visual,unsafeRejected:!unsafe.ok,filters,bypass,full,closed:!document.querySelector('.rd-full')};
         })()`);
+        console.log('[ui-smoke] embedded settings:',toolsCheck);
         assert.ok(toolsCheck.first<=40&&toolsCheck.last<=40,'10,000-song library must keep at most 40 visible track rows');
         assert.equal(toolsCheck.scrolled,true);assert.equal(toolsCheck.visual,true);assert.equal(toolsCheck.unsafeRejected,true);
-        assert.equal(toolsCheck.brand,true,'identity selection must update the window and persist with appearance');
         assert.equal(toolsCheck.filters,2);assert.equal(toolsCheck.bypass,true);assert.equal(toolsCheck.full,true);assert.equal(toolsCheck.closed,true);
         assert.equal(toolsCheck.lyricRoundTrip,true,'lyrics editor must preserve repeated enhanced word timing, offsets and untimed text');
         console.log('PASS: onboarding, virtual library, custom appearance, parametric EQ and Now Playing:',toolsCheck);
+        const openBehavior=await window.webContents.executeJavaScript(`(async()=>{
+            const waitReady=async()=>{for(let n=0;n<100&&audio.isBusy();n++)await new Promise(r=>setTimeout(r,20));};
+            await loadPlaylistAndPlay([${JSON.stringify(largeTonePath)}],0,{startPaused:true});await waitReady();
+            audio.seek(123);savePlaybackState();
+            await window.api.bookPositionGet(${JSON.stringify(largeTonePath)});
+            await loadPlaylistAndPlay([${JSON.stringify(tonePath)}],0,{startPaused:true});await waitReady();
+            await loadPlaylistAndPlay([${JSON.stringify(largeTonePath)}],0,{startPaused:true});await waitReady();
+            const resumed=Math.abs(audio.seek()-123)<1;
+            await loadPlaylistAndPlay([${JSON.stringify(largeTonePath)}],0,{startPaused:true});await waitReady();
+            const restarted=audio.seek()<1;
+            const before=audio.ticket;
+            document.getElementById('queue-mode').checked=true;
+            document.getElementById('queue-mode').dispatchEvent(new Event('change'));
+            const files=Array.from({length:20},(_,i)=>'batch-'+i+'.mp3');
+            await loadPlaylistAndPlay(files);
+            const queued=audio.ticket===before&&!audio.isPlaying()&&files.every((f,i)=>playlist[currentIndex+1+i]===f);
+            document.getElementById('queue-mode').checked=false;
+            document.getElementById('queue-mode').dispatchEvent(new Event('change'));
+            lyricsSelectable=false;isManualScrollEnabled=false;applyLyricsInteraction();
+            document.getElementById('toggle-lyrics-selection-btn').click();
+            const selection=getComputedStyle(lyricsContainer).userSelect==='text';
+            document.getElementById('toggle-manual-scroll-btn').click();
+            const manual=isManualScrollEnabled&&getComputedStyle(lyricsContainer).overflowY==='auto';
+            document.getElementById('toggle-lyrics-selection-btn').click();
+            document.getElementById('toggle-manual-scroll-btn').click();
+            return {resumed,restarted,queued,selection,manual};
+        })()`);
+        console.log('[ui-smoke] file and lyric controls:', openBehavior);
+        for(const [name,value] of Object.entries(openBehavior))assert.equal(value,true,name);
+        const originalSaveDialog=require('electron').dialog.showSaveDialog;
+        const lyricExportPath=path.join(scratch,'exported.lrc');
+        try {
+            require('electron').dialog.showSaveDialog=async()=>({filePath:lyricExportPath,canceled:false});
+            const exported=await window.webContents.executeJavaScript(`window.api.exportLyrics({title:'Test',synced:true,text:'[00:01.00]Hello'})`);
+            assert.equal(exported.ok,true);
+            assert.equal(fs.readFileSync(lyricExportPath,'utf8'),'[00:01.00]Hello');
+        } finally {require('electron').dialog.showSaveDialog=originalSaveDialog;}
+        console.log('PASS: long-track resume, reopen restart, 20-file queue mode, selectable lyrics, manual scroll and LRC export');
+        const abChecks=await window.webContents.executeJavaScript(`(()=>{
+            const range=document.getElementById('ab-range');
+            audio.clearLoop();pendingLoopStart=null;audio.seek(100);cycleAbRepeat();
+            const start=range.classList.contains('visible')&&range.classList.contains('pending');
+            audio.seek(140);cycleAbRepeat();
+            const selected=range.classList.contains('visible')&&!range.classList.contains('pending')&&parseFloat(range.style.width)>0;
+            const visible=Number(getComputedStyle(range).zIndex)>Number(getComputedStyle(progressBar).zIndex)&&range.parentElement===progressBar.parentElement;
+            const themed=getComputedStyle(range).backgroundColor!=='rgba(0, 0, 0, 0)';
+            cycleAbRepeat();return {start,selected,visible,themed,cleared:!range.classList.contains('visible')};
+        })()`);
+        for(const [name,value] of Object.entries(abChecks))assert.equal(value,true,'A-B '+name);
+        console.log('PASS: A marker, completed loop range, theme color, progress overlay stacking and clearing');
+        const interruptionChecks=await window.webContents.executeJavaScript(`(async()=>{
+            const wait=()=>new Promise(r=>setTimeout(r,70));
+            audio.seek(90);await audio.play();await wait();
+            const position=audio.seek();setLocked(true);handleMediaCommand('pause');await wait();
+            const lockedPause=!audio.isPlaying()&&Math.abs(audio.seek()-position)<.5;
+            setLocked(false);await audio.play();await wait();
+            await audio.ctx.suspend();await wait();
+            const focusPause=!audio.isPlaying();await audio.ctx.resume();await wait();
+            const noResume=!audio.isPlaying();await audio.play();await wait();
+            return {lockedPause,focusPause,noResume};
+        })()`);
+        for(const [name,value] of Object.entries(interruptionChecks))assert.equal(value,true,name);
+        window.webContents.send('audio-interruption',{reason:'communication'});
+        await new Promise(r=>setTimeout(r,80));
+        assert.equal(await window.webContents.executeJavaScript('audio.isPlaying()'),false);
+        await window.webContents.executeJavaScript('audio.play()');
+        require('electron').powerMonitor.emit('suspend');
+        await new Promise(r=>setTimeout(r,80));
+        assert.equal(await window.webContents.executeJavaScript('audio.isPlaying()'),false);
+        console.log('PASS: locked system pause, real audio-context interruption, no automatic resume, call IPC and system-sleep pause');
+        // Exercise the real link IPC, playback and save dialog using tagged local audio.
+        const tools=require('node:child_process');
+        const ffmpeg=process.env.FFMPEG_TEST_BINARY||'ffmpeg';
+        const ffmpegAvailable=tools.spawnSync(ffmpeg,['-version'],{windowsHide:true}).status===0;
+        if(ffmpegAvailable){
+            const platformAudio=require('../src/main/services/platform-audio');
+            const realDownload=platformAudio.download;
+            const cacheDir=path.join(require('../src/main/core/paths').getDataRoot(),'platform-cache','fixture');
+            fs.mkdirSync(cacheDir,{recursive:true});
+            const tagged=path.join(cacheDir,'Artist - Fixture.mp3');
+            tools.execFileSync(ffmpeg,['-hide_banner','-loglevel','error','-i',tonePath,'-metadata','title=Fixture Title',
+                '-metadata','artist=Fixture Artist','-metadata','album=Fixture Album','-id3v2_version','3',tagged],{windowsHide:true});
+            const exportedMp3=path.join(scratch,'downloaded-fixture.mp3');
+            try{
+                platformAudio.download=async()=>({files:[tagged],errors:[],provider:'youtube',cached:false});
+                require('electron').dialog.showSaveDialog=async()=>({filePath:exportedMp3,canceled:false});
+                const linkPlayed=await window.webContents.executeJavaScript(`(async()=>{
+                    document.getElementById('remote-audio-url').value='https://youtu.be/abcdefghijk';
+                    document.getElementById('remote-audio-play').click();
+                    for(let n=0;n<150&&document.getElementById('remote-audio-play').disabled;n++)await new Promise(r=>setTimeout(r,20));
+                    return currentSongData?.title==='Fixture Title'&&playlist.length===1;
+                })()`);
+                assert.equal(linkPlayed,true);
+                const download=await window.webContents.executeJavaScript(`window.api.remoteAudioDownload(${JSON.stringify(tagged)})`);
+                assert.equal(download.ok,true,download.error);
+                const metadata=await require('music-metadata').parseFile(exportedMp3);
+                assert.equal(metadata.common.title,'Fixture Title');assert.equal(metadata.common.artist,'Fixture Artist');
+                assert.equal(metadata.common.album,'Fixture Album');
+                assert.deepEqual(fs.readFileSync(tagged),fs.readFileSync(exportedMp3));
+                console.log('PASS: platform link IPC, Play Link UI and downloaded MP3 retains title, artist, album and original bytes');
+            }finally{
+                platformAudio.download=realDownload;
+                require('electron').dialog.showSaveDialog=originalSaveDialog;
+            }
+        }else console.log('SKIP: FFmpeg missing; tagged platform export fixture unavailable');
+        const libraryStore=require('../src/main/services/library-store');
+        const sourceRoot=libraryStore.addRoot(path.join(scratch,'music-sources'));
+        const insertSource=handle.prepare(`INSERT INTO tracks(filePath,rootId,basename,title,artist,album,durationSeconds,missing,addedAt,lastSeenAt)
+            VALUES(?,?,?,?,?,?,?,0,datetime('now'),datetime('now'))`);
+        insertSource.run('source-long.mp3',sourceRoot.id,'source-long.mp3','Zulu Episode','Host','Podcast',600);
+        insertSource.run('source-short.mp3',sourceRoot.id,'source-short.mp3','Alpha Song','Singer','Album',180);
+        const sourceList=libraryStore.createPlaylist('Browse fixture',['source-long.mp3','source-short.mp3']);
+        const browseChecks=await window.webContents.executeJavaScript(`(async()=>{
+            const filter=document.getElementById('playlist-filter'),sort=document.getElementById('playlist-sort');
+            const titles=()=>[...playlistResults.querySelectorAll('.playlist-row-title')].map(el=>el.textContent);
+            activeLibraryView='all';librarySearchInput.value='';filter.value='all';sort.value='title';
+            await renderActiveLibraryView();
+            const all=playlistResults.querySelectorAll('.playlist-row').length===2&&playlistResults.textContent.indexOf('Alpha Song')<playlistResults.textContent.indexOf('Zulu Episode');
+            filter.value='long';await renderActiveLibraryView();
+            const duration=playlistResults.querySelectorAll('.playlist-row').length===1&&playlistResults.textContent.includes('Zulu Episode');
+            filter.value='all';librarySearchInput.value='Singer';await renderActiveLibraryView();
+            const search=playlistResults.querySelectorAll('.playlist-row').length===1&&playlistResults.textContent.includes('Alpha Song');
+            playlist=['source-long.mp3','source-short.mp3'];originalPlaylist=[...playlist];currentIndex=0;
+            activeLibraryView='queue';librarySearchInput.value='';sort.value='title';await renderActiveLibraryView();
+            const sorted=playlistResults.textContent.indexOf('Alpha Song')<playlistResults.textContent.indexOf('Zulu Episode')&&playlist[0]==='source-long.mp3';
+            librarySearchInput.value='Singer';await renderActiveLibraryView();
+            const scoped=playlistResults.querySelectorAll('.playlist-row').length===1&&playlistResults.textContent.includes('Alpha Song');
+            activeLibraryView='named';namedPlaylistId=${JSON.stringify(sourceList.id)};
+            await renderActiveLibraryView();
+            const named=playlistResults.querySelectorAll('.playlist-row').length===1&&playlistResults.textContent.includes('Alpha Song');
+            librarySearchInput.value='';filter.value='liked';favoritesPlaylist.push('source-long.mp3');
+            await renderActiveLibraryView();
+            const liked=playlistResults.querySelectorAll('.playlist-row').length===1&&playlistResults.textContent.includes('Zulu Episode');
+            favoritesPlaylist=favoritesPlaylist.filter(path=>path!=='source-long.mp3');
+            librarySearchInput.value='';filter.value='all';sort.value='original';activeLibraryView='queue';
+            setActiveTab('player');isMagnifierEnabled=true;updateMagnifierUI();positionAlbumArtPreview();
+            const popup=document.getElementById('magnifier-popup');popup.style.display='block';
+            const rect=popup.getBoundingClientRect();
+            const preview=rect.top>=15&&rect.left>=15&&rect.right<=innerWidth-15&&rect.bottom<=innerHeight-15;
+            popup.style.display='';
+            const volume=document.querySelector('.volume-control-wrapper');volume.classList.add('dragging');
+            const box=volume.querySelector('.volume-slider-popup').getBoundingClientRect();
+            const bridge=getComputedStyle(volume.querySelector('.volume-slider-popup'),'::after');
+            const connected=parseFloat(bridge.height)>=volume.getBoundingClientRect().top-box.bottom;
+            volume.classList.remove('dragging');
+            return {all,duration,search,sorted,scoped,named,liked,preview,connected};
+        })()`);
+        const volumeTravel = await window.webContents.executeJavaScript(`(async () => {
+            setActiveTab('player');
+            const wrapper = document.querySelector('.volume-control-wrapper');
+            const popup = wrapper.querySelector('.volume-slider-popup');
+            const button = wrapper.getBoundingClientRect();
+            const origin = {clientX:button.left+button.width/2,clientY:button.top+button.height/2};
+            wrapper.dispatchEvent(new PointerEvent('pointerenter', origin));
+            const rect = popup.getBoundingClientRect();
+            wrapper.dispatchEvent(new PointerEvent('pointerleave', origin));
+            // Diagonal travel from the button toward the slider's far left end.
+            document.dispatchEvent(new PointerEvent('pointermove', {
+                clientX:(origin.clientX+rect.left+6)/2,
+                clientY:(origin.clientY+rect.bottom-2)/2,bubbles:true}));
+            await new Promise(resolve => setTimeout(resolve, 300));
+            const diagonal = wrapper.classList.contains('pointer-open') && getComputedStyle(popup).display !== 'none';
+            popup.dispatchEvent(new PointerEvent('pointerenter', {clientX:rect.left+8,clientY:rect.top+8}));
+            wrapper.dispatchEvent(new PointerEvent('pointerenter', {clientX:rect.left+8,clientY:rect.top+8}));
+            const reached = wrapper.classList.contains('pointer-open');
+            wrapper.dispatchEvent(new PointerEvent('pointerleave', {clientX:rect.left+8,clientY:rect.top+8}));
+            document.dispatchEvent(new PointerEvent('pointermove', {clientX:0,clientY:window.innerHeight-1,bubbles:true}));
+            await new Promise(resolve => setTimeout(resolve, 300));
+            return {diagonal,reached,closed:!wrapper.classList.contains('pointer-open')};
+        })()`);
+        for (const [name, value] of Object.entries(volumeTravel)) assert.equal(value, true, 'volume pointer ' + name);
+        console.log('PASS: volume popup survives diagonal pointer travel and closes after moving away');
+        // Navigation must follow the window, while pages stop above it.
+        for (const tab of ['player','playlist','settings','playlist-options']) {
+            await window.webContents.executeJavaScript(`setActiveTab('${tab}');containerEl.classList.add('lyrics-hidden');`);
+            await new Promise(resolve => setTimeout(resolve, 120));
+            window.setSize(660, 560);
+            await new Promise(resolve => setTimeout(resolve, 120));
+            const layout = await window.webContents.executeJavaScript(`(() => {
+                const nav=document.getElementById('tab-pager').getBoundingClientRect();
+                const page=document.querySelector('#tab-settings.show,#playlist-panel.show,#tab-playlist-options.show');
+                const labels=[...document.querySelectorAll('.tab-btn-label')];
+                return {bottom:window.innerHeight-nav.bottom,
+                    overlap:page ? page.getBoundingClientRect().bottom>nav.top : false,
+                    labels:labels.every(label=>getComputedStyle(label).display!=='none'),
+                    aligned:Math.abs(containerEl.getBoundingClientRect().left)<1&&containerEl.scrollLeft===0};
+            })()`);
+            assert.ok(layout.bottom>=0&&layout.bottom<20, tab+' bottom navigation');
+            assert.equal(layout.overlap,false,tab+' content stays above navigation');
+            assert.equal(layout.labels,true,tab+' visible tab labels');
+            assert.equal(layout.aligned,true,tab+' no horizontal page shift');
+        }
+        const pageFlows=await window.webContents.executeJavaScript(`(async()=>{
+            setActiveTab('playlist');
+            document.getElementById('playlist-options-open').click();
+            const options=activeTab==='playlist-options' && document.getElementById('remote-audio-url').closest('#tab-playlist-options')!==null;
+            document.getElementById('playlist-options-back').click();
+            const back=activeTab==='playlist';
+            const row=makeRow({filePath:${JSON.stringify(secondTonePath)},title:'Second song',onPlay:()=>{}});
+            playlistResults.append(row);row.querySelector('[title="Edit tags"]').click();
+            await new Promise(resolve=>setTimeout(resolve,150));
+            const chosen=tagsLoadedPath===${JSON.stringify(secondTonePath)} && activeTab==='tags';
+            await loadTagsForCurrentTrack();
+            const pinned=tagsLoadedPath===${JSON.stringify(secondTonePath)};
+            document.getElementById('tags-close').click();
+            const tagBack=activeTab==='playlist';
+            document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true,cancelable:true}));
+            const settings=activeTab==='settings'&&!document.getElementById('roadmap-dialog').open;
+            await window.roadmapTools.open('Appearance');
+            const embedded=document.getElementById('roadmap-dialog').parentElement.id==='tab-settings' && !document.querySelector('dialog:modal');
+            document.getElementById('roadmap-dialog').close();
+            return {options,back,chosen,pinned,tagBack,settings,embedded};
+        })()`);
+        for(const [name,value] of Object.entries(pageFlows))assert.equal(value,true,'page flow '+name);
+        console.log('PASS: bottom labelled tabs after resizing, separate playlist options, per-song tags and embedded settings');
+        if(process.env.RHYTHM_TEST_EXTRA_FORMATS){
+            const tools=require('../src/main/services/media-tools');
+            const executable=process.env.FFMPEG_TEST_BINARY||'ffmpeg';
+            for(const [extension,codec]of [['m4a','alac'],['aif','pcm_s16be'],['wma','wmav2'],['webm','libopus'],['mka','flac'],['wv','wavpack'],['tta','tta']]){
+                const source=path.join(scratch,'playback-'+codec+'.'+extension);
+                await tools.run(executable,['-hide_banner','-nostdin','-i',tonePath,'-c:a',codec,source]);
+                const played=await window.webContents.executeJavaScript(`(async()=>{
+                    await loadPlaylistAndPlay([${JSON.stringify(source)}]);
+                    const until=Date.now()+5000;
+                    while(audio.element.readyState<3&&Date.now()<until)await new Promise(resolve=>setTimeout(resolve,30));
+                    audio.seek(.3);await new Promise(resolve=>setTimeout(resolve,100));
+                    const result={ready:audio.element.readyState>=3,playing:audio.isPlaying(),seek:audio.seek()>=.25,
+                        original:currentSongData.filePath===${JSON.stringify(source)}};
+                    audio.pause();return result;
+                })()`);
+                for(const [name,value]of Object.entries(played))assert.equal(value,true,extension+' actual Electron '+name);
+            }
+            console.log('PASS: real Electron playback, seeking and original file identity for ALAC, AIF, WMA, WebM, MKA, WV and TTA');
+        }
+        if(process.env.RHYTHM_UI_SCREENSHOTS){
+            await window.webContents.executeJavaScript(`window.api.toggleOrientation(false)`);
+            await new Promise(resolve=>setTimeout(resolve,300));
+            await window.webContents.executeJavaScript(`{
+                const style=document.createElement('style');style.textContent='*{transition:none!important;animation:none!important}';document.head.append(style);
+            }`);
+            for(const tab of ['playlist','playlist-options','settings']){
+                await window.webContents.executeJavaScript(`setActiveTab('${tab}')`);
+                await new Promise(resolve=>setTimeout(resolve,500));
+                await window.webContents.capturePage();
+                await new Promise(resolve=>setTimeout(resolve,100));
+                const image=await window.webContents.capturePage();
+                const target=path.join(scratch,tab+'.png');fs.writeFileSync(target,image.toPNG());console.log('UI screenshot:',target);
+            }
+        }
+        console.log('[ui-smoke] playlist browsing and popovers:',browseChecks);
+        for(const [name,value] of Object.entries(browseChecks))assert.equal(value,true,name);
+        for(const [hovered,dragging,locked,saved,expected] of [
+            [true,false,false,.5,.85],[true,true,false,.4,.4],
+            [true,false,true,.5,.5],[false,false,false,.5,.5],[true,false,false,.8,.8],
+        ]){
+            await window.webContents.executeJavaScript(`savedWindowOpacity=${saved};opacityHovered=${hovered};opacityDragging=${dragging};isLocked=${locked};refreshWindowOpacity();`);
+            await new Promise(resolve=>setTimeout(resolve,30));
+            if(process.platform!=='linux')assert.ok(Math.abs(window.getOpacity()-expected)<.01,'hover opacity policy');
+        }
+        await window.webContents.executeJavaScript(`savedWindowOpacity=.85;opacityHovered=false;opacityDragging=false;isLocked=false;refreshWindowOpacity();`);
+        console.log('PASS: opacity hover boost, slider preview, lock behavior, pointer exit and 80 percent threshold');
+        const playlistLabel=await window.webContents.executeJavaScript(`(async()=>{
+            await loadPlaylistAndPlay([${JSON.stringify(tonePath)}],0,{startPaused:true,playlistName:'My Evening Mix'});
+            const named=document.getElementById('current-playlist-name').textContent==='My Evening Mix';
+            setActiveTab('player');document.getElementById('current-playlist').click();
+            const opensQueue=activeTab==='playlist'&&activeLibraryView==='queue';
+            savePlaybackState();
+            const saved=await window.api.getStoreValue('lastPlaybackState');
+            return {named,opensQueue,persisted:saved.playlistName==='My Evening Mix'};
+        })()`);
+        for(const [name,value] of Object.entries(playlistLabel))assert.equal(value,true,name);
+        console.log('PASS: current playlist name, queue navigation and saved playlist context');
+        const unavailableCheck=await window.webContents.executeJavaScript(`(async()=>{
+            const missing=${JSON.stringify(path.join(scratch,'missing-track.mp3'))};
+            playlist=[${JSON.stringify(tonePath)},missing];originalPlaylist=[...playlist];currentIndex=0;
+            activeLibraryView='queue';librarySearchInput.value='';
+            document.getElementById('playlist-sort').value='original';document.getElementById('playlist-filter').value='all';
+            renderQueue();await refreshPlaylistFileStatus();
+            const rows=[...playlistResults.querySelectorAll('.playlist-row')];
+            const missingRed=rows[1].classList.contains('unavailable')&&rows[1].textContent.includes('skipped');
+            const readableNormal=!rows[0].classList.contains('unavailable');
+            markPlaylistTrackFailed(${JSON.stringify(tonePath)});renderQueue();await refreshPlaylistFileStatus();
+            const failureRetained=playlistResults.querySelector('.playlist-row').classList.contains('unavailable');
+            const removeAvailable=Boolean(playlistResults.querySelectorAll('.playlist-row')[1].querySelector('.playlist-row-action'));
+            failedPlaylistTracks.delete(${JSON.stringify(tonePath)});
+            return {missingRed,readableNormal,failureRetained,removeAvailable};
+        })()`);
+        for(const [name,value] of Object.entries(unavailableCheck))assert.equal(value,true,name);
+        console.log('PASS: missing tracks red, readable tracks normal, failed status survives redraw and removal stays available');
         const virtualQueueCheck=await window.webContents.executeJavaScript(`(async()=>{
             playlist=Array.from({length:10000},(_,i)=>'queue-'+i+'.mp3');originalPlaylist=[...playlist];currentIndex=500;
             activeLibraryView='queue';librarySearchInput.value='';setActiveTab('playlist');renderQueue();
@@ -344,8 +720,7 @@ app.whenReady().then(async () => {
             rows[1].dispatchEvent(new DragEvent('drop',{dataTransfer:transfer,bubbles:true,cancelable:true}));
             const moved=playlist[target]===before,playingTrack=playlist[currentIndex]==='queue-500.mp3';
             await window.roadmapTools.palette();
-            const input=document.querySelector('#rd-body input');input.value='parametric';input.dispatchEvent(new Event('input'));
-            const palette=document.getElementById('rd-heading').textContent==='Command palette';document.getElementById('roadmap-dialog').close();
+            const palette=activeTab==='settings'&&!document.getElementById('roadmap-dialog').open&&document.querySelectorAll('[data-settings-page]').length>=9;
             const tree=await window.api.roadmap('folderChildren','');
             return {count,source,moved,playingTrack,palette,tree:tree.ok};
         })()`);
@@ -376,54 +751,25 @@ app.whenReady().then(async () => {
             await window.webContents.executeJavaScript(`loadPlaylistAndPlay([${JSON.stringify(tonePath)}],0,{startPaused:true})`);
         } finally {radioServer.closeAllConnections();await new Promise(r=>radioServer.close(r));}
         console.log('PASS: 10,000-track queue windowing, actual drag/drop handlers, paused CLI batch, podcast resume and real streamed radio');
-        await window.webContents.executeJavaScript(`(async()=>{
-            await window.roadmapTools.open('Editor');
-            const inputs=[...document.querySelectorAll('#rd-body input')];inputs[0].value='0.1';inputs[0].dispatchEvent(new Event('change'));
-            inputs[1].value='0.7';inputs[1].dispatchEvent(new Event('change'));
-            const name=[...document.querySelectorAll('#rd-body label')].find(l=>l.textContent==='Project name').querySelector('input');name.value='Restart fixture';
-            [...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Save project').click();
-        })()`);
-        let savedDraft;const projectDeadline=Date.now()+5000;
-        do {await new Promise(r=>setTimeout(r,50));savedDraft=await window.webContents.executeJavaScript(`window.api.roadmap('editorProjects',${JSON.stringify(tonePath)})`);
-        }while(!savedDraft.data?.length&&Date.now()<projectDeadline);
-        assert.ok(savedDraft.data?.length,await window.webContents.executeJavaScript(`JSON.stringify({track:currentSongData.filePath,status:document.querySelector('.rd-status').textContent})`));
-        assert.equal(savedDraft.data[0].name,'Restart fixture');assert.equal(savedDraft.data[0].sections[0].end,.7);
-        const loaded=await window.webContents.executeJavaScript(`(()=>{
-            const first=document.querySelector('#rd-body input');first.value='0.2';first.dispatchEvent(new Event('change'));
-            [...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Load Restart fixture').click();
-            const restored=document.querySelector('#rd-body input').value==='0.1';document.getElementById('roadmap-dialog').close();return restored;
-        })()`);assert.equal(loaded,true,'the real editor must load the saved sections');
         const organizeSource=path.join(scratch,'organize.wav'),organizeDestination=path.join(scratch,'organized');
         fs.writeFileSync(organizeSource,wav);fs.mkdirSync(organizeDestination);
-        const organizeLyrics=path.join(scratch,'organize.lrc');fs.writeFileSync(organizeLyrics,'[00:01]Preserved lyric');
-        require('../src/main/services/database').saveLyricsPrefs('organize-fixture',{offsetMs:0,sidecarPath:organizeLyrics});
-        for(const table of ['audio_fingerprints','music_features'])
-            handle.prepare(`INSERT INTO ${table} VALUES(?,?,?,?)`).run(organizeSource,wav.length,fs.statSync(organizeSource).mtimeMs,'{"fixture":true}');
         handle.prepare(`INSERT INTO tracks(filePath,basename,title,addedAt,lastSeenAt) VALUES(?,?,?,datetime('now'),datetime('now'))`)
             .run(organizeSource,'organize.wav','Organize fixture');
         libraryTools.bookmark({filePath:organizeSource,seconds:1,label:'Preserved bookmark'});
-        const linkedProject=await window.webContents.executeJavaScript(`window.api.roadmap('editorProjectSave',{filePath:${JSON.stringify(organizeSource)},name:'Moved draft',pitch:0,sections:[{start:0,end:1}]})`);
-        assert.equal(linkedProject.ok,true,linkedProject.error);
         await window.webContents.executeJavaScript(`playlist=[${JSON.stringify(organizeSource)}];originalPlaylist=[...playlist];currentIndex=-1;`);
-        const organize=await window.webContents.executeJavaScript(`window.api.roadmap('filePreview',{files:[${JSON.stringify(organizeSource)}],mode:'organise',destination:${JSON.stringify(organizeDestination)},template:'Moved song',companions:true})`);
+        const organize=await window.webContents.executeJavaScript(`window.api.roadmap('filePreview',{files:[${JSON.stringify(organizeSource)}],mode:'organise',destination:${JSON.stringify(organizeDestination)},template:'Moved song'})`);
         assert.equal(organize.ok,true,organize.error);const movedPath=organize.data.rows[0].target;
         const applied=await window.webContents.executeJavaScript(`window.api.roadmap('fileApply',${JSON.stringify(organize.data.id)})`);
         assert.equal(applied.ok,true,applied.error);assert.equal(applied.data.state,'done');
         await new Promise(r=>setTimeout(r,100));
         assert.deepEqual(await window.webContents.executeJavaScript('playlist'),[movedPath]);
         assert.equal(libraryTools.bookmarks(movedPath)[0].label,'Preserved bookmark');
-        assert.equal((await window.webContents.executeJavaScript(`window.api.roadmap('editorProjects',${JSON.stringify(movedPath)})`)).data[0].id,linkedProject.data.id);
         assert.ok(handle.prepare('SELECT rootId FROM tracks WHERE filePath=?').get(movedPath).rootId);
-        assert.equal(handle.prepare('SELECT sidecarPath FROM lyrics_prefs WHERE songKey=?').get('organize-fixture').sidecarPath,path.join(organizeDestination,'Moved song.lrc'));
-        for(const table of ['audio_fingerprints','music_features'])assert.ok(handle.prepare(`SELECT * FROM ${table} WHERE filePath=?`).get(movedPath));
         const undone=await window.webContents.executeJavaScript(`window.api.roadmap('fileUndo',${JSON.stringify(organize.data.id)})`);
         assert.equal(undone.ok,true,undone.error);assert.deepEqual(fs.readFileSync(organizeSource),wav);
         await new Promise(r=>setTimeout(r,100));
         assert.deepEqual(await window.webContents.executeJavaScript('playlist'),[organizeSource]);
-        assert.equal(handle.prepare('SELECT sidecarPath FROM lyrics_prefs WHERE songKey=?').get('organize-fixture').sidecarPath,organizeLyrics);
-        for(const table of ['audio_fingerprints','music_features'])assert.ok(handle.prepare(`SELECT * FROM ${table} WHERE filePath=?`).get(organizeSource));
         assert.equal(libraryTools.bookmarks(organizeSource)[0].label,'Preserved bookmark');
-        assert.equal((await window.webContents.executeJavaScript(`window.api.roadmap('editorProjects',${JSON.stringify(organizeSource)})`)).data[0].id,linkedProject.data.id);
         console.log('PASS: real organizer IPC updates the library root, bookmarks and live queue, and undo restores original audio');
         if(process.env.FFMPEG_TEST_BINARY){
             const shape=await window.webContents.executeJavaScript(`window.api.roadmap('waveform',${JSON.stringify(tonePath)})`);
@@ -503,7 +849,24 @@ app.whenReady().then(async () => {
         const recovered = await window.webContents.executeJavaScript('({queue: playlist, playing: audio.isPlaying()})');
         assert.deepEqual(recovered.queue, [tonePath, secondTonePath]);
         assert.equal(recovered.playing, false, 'crash recovery must restore paused');
-        assert.equal((await window.webContents.executeJavaScript(`window.api.roadmap('editorProjects',${JSON.stringify(tonePath)})`)).data[0].sections[0].start,.1);
+        await window.webContents.executeJavaScript(`(async()=>{
+            await window.api.setMinimizeToTray(true);
+            await audio.play();
+        })()`);
+        await new Promise(resolve=>setTimeout(resolve,120));
+        const beforeClose=await window.webContents.executeJavaScript('({playing:audio.isPlaying(),time:audio.seek()})');
+        assert.equal(beforeClose.playing,true);
+        window.close();
+        assert.equal(window.isDestroyed(),false,'close-to-tray keeps the renderer alive');
+        assert.equal(window.isVisible(),false);
+        await new Promise(resolve=>setTimeout(resolve,120));
+        const afterClose=await window.webContents.executeJavaScript('({playing:audio.isPlaying(),time:audio.seek()})');
+        assert.equal(afterClose.playing,true,'closing to tray must not pause playback');
+        assert.ok(afterClose.time>=beforeClose.time);
+        const persisted=await window.webContents.executeJavaScript('window.api.getMinimizeToTray()');
+        assert.equal(persisted,true);
+        await window.webContents.executeJavaScript('window.api.setMinimizeToTray(false)');
+        console.log('PASS: close-to-tray preserves the live window, playback and persisted setting');
         console.log('PASS: settings switch, lock, queue positions, and wall dock in the real renderer');
         app.exit(0);
     } catch (error) {

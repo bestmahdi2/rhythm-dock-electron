@@ -1,6 +1,6 @@
 {
   "name": "rhythm-dock-electron",
-  "version": "1.6.0",
+  "version": "1.7.5",
   "description": "A lightweight, feature-rich music player.",
   "main": "src/main/index.js",
   "homepage": "https://github.com/bestmahdi2/rhythm-dock-electron",
@@ -17,25 +17,26 @@
     "dist:current": "npm run icons && electron-builder --publish never",
     "build:win64": "npm run icons && electron-builder --win --x64",
     "build:win32": "npm run icons && electron-builder --win --ia32",
-    "dist:win": "npm run icons && electron-builder --win --x64 --ia32",
+    "dist:win": "npm run icons && electron-builder --win --x64 --ia32 --arm64",
     "build:mac:x64": "npm run icons && electron-builder --mac --x64",
     "build:mac:arm64": "npm run icons && electron-builder --mac --arm64",
     "dist:mac": "npm run icons && electron-builder --mac --x64 --arm64",
     "build:linux:appimage": "npm run icons && electron-builder --linux AppImage --x64",
     "build:linux:deb": "npm run icons && electron-builder --linux deb --x64",
     "build:linux:rpm": "npm run icons && electron-builder --linux rpm --x64",
-    "dist:linux": "npm run icons && electron-builder --linux --x64",
+    "dist:linux": "npm run icons && electron-builder --linux --x64 --arm64",
     "dist:all": "npm run dist:win && npm run dist:mac && npm run dist:linux",
     "postinstall": "electron-builder install-app-deps",
-    "test": "node tests/action-packs.test.js && node tests/interface-i18n.test.js && node tests/roadmap-logic.test.js && node tests/audio-fingerprints.test.js && node tests/companion-files.test.js && node tests/linux-autostart.test.js && node tests/linux-mpris.test.js && node tests/mac-now-playing.test.js && node tests/updates.test.js && node tests/midi-render.test.js && node tests/native-output.test.js && node tests/music-features.test.js && node tests/live-pitch.test.js && node tests/youtube-player.test.js && node tests/spotify.test.js && node tests/hls-stream.test.js && node tests/lan-listening.test.js && node tests/dlna-casting.test.js && node tests/editor-projects.test.js && node tests/discord-presence.test.js && node tests/edge-dock.test.js && node tests/remote-cache.test.js && node tests/remote-playlist.test.js && node tests/playlist-formats.test.js && node tests/library-scan.test.js && node tests/root-watcher.test.js && node tests/chapters.test.js && node tests/audio-outputs.test.js && node tests/audio-devices.test.js && node tests/media-tools.test.js && node tests/room-client-integration.test.js && node tests/room-reconnect-timeout.test.js && node tests/room-restart-integration.test.js && npm run test:db-migration && npm --prefix ../server test",
+    "test": "node tests/formats-support.test.js && node tests/native-popup.test.js && node tests/prepare-release.test.js && node tests/release-artifacts.test.js && node tests/installer-safety.test.js && node tests/audio-interruptions.test.js && node tests/file-icons.test.js && node tests/platform-audio.test.js && node tests/playback-open.test.js && node tests/platform-controls.test.js && node tests/roadmap-logic.test.js && node tests/discord-presence.test.js && node tests/edge-dock.test.js && node tests/remote-cache.test.js && node tests/remote-playlist.test.js && node tests/playlist-formats.test.js && node tests/library-scan.test.js && node tests/root-watcher.test.js && node tests/chapters.test.js && node tests/audio-outputs.test.js && node tests/audio-devices.test.js && node tests/media-tools.test.js && node tests/room-client-integration.test.js && node tests/room-restart-integration.test.js && npm run test:db-migration && npm --prefix ../server test",
     "test:db-migration": "electron tests/db-migration-smoke.js",
     "test:media-tools": "node tests/media-tools.test.js",
     "test:ui-smoke": "electron tests/pre-phase9-ui-smoke.js",
-    "test:media-integration": "node tests/media-tools-integration.test.js",
-    "test:roadmap": "node tests/roadmap-logic.test.js && npm run test:db-migration && npm run test:ui-smoke",
-    "i18n:build": "node scripts/build-translations.js",
-    "test:interface": "electron tests/interface-electron.test.js",
-    "test:profile": "electron tests/performance-profile.js"
+    "test:lyrics-overlay": "electron tests/lyrics-overlay.test.js",
+    "test:player-layout": "electron tests/player-layout.test.js",
+    "test:playlist-layout": "electron tests/playlist-layout.test.js",
+    "test:settings-layout": "electron tests/settings-layout.test.js",
+    "test:media-integration": "node tests/formats-playback-integration.test.js && node tests/media-tools-integration.test.js",
+    "test:roadmap": "node tests/roadmap-logic.test.js && npm run test:db-migration && npm run test:ui-smoke"
   },
   "keywords": [],
   "author": {
@@ -47,11 +48,9 @@
   "dependencies": {
     "better-sqlite3": "^12.2.0",
     "electron-store": "^7.0.0",
-    "mpris-service": "^2.1.2",
     "music-metadata": "^7.14.0",
     "node-taglib-sharp": "^5.2.0",
-    "ws": "^8.18.0",
-    "@xmldom/xmldom": "0.8.11"
+    "ws": "^8.18.0"
   },
   "devDependencies": {
     "@electron/rebuild": "^4.0.1",
@@ -75,7 +74,8 @@
     ],
     "asarUnpack": [
       "**/src/assets/**",
-      "**/node_modules/better-sqlite3/**"
+      "**/node_modules/better-sqlite3/**",
+      "**/src/main/services/native/**"
     ],
     "npmRebuild": true,
     "buildDependenciesFromSource": false,
@@ -167,6 +167,174 @@
         "role": "Viewer",
         "mimeType": "video/mp4",
         "icon": "build/icons/filetypes/mp4"
+      },
+      {
+        "ext": "ape",
+        "name": "APE Audio File",
+        "description": "APE audio",
+        "role": "Viewer",
+        "mimeType": "audio/x-ape",
+        "icon": "build/icons/filetypes/ape"
+      },
+      {
+        "ext": "wv",
+        "name": "WV Audio File",
+        "description": "WV audio",
+        "role": "Viewer",
+        "mimeType": "audio/x-wavpack",
+        "icon": "build/icons/filetypes/wv"
+      },
+      {
+        "ext": "dsf",
+        "name": "DSF Audio File",
+        "description": "DSF audio",
+        "role": "Viewer",
+        "mimeType": "audio/x-dsf",
+        "icon": "build/icons/filetypes/dsf"
+      },
+      {
+        "ext": "dff",
+        "name": "DFF Audio File",
+        "description": "DFF audio",
+        "role": "Viewer",
+        "mimeType": "audio/x-dff",
+        "icon": "build/icons/filetypes/dff"
+      },
+      {
+        "ext": "mod",
+        "name": "MOD Audio File",
+        "description": "MOD audio",
+        "role": "Viewer",
+        "mimeType": "audio/x-mod",
+        "icon": "build/icons/filetypes/mod"
+      },
+      {
+        "ext": "xm",
+        "name": "XM Audio File",
+        "description": "XM audio",
+        "role": "Viewer",
+        "mimeType": "audio/x-xm",
+        "icon": "build/icons/filetypes/xm"
+      },
+      {
+        "ext": "it",
+        "name": "IT Audio File",
+        "description": "IT audio",
+        "role": "Viewer",
+        "mimeType": "audio/x-it",
+        "icon": "build/icons/filetypes/it"
+      },
+      {
+        "ext": "s3m",
+        "name": "S3M Audio File",
+        "description": "S3M audio",
+        "role": "Viewer",
+        "mimeType": "audio/x-s3m",
+        "icon": "build/icons/filetypes/s3m"
+      },
+      {
+        "ext": "webm",
+        "name": "WEBM File",
+        "description": "WEBM media",
+        "role": "Viewer",
+        "mimeType": "audio/webm",
+        "icon": "build/icons/filetypes/webm"
+      },
+      {
+        "ext": "aif",
+        "name": "AIF File",
+        "description": "AIF media",
+        "role": "Viewer",
+        "mimeType": "audio/aiff",
+        "icon": "build/icons/filetypes/aif"
+      },
+      {
+        "ext": "mpc",
+        "name": "MPC File",
+        "description": "MPC media",
+        "role": "Viewer",
+        "mimeType": "audio/x-musepack",
+        "icon": "build/icons/filetypes/mpc"
+      },
+      {
+        "ext": "tta",
+        "name": "TTA File",
+        "description": "TTA media",
+        "role": "Viewer",
+        "mimeType": "audio/x-tta",
+        "icon": "build/icons/filetypes/tta"
+      },
+      {
+        "ext": "tak",
+        "name": "TAK File",
+        "description": "TAK media",
+        "role": "Viewer",
+        "mimeType": "audio/x-tak",
+        "icon": "build/icons/filetypes/tak"
+      },
+      {
+        "ext": "mka",
+        "name": "MKA File",
+        "description": "MKA media",
+        "role": "Viewer",
+        "mimeType": "audio/x-matroska",
+        "icon": "build/icons/filetypes/mka"
+      },
+      {
+        "ext": "mid",
+        "name": "MID File",
+        "description": "MID media",
+        "role": "Viewer",
+        "mimeType": "audio/midi",
+        "icon": "build/icons/filetypes/mid"
+      },
+      {
+        "ext": "midi",
+        "name": "MIDI File",
+        "description": "MIDI media",
+        "role": "Viewer",
+        "mimeType": "audio/midi",
+        "icon": "build/icons/filetypes/midi"
+      },
+      {
+        "ext": "m3u",
+        "name": "M3U File",
+        "description": "M3U media",
+        "role": "Viewer",
+        "mimeType": "audio/x-mpegurl",
+        "icon": "build/icons/filetypes/m3u"
+      },
+      {
+        "ext": "m3u8",
+        "name": "M3U8 File",
+        "description": "M3U8 media",
+        "role": "Viewer",
+        "mimeType": "application/vnd.apple.mpegurl",
+        "icon": "build/icons/filetypes/m3u8"
+      },
+      {
+        "ext": "pls",
+        "name": "PLS File",
+        "description": "PLS media",
+        "role": "Viewer",
+        "mimeType": "audio/x-scpls",
+        "icon": "build/icons/filetypes/pls"
+      },
+      {
+        "ext": "xspf",
+        "name": "XSPF File",
+        "description": "XSPF media",
+        "role": "Viewer",
+        "mimeType": "application/xspf+xml",
+        "icon": "build/icons/filetypes/xspf"
+      },
+      {
+        "ext": "cue",
+        "name": "CUE File",
+        "description": "CUE media",
+        "role": "Viewer",
+        "mimeType": "application/x-cue",
+        "icon": "build/icons/filetypes/cue"
       }
     ],
     "win": {
@@ -175,13 +343,16 @@
           "target": "nsis",
           "arch": [
             "x64",
-            "ia32"
+            "ia32",
+            "arm64"
           ]
         },
         {
           "target": "portable",
           "arch": [
-            "x64"
+            "x64",
+            "ia32",
+            "arm64"
           ]
         }
       ],
@@ -189,14 +360,16 @@
       "artifactName": "${productName} Setup ${version}-${arch}.${ext}"
     },
     "nsis": {
-      "oneClick": true,
+      "oneClick": false,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": false,
+      "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
-      "menuCategory": false
+      "menuCategory": false,
+      "allowElevation": true,
+      "include": "scripts/installer.nsh"
     },
     "portable": {
       "artifactName": "${productName} Portable ${version}-${arch}.${ext}"
@@ -230,10 +403,7 @@
         "LSMultipleInstancesProhibited": true
       },
       "minimumSystemVersion": "10.15",
-      "notarize": false,
-      "binaries": [
-        "Contents/Resources/rhythm-now-playing"
-      ]
+      "notarize": false
     },
     "dmg": {
       "artifactName": "${productName}-${version}-${arch}.${ext}",
@@ -255,25 +425,29 @@
         {
           "target": "AppImage",
           "arch": [
-            "x64"
+            "x64",
+            "arm64"
           ]
         },
         {
           "target": "deb",
           "arch": [
-            "x64"
+            "x64",
+            "arm64"
           ]
         },
         {
           "target": "rpm",
           "arch": [
-            "x64"
+            "x64",
+            "arm64"
           ]
         },
         {
           "target": "tar.gz",
           "arch": [
-            "x64"
+            "x64",
+            "arm64"
           ]
         }
       ],
@@ -289,7 +463,7 @@
         "Type": "Application",
         "Categories": "AudioVideo;Audio;Player;Music;",
         "Keywords": "music;audio;player;mp3;flac;lyrics;",
-        "MimeType": "audio/mpeg;audio/mp4;audio/flac;audio/wav;audio/x-wav;audio/ogg;audio/opus;audio/aac;audio/x-ms-wma;audio/aiff;audio/x-aiff;video/mp4;"
+        "MimeType": "audio/mpeg;audio/mp4;audio/flac;audio/wav;audio/x-wav;audio/ogg;audio/opus;audio/aac;audio/x-ms-wma;audio/aiff;audio/x-aiff;video/mp4;audio/x-rhythmdock-mp3;audio/x-rhythmdock-m4a;audio/x-rhythmdock-m4b;audio/x-rhythmdock-flac;audio/x-rhythmdock-wav;audio/x-rhythmdock-ogg;audio/x-rhythmdock-opus;audio/x-rhythmdock-aac;audio/x-rhythmdock-wma;audio/x-rhythmdock-aiff;audio/x-rhythmdock-mp4;audio/x-rhythmdock-ape;audio/x-rhythmdock-wv;audio/x-rhythmdock-dsf;audio/x-rhythmdock-dff;audio/x-rhythmdock-mod;audio/x-rhythmdock-xm;audio/x-rhythmdock-it;audio/x-rhythmdock-s3m;audio/x-ape;audio/x-wavpack;audio/x-dsf;audio/x-dff;audio/x-mod;audio/x-xm;audio/x-it;audio/x-s3m;audio/webm;audio/x-musepack;audio/x-tta;audio/x-tak;audio/x-matroska;audio/midi;audio/x-mpegurl;application/vnd.apple.mpegurl;audio/x-scpls;application/xspf+xml;application/x-cue;audio/x-rhythmdock-webm;audio/x-rhythmdock-aif;audio/x-rhythmdock-mpc;audio/x-rhythmdock-tta;audio/x-rhythmdock-tak;audio/x-rhythmdock-mka;audio/x-rhythmdock-mid;audio/x-rhythmdock-midi;audio/x-rhythmdock-m3u;audio/x-rhythmdock-m3u8;audio/x-rhythmdock-pls;audio/x-rhythmdock-xspf;audio/x-rhythmdock-cue;"
       },
       "artifactName": "${productName}-${version}-${arch}.${ext}",
       "maintainer": "Masterous <masterous@alibadiee.ir>",
@@ -306,7 +480,58 @@
         "audio/x-ms-wma",
         "audio/aiff",
         "audio/x-aiff",
-        "video/mp4"
+        "video/mp4",
+        "audio/x-rhythmdock-mp3",
+        "audio/x-rhythmdock-m4a",
+        "audio/x-rhythmdock-m4b",
+        "audio/x-rhythmdock-flac",
+        "audio/x-rhythmdock-wav",
+        "audio/x-rhythmdock-ogg",
+        "audio/x-rhythmdock-opus",
+        "audio/x-rhythmdock-aac",
+        "audio/x-rhythmdock-wma",
+        "audio/x-rhythmdock-aiff",
+        "audio/x-rhythmdock-mp4",
+        "audio/x-rhythmdock-ape",
+        "audio/x-rhythmdock-wv",
+        "audio/x-rhythmdock-dsf",
+        "audio/x-rhythmdock-dff",
+        "audio/x-rhythmdock-mod",
+        "audio/x-rhythmdock-xm",
+        "audio/x-rhythmdock-it",
+        "audio/x-rhythmdock-s3m",
+        "audio/x-ape",
+        "audio/x-wavpack",
+        "audio/x-dsf",
+        "audio/x-dff",
+        "audio/x-mod",
+        "audio/x-xm",
+        "audio/x-it",
+        "audio/x-s3m",
+        "audio/webm",
+        "audio/x-musepack",
+        "audio/x-tta",
+        "audio/x-tak",
+        "audio/x-matroska",
+        "audio/midi",
+        "audio/x-mpegurl",
+        "application/vnd.apple.mpegurl",
+        "audio/x-scpls",
+        "application/xspf+xml",
+        "application/x-cue",
+        "audio/x-rhythmdock-webm",
+        "audio/x-rhythmdock-aif",
+        "audio/x-rhythmdock-mpc",
+        "audio/x-rhythmdock-tta",
+        "audio/x-rhythmdock-tak",
+        "audio/x-rhythmdock-mka",
+        "audio/x-rhythmdock-mid",
+        "audio/x-rhythmdock-midi",
+        "audio/x-rhythmdock-m3u",
+        "audio/x-rhythmdock-m3u8",
+        "audio/x-rhythmdock-pls",
+        "audio/x-rhythmdock-xspf",
+        "audio/x-rhythmdock-cue"
       ]
     },
     "deb": {
@@ -323,7 +548,9 @@
       "fpm": [
         "--deb-field",
         "Suggests: ffmpeg"
-      ]
+      ],
+      "afterInstall": "scripts/linux-after-install.sh",
+      "afterRemove": "scripts/linux-after-remove.sh"
     },
     "rpm": {
       "depends": [
@@ -339,7 +566,9 @@
       "fpm": [
         "--rpm-rpmbuild-define",
         "_build_id_links none"
-      ]
+      ],
+      "afterInstall": "scripts/linux-after-install.sh",
+      "afterRemove": "scripts/linux-after-remove.sh"
     },
     "appImage": {
       "artifactName": "${productName}-${version}-${arch}.${ext}"
@@ -351,18 +580,7 @@
         "filter": [
           "**/*"
         ]
-      },
-      {
-        "from": "../server",
-        "to": "lan-server",
-        "filter": [
-          "src/**",
-          "public/**",
-          "node_modules/**",
-          "package.json"
-        ]
       }
-    ],
-    "afterPack": "./scripts/build-native-mac.js"
+    ]
   }
 }

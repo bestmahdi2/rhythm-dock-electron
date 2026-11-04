@@ -33,14 +33,6 @@ app.whenReady().then(async () => {
     try {
         const handle = database.initialize();
         assert.equal(database.getLyrics('test-song'), 'keep these lyrics');
-        database.saveLyricsPrefs('partial-prefs',{sidecarPath:'fixture.lrc'});
-        assert.equal(database.getLyricsPrefs('partial-prefs').offsetMs,0,'new partial preferences get the default offset');
-        database.saveLyricsPrefs('partial-prefs',{offsetMs:250});
-        database.saveLyricsPrefs('partial-prefs',{source:'sidecar'});
-        assert.equal(database.getLyricsPrefs('partial-prefs').offsetMs,250,'omitting offset preserves the existing adjustment');
-        assert.equal(database.getLyricsPrefs('partial-prefs').sidecarPath,'fixture.lrc');
-        database.saveLyricsPrefs('partial-prefs',{offsetMs:0});
-        assert.equal(database.getLyricsPrefs('partial-prefs').offsetMs,0,'explicit zero resets the offset');
         const lyricsService=require('../src/main/services/lyrics');
         const lyricFile=path.join(scratch,'album','song.mp3');fs.mkdirSync(path.dirname(lyricFile));fs.writeFileSync(lyricFile,'fixture');
         const sidecar=lyricsService.writeSidecar(lyricFile,'[00:01.00]Hello world',path.join(scratch,'lyrics'));
@@ -60,7 +52,7 @@ app.whenReady().then(async () => {
         assert.equal(translate.isRightToLeft('fa'),true);assert.equal(translate.isRightToLeft('fr'),false);
         assert.equal(handle.pragma('user_version', {simple: true}), database.TARGET_VERSION);
         const stablePath = paths.getDatabasePath();
-        const art = fs.readFileSync(path.join(__dirname, '../src/assets/images/volume.png'));
+        const art = fs.readFileSync(path.join(__dirname, '../src/assets/images/placeholder.png'));
         const coverDir = path.join(scratch, 'covers');
         const firstCover = coverCache.thumbnail(art, coverDir);
         assert.match(firstCover, /^data:image\/png;base64,/);
@@ -85,7 +77,7 @@ app.whenReady().then(async () => {
         assert.equal(libraryStore.setRating('C:\\music\\one.mp3', 7), false);
         assert.equal(libraryStore.getRating('C:\\music\\one.mp3'), 4);
         assert.equal(libraryStore.setBookPosition('C:\\music\\book.m4b', 234.5), true);
-        assert.equal(libraryStore.setBookPosition('C:\\music\\one.mp3', 234.5), false);
+        assert.equal(libraryStore.setBookPosition('C:\\music\\one.mp3', 234.5), true);
         assert.equal(libraryStore.getBookPosition('C:\\music\\book.m4b'), 234.5);
         const suggested = libraryStore.recommendations({filePath: 'C:\\music\\one.mp3', artist: 'Artist', genre: 'Jazz'});
         assert.equal(suggested[0].filePath, 'C:\\music\\two.mp3');
@@ -129,13 +121,6 @@ app.whenReady().then(async () => {
         assert.equal(libraryStore.playlistTracks(playlist.id).length, 1);
         const tools = require('../src/main/services/library-tools');
         const smart = tools.saveSmart({name:'Jazz to revisit',rules:{genre:'Jazz',minRating:4,unplayedDays:30}});
-        const measured=tools.catalog().rows[0];
-        database.handle().prepare('UPDATE tracks SET fileSize=123,fileMtimeMs=456 WHERE filePath=?').run(measured.filePath);
-        database.handle().prepare('INSERT INTO music_features VALUES(?,?,?,?)').run(measured.filePath,123,456,JSON.stringify({bpm:120,key:'C major'}));
-        assert.equal(tools.catalog({rules:{minBpm:110,maxBpm:130,key:'C major'}}).total,1,'estimated tempo/key smart filtering');
-        assert.equal(tools.catalog({rules:{minBpm:130}}).total,0);
-        database.handle().prepare('UPDATE tracks SET fileSize=124 WHERE filePath=?').run(measured.filePath);
-        assert.equal(tools.catalog({rules:{minBpm:110}}).total,0,'changed files cannot use stale musical estimates');
         assert.ok(smart.id);
         assert.deepEqual(tools.catalog({rules:tools.smartList()[0].rules}).rows.map(r=>r.filePath),['C:\\music\\one.mp3']);
         assert.equal(tools.catalog({query:'%',sort:'title; DROP TABLE tracks'}).total,0,'search wildcard must be literal and sort allowlisted');
@@ -179,9 +164,13 @@ app.whenReady().then(async () => {
         assert.equal(libraryStore.importAll(snapshot).ok, true);
         assert.equal(libraryStore.playlistTracks(playlist.id).length, 1,
             'restoring the same backup must not duplicate playlist entries');
+        database.setAppPreference('lyricsTypography', {fontFamily:'B Nazanin',fontSize:20});
+        database.setAppPreference('lyricsPinnedFonts', ['B Nazanin','IRANSansX']);
         database.close();
 
         database.initialize();
+        assert.equal(database.getAppPreference('lyricsTypography').fontFamily, 'B Nazanin');
+        assert.deepEqual(database.getAppPreference('lyricsPinnedFonts'), ['B Nazanin','IRANSansX']);
         assert.equal(database.getLyrics('test-song'), 'keep these lyrics', 'reopening must preserve data');
         assert.equal(libraryStore.playlistTracks(playlist.id).length, 1,
             'reopening must preserve named playlists');

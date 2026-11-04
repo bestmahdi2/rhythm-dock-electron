@@ -1,6 +1,6 @@
 {
   "name": "rhythm-dock-server",
-  "version": "1.6.0",
+  "version": "1.7.5",
   "private": true,
   "description": "Room server for Rhythm Dock: rendezvous, state fan-out and audio relay.",
   "main": "src/index.js",
@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "node test/room-persistence.test.js && node test/telegram-intake.test.js && node test/telegram-setup.test.js && node test/live-verifier.test.js && node test/server.test.js"
+    "test": "node test/room-persistence.test.js && node test/telegram-intake.test.js && node test/server.test.js"
   },
   "dependencies": {
     "express": "^4.19.2",

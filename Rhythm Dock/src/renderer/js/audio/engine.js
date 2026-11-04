@@ -1,6 +1,4 @@
 'use strict';
-// The engine can also run independently of the full interface (including VM tests).
-const audioText=(key,values={})=>typeof window.i18nText==='function'?window.i18nText(key,values):String(key).replace(/\{(\d+)\}/g,(match,index)=>Object.prototype.hasOwnProperty.call(values,index)?String(values[index]):match);
 
 /**
  * Rhythm Dock audio engine.
@@ -127,9 +125,6 @@ class AudioEngine {
         this.muted = false;
         this.rate = 1.0;
         this.preservePitch = true;
-        this.pitchSemitones = 0;
-        this.pitchNode = null;
-        this._pitchLoading = null;
 
         // --- Phase 8 output stage -------------------------------------------
         this.crossfadeMs = 0;          // 0 = off
@@ -307,7 +302,6 @@ class AudioEngine {
 
         for (const deck of this.decks) safeDisconnect(deck.gain);
         for (const node of this.insertChain) safeDisconnect(node);
-        safeDisconnect(this.pitchNode);
         safeDisconnect(this.matrixOut);
         safeDisconnect(this.balanceNode);
         safeDisconnect(this.replayGainNode);
@@ -318,16 +312,15 @@ class AudioEngine {
 
         // Both decks feed the head of the shared chain, so the equalizer applies to
         // whichever is audible and survives a deck swap untouched.
-        const chain = this.pitchNode ? [this.pitchNode,...this.insertChain] : this.insertChain;
-        const head = chain[0] || this.matrixIn;
+        const head = this.insertChain[0] || this.matrixIn;
         for (const deck of this.decks) deck.gain.connect(head);
 
         let tail = head;
-        for (let i = 1; i < chain.length; i++) {
-            tail.connect(chain[i]);
-            tail = chain[i];
+        for (let i = 1; i < this.insertChain.length; i++) {
+            tail.connect(this.insertChain[i]);
+            tail = this.insertChain[i];
         }
-        if (chain.length) tail.connect(this.matrixIn);
+        if (this.insertChain.length) tail.connect(this.matrixIn);
 
         this._applyChannelMatrix();
 
@@ -351,20 +344,6 @@ class AudioEngine {
         for (const output of this.auxOutputs.values()) {
             this.gain.connect(output.delay);
         }
-    }
-
-    async setPitch(semitones) {
-        if(!Number.isFinite(Number(semitones))||Math.abs(Number(semitones))>12)throw new Error(audioText("Choose a pitch between -12 and +12 semitones."));
-        this._ensureGraph();this.pitchSemitones=Number(semitones);
-        if(!this.pitchNode&&this.pitchSemitones!==0){
-            if(!this.ctx.audioWorklet)throw new Error(audioText("Live pitch is unavailable in this audio environment."));
-            this._pitchLoading ||= this.ctx.audioWorklet.addModule(new URL('js/audio/pitch-worklet.js',document.baseURI).href).then(()=>{
-                this.pitchNode=new AudioWorkletNode(this.ctx,'rhythm-pitch',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});this._rebuildGraph();
-            }).catch(error=>{this._pitchLoading=null;throw error;});
-            await this._pitchLoading;
-        }
-        this.pitchNode?.parameters.get('semitones').setValueAtTime(this.pitchSemitones,this.ctx.currentTime);
-        this.emit('pitchchange',{semitones:this.pitchSemitones});return this.pitchSemitones;
     }
 
     // --- Simultaneous outputs ---------------------------------------------------
@@ -396,28 +375,27 @@ class AudioEngine {
      * @param {{delayMs?: number}} options
      */
     async addOutput(deviceId, {delayMs = 0} = {}) {
-        if (!deviceId) return {ok: false, error: audioText("No device was given.")};
+        if (!deviceId) return {ok: false, error: 'No device was given.'};
         this._ensureGraph();
 
         if (deviceId === this.outputDeviceId) {
-            return {ok: false, error: audioText("This device is already the main output.")};
+            return {ok: false, error: 'This device is already the main output.'};
         }
         // The system-default alias and a concrete device id can name the same
         // speakers. Chromium exposes their shared groupId when available.
-        let outputs=[];
-        try { outputs=(await navigator.mediaDevices.enumerateDevices()).filter(device=>device.kind==='audiooutput'); }
-        catch (_) { /* Routing still works when device enumeration is unavailable. */ }
-        {
+        try {
+            const outputs = (await navigator.mediaDevices.enumerateDevices())
+                .filter((device) => device.kind === 'audiooutput');
             const primary = outputs.find((device) => device.deviceId === (this.outputDeviceId || 'default'));
             const candidate = outputs.find((device) => device.deviceId === deviceId);
             if (primary?.groupId && candidate?.groupId && primary.groupId === candidate.groupId) {
-                return {ok: false, error: audioText("This device is already the main output.")};
+                return {ok: false, error: 'This device is already the main output.'};
             }
             if (candidate?.groupId && [...this.auxOutputs.keys()].some((id) => id !== deviceId &&
                 outputs.find((device) => device.deviceId === id)?.groupId === candidate.groupId)) {
-                return {ok: false, error: audioText("This physical device is already an extra output.")};
+                return {ok: false, error: 'This physical device is already an extra output.'};
             }
-        }
+        } catch (_) { /* Routing still works when device enumeration is unavailable. */ }
 
         if (this.auxOutputs.has(deviceId)) {
             this.setOutputDelay(deviceId, delayMs);
@@ -439,7 +417,7 @@ class AudioEngine {
             element.autoplay = true;
 
             if (typeof element.setSinkId !== 'function') {
-                throw new Error(audioText("This build cannot route to a chosen device."));
+                throw new Error('This build cannot route to a chosen device.');
             }
             await element.setSinkId(deviceId);
             // A session restored before the first user gesture can hit the
@@ -777,8 +755,7 @@ class AudioEngine {
      * lookups, lyric fetches) should capture it and compare with `engine.ticket`
      * before applying their result.
      */
-    load(filePath, {autoplay = false, seek = 0} = {}) {
-        this.hls?.destroy();this.hls=null;
+    load(filePath, {autoplay = false, seek = 0, resumeFromHistory = false} = {}) {
         this._ensureGraph();
         clearTimeout(this._pauseTimer);
 
@@ -794,7 +771,6 @@ class AudioEngine {
             if (!autoplay) this.pause();
             return ticket;
         }
-        this.pitchNode?.port.postMessage('reset');
         this._handoffPath = null;
         this._fadeUntil = 0;
 
@@ -819,12 +795,10 @@ class AudioEngine {
 
         const deck = this._deck;
         deck.filePath = filePath;
-        const isHls=/^https:\/\/.*\.m3u8(?:[?#]|$)/i.test(filePath);
-        if(isHls){deck.element.removeAttribute('src');deck.element.load();this.hls=window.RhythmHls.attach(this,filePath);}
-        else deck.element.src = toFileURL(filePath);
+        deck.element.src = toFileURL(filePath);
         deck.element.playbackRate = this.rate;
         this._applyPreservePitch(deck.element);
-        if(!isHls)deck.element.load();
+        deck.element.load();
 
         // The idle deck must not keep an old file buffered behind the new one.
         this._releaseIdleDeck();
@@ -834,7 +808,10 @@ class AudioEngine {
             const applySeek = () => {
                 if (ticket !== this.ticket) return;
                 try {
-                    deck.element.currentTime = seek;
+                    const duration = deck.element.duration;
+                    deck.element.currentTime = resumeFromHistory &&
+                        (!Number.isFinite(duration) || duration < 300 || seek <= 10 || duration - seek <= 10)
+                        ? 0 : seek;
                 } catch (error) {
                     console.warn('[audio] Could not restore seek position:', error);
                 }
@@ -844,10 +821,18 @@ class AudioEngine {
 
         if (autoplay) {
             const start = () => {
-                if (ticket !== this.ticket) return;
+                if (ticket !== this.ticket || this._cancelledAutoplayTicket === ticket) return;
                 this.play();
             };
-            deck.element.addEventListener('canplay', start, {once: true});
+            // Request playback immediately: Chromium reads only the bytes needed
+            // to decode the first frames and continues buffering while playing.
+            // A resume seek must be installed before playback starts.
+            if (seek > 0) deck.element.addEventListener('loadedmetadata', start, {once: true});
+            else start();
+        } else {
+            deck.element.addEventListener('canplay', () => {
+                if (ticket === this.ticket && this.state === STATE.LOADING) this._setState(STATE.PAUSED);
+            }, {once: true});
         }
 
         return ticket;
@@ -996,6 +981,9 @@ class AudioEngine {
 
     async play() {
         this._ensureGraph();
+        const generation=this._interruptionGeneration||0;
+        const ticket=this.ticket;
+        this._cancelledAutoplayTicket=null;
         clearTimeout(this._pauseTimer);
 
         // Autoplay policy: the context starts suspended until a user gesture.
@@ -1006,6 +994,8 @@ class AudioEngine {
                 console.warn('[audio] Could not resume AudioContext:', error);
             }
         }
+
+        if(generation!==(this._interruptionGeneration||0)||ticket!==this.ticket)return;
 
         // One line, once per session. A graph that is wired but inaudible gives no
         // error anywhere, so the state that decides whether sound comes out is
@@ -1036,6 +1026,10 @@ class AudioEngine {
                 }
             }
             await this.element.play();
+            if(generation!==(this._interruptionGeneration||0)||ticket!==this.ticket){
+                if(ticket===this.ticket)this.interrupt();
+                return;
+            }
             this._applyGain(this._targetGain(), FADE_IN_MS);
         } catch (error) {
             // AbortError is normal: it means a newer load() superseded this play call.
@@ -1045,6 +1039,17 @@ class AudioEngine {
                 this.emit('error', {code: 0, src: this.element.currentSrc, error});
             }
         }
+    }
+
+    interrupt() {
+        this._interruptionGeneration=(this._interruptionGeneration||0)+1;
+        this._cancelledAutoplayTicket=this.ticket;
+        clearTimeout(this._pauseTimer);
+        this._crossfadeStarted=false;
+        this._applyGain(0,0);
+        for(const deck of this.decks)deck.element.pause();
+        for(const output of this.auxOutputs.values())output.element.pause();
+        if(this.element)this._setState(STATE.PAUSED);
     }
 
     pause() {
@@ -1082,8 +1087,6 @@ class AudioEngine {
 
     /** Releases both decks without tearing down the graph. */
     unload() {
-        this.hls?.destroy();this.hls=null;
-        this.pitchNode?.port.postMessage('reset');
         if (!this.element) return;
         clearTimeout(this._pauseTimer);
         this._handoffPath = null;
@@ -1116,7 +1119,6 @@ class AudioEngine {
         if (seconds === undefined) return this.element.currentTime || 0;
 
         const target = clamp(seconds, 0, this.duration() || 0);
-        this.pitchNode?.port.postMessage('reset');
         try {
             this.element.currentTime = target;
             // Seeking backwards out of a finished track makes it playable again.

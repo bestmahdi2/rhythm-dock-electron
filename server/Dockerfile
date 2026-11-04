@@ -9,8 +9,8 @@ RUN mkdir -p /var/lib/rhythm-dock && chown rhythm:rhythm /var/lib/rhythm-dock
 WORKDIR /app
 
 # Copy manifests first so a code change does not invalidate the dependency layer.
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+COPY package.json ./
+RUN npm install --omit=dev --no-audit --no-fund
 
 COPY src ./src
 COPY public ./public
