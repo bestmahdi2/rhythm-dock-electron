@@ -18,6 +18,20 @@ always-on cloud storage. See [the cloud development plan](CLOUD-SHARED-LISTENING
 | State directory | Mode `0700` |
 | Bot | `https://t.me/rhythemmusicbot` |
 | Separate offline PWA | `https://music.alibadiee.ir/rhythm-web/` |
+| Deployed source | `232a92f785dd06808816820ff4b8206c12a4fda3` |
+| Release backup | `/opt/prod/rythm_dock/backups/20261104T112523Z-232a92f7` |
+
+The remote-based refresh completed on 2026-11-04. All 49 server checks passed
+on the VPS, followed by the public acceptance checks below. The small owner-only
+room-close endpoint was added after the incoming source proved to lack it; it
+also accepts saved hashed host credentials. Bot API acceptance uses at most three
+attempts for transient Telegram connectivity failures. Earlier activation failures
+exercised source rollback successfully. Configuration, port and Nginx were preserved.
+
+After cleanup/restart, local and public health both reported zero rooms/members,
+persistence enabled and healthy storage; the offline PWA route returned HTTP 200.
+The one synthetic room left by the first rollback was removed by its exact code,
+creation time and synthetic track IDs, with a private pre-cleanup snapshot retained.
 
 The service and public persistent-storage health passed. The pre-refresh deployed
 build also reported Telegram enabled, polling and connected with healthy offset

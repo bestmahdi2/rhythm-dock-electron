@@ -87,6 +87,9 @@ prevent shared-cache leakage of private streams.
 - [x] Verify the existing VPS, non-secret configuration, persistent storage,
   public HTTPS/WSS, byte-range relay, roles, upload placement and reconnect.
 - [x] Verify the configured Telegram Bot API and pairing-code issuance.
+- [x] Refresh the existing service from the remote baseline plus authenticated
+  owner-close/acceptance tooling; retain source/config/state backups and verify
+  the independent PWA route. Deployed revision: `232a92f`.
 - [ ] Complete a two-person listening session on separate networks, with actual
   Telegram messages and browser/desktop contributions. Protocol checks alone
   do not prove audible synchronization.

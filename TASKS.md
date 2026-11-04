@@ -6,6 +6,9 @@
 - [x] Validate that source with `npm test`, including desktop/database and server checks.
 - [x] Verify the current VPS on port 8127: public HTTPS/WSS, two-controller queue/state,
   byte-range streaming, first/next/end uploads, roles, reconnect and real Bot API pairing.
+- [x] Refresh only the room service from remote-based revision `232a92f`, with
+  source/config/state backups, tested rollback, 49 VPS server checks and passing
+  public acceptance. Preserve Nginx, credentials and the separate offline PWA.
 - [ ] Implement durable cloud audio and a server-owned playback/queue mode so rooms
   work while the desktop host is offline. Follow [C1–C5](docs/CLOUD-SHARED-LISTENING.md).
 - [ ] Complete actual two-friend listening, real Telegram submissions/revocation and
