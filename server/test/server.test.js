@@ -406,6 +406,24 @@ async function until(inbox, type, ms = 2000) {
     assert.strictEqual(res.status, 503);
   });
 
+  await check('only the owner can close its room, including restored host credentials', async () => {
+    const registry = require(path.join(SERVER_DIR, 'index.js')).registry;
+    const owned = registry.create({name: 'Owner close fixture'});
+    const token = owned.hostToken;
+    const endpoint = `${BASE()}/api/rooms/${owned.code}`;
+    assert.strictEqual((await fetch(endpoint, {method: 'DELETE'})).status, 403);
+    assert.strictEqual((await fetch(endpoint, {method: 'DELETE', headers: {
+      Authorization: `Bearer ${created.hostToken}`}})).status, 403);
+    assert.ok(registry.get(owned.code));
+    // A restored snapshot contains the hash, never the original host secret.
+    owned.hostTokenHash = require('crypto').createHash('sha256').update(token).digest('hex');
+    owned.hostToken = null;
+    assert.strictEqual((await fetch(endpoint, {method: 'DELETE', headers: {
+      Authorization: `Bearer ${token}`}})).status, 204);
+    assert.strictEqual((await fetch(endpoint)).status, 404);
+    assert.ok(registry.get(created.code), 'another room must remain intact');
+  });
+
   phone.socket.close();
   friend.socket.close();
   await wait(200);

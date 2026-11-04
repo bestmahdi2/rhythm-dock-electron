@@ -288,6 +288,7 @@ nginx config sets it to 3600s.
 | `GET` | `/healthz` | Health and counts |
 | `POST` | `/api/rooms` | Create a room → `{code, hostToken}` |
 | `GET` | `/api/rooms/:code` | Public info (no token) |
+| `DELETE` | `/api/rooms/:code` | Close this room; requires its host Bearer token |
 | `GET` | `/api/rooms/:code/stream/:trackId` | Relayed audio, supports `Range` |
 | `WS` | `/ws` | Everything else |
 
