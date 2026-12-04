@@ -153,7 +153,9 @@ class Equalizer {
     }
 
     setPreamp(db) {
-        this.preampDb = clamp(Number(db) || 0, MIN_GAIN, MAX_GAIN);
+        const value = clamp(Number(db) || 0, MIN_GAIN, MAX_GAIN);
+        if (value !== this.preampDb) this.presetName = 'custom';
+        this.preampDb = value;
         if (this.built && this.preamp) {
             const param = this.preamp.gain;
             const now = this.engine.ctx.currentTime;
@@ -196,7 +198,9 @@ class Equalizer {
             this.gains = state.gains.map((gain) => clamp(Number(gain) || 0, MIN_GAIN, MAX_GAIN));
         }
         this.preampDb = clamp(Number(state.preamp) || 0, MIN_GAIN, MAX_GAIN);
-        this.presetName = typeof state.preset === 'string' ? state.preset : 'custom';
+        const preset = Object.hasOwn(PRESETS, state.preset) ? PRESETS[state.preset] : null;
+        const matchesPreset = preset?.preamp === this.preampDb && this.gains.every((gain, index) => gain === preset.gains[index]);
+        this.presetName = matchesPreset ? state.preset : 'custom';
 
         if (this.built) {
             this.gains.forEach((gain, index) => {

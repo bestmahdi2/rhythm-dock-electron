@@ -106,12 +106,12 @@ function rebuildMenu(options) {
             click: () => toggleWindow(options.getWindow()),
         },
         {type: 'separator'},
+        {label: 'Previous Track', click: () => options.onCommand('prev')},
         {
             label: options.isPlaying() ? 'Pause' : 'Play',
             click: () => options.onCommand('play-pause'),
         },
         {label: 'Next Track', click: () => options.onCommand('next')},
-        {label: 'Previous Track', click: () => options.onCommand('prev')},
         {type: 'separator'},
         {
             label: 'Quit',

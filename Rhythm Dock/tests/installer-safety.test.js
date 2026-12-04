@@ -10,7 +10,7 @@ assert.equal(pkg.build.nsis.deleteAppDataOnUninstall,false);
 assert.equal(pkg.build.appId,'com.masterous.rhythmdock');
 const include=fs.readFileSync(path.join(__dirname,'..',pkg.build.nsis.include),'utf8');
 for(const marker of ['MUI_PAGE_WELCOME','RhythmSetupGuide','lyrics.db','RhythmDockData'])assert.ok(include.includes(marker));
-const source=fs.readFileSync(path.join(__dirname,'../src/main/services/database.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'../src/main/services/database.js'),'utf8').replace(/\r\n/g,'\n');
 const migration=source.slice(source.indexOf('function runMigrations('),source.indexOf('/**\n * Opens (never recreates)'));
 let writes=0,backups=0;
 const context={TARGET_VERSION:2,console,backupDatabase:()=>{backups++;return null;},MIGRATIONS:[()=>writes++,()=>writes++]};

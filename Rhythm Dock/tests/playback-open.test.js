@@ -30,7 +30,7 @@ element.currentTime=0;obsolete();
 assert.equal(element.currentTime,0,'late metadata must not seek a newer track');
 
 const rendererSource = fs.readFileSync(path.join(__dirname,'../src/renderer/js/renderer.js'),'utf8');
-const queueSource = rendererSource.slice(rendererSource.indexOf('const QUEUE_POSITIONS ='),rendererSource.indexOf('/** The three queue actions'));
+const queueSource = rendererSource.slice(rendererSource.indexOf('const QUEUE_POSITIONS ='),rendererSource.indexOf('function queueActionItems('));
 const queueContext = {playlist:['current','old-next'],originalPlaylist:[],currentIndex:0,
     updateNextTrackHint(){},savePlaybackState(){},publishRoomLibrary(){},isPlaylistVisible:false,showToast(){}};
 vm.createContext(queueContext);vm.runInContext(queueSource,queueContext);

@@ -62,6 +62,7 @@
   "dependencies": {
     "better-sqlite3": "^12.2.0",
     "electron-store": "^7.0.0",
+    "ffmpeg-static": "5.3.0",
     "music-metadata": "^7.14.0",
     "node-taglib-sharp": "^5.2.0",
     "proxy-agent": "^6.5.0",
@@ -91,6 +92,7 @@
     "asarUnpack": [
       "**/src/assets/**",
       "**/node_modules/better-sqlite3/**",
+      "**/node_modules/ffmpeg-static/ffmpeg*",
       "**/src/main/services/native/**"
     ],
     "npmRebuild": true,

@@ -3,13 +3,13 @@
 window.DockPopups = (() => {
     let busy = false;
     const locked = () => Boolean(document.querySelector('#container.locked'));
-    async function popup(trigger, items) {
+    async function popup(trigger, items, point) {
         if (busy || locked() || !items.length) return null;
         busy = true;
         const rect = trigger.getBoundingClientRect();
         trigger.setAttribute('aria-expanded', 'true');
         try {
-            return await window.api.showNativePopup({x: rect.left, y: rect.bottom, items});
+            return await window.api.showNativePopup({x: point?.x ?? rect.left, y: point?.y ?? rect.bottom, items});
         } catch (error) {
             console.warn('Could not open native popup', error);
             return null;
@@ -83,5 +83,5 @@ window.DockPopups = (() => {
             void select(control);
         }
     }, true);
-    return {menu};
+    return {menu, popup};
 })();

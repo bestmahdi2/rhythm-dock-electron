@@ -24,22 +24,46 @@ function autoEQ(text) {
 }
 class Parametric {
     constructor(engine,graphic){this.engine=engine;this.graphic=graphic;this.nodes=[];this.state={enabled:false,preamp:0,bands:[]};}
-    apply(value){
-        const state=validate(value);
-        this.graphic.setEnabled(false);
-        this.engine.setInsertChain([]);this.nodes.forEach(n=>n.disconnect());this.nodes=[];
-        this.state=state;
-        if(!state.enabled)return;
-        this.engine._ensureGraph();const ctx=this.engine.ctx;
-        const pre=ctx.createGain();pre.gain.value=10**(state.preamp/20);this.nodes.push(pre);
-        for(const b of state.bands){const n=ctx.createBiquadFilter();n.type=b.type;
-            n.frequency.value=Math.min(b.frequency,ctx.sampleRate/2-1);n.gain.value=b.gain;n.Q.value=b.q;this.nodes.push(n);}
-        this.engine.setInsertChain(this.nodes);
+    filterFor(ctx, band) {
+        const node = ctx.createBiquadFilter();
+        node.type = band.type;
+        node.frequency.value = Math.min(band.frequency, ctx.sampleRate / 2 - 1);
+        node.gain.value = band.gain;
+        node.Q.value = band.q;
+        return node;
     }
-    response(frequencies){
-        const values=new Float32Array(frequencies.length).fill(10**(this.state.preamp/20));
-        for(const n of this.nodes.slice(1)){const mag=new Float32Array(values.length),phase=new Float32Array(values.length);
-            n.getFrequencyResponse(frequencies,mag,phase);for(let i=0;i<values.length;i++)values[i]*=mag[i];}
+
+    apply(value) {
+        const state = validate(value);
+        const previous = this.nodes;
+        if (state.enabled) {
+            this.engine._ensureGraph();
+            const ctx = this.engine.ctx;
+            const preamp = ctx.createGain();
+            preamp.gain.value = 10 ** (state.preamp / 20);
+            const nodes = [preamp, ...state.bands.map(band => this.filterFor(ctx, band))];
+            this.graphic.setEnabled(false);
+            this.engine.setInsertChain(nodes);
+            this.nodes = nodes;
+        } else {
+            if (previous.length && this.engine.insertChain[0] === previous[0]) this.engine.setInsertChain([]);
+            this.nodes = [];
+        }
+        previous.forEach(node => node.disconnect());
+        this.state = state;
+    }
+
+    response(frequencies, value = this.state) {
+        const state = validate(value);
+        this.engine._ensureGraph();
+        const ctx = this.engine.ctx;
+        const values = new Float32Array(frequencies.length).fill(10 ** (state.preamp / 20));
+        const magnitude = new Float32Array(values.length);
+        const phase = new Float32Array(values.length);
+        for (const band of state.bands) {
+            this.filterFor(ctx, band).getFrequencyResponse(frequencies, magnitude, phase);
+            for (let i = 0; i < values.length; i++) values[i] *= magnitude[i];
+        }
         return values;
     }
 }

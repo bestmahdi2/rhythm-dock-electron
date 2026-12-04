@@ -3,6 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const run = require('node:util').promisify(require('node:child_process').execFile);
 const label = 'Add to Rhythm Dock Queue';
+const windowsKey = extension => `HKCU\\Software\\Classes\\SystemFileAssociations\\${extension}\\shell\\RhythmDock.Enqueue`;
 const quote = value => `'${value.replace(/'/g, `'"'"'`)}'`;
 const xml = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const plist = body => `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0">${body}</plist>`;
@@ -37,7 +38,7 @@ async function configure({enabled, platform=process.platform, command, extension
     if (platform === 'win32') {
         const launch = command.map(value => `"${value}"`).join(' ');
         for (const ext of extensions) {
-            const key = `HKCU\\Software\\Classes\\SystemFileAssociations\\${ext}\\shell\\RhythmDock.Enqueue`;
+            const key = windowsKey(ext);
             if (enabled) {
                 await run('reg.exe',['add',key,'/ve','/d',label,'/f'],{windowsHide:true});
                 await run('reg.exe',['add',key,'/v','MultiSelectModel','/d','Player','/f'],{windowsHide:true});
@@ -60,4 +61,15 @@ async function configure({enabled, platform=process.platform, command, extension
     }
     return {ok:true};
 }
-module.exports={artifacts,configure};
+
+async function windowsRegistration(extension) {
+    try {
+        await run('reg.exe', ['query', windowsKey(extension) + '\\command', '/ve'], {windowsHide: true});
+        return true;
+    } catch (error) {
+        if (error.code === 1) return false;
+        throw error;
+    }
+}
+
+module.exports={artifacts,configure,windowsRegistration};

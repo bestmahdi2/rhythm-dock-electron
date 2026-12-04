@@ -362,24 +362,55 @@ function preferences() {
     return db()?.prepare('SELECT filePath, mood, feedback, updatedAt FROM track_preferences').all() || [];
 }
 
-function learnedPreferences() {
-    const rows = db().prepare(`SELECT t.artist, t.genre, p.mood, p.feedback FROM track_preferences p
-        JOIN tracks t ON t.filePath = p.filePath WHERE p.feedback <> 0`).all();
+function preferenceValues(key, value) {
+    const text = String(value || '').normalize('NFKC').toLowerCase();
+    return [...new Set((key === 'genre' ? text.split(/[,;/]+/) : [text]).map(part => part.trim()).filter(Boolean))];
+}
+
+function learnedPreferences(liked) {
+    const rows = db().prepare(`SELECT t.filePath, t.artist, t.genre, p.mood, p.feedback, r.rating, s.playCount, s.skipCount
+        FROM tracks t LEFT JOIN track_preferences p ON t.filePath = p.filePath
+                      LEFT JOIN track_ratings r ON t.filePath = r.filePath
+                      LEFT JOIN track_stats s ON t.filePath = s.filePath
+        WHERE p.feedback <> 0 OR r.rating > 0 OR s.playCount > 0 OR s.skipCount > 0
+           OR t.filePath IN (SELECT value FROM json_each(?))`).all(JSON.stringify([...liked]));
     const weights = {artist: new Map(), genre: new Map(), mood: new Map()};
-    for (const row of rows) for (const key of Object.keys(weights)) {
-        const value = String(row[key] || '').toLocaleLowerCase();
-        if (value) weights[key].set(value, (weights[key].get(value) || 0) + row.feedback);
+    for (const row of rows) {
+        const rating = row.rating ? (row.rating - 3) * 0.6 : 0;
+        const signal = (row.feedback || 0) * 2 + rating +
+            Math.log1p(row.playCount || 0) - 1.4 * Math.log1p(row.skipCount || 0) +
+            (liked.has(row.filePath) ? 2 : 0);
+        for (const key of Object.keys(weights)) {
+            for (const value of preferenceValues(key, row[key])) {
+                weights[key].set(value, (weights[key].get(value) || 0) + signal);
+            }
+        }
     }
     return weights;
 }
 
-function recommendations({filePath, artist, album, genre, mood = '', liked = [], hidden = [], limit = 20} = {}) {
+function trackTaste(row, learned) {
+    return Object.entries(learned).reduce((total, [key, weights]) => {
+        const values = preferenceValues(key, row[key]);
+        const affinity = values.reduce((sum, value) => sum + (weights.get(value) || 0), 0);
+        return total + Math.max(-3, Math.min(3, affinity / Math.max(1, values.length)));
+    }, 0);
+}
+
+function rankOnlineDiscovery(rows, liked = []) {
+    if (!db() || !rows.length) return rows;
+    const learned = learnedPreferences(new Set(Array.isArray(liked) ? liked : []));
+    return rows.map((row, index) => ({row, score: trackTaste(row, learned) - index * 0.1}))
+        .sort((a, b) => b.score - a.score).map(({row}) => row);
+}
+
+function recommendations({filePath, artist, album, genre, mood = '', similarOnly = false, liked = [], hidden = [], limit = 20} = {}) {
     const handle = db();
     if (!handle) return [];
     const likedSet = new Set(Array.isArray(liked) ? liked : []);
     const hiddenSet = new Set(Array.isArray(hidden) ? hidden : []);
     const bounded = Math.min(Math.max(1, Number(limit) || 20), 50);
-    const learned = learnedPreferences();
+    const learned = learnedPreferences(likedSet);
     const rows = handle.prepare(`
         SELECT t.filePath, t.basename, t.title, t.artist, t.album, t.genre,
                COALESCE(s.playCount, 0) AS playCount,
@@ -394,25 +425,29 @@ function recommendations({filePath, artist, album, genre, mood = '', liked = [],
         LIMIT 5000
     `).all();
     const same = (a, b) => Boolean(a && b && String(a).toLocaleLowerCase() === String(b).toLocaleLowerCase());
+    const seedGenres = new Set(preferenceValues('genre', genre));
+    const seedMood = filePath ? handle.prepare('SELECT mood FROM track_preferences WHERE filePath = ?').get(filePath)?.mood : '';
     return rows.filter((row) => row.filePath !== filePath && !hiddenSet.has(row.filePath) && row.feedback >= 0 &&
             (!mood || row.mood === mood))
         .map((row) => {
             const byArtist = same(row.artist, artist);
-            const byGenre = same(row.genre, genre);
-            const byAlbum = same(row.album, album);
+            const byGenre = preferenceValues('genre', row.genre).some(value => seedGenres.has(value));
+            const byAlbum = byArtist && same(row.album, album);
+            const byMood = same(row.mood, seedMood);
             const likedTrack = likedSet.has(row.filePath);
-            const learnedScore = ['artist', 'genre', 'mood'].reduce((sum, key) => sum +
-                Math.max(-3, Math.min(3, learned[key].get(String(row[key] || '').toLocaleLowerCase()) || 0)), 0);
-            const score = (byArtist ? 7 : 0) + (byGenre ? 4 : 0) + (byAlbum ? 3 : 0) +
+            const learnedScore = trackTaste(row, learned);
+            const score = (byArtist ? 7 : 0) + (byGenre ? 4 : 0) + (byAlbum ? 3 : 0) + (byMood ? 3 : 0) +
                 (likedTrack ? 5 : 0) + row.rating * 1.5 + Math.log1p(row.playCount) * 2 - row.skipCount * 1.5 -
                 (row.lastPlayedAt && Date.now() - Date.parse(row.lastPlayedAt) < 3600000 ? 4 : 0) +
                 (row.playCount === 0 ? 0.5 : 0) + row.feedback * 3 + learnedScore * 2;
-            const reason = mood ? `Your ${mood} music` : learnedScore > 0 ? 'Based on your discovery feedback' :
+            const reason = mood ? `Your ${mood} music` :
                 byArtist ? `More from ${row.artist}` : byGenre ? `Similar ${row.genre} music` :
-                byAlbum ? `From ${row.album}` : likedTrack ? 'You liked this' :
+                byMood ? `Similar ${row.mood} mood` : likedTrack ? 'You liked this' :
+                learnedScore > 0 ? 'Based on your taste' :
                 row.playCount > row.skipCount ? 'Based on your listening' : 'Something new';
-            return {...row, score, reason};
+            return {...row, score, reason, similar: byArtist || byGenre || byMood};
         })
+        .filter(row => !similarOnly || row.similar)
         .sort((a, b) => b.score - a.score || a.filePath.localeCompare(b.filePath))
         .slice(0, bounded);
 }
@@ -422,7 +457,7 @@ function albumRecommendations({artist, album, genre, mood = '', liked = [], hidd
     if (!handle) return [];
     const hiddenSet = new Set(Array.isArray(hidden) ? hidden : []);
     const likedSet = new Set(Array.isArray(liked) ? liked : []);
-    const learned = learnedPreferences();
+    const learned = learnedPreferences(likedSet);
     const rows = handle.prepare(`
         SELECT t.filePath, t.title, t.album, t.artist, t.genre,
                COALESCE(s.playCount, 0) AS playCount,
@@ -442,12 +477,11 @@ function albumRecommendations({artist, album, genre, mood = '', liked = [], hidd
             tracks: [], genres: new Set(), plays: 0, skips: 0, ratings: 0, liked: 0, learned: 0});
         const group = groups.get(key);
         group.tracks.push(row.filePath);
-        if (row.genre) group.genres.add(row.genre.toLocaleLowerCase());
+        for (const value of preferenceValues('genre', row.genre)) group.genres.add(value);
         group.plays += row.playCount;
         group.skips += row.skipCount;
         group.ratings += row.rating;
-        group.learned += row.feedback * 3 + ['artist', 'genre', 'mood'].reduce((sum, key) => sum +
-            Math.max(-3, Math.min(3, learned[key].get(String(row[key] || '').toLocaleLowerCase()) || 0)), 0);
+        group.learned += row.feedback * 3 + trackTaste(row, learned);
         if (likedSet.has(row.filePath)) group.liked++;
     }
     const same = (left, right) => Boolean(left && right &&
@@ -456,7 +490,7 @@ function albumRecommendations({artist, album, genre, mood = '', liked = [], hidd
         !(same(group.album, album) && same(group.artist, artist)))
         .map((group) => {
             const byArtist = same(group.artist, artist);
-            const byGenre = genre && group.genres.has(String(genre).toLocaleLowerCase());
+            const byGenre = preferenceValues('genre', genre).some(value => group.genres.has(value));
             const score = (byArtist ? 8 : 0) + (byGenre ? 5 : 0) +
                 Math.min(5, group.liked * 2) + group.ratings / group.tracks.length +
                 Math.log1p(group.plays) - group.skips / group.tracks.length + group.learned / group.tracks.length;
@@ -765,6 +799,7 @@ module.exports = {
     view,
     roomCatalog,
     recommendations,
+    rankOnlineDiscovery,
     setPreference,
     preferences,
     albumRecommendations,

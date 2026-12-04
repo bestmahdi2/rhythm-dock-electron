@@ -92,6 +92,7 @@ class RoomClient {
 
         const response = await fetch(`${base}/api/rooms`, {
             method: 'POST',
+            signal: AbortSignal.timeout(12000),
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({name, password, everyoneCanControl, secret}),
         });
@@ -199,11 +200,10 @@ class RoomClient {
                 if (this.socket !== socket) return;
                 if (!welcomed) reject(new Error('The room connection closed before joining.'));
                 this.connected = false;
-                this.emit('room:disconnected', {code});
-                // 4000/4001 are deliberate closures (room gone, kicked); do not fight them.
-                if (this.shouldReconnect && code !== 4000 && code !== 4001) {
-                    this._scheduleReconnect();
-                }
+                // 4000/4001 are deliberate closures (room gone, kicked).
+                const reconnecting = this.shouldReconnect && code !== 4000 && code !== 4001;
+                this.emit('room:disconnected', {code, reconnecting});
+                if (reconnecting) this._scheduleReconnect();
             });
 
             socket.on('error', (error) => {

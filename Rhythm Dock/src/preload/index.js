@@ -1,7 +1,10 @@
 const {contextBridge, ipcRenderer, webUtils} = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
+    showAlbumPreview: request => ipcRenderer.send('album-preview-show', request),
+    hideAlbumPreview: () => ipcRenderer.send('album-preview-hide'),
     getProxy: () => ipcRenderer.invoke('proxy-get'),
+    testProxy: value => ipcRenderer.invoke('proxy-test', value),
     setProxy: value => ipcRenderer.invoke('proxy-set', value),
     midiToolsPick: kind => ipcRenderer.invoke('midi-tools-pick',kind),
     midiToolsCheck: () => ipcRenderer.invoke('midi-tools-check'),
@@ -9,7 +12,10 @@ contextBridge.exposeInMainWorld('api', {
     showNativePopup: request => ipcRenderer.invoke('native-popup', request),
     exportLyrics: payload => ipcRenderer.invoke('lyrics-export', payload),
     configureFileMenu: enabled => ipcRenderer.invoke('file-menu-configure', enabled),
+    fileMenuStatus: () => ipcRenderer.invoke('file-menu-status'),
     roadmap: (operation, value) => ipcRenderer.invoke('roadmap-call', operation, value),
+    timelineSource: filePath => ipcRenderer.invoke('timeline-source', filePath),
+    timelineWaveform: filePath => ipcRenderer.invoke('timeline-waveform', filePath),
     timelineExport: options => ipcRenderer.invoke('timeline-export',options),
     onFileMoved: callback => ipcRenderer.on('file-moved',(_event,value)=>callback(value)),
     onLaunchFiles: callback => ipcRenderer.on('launch-files',(_event,value)=>callback(value)),
@@ -78,6 +84,7 @@ contextBridge.exposeInMainWorld('api', {
     scanFolderPath: (dirPath, options) => ipcRenderer.invoke('scan-folder-path', dirPath, options),
     onLibraryUpdated: (callback) => ipcRenderer.on('library-updated', (_e, payload) => callback(payload)),
     onScanProgress: (callback) => ipcRenderer.on('scan-progress', (_e, payload) => callback(payload)),
+    onScanMetadataProgress: callback => ipcRenderer.on('scan-metadata-progress', (_e, payload) => callback(payload)),
     onScanTruncated: (callback) => ipcRenderer.on('scan-truncated', (_e, payload) => callback(payload)),
     onScanComplete: (callback) => ipcRenderer.on('scan-complete', (_e, payload) => callback(payload)),
 
@@ -85,6 +92,8 @@ contextBridge.exposeInMainWorld('api', {
     libraryRoots: () => ipcRenderer.invoke('library-roots'),
     libraryStats: () => ipcRenderer.invoke('library-stats'),
     libraryView: (view, limit) => ipcRenderer.invoke('library-view', view, limit),
+    onlineDiscovery: (seed) => ipcRenderer.invoke('online-discovery', seed),
+    openDiscoverySearch: (query) => ipcRenderer.invoke('open-discovery-search', query),
     libraryRecommendations: (options) => ipcRenderer.invoke('library-recommendations', options),
     libraryPreferences: () => ipcRenderer.invoke('library-preferences'),
     libraryPreferenceSet: (filePath, preference) => ipcRenderer.invoke('library-preference-set', filePath, preference),
@@ -93,6 +102,7 @@ contextBridge.exposeInMainWorld('api', {
     librarySetRating: (filePath, rating) => ipcRenderer.invoke('library-set-rating', filePath, rating),
     bookPositionGet: (filePath) => ipcRenderer.invoke('book-position-get', filePath),
     bookPositionSet: (filePath, seconds) => ipcRenderer.invoke('book-position-set', filePath, seconds),
+    remoteAudioStream: url => ipcRenderer.invoke('remote-audio-stream', url),
     remoteAudioAdd: (url) => ipcRenderer.invoke('remote-audio-add', url),
     remoteAudioDownload: filePath => ipcRenderer.invoke('remote-audio-download', filePath),
     remoteAudioCancel: () => ipcRenderer.invoke('remote-audio-cancel'),

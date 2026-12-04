@@ -32,6 +32,7 @@ audio._ensureGraph = () => {
     audio.ctx = {currentTime: 0, createDelay: () => ({...node('delay'), delayTime: {...parameter}}),
         createMediaStreamDestination: () => ({...node('stream'), stream: {getTracks: () => [{stop() {}}]}})};
     audio.gain = node('master');
+    audio.practiceBus = node('practice');
 };
 
 (async () => {
@@ -44,6 +45,8 @@ audio._ensureGraph = () => {
     assert.equal(audio.listOutputs().length, 2);
     assert.equal(connections.filter(([source, target]) => source === 'master' && target === 'delay').length, 2,
         'both devices receive the same master graph');
+    assert.equal(connections.filter(([source, target]) => source === 'practice' && target === 'delay').length, 2,
+        'practice clicks reach both mirrors through their configured delays');
     audio.setOutputDelay('buds-a', 180);
     assert.equal(audio.listOutputs().find((output) => output.deviceId === 'buds-a').delayMs, 180);
     audio.removeOutput('buds-b');

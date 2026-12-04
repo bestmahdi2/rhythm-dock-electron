@@ -103,6 +103,12 @@ app.whenReady().then(async () => {
         assert.equal(feedbackSuggestions[0].filePath, 'C:\\music\\three.mp3');
         assert.ok(feedbackSuggestions.every((row) => row.mood === 'focus'));
         assert.equal(libraryStore.recommendations().some((row) => row.filePath === 'C:\\music\\two.mp3'), false);
+        const related = libraryStore.recommendations({artist:'No Match', genre:'Ambient; Jazz', similarOnly:true});
+        assert.ok(related.length && related.every(row => row.genre.includes('Jazz')));
+        const onlineTaste = libraryStore.rankOnlineDiscovery([
+            {artist:'Unfamiliar',genre:'Classical'}, {artist:'Other',genre:'Jazz'},
+        ], ['C:\\music\\four.mp3']);
+        assert.equal(onlineTaste[0].artist,'Other','local discovery feedback should transfer to unseen candidates');
         const audioAnalysis = require('../src/main/services/audio-analysis');
         const analysed = path.join(scratch, 'analysed.wav');
         fs.writeFileSync(analysed, 'audio fixture');

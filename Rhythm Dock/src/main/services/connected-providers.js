@@ -35,9 +35,105 @@ async function musicBrainz({title='',artist='',album=''},fetchImpl=fetch) {
     const url=new URL('https://musicbrainz.org/ws/2/recording/');
     url.search=new URLSearchParams({query,fmt:'json',limit:'20'}).toString();
     const data=await jsonRequest(url,{headers:{'User-Agent':USER_AGENT}},fetchImpl);
-    return (data.recordings || []).map(r => ({id:r.id,title:r.title,artist:(r['artist-credit']||[])
+    return (data.recordings || []).map(r => ({id:r.id,title:r.title,duration:r.length / 1000,artist:(r['artist-credit']||[])
         .map(a => (a.name || a.artist?.name || '') + (a.joinphrase || '')).join(''),
+        artistIds:(r['artist-credit'] || []).map(credit => credit.artist?.id).filter(Boolean),
         album:r.releases?.[0]?.title || '', releaseId:r.releases?.[0]?.id || '', year:r['first-release-date']?.slice(0,4) || '', score:r.score}));
+}
+const tagName = value => String(value || '').normalize('NFKC').trim().toLowerCase();
+const artistCredit = credits => (credits || [])
+    .map(credit => (credit.name || credit.artist?.name || '') + (credit.joinphrase || '')).join('');
+
+async function recordingTags(seed, fetchImpl = fetch) {
+    const matches = await musicBrainz(seed, fetchImpl);
+    const matching = matches.filter(row => Number(row.score) >= 95 &&
+        tagName(row.title) === tagName(seed.title) && tagName(row.artist) === tagName(seed.artist) &&
+        Math.abs(row.duration - seed.durationSeconds) <= 2);
+    if (matching.length !== 1) return {};
+    const recording = matching[0];
+    const get = (entity, id, includes) => jsonRequest(
+        'https://musicbrainz.org/ws/2/' + entity + '/' + encodeURIComponent(id) +
+            '?' + new URLSearchParams({fmt:'json',inc:includes}),
+        {headers:{'User-Agent':USER_AGENT}}, fetchImpl);
+    await new Promise(resolve => setTimeout(resolve,1100));
+    const detail = await get('recording',recording.id,'artist-credits releases genres');
+    const release = detail.releases?.filter(item => seed.album && tagName(item.title) === tagName(seed.album));
+    const metadata = {year:detail['first-release-date']?.slice(0,4),
+        genre: detail.genres?.map(item => item.name).filter(Boolean).join('; ')};
+    if (release?.length !== 1) return metadata;
+    await new Promise(resolve => setTimeout(resolve,1100));
+    try {
+        const album = await get('release',release[0].id,'recordings artist-credits genres');
+        const tracks = (album.media || []).flatMap(medium => (medium.tracks || [])
+            .filter(track => track.recording?.id === recording.id).map(track => ({track, medium})));
+        const match = tracks.length === 1 ? tracks[0] : null;
+        return {...metadata, album:album.title, albumArtist:artistCredit(album['artist-credit']), releaseId:album.id,
+            year:album.date?.slice(0,4) || metadata.year,
+            genre:album.genres?.map(item => item.name).filter(Boolean).join('; ') || metadata.genre,
+            track:match?.track.position, trackCount:match?.medium['track-count'], disc:match?.medium.position};
+    } catch { return metadata; }
+}
+async function onlineDiscovery({title = '', artist = '', genre = '', mood = ''} = {}, fetchImpl = fetch) {
+    const clean = value => String(value || '').trim().slice(0, 100);
+    const normalize = value => clean(value).normalize('NFKC').toLowerCase();
+    const base = 'https://api.listenbrainz.org/1/';
+    const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+    const request = (path, params) => jsonRequest(
+        base + path + '?' + new URLSearchParams(params), {}, fetchImpl);
+    const knownArtist = clean(artist) && normalize(artist) !== 'unknown artist';
+    const tags = [...new Set([clean(mood), ...clean(genre).split(/[,;/]+/).map(clean)].filter(Boolean))].slice(0, 4);
+    if (!knownArtist && !tags.length) return [];
+
+    const forArtist = async () => {
+        if (!knownArtist) return [];
+        const matches = await musicBrainz({title: clean(title), artist: clean(artist)}, fetchImpl);
+        const seed = matches.find(row => normalize(row.artist) === normalize(artist)) ||
+            matches.find(row => normalize(row.title) === normalize(title));
+        const artistId = seed?.artistIds.find(id => uuid.test(id));
+        if (!artistId) return [];
+        const data = await request('lb-radio/artist/' + artistId, {
+            mode: 'easy', max_similar_artists: '6', max_recordings_per_artist: '3',
+            pop_begin: '20', pop_end: '95',
+        });
+        return Object.values(data).flat().filter(row => row?.recording_mbid !== seed.id);
+    };
+    const byTags = () => tags.length ? request('lb-radio/tags', [
+        ...tags.map(tag => ['tag', tag]), ['operator', 'OR'], ['count', '14'],
+        ['pop_begin', '20'], ['pop_end', '95'],
+    ]) : Promise.resolve([]);
+    const results = await Promise.allSettled([forArtist(), byTags()]);
+    const ids = new Map();
+    for (const [index, response] of results.entries()) {
+        if (response.status !== 'fulfilled') continue;
+        const rows = Array.isArray(response.value) ? response.value : Object.values(response.value).flat();
+        for (const row of rows.slice(0, 14)) {
+            const id = typeof row === 'string' ? row : row?.recording_mbid;
+            if (uuid.test(id) && !ids.has(id)) ids.set(id, index === 0 ? 'Similar artists' : 'Related genres or moods');
+        }
+    }
+    if (!ids.size) {
+        const failed = results.find(result => result.status === 'rejected');
+        if (failed) throw failed.reason;
+        return [];
+    }
+    const metadata = await request('metadata/recording/', {
+        recording_mbids: [...ids.keys()].join(','), inc: 'artist release tag',
+    });
+    const tracks = [];
+    const seen = new Set([normalize(title) + '|' + normalize(artist)]);
+    for (const [id, reason] of ids) {
+        const item = metadata[id];
+        const name = clean(item?.recording?.name);
+        const credit = clean(item?.artist?.name);
+        const key = normalize(name) + '|' + normalize(credit);
+        if (!name || !credit || seen.has(key)) continue;
+        seen.add(key);
+        const genre = [...new Set([...(item.tag?.recording || []), ...(item.tag?.artist || []),
+            ...(item.tag?.release_group || [])].map(entry => clean(entry.tag)).filter(Boolean))].slice(0, 12).join('; ');
+        tracks.push({title: name, artist: credit, genre, album: clean(item.release?.name),
+            albumArtist: clean(item.release?.album_artist_name) || credit, reason});
+    }
+    return tracks;
 }
 async function similarArtists(artist,apiKey,fetchImpl=fetch) {
     if(!artist || !apiKey) throw new Error('Set a Last.fm API key and choose an artist.');
@@ -123,4 +219,4 @@ class Scrobbler {
     }
     clear() { database.handle().prepare('DELETE FROM delivery_jobs').run(); return true; }
 }
-module.exports={jsonRequest,signature,lastfm,musicBrainz,similarArtists,acoustID,coverArt,Scrobbler};
+module.exports={jsonRequest,signature,lastfm,musicBrainz,recordingTags,onlineDiscovery,similarArtists,acoustID,coverArt,Scrobbler};

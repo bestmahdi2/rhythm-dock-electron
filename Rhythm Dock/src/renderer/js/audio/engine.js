@@ -88,7 +88,7 @@ const SILENCE_HOLD_MS = 400;
  * its unsafe characters escaped (`#` in a filename otherwise truncates the URL).
  */
 function toFileURL(filePath) {
-    if (/^(file|https?|blob|data):/i.test(filePath)) return filePath;
+    if (/^(file|https?|blob|data|rhythm-stream):/i.test(filePath)) return filePath;
 
     let normalized = filePath.replace(/\\/g, '/');
     if (!normalized.startsWith('/')) normalized = '/' + normalized;
@@ -111,6 +111,8 @@ class AudioEngine {
         this.source = null;
         /** @type {GainNode|null} */
         this.gain = null;
+        /** @type {GainNode|null} */
+        this.practiceBus = null;
         /** @type {AudioNode[]} */
         this.insertChain = [];
 
@@ -267,6 +269,9 @@ class AudioEngine {
         this.analyser = this.ctx.createAnalyser();
         this.primaryDelay = this.ctx.createDelay(2);
         this.primaryDelay.delayTime.value = this.primaryDelayMs / 1000;
+        // Practice cues share the selected outputs and delays, independent of track fades.
+        this.practiceBus = this.ctx.createGain();
+        this.practiceBus.connect(this.primaryDelay);
         this.analyser.fftSize = 1024;
         this._analyserBuffer = new Float32Array(this.analyser.fftSize);
 
@@ -429,6 +434,7 @@ class AudioEngine {
             }
 
             this.gain.connect(delay);
+            this.practiceBus.connect(delay);
             this.auxOutputs.set(deviceId, {dest, element, delay, delayMs});
 
             this.emit('outputschange', {outputs: this.listOutputs()});
@@ -450,6 +456,9 @@ class AudioEngine {
 
         try {
             this.gain.disconnect(output.delay);
+        } catch (_) { /* already detached */ }
+        try {
+            this.practiceBus.disconnect(output.delay);
         } catch (_) { /* already detached */ }
         try {
             output.delay.disconnect();
@@ -1018,13 +1027,7 @@ class AudioEngine {
         try {
             // A restored media-stream element may have been blocked before the
             // first user gesture. Retry when the user actually starts playback.
-            for (const output of this.auxOutputs.values()) {
-                if (output.element.paused) {
-                    output.element.play().catch((error) => {
-                        console.warn('[audio] Could not resume extra output:', error);
-                    });
-                }
-            }
+            this.resumeAuxOutputs();
             await this.element.play();
             if(generation!==(this._interruptionGeneration||0)||ticket!==this.ticket){
                 if(ticket===this.ticket)this.interrupt();
@@ -1037,6 +1040,14 @@ class AudioEngine {
                 console.error('[audio] play() rejected:', error);
                 this._setState(STATE.ERROR);
                 this.emit('error', {code: 0, src: this.element.currentSrc, error});
+            }
+        }
+    }
+
+    resumeAuxOutputs() {
+        for (const output of this.auxOutputs.values()) {
+            if (output.element.paused) {
+                output.element.play().catch(error => console.warn('[audio] Could not resume extra output:', error));
             }
         }
     }

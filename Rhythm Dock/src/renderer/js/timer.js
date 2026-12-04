@@ -1,10 +1,9 @@
 'use strict';
 
 /**
- * Work / sleep timer (request #26).
+ * Sleep timer (request #26).
  *
- * Counts down, fades the music out rather than cutting it, then raises a notification
- * telling the user to get back to work.
+ * Counts down and pauses playback, optionally waiting for the current track to end.
  *
  * Two implementation points worth stating:
  *
@@ -43,7 +42,6 @@ class SleepTimer {
         this.interval = null;
         this.waitingForTrackEnd = false;
         this.fading = false;
-        this.restoreVolume = null;
     }
 
     get active() {
@@ -62,10 +60,9 @@ class SleepTimer {
      * @param {boolean} [options.fade]        Fade out over the last few seconds.
      */
     start(minutes, {finishTrack = false, fade = true} = {}) {
+        if (!Number.isFinite(minutes) || minutes <= 0) return false;
         this.cancel();
-
-        this.totalMs = Math.max(0, minutes) * 60 * 1000;
-        if (this.totalMs === 0) return false;
+        this.totalMs = minutes * 60 * 1000;
 
         this.deadline = Date.now() + this.totalMs;
         this.finishTrack = finishTrack;
@@ -78,23 +75,20 @@ class SleepTimer {
 
     _tick() {
         const remaining = this.remainingMs;
-        this.onTick(remaining, this.totalMs);
-
-        // Begin the fade before the deadline so it completes as time runs out.
-        if (this.fade && !this.fading && remaining <= FADE_SECONDS * 1000 && remaining > 0) {
-            this._beginFade(remaining);
+        if (remaining > 0) {
+            if (this.fade && !this.finishTrack && !this.fading && remaining <= FADE_SECONDS * 1000) {
+                this._beginFade(remaining);
+            }
+            this.onTick(remaining, this.totalMs);
+            return;
         }
-
-        if (remaining > 0) return;
 
         clearInterval(this.interval);
         this.interval = null;
 
         if (this.finishTrack && this.engine.isPlaying()) {
-            // Let the track play out. The renderer calls trackEnded() from the engine's
-            // 'ended' event; the fade is undone so the last track is heard properly.
+            // The renderer consumes the track end before advancing the queue.
             this.waitingForTrackEnd = true;
-            this._cancelFade();
             this.onTick(0, this.totalMs);
             return;
         }
@@ -105,7 +99,6 @@ class SleepTimer {
     /** Ramps the engine gain down over the remaining time. */
     _beginFade(remainingMs) {
         this.fading = true;
-        this.restoreVolume = this.engine.volume;
         // Reuse the engine's own ramp so the fade goes through the same gain node the
         // rest of the app uses, rather than fighting it.
         this.engine._applyGain(0, Math.max(250, remainingMs));
@@ -114,10 +107,7 @@ class SleepTimer {
     _cancelFade() {
         if (!this.fading) return;
         this.fading = false;
-        if (this.restoreVolume !== null) {
-            this.engine.setVolume(this.restoreVolume, {immediate: false});
-            this.restoreVolume = null;
-        }
+        this.engine.setVolume(this.engine.volume);
     }
 
     /** Called by the renderer when a track ends, for "stop after this track" mode. */
@@ -129,15 +119,8 @@ class SleepTimer {
     }
 
     _stopPlayback(reason) {
-        this.engine.pause();
-
-        // Put the volume back, or the next manual play would be silent.
+        if (this.engine.isPlaying() || this.engine.isBusy()) this.engine.interrupt();
         this.fading = false;
-        if (this.restoreVolume !== null) {
-            this.engine.setVolume(this.restoreVolume, {immediate: true});
-            this.restoreVolume = null;
-        }
-
         this.deadline = 0;
         this.onFinish(reason);
     }

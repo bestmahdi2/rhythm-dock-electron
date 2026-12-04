@@ -181,6 +181,7 @@ function write(filePath, tags = {}, cover) {
         if (tags.track !== undefined) tag.track = toNumber(tags.track);
         if (tags.trackCount !== undefined) tag.trackCount = toNumber(tags.trackCount);
         if (tags.disc !== undefined) tag.disc = toNumber(tags.disc);
+        if (tags.lyrics !== undefined) tag.lyrics = String(tags.lyrics || '') || null;
 
         if (cover === null) {
             tag.pictures = [];

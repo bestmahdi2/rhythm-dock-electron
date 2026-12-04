@@ -10,6 +10,8 @@ async function main() {
         assert.throws(() => validate(value));
     assert.deepEqual(validate(), {mode:'system'});
     assert.equal(validate({mode:'socks5',host:'[::1]',port:'1080'}).host, '::1');
+    assert.equal(validate({mode:'http',host:'PROXY.Example.COM',port:'3128'}).host, 'proxy.example.com');
+    assert.equal(validate({mode:'http',host:'[2001:0db8::1]',port:'3128'}).host, '2001:db8::1');
     const values = {};
     let applied;
     const manager = new ProxySettings({
@@ -20,9 +22,10 @@ async function main() {
     const target = http.createServer((_req, res) => res.end('proxied'));
     await new Promise(resolve => target.listen(0, '127.0.0.1', resolve));
     let authenticated = false;
+    let requireCredentials = true;
     const upstream = new Server({host:'127.0.0.1',port:0,prepareRequestFunction: ({username,password}) => {
         authenticated = username === 'user@name' && password === 'p:a/ss';
-        return {requestAuthentication: !authenticated};
+        return {requestAuthentication: requireCredentials && !authenticated};
     }});
     await upstream.listen();
     let socksAuthenticated = false;
@@ -33,7 +36,8 @@ async function main() {
             if (phase === 0) {
                 if (buffer.length < 2 || buffer.length < 2 + buffer[1]) return;
                 buffer = buffer.subarray(2 + buffer[1]);
-                socket.write(Buffer.from([5,2])); phase = 1;
+                socket.write(Buffer.from([5,requireCredentials ? 2 : 0]));
+                phase = requireCredentials ? 1 : 2;
             }
             if (phase === 1) {
                 if (buffer.length < 2 || buffer.length < 3 + buffer[1]) return;
@@ -63,6 +67,13 @@ async function main() {
     });
     await new Promise(resolve => socks.listen(0,'127.0.0.1',resolve));
     let agent;
+    const fetchThroughProxy = () => new Promise((resolve,reject) => {
+        http.get(`http://127.0.0.1:${target.address().port}`, {agent}, res => {
+            let body = '';
+            res.on('data', chunk => {body += chunk;});
+            res.on('end', () => resolve(body));
+        }).on('error', reject);
+    });
     try {
         await manager.apply({mode:'http',host:'127.0.0.1',port:upstream.port,username:'user@name',password:'p:a/ss'});
         assert.equal(applied.mode, 'fixed_servers');
@@ -71,25 +82,26 @@ async function main() {
         assert.equal(manager.load().password, 'p:a/ss');
         assert.equal(values.networkProxy.password, undefined);
         agent = manager.createAgent();
-        const body = await new Promise((resolve,reject) => {
-            http.get(`http://127.0.0.1:${target.address().port}`, {agent}, res => {
-                let body = ''; res.on('data', chunk => {body += chunk;}); res.on('end', () => resolve(body));
-            }).on('error', reject);
-        });
-        assert.equal(body, 'proxied');
+        assert.equal(await fetchThroughProxy(), 'proxied');
         assert.equal(authenticated, true);
         await manager.apply({mode:'http',host:'127.0.0.1',port:upstream.port,username:'user@name',keepPassword:true});
+        assert.equal(manager.load().password, 'p:a/ss');
+        await assert.rejects(manager.apply({mode:'http',host:'127.0.0.1',port:upstream.port,
+            username:'another-user',keepPassword:true}), /only applies to the saved proxy/);
         assert.equal(manager.load().password, 'p:a/ss');
         agent.destroy();
         await manager.apply({mode:'socks5',host:'127.0.0.1',port:socks.address().port,username:'user@name',password:'p:a/ss'});
         agent = manager.createAgent();
-        const socksBody = await new Promise((resolve,reject) => {
-            http.get(`http://127.0.0.1:${target.address().port}`, {agent}, res => {
-                let body = ''; res.on('data', chunk => {body += chunk;}); res.on('end', () => resolve(body));
-            }).on('error', reject);
-        });
-        assert.equal(socksBody, 'proxied');
+        assert.equal(await fetchThroughProxy(), 'proxied');
         assert.equal(socksAuthenticated, true);
+        requireCredentials = false;
+        for (const [mode, port] of [['http', upstream.port], ['socks5', socks.address().port]]) {
+            agent.destroy();
+            await manager.apply({mode, host:'127.0.0.1', port});
+            agent = manager.createAgent();
+            assert.equal(manager.read().hasPassword, false);
+            assert.equal(await fetchThroughProxy(), 'proxied', mode + ' routes without credentials');
+        }
         await manager.apply({mode:'direct'});
         assert.deepEqual(applied, {mode:'direct'});
         assert.equal(manager.bridge, null);
@@ -103,6 +115,6 @@ async function main() {
         await new Promise(resolve => socks.close(resolve));
         await new Promise(resolve => target.close(resolve));
     }
-    console.log('Proxy settings and authenticated HTTP/SOCKS5 routing passed.');
+    console.log('Proxy settings and HTTP/SOCKS5 routing with and without credentials passed.');
 }
 main().catch(error => {console.error(error); process.exitCode = 1;});

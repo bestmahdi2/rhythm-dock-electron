@@ -88,6 +88,12 @@
 #playlist-results .playlist-row-subtitle { font-size: 11px; color: var(--text-3); }
 #playlist-results .playlist-row-action { width: 28px; height: 30px; color: var(--text-3); }
 #playlist-results .playlist-row-action svg { width: 16px; height: 16px; }
+#playlist-results .playlist-row-action[data-queue-position] { width: 24px; color: var(--text-2); }
+#playlist-results .playlist-row-action[data-queue-position]:hover { color: var(--accent); }
+#playlist-results .playlist-row-action[data-queue-position]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
 .playlist-row-duration { flex-shrink: 0; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-3); }
 .playlist-row-grip { width: 14px; flex-shrink: 0; display: flex; color: var(--text-4); cursor: grab; }
 .playlist-row-grip svg { width: 12px; height: 16px; }
@@ -114,6 +120,13 @@
 #tab-playlist-options .settings-row input { flex: 1 1 100%; width: 100%; max-width: 100%; min-width: 0; }
 #tab-playlist-options .settings-row select { flex: 1 1 100%; width: 100%; max-width: 100%; min-width: 0; }
 #tab-playlist-options .settings-button { width: auto; padding: 6px 10px; min-height: 32px; font-size: 12px; border-radius: 8px; }
+#tab-playlist-options .link-player { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#tab-playlist-options .link-player .settings-input { box-sizing: border-box; width: 100%; min-width: 0; }
+#tab-playlist-options .link-player .settings-hint { margin: 0; }
+#tab-playlist-options .link-field { color: var(--text-2); font-size: 13px; font-weight: 600; }
+#tab-playlist-options .link-actions { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+#tab-playlist-options .link-actions .settings-select { flex: 1 1 120px; width: auto; }
+#tab-playlist-options .link-actions .settings-button { height: auto; white-space: normal; }
 #tab-playlist-options #playlist-options-status { min-height: 16px; white-space: normal; margin: 0; font-size: 11px; }
 .container:is([data-active-tab="playlist"], [data-active-tab="playlist-options"]) .tab-bar {
     width: calc(100% - 24px);
@@ -128,3 +141,11 @@
 @media (max-height: 460px) {
     #playlist-panel { gap: 7px; padding-top: 8px; }
 }
+
+.discovery-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    padding-block: var(--sp-2);
+}
+.discovery-actions button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }

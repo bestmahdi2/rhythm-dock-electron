@@ -123,6 +123,15 @@ jobs:
       - name: Install dependencies for the native runner architecture
         run: npm ci
         working-directory: Rhythm Dock
+      - name: Bundle 32-bit FFmpeg for the Windows x86 and ARM64 packages
+        if: matrix.name == 'windows-ia32' || matrix.name == 'windows-arm64'
+        shell: pwsh
+        env:
+          npm_config_arch: ia32
+        run: |
+          Remove-Item -LiteralPath 'node_modules/ffmpeg-static/ffmpeg.exe'
+          node node_modules/ffmpeg-static/install.js
+        working-directory: Rhythm Dock
       - name: Generate application and file-type icons
         run: npm run icons
         working-directory: Rhythm Dock

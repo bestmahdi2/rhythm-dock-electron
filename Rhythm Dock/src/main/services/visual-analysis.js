@@ -26,7 +26,7 @@ function collect(filePath, duration, {executable = 'ffmpeg', spawnImpl = spawn, 
         });
         child.stderr.on('data', () => {});
         child.once('error', error => { clean(); reject(new Error(error.code === 'ENOENT' ?
-            'Choose FFmpeg in Settings → Audio tools to generate waveforms.' : error.message)); });
+            'Choose FFmpeg in Settings → Tools & support → FFmpeg to generate waveforms.' : error.message)); });
         child.once('close', code => { clean(); if (failure || code !== 0 || !count)
             reject(failure || new Error('This file could not be analysed.'));
             else resolve({peaks:peaks.map(p => Math.round(p*1000)/1000), duration}); });

@@ -39,7 +39,7 @@ function cleanName(url, mime) {
 
 function listCacheFiles(root) {
     if (!fs.existsSync(root)) return [];
-    return fs.readdirSync(root, {withFileTypes: true}).filter((entry) => entry.isDirectory())
+    return fs.readdirSync(root, {withFileTypes: true}).filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
         .flatMap((entry) => fs.readdirSync(path.join(root, entry.name))
             .map((name) => path.join(root, entry.name, name)))
         .filter((filePath) => fs.statSync(filePath).isFile());

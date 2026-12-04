@@ -7,8 +7,8 @@ const SCHEMA = {
     areLyricsVisible:'boolean', areLyricsControlsVisible:'boolean', magnifierEnabled:'boolean',equalizer:'object',
     crossfadeMs:'number', gapless:'boolean', preservePitch:'boolean', limiterEnabled:'boolean',
     skipSilence:'boolean', monoMix:'boolean', swapChannels:'boolean', balance:'number',
-    roadmapAppearance:'object', parametricEQ:'object', tagPresets:'object', interfaceLanguage:'string',
-    lyrics:'object',translation:'object',
+    glassAppearance:'object', roadmapAppearance:'object', parametricEQ:'object', tagPresets:'object', interfaceLanguage:'string',
+    lyrics:'object',translation:'object',playerProgressStyle:'object',
 };
 function safe(value, depth=0) {
     if (depth>8) throw new Error('Settings contain too many nested values.');

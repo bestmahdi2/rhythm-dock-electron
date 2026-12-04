@@ -216,7 +216,7 @@ async function lrclibProvider({artist, title, album, durationSeconds}) {
                 + `&duration=${Math.round(durationSeconds)}`;
             const record = JSON.parse(await httpRequest({method: 'GET', url}));
             const text = record?.syncedLyrics || record?.plainLyrics;
-            if (isUsable(text)) return text;
+            if (isUsable(text)) return {text, metadata: matchedLrcMetadata(record, durationSeconds)};
         } catch (_) { /* no exact match; fall through to search */ }
     }
 
@@ -230,22 +230,36 @@ async function lrclibProvider({artist, title, album, durationSeconds}) {
     const scored = results
         .map((record) => ({
             text: record.syncedLyrics || record.plainLyrics,
+            metadata: matchedLrcMetadata(record, durationSeconds),
             synced: Boolean(record.syncedLyrics),
             delta: Number.isFinite(durationSeconds) && record.duration
                 ? Math.abs(record.duration - durationSeconds)
                 : 999,
         }))
         .filter((entry) => isUsable(entry.text))
-        .sort((a, b) => (Number(b.synced) - Number(a.synced)) || (a.delta - b.delta));
+        .sort((a, b) => Number(Boolean(b.metadata && matchesLyricName(b.metadata, artist, title))) -
+            Number(Boolean(a.metadata && matchesLyricName(a.metadata, artist, title))) ||
+            (Number(b.synced) - Number(a.synced)) || (a.delta - b.delta));
 
-    return scored.length ? scored[0].text : null;
+    return scored[0] || null;
+}
+
+function matchesLyricName(metadata, artist, title) {
+    const name = value => String(value || '').normalize('NFKC').trim().toLowerCase();
+    return name(metadata.artist) === name(artist) && name(metadata.title) === name(title);
+}
+
+function matchedLrcMetadata(record, duration) {
+    if (!record?.artistName || !record.trackName || !Number.isFinite(duration) ||
+        !Number.isFinite(record.duration) || Math.abs(record.duration - duration) > 2) return null;
+    return {artist: record.artistName, title: record.trackName, album: record.albumName};
 }
 
 /**
  * NetEase Cloud Music. Its search API is public and hands back LRC directly, and its
  * coverage of Chinese, Japanese and Korean releases is in a different league.
  */
-async function neteaseProvider({artist, title}) {
+async function neteaseProvider({artist, title, durationSeconds}) {
     if (!title) return null;
 
     const query = encodeURIComponent(`${title} ${artist || ''}`.trim());
@@ -269,7 +283,12 @@ async function neteaseProvider({artist, title}) {
                 headers: {Referer: 'https://music.163.com/'},
             }));
             const text = payload?.lrc?.lyric;
-            if (isUsable(text)) return text;
+            if (isUsable(text)) return {text, metadata: matchedLrcMetadata({
+                trackName: song.name,
+                artistName: song.artists?.map(entry => entry.name).filter(Boolean).join('; '),
+                albumName: song.album?.name,
+                duration: song.duration / 1000,
+            }, durationSeconds)};
         } catch (_) { /* try the next candidate */ }
     }
     return null;
@@ -283,7 +302,7 @@ async function neteaseProvider({artist, title}) {
  * background code path. What it is excellent at is *identification*, so a hit is used
  * to correct the artist/title and re-query lrclib. Without a token this is a no-op.
  */
-async function geniusProvider({artist, title}, config = {}) {
+async function geniusProvider({artist, title, durationSeconds}, config = {}) {
     const token = String(config.geniusToken || '').trim();
     if (!token || !title) return null;
 
@@ -300,6 +319,7 @@ async function geniusProvider({artist, title}, config = {}) {
     const corrected = {
         artist: hit.primary_artist?.name || artist,
         title: hit.title || title,
+        durationSeconds,
     };
     // Nothing was corrected, so re-querying would just repeat the earlier miss.
     if (corrected.artist === artist && corrected.title === title) return null;
@@ -368,8 +388,9 @@ async function resolve(request = {}, config = {}, providerOverrides = {}) {
                 continue;
             }
 
-            const text = await provider(request, config);
-            if (isUsable(text)) return {...describe(text, name), attempts};
+            const result = await provider(request, config);
+            const text = typeof result === 'string' ? result : result?.text;
+            if (isUsable(text)) return {...describe(text, name), metadata: result?.metadata, attempts};
             attempts.push({provider: name, result: 'miss'});
         } catch (error) {
             // One provider being down, rate-limited or reshaped must not end the chain.

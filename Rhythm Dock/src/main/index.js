@@ -1,8 +1,10 @@
-const {app, BrowserWindow, Menu, ipcMain, dialog, globalShortcut, clipboard, shell, nativeTheme, Notification, screen, safeStorage, powerMonitor} = require('electron');
+const {app, BrowserWindow, Menu, ipcMain, dialog, globalShortcut, clipboard, shell, nativeTheme, Notification, screen, safeStorage, powerMonitor, protocol} = require('electron');
 const path = require('path');
 const fs = require('fs');
+const {createHash} = require('node:crypto');
 const {Worker} = require('worker_threads');
-const mm = {parseFile:(file,options)=>require('./services/media-metadata').parseFile(file,options,store?.get('ffmpegPath','')||'ffmpeg')};
+const ffmpegPath = require('./services/ffmpeg-path');
+const mm = {parseFile:(file,options)=>require('./services/media-metadata').parseFile(file,options,ffmpegPath(store?.get('ffmpegPath')))};
 const Store = require('electron-store');
 const pkg = require('../../package.json');
 
@@ -24,6 +26,10 @@ const shortcuts = require('./core/shortcuts');
 const translate = require('./services/translate');
 const lyrics = require('./services/lyrics');
 const {RoomClient} = require('./services/room-client');
+const linkStreams = require('./services/link-streams');
+protocol.registerSchemesAsPrivileged([
+    {scheme:linkStreams.SCHEME, privileges:{standard:true, secure:true, stream:true, corsEnabled:true, supportFetchAPI:true}},
+]);
 const remoteCache = require('./services/remote-cache');
 const remotePlaylist = require('./services/remote-playlist');
 const playlistFormats = require('./services/playlist-formats');
@@ -37,7 +43,7 @@ let mediaOperation = null;
 async function withMediaOperation(work) {
     if (mediaOperation) return {ok: false, error: 'An audio operation is already running. Wait or cancel it first.'};
     mediaOperation = new AbortController();
-    const options = {executable: store.get('ffmpegPath', '') || 'ffmpeg', signal: mediaOperation.signal,
+    const options = {executable: ffmpegPath(store?.get('ffmpegPath')), signal: mediaOperation.signal,
         onProgress: (seconds) => sendToRenderer('media-tools-progress', {seconds})};
     try { return {ok: true, ...await work(options)}; }
     catch (error) { return {ok: false, error: error.message}; }
@@ -381,18 +387,25 @@ const discordPresence=new (require('./services/discord-presence').DiscordPresenc
 
 const roadmap = require('./services/roadmap-ipc').install({
     getStore:()=>store, getWindow:()=>mainWindow,discordPresence,
-    getLayout:()=>({layout:currentLayout,edge:{active:edgeDock.active,side:edgeDock.side}}),
+    getLayout:()=>({layout:currentLayout,viewMode:getViewMode(),edge:{active:edgeDock.active,side:edgeDock.side}}),
     applyLayout:preset=>{
         setEdgeDock(false);
         currentLayout=preset.layout==='vertical'?'vertical':'horizontal'; currentTab='player';
+        if (currentLayout === 'horizontal' && ['horizontal', 'dock'].includes(preset.viewMode)) {
+            store.set('horizontalViewMode', preset.viewMode);
+        }
         const restored=windowState.restore({get:()=>preset.bounds});
         const bounds={width:restored.width,height:restored.height};
         if(Number.isFinite(restored.x)){bounds.x=restored.x;bounds.y=restored.y;}
         mainWindow.setBounds(bounds); if(!Number.isFinite(restored.x))mainWindow.center();
+        if (currentLayout === 'horizontal' && !preset.edge?.active) {
+            store.set('playerTabHeight', mainWindow.getBounds().height);
+        }
         mainWindow.setAlwaysOnTop(Boolean(preset.pinned));store.set('isPinned',Boolean(preset.pinned));
         sendToRenderer('set-orientation-class',currentLayout==='vertical');
         if(preset.edge?.active){edgeDock.side=['left','right','top'].includes(preset.edge.side)?preset.edge.side:'right';
-            store.set('edgeDock', {...store.get('edgeDock', {}),side:edgeDock.side});setEdgeDock(true);}
+            const {x, y} = mainWindow.getBounds();
+            store.set('edgeDock', {...store.get('edgeDock', {}), side:edgeDock.side, x, y});setEdgeDock(true);}
         persistWindowState();
     },
     updated:(oldPath,newPath)=>{
@@ -444,17 +457,25 @@ app.whenReady().then(async () => {
     networkProxy = new (require('./services/proxy').ProxySettings)({session: session.defaultSession, store, safeStorage});
     try { await networkProxy.apply(networkProxy.load(), false); }
     catch (_) {
-        await session.defaultSession.setProxy({mode: 'fixed_servers', proxyRules: 'http://127.0.0.1:1'});
-        await dialog.showMessageBox({type: 'error', message: 'Could not load proxy settings. Online requests are blocked until you update Settings → Tools & support → Network proxy.'});
+        try { await session.defaultSession.setProxy({mode: 'fixed_servers', proxyRules: 'http://127.0.0.1:1'}); }
+        catch { console.warn('[proxy] Could not install the fallback connection settings.'); }
+        console.warn('[proxy] Saved proxy settings could not be loaded. Local playback is available.');
     }
     globalThis.fetch = (input, options) => net.fetch(input, options);
+    protocol.handle(linkStreams.SCHEME, request => linkStreams.serve(request));
     audioInterruptions.configure();
     store.delete('radioPlaying');
     currentLayout = store.get('windowState.layout') === 'vertical' ? 'vertical' : 'horizontal';
     diagnostics = new Diagnostics(path.join(paths.getDataRoot(), 'logs'));
     diagnostics.record('app:start', {version: pkg.version});
-    try { remoteCache.prune(path.join(paths.getDataRoot(), 'remote-cache')); }
-    catch (error) { console.warn('[cache] Could not prune old audio:', error.message); }
+    const pruneLinkCaches = () => {
+        for (const name of ['remote-cache', 'platform-cache']) {
+            try { remoteCache.prune(path.join(paths.getDataRoot(), name)); }
+            catch (error) { console.warn('[cache] Could not prune old audio:', error.message); }
+        }
+    };
+    pruneLinkCaches();
+    setInterval(pruneLinkCaches, 60 * 60 * 1000).unref();
     try { coverCache.prune(path.join(paths.getDataRoot(), 'cover-thumbs')); }
     catch (error) { console.warn('[cache] Could not prune cover art:', error.message); }
     createWindow();
@@ -605,6 +626,7 @@ app.on('window-all-closed', () => {
 });
 
 // --- IPC Handlers ---
+require('./windows/album-preview').registerAlbumPreview({ipcMain, getWindow: () => mainWindow});
 require('./windows/native-popup').registerNativePopup({
     ipcMain, Menu, screen, getWindow: () => mainWindow
 });
@@ -632,6 +654,10 @@ ipcMain.handle('file-menu-configure', async (_event, enabled) => {
         store.set('fileMenuInstalled', enabled);
         return result;
     } catch (error) { return {error:error.message}; }
+});
+ipcMain.handle('file-menu-status', async () => {
+    if (process.platform !== 'win32') return store.get('fileMenuInstalled', false);
+    return require('./services/file-menu').windowsRegistration('.mp3');
 });
 
 // NEW: Listen for playback state changes from the renderer
@@ -703,56 +729,126 @@ ipcMain.handle('lyrics:set-config', (_event, config) => {
 /**
  * Resolves lyrics for a track: database cache first, then the provider chain.
  *
- * `forceRefetch` bypasses the cache but never the sidecar - a user asking to search
- * again should not have their own hand-synced file thrown away underneath them.
+ * `forceRefetch` bypasses the cache and checks the configured source order.
  */
 ipcMain.handle('lyrics:resolve', async (_event, request = {}) => {
     const {songKey, forceRefetch} = request;
     const config = getLyricsConfig();
     const offsetMs = songKey ? (database.getLyricsPrefs(songKey)?.offsetMs || 0) : 0;
+    const offline = !require('electron').net.isOnline();
+    const cached = songKey ? database.getLyricsRow(songKey) : null;
 
-    if (songKey && !forceRefetch) {
-        const cached = database.getLyricsRow(songKey);
-        if (cached && cached.lyricsText) {
-            return {
-                ok: true,
-                text: cached.lyricsText,
-                source: cached.source || 'cache',
-                isSynced: Boolean(cached.isSynced),
-                hasWordTiming: Boolean(cached.hasWordTiming),
-                cached: true,
-                offsetMs,
-            };
-        }
+    const cachedResult = cached?.lyricsText && {
+        ok: true, text: cached.lyricsText, source: cached.source || 'cache',
+        isSynced: Boolean(cached.isSynced), hasWordTiming: Boolean(cached.hasWordTiming),
+        cached: true, offsetMs,
+    };
+    if (cachedResult && !forceRefetch) return cachedResult;
+
+    const preferred = config.preferredSource;
+    const order = lyrics.DEFAULT_PROVIDER_ORDER.includes(preferred)
+        ? [...new Set([preferred, ...config.providerOrder])]
+        : config.providerOrder;
+    const lookup = {
+        ...request,
+        allowNetwork: !offline && request.allowNetwork !== false,
+        lyricsDir: paths.getLyricsDir(),
+        order,
+    };
+    const filePath = typeof request.filePath === 'string' && path.isAbsolute(request.filePath) ? request.filePath : '';
+    const duration = Number(request.durationSeconds);
+    let result = await lyrics.resolve(lookup, config);
+    let identified;
+    if (!result.ok && filePath && duration >= 30 && order.some(source => !['sidecar','embedded'].includes(source))
+        && lookup.allowNetwork) {
+        try {
+            const matches = (await roadmap.identifyForLyrics(filePath))
+                .filter(row => row.score >= 0.95 && row.artist && row.title);
+            const names = new Set(matches.map(row => JSON.stringify([row.artist.toLowerCase(),row.title.toLowerCase()])));
+            if (names.size === 1) {
+                identified = matches[0];
+                result = await lyrics.resolve({...lookup, artist:identified.artist, title:identified.title}, config);
+            }
+        } catch { /* The regular lyrics lookup still works without fingerprinting. */ }
     }
 
-    const result = await lyrics.resolve({
-        ...request,
-        lyricsDir: paths.getLyricsDir(),
-        order: config.providerOrder,
-    }, config);
+    if (!result.ok && cachedResult) return cachedResult;
+    const normalize = value => String(value || '').normalize('NFKC').trim().toLowerCase();
+    const sameName = (left, right) => Boolean(left && right && normalize(left) === normalize(right));
+    const expected = identified || request;
+    const match = result.metadata && sameName(result.metadata.artist, expected.artist) &&
+        sameName(result.metadata.title, expected.title)
+        ? result.metadata : null;
 
     if (result.ok && songKey) {
         // A refetch replaces the lyric, so any cached translation of the previous one
         // is now misaligned line for line. Dropping it is cheaper than detecting it.
         if (forceRefetch) database.clearTranslations(songKey);
 
-        database.saveLyrics(songKey, result.text, {
+        const cachedFields = {
             source: result.source,
             isSynced: result.isSynced,
             hasWordTiming: result.hasWordTiming,
-            artist: request.artist || null,
-            title: request.title || null,
-        });
+            artist: match?.artist || identified?.artist || request.artist || null,
+            title: match?.title || identified?.title || request.title || null,
+        };
+        database.saveLyrics(songKey, result.text, cachedFields);
         if (result.sidecarPath) {
             database.saveLyricsPrefs(songKey, {
                 source: result.source,
                 sidecarPath: result.sidecarPath,
+                offsetMs,
             });
+        }
+        // Keep the lyric reachable after a corrected title or artist changes its lookup key.
+        if (cachedFields.artist && cachedFields.title && duration > 0) {
+            const canonical = `${cachedFields.artist} - ${cachedFields.title} - ${Math.round(duration)}`;
+            if (canonical !== songKey && database.getLyricsRow(canonical)?.source !== 'user') {
+                database.saveLyrics(canonical, result.text, cachedFields);
+                if (offsetMs) database.saveLyricsPrefs(canonical, {offsetMs});
+                if (forceRefetch) database.clearTranslations(canonical);
+            }
         }
     }
 
-    return {...result, cached: false, offsetMs};
+    let fileUpdate;
+    const identity = result.ok && (match || identified);
+    if (result.ok && filePath && (identity || result.source === 'sidecar')) {
+        const changes = {};
+        let cover;
+        if (identity) {
+            const saved = tags.read(filePath);
+            const seed = {artist:identity.artist,title:identity.title,album:identity.album || request.album,durationSeconds:duration};
+            const providers = require('./services/connected-providers');
+            let extra = {};
+            if (lookup.allowNetwork && duration > 0) {
+                try { extra = await providers.recordingTags(seed); }
+                catch { /* Keep the verified lyric provider's metadata. */ }
+            }
+            const {releaseId, ...details} = extra;
+            if (releaseId && saved.ok && !saved.cover) {
+                try { cover = await providers.coverArt(releaseId); } catch { /* A missing cover does not block tags. */ }
+            }
+            for (const key of ['title','artist']) {
+                if (saved.tags?.[key] !== seed[key]) changes[key] = seed[key];
+            }
+            for (const [key, value] of Object.entries({...details, album:details.album || seed.album})) {
+                if (value && !saved.tags?.[key]) changes[key] = value;
+            }
+        }
+        const shouldEmbed = Boolean(match || result.source === 'sidecar') &&
+            path.extname(filePath).toLowerCase() === '.mp3' && !request.embedded;
+        if (shouldEmbed) changes.lyrics = result.text;
+        if (Object.keys(changes).length || cover) {
+            fileUpdate = tags.write(filePath, changes, cover);
+            if (fileUpdate.ok && identity) {
+                const {lyrics: embeddedLyrics, ...metadataChanges} = changes;
+                fileUpdate.metadata = metadataChanges;
+                libraryStore.updateTrackMetadata(filePath, metadataChanges);
+            }
+        }
+    }
+    return {...result, cached: false, offsetMs, fileUpdate, offline};
 });
 
 /**
@@ -809,6 +905,14 @@ ipcMain.handle('lyrics:set-offset', (_event, {songKey, offsetMs} = {}) => {
 
 ipcMain.handle('get-store-value', (_event, key, fallback) => store.get(key, fallback));
 ipcMain.handle('proxy-get', () => networkProxy.read());
+ipcMain.handle('proxy-test', async (_event, value) => {
+    try {
+        const isolated = require('electron').session.fromPartition('rhythm-proxy-test', {cache: false});
+        return {ok: true, ...await networkProxy.test(value, isolated)};
+    } catch (error) {
+        return {ok: false, error: error.message};
+    }
+});
 ipcMain.handle('proxy-set', async (_event, value) => {
     try {
         const result = await networkProxy.apply(value);
@@ -899,6 +1003,11 @@ ipcMain.handle('get-metadata', async (_event, filePath) => {
     try {
         const metadata = await mm.parseFile(filePath, {includeChapters: /\.m4b$/i.test(filePath)});
         const {title, artist, album, picture, lyrics, genre} = metadata.common;
+        // music-metadata can expose an MP3 USLT frame only in its native ID3 tags.
+        const embeddedLyrics = lyrics?.[0] || Object.entries(metadata.native || {})
+            .filter(([format]) => format.startsWith('ID3v2'))
+            .flatMap(([, frames]) => frames)
+            .find(frame => frame.id === 'USLT' && typeof frame.value?.text === 'string')?.value.text;
         const chapterList = chapters.mp4Chapters(metadata.format);
         if (!chapterList.length && /\.(m4b|m4a|mp4)$/i.test(filePath)) {
             try { chapterList.push(...await chapters.readMp4Chapters(filePath)); }
@@ -921,7 +1030,7 @@ ipcMain.handle('get-metadata', async (_event, filePath) => {
             genre: Array.isArray(genre) ? genre.join('; ') : (genre || ''),
             chapters: chapterList,
             cover,
-            lyrics: lyrics ? lyrics[0] : null,
+            lyrics: embeddedLyrics || null,
             durationSeconds: metadata.format.duration || 0,
             replayGain: readReplayGain(metadata),
             analysis: audioAnalysis.get(filePath)
@@ -1386,25 +1495,25 @@ ipcMain.handle('scan-folder-path', async (_event, dirPath, options) => scanAndIn
  * Returns the sync summary so the caller can report how many missing tracks came back.
  */
 let scanSequence = Promise.resolve();
-function scanRoot(root) {
-    const job = scanSequence.catch(() => {}).then(() => performScanRoot(root));
+function scanRoot(root, {interactive = false} = {}) {
+    const job = scanSequence.catch(() => {}).then(() => performScanRoot(root, interactive));
     scanSequence = job.catch(() => {});
     return job;
 }
 
-async function performScanRoot(root) {
+async function performScanRoot(root, interactive) {
     if (!libraryStore.listRoots().some((item) => item.id === root.id)) {
         return {seen: 0, added: 0, restored: 0, missing: 0, reparsed: 0, cancelled: true};
     }
     const previous = libraryStore.scanSnapshot(root.id);
     const result = await new Promise((resolve, reject) => {
         const worker = new Worker(path.join(__dirname, 'library', 'scan-worker.js'), {
-            workerData: {rootPath: root.path, extensions: SUPPORTED_EXTENSIONS, previous,ffmpeg:store.get('ffmpegPath','')||'ffmpeg'},
+            workerData: {rootPath: root.path, extensions: SUPPORTED_EXTENSIONS, previous,ffmpeg:ffmpegPath(store?.get('ffmpegPath'))},
         });
         let settled = false;
         worker.on('message', (message) => {
-            if (message.type === 'progress') sendToRenderer('scan-progress', message);
-            if (message.type === 'metadata-progress') sendToRenderer('scan-metadata-progress', message);
+            if (message.type === 'progress') sendToRenderer('scan-progress', {...message, rootId:root.id, interactive});
+            if (message.type === 'metadata-progress') sendToRenderer('scan-metadata-progress', {...message, rootId:root.id, interactive});
             if (message.type === 'done') {
                 settled = true;
                 resolve(message);
@@ -1418,7 +1527,8 @@ async function performScanRoot(root) {
         });
         worker.on('error', reject);
         worker.on('exit', (code) => { if (!settled) reject(new Error(`Library scan worker exited (${code})`)); });
-        activeScanWorker = worker;
+        if (interactive) activeScanWorker = worker;
+        sendToRenderer('scan-progress', {rootId:root.id, found:0, interactive});
     }).finally(() => { activeScanWorker = null; });
     if (result.cancelled) return {seen: 0, added: 0, restored: 0, missing: 0, cancelled: true};
     if (!libraryStore.listRoots().some((item) => item.id === root.id)) {
@@ -1516,24 +1626,34 @@ ipcMain.handle('lyrics-import-file', async () => {
     }catch(error){return {ok:false,error:error.message};}
 });
 
+async function checkFFmpeg(executable) {
+    const result = await mediaTools.run(executable, ['-version'], {timeoutMs: 5000});
+    const version = result.stdout.split(/\r?\n/)[0];
+    if (!/^ffmpeg version\s/i.test(version)) throw new Error('Choose an FFmpeg executable.');
+    return version;
+}
+
 ipcMain.handle('media-tools-pick', async () => {
     const picked = await dialog.showOpenDialog(mainWindow, {title: 'Choose FFmpeg executable',
         properties: ['openFile'], filters: process.platform === 'win32' ? [{name: 'Executable', extensions: ['exe']}] : []});
-    if (picked.canceled) return {cancelled: true};
+    if (picked.canceled || !picked.filePaths.length) return {cancelled: true};
     const executable = picked.filePaths[0];
     try {
-        await mediaTools.run(executable, ['-version'], {timeoutMs: 5000});
+        const version = await checkFFmpeg(executable);
         store.set('ffmpegPath', executable);
-        return {ok: true};
+        return {ok: true, version};
     } catch (error) { return {ok: false, error: error.message}; }
 });
 ipcMain.handle('media-tools-check', async () => {
     try {
-        const result = await mediaTools.run(store.get('ffmpegPath', '') || 'ffmpeg', ['-version'], {timeoutMs: 5000});
-        return {ok: true, version: result.stdout.split(/\r?\n/)[0]};
+        return {ok: true, version: await checkFFmpeg(ffmpegPath(store?.get('ffmpegPath')))};
     } catch (error) { return {ok: false, error: error.message}; }
 });
-ipcMain.handle('media-tools-cancel', () => { mediaOperation?.abort(); return true; });
+ipcMain.handle('media-tools-cancel', () => {
+    if (!mediaOperation) return false;
+    mediaOperation.abort();
+    return true;
+});
 ipcMain.handle('media-prepare', (_event, filePath) => withMediaOperation(async (options) => {
     const result = await mediaTools.prepare(filePath, path.join(paths.getDataRoot(), 'decoded-cache'), {...options,
         fluidsynth:store.get('fluidsynthPath',''),soundfont:store.get('midiSoundfont','')});
@@ -1585,6 +1705,42 @@ ipcMain.handle('media-export', async (_event, {filePath, start = 0, end = null, 
     return withMediaOperation((options) => mediaTools.convert(filePath, selected.filePath, {start, end, ...options}));
 });
 
+ipcMain.handle('timeline-source', async (_event, filePath) => {
+    try {
+        if (!filePath) {
+            const picked = await dialog.showOpenDialog(mainWindow, {
+                title: 'Choose audio to edit', properties: ['openFile'],
+                filters: [{name: 'Audio', extensions: mediaFormats.audio.map(ext => ext.slice(1))}],
+            });
+            if (picked.canceled || !picked.filePaths.length) return {ok: true, canceled: true};
+            [filePath] = picked.filePaths;
+        }
+        if (typeof filePath !== 'string' || !path.isAbsolute(filePath) || !(await fs.promises.stat(filePath)).isFile())
+            throw new Error('Choose a local audio file.');
+        const metadata = await mm.parseFile(filePath, {duration: true, skipCovers: true});
+        const duration = metadata.format.duration;
+        if (!Number.isFinite(duration) || duration <= 0) throw new Error('The audio duration could not be measured.');
+        return {ok: true, filePath, duration, title: metadata.common.title || path.basename(filePath)};
+    } catch (error) {
+        return {ok: false, error: error.message};
+    }
+});
+let timelineWaveform;
+ipcMain.handle('timeline-waveform', async (_event, filePath) => {
+    timelineWaveform?.abort();
+    const request = new AbortController();
+    timelineWaveform = request;
+    try {
+        if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) throw new Error('Choose a local audio file.');
+        const settings = {executable: ffmpegPath(store?.get('ffmpegPath')), signal: request.signal};
+        return {ok: true, ...await require('./services/visual-analysis').waveform(filePath, settings)};
+    } catch (error) {
+        return {ok: false, error: error.message};
+    } finally {
+        if (timelineWaveform === request) timelineWaveform = null;
+    }
+});
+
 ipcMain.handle('timeline-export',async (_event,options={})=>{
     try {
         const extension=['.wav','.flac','.mp3','.m4a','.ogg'].includes(options.extension)?options.extension:'.flac';
@@ -1622,6 +1778,22 @@ ipcMain.handle('media-chapter-tracks', (_event, filePath) => withMediaOperation(
 }));
 ipcMain.handle('library-stats', () => libraryStore.stats());
 ipcMain.handle('library-view', (_event, view, limit) => libraryStore.view(view, limit));
+ipcMain.handle('online-discovery', async (_event, seed) => {
+    if (!require('electron').net.isOnline()) return {ok:false, error:'Connect to the internet to explore online suggestions.'};
+    try {
+        const rows = await require('./services/connected-providers').onlineDiscovery(seed || {},
+            (url, options) => require('electron').net.fetch(url, options));
+        return {ok: true, rows: libraryStore.rankOnlineDiscovery(rows, seed?.liked)};
+    } catch (error) {
+        return {ok: false, error: error.message};
+    }
+});
+ipcMain.handle('open-discovery-search', (_event, query) => {
+    if (typeof query !== 'string' || !query.trim()) return;
+    const url = new URL('https://www.youtube.com/results');
+    url.searchParams.set('search_query', query.slice(0, 320));
+    return shell.openExternal(url.href);
+});
 ipcMain.handle('library-recommendations', (_event, options) => libraryStore.recommendations(options || {}));
 ipcMain.handle('library-preferences', () => libraryStore.preferences());
 ipcMain.handle('library-preference-set', (_event, filePath, preference) => libraryStore.setPreference(filePath, preference));
@@ -1636,7 +1808,7 @@ ipcMain.handle('book-position-set', (_event, filePath, seconds) => libraryStore.
 let remoteImports = 0;
 const platformAudio = require('./services/platform-audio');
 let platformImportAbort = null;
-function linkTools() {return {ytdlp:store.get('ytDlpPath',''),spotdl:store.get('spotdlPath',''),ffmpeg:store.get('ffmpegPath','')};}
+function linkTools() {return {ytdlp:store.get('ytDlpPath',''),spotdl:store.get('spotdlPath',''),ffmpeg:ffmpegPath(store.get('ffmpegPath'))};}
 ipcMain.handle('link-tool-pick',async(_event,tool)=>{
     const key={ytdlp:'ytDlpPath',spotdl:'spotdlPath'}[tool];
     if(!key)return {error:'Unknown link tool'};
@@ -1645,13 +1817,23 @@ ipcMain.handle('link-tool-pick',async(_event,tool)=>{
     store.set(key,picked.filePaths[0]);return {ok:true};
 });
 ipcMain.handle('link-tools-check',async()=>{
-    const tools=linkTools(),results=[];
-    for(const [name,executable,args] of [['yt-dlp',tools.ytdlp||'yt-dlp',['--version']],
-        ['spotDL',tools.spotdl||'spotdl',['--version']],['FFmpeg',tools.ffmpeg||'ffmpeg',['-version']],['Deno','deno',['--version']]]){
-        try {await platformAudio.run(executable,args,{timeoutMs:15000});results.push(`${name}: ready`);}
-        catch(_){results.push(`${name}: missing or could not start`);}
-    }
-    return {message:results.join(' · ')};
+    const configured = linkTools();
+    const dependencies = [
+        ['yt-dlp', configured.ytdlp || 'yt-dlp'],
+        ['spotDL', configured.spotdl || 'spotdl'],
+        ['FFmpeg', configured.ffmpeg || 'ffmpeg'],
+        ['Deno', 'deno'],
+    ];
+    const tools = await Promise.all(dependencies.map(async ([name, executable]) => {
+        try {
+            if (name === 'FFmpeg') await checkFFmpeg(executable);
+            else await platformAudio.run(executable, ['--version'], {timeoutMs: 15000});
+            return {name, ready: true};
+        } catch {
+            return {name, ready: false};
+        }
+    }));
+    return {tools, message: tools.map(({name, ready}) => name + (ready ? ': ready' : ': missing or could not start')).join(' · ')};
 });
 ipcMain.handle('remote-audio-cancel',()=>{platformImportAbort?.abort();return {ok:true};});
 ipcMain.handle('remote-audio-download',async(_event,filePath)=>{
@@ -1679,7 +1861,7 @@ async function importRemoteAudio(url) {
         if(platformAudio.source(url)){
             result=await platformAudio.download(url,path.join(paths.getDataRoot(),'platform-cache'),{
                 tools:linkTools(),signal:controller.signal,onProgress:progress=>sendToRenderer('remote-audio-progress',progress)});}
-        else result = await remotePlaylist.download(url, cacheRoot, (resource,options)=>fetch(resource,{...options,signal:controller.signal}), (progress) =>
+        else result = await remotePlaylist.download(url, cacheRoot, (resource,options)=>fetch(resource,{...options,signal:AbortSignal.any([controller.signal,options.signal])}), (progress) =>
             sendToRenderer('remote-audio-progress', progress));
         if(controller.signal.aborted)throw new Error('Link download cancelled.');
         library.ingest(result.files);
@@ -1687,6 +1869,20 @@ async function importRemoteAudio(url) {
     } catch (error) { return {ok: false, error: error.message}; }
     finally { remoteImports--; if(platformImportAbort===controller)platformImportAbort=null; }
 }
+ipcMain.handle('remote-audio-stream', async (_event, url) => {
+    if (platformImportAbort) return {ok:false, error:'A link is already loading.'};
+    const controller = new AbortController();
+    platformImportAbort = controller;
+    try {
+        const stream = await platformAudio.stream(url, {tools:linkTools(), signal:controller.signal});
+        if (controller.signal.aborted) return {ok:false, error:'Link loading cancelled.'};
+        return {ok:true, title:stream.title, url:linkStreams.register(stream.url)};
+    } catch (error) {
+        return {ok:false, error:error.message};
+    } finally {
+        platformImportAbort = null;
+    }
+});
 ipcMain.handle('remote-audio-add', (_event, url) => importRemoteAudio(url));
 ipcMain.handle('remote-audio-save', async (_event, filePath) => {
     try {
@@ -1757,7 +1953,7 @@ ipcMain.handle('library-add-root', async () => {
     const root = libraryStore.addRoot(filePaths[0]);
     if (!root) return null;
 
-    const result = await scanRoot(root);
+    const result = await scanRoot(root, {interactive:true});
     rootWatcher.add(root);
     sendToRenderer('library-updated', {
         trackCount: library.size,
@@ -1786,7 +1982,7 @@ ipcMain.handle('library-rescan', async (_event, rootId) => {
     for (const root of roots) {
         // Sequential on purpose: two concurrent scans of a spinning disk or a network
         // share are slower than one, and they interleave their progress events.
-        const result = await scanRoot(root);
+        const result = await scanRoot(root, {interactive:true});
         if (result.cancelled) { totals.cancelled = true; break; }
         for (const key of Object.keys(totals)) totals[key] += result[key];
     }
@@ -1846,19 +2042,39 @@ ipcMain.handle('library-export', async () => {
 });
 
 ipcMain.handle('library-import', async () => {
-    const {canceled, filePaths} = await dialog.showOpenDialog({
-        title: 'Restore library backup',
+    const {canceled, filePaths} = await dialog.showOpenDialog(mainWindow, {
+        title: 'Choose a library backup',
         properties: ['openFile'],
-        filters: [{name: 'JSON', extensions: ['json']}],
+        filters: [{name: 'Rhythm Dock library backup', extensions: ['json']}],
     });
     if (canceled || filePaths.length === 0) return null;
 
+    let payload;
     try {
-        const payload = JSON.parse(fs.readFileSync(filePaths[0], 'utf8'));
-        return libraryStore.importAll(payload);
-    } catch (error) {
-        return {ok: false, error: 'That file could not be read as JSON.'};
+        payload = JSON.parse(await fs.promises.readFile(filePaths[0], 'utf8'));
+    } catch {
+        return {ok:false, error:'That file could not be read as JSON.'};
     }
+    if (payload?.format !== 'rhythm-dock-library') {
+        return {ok:false, error:'That file is not a Rhythm Dock library backup.'};
+    }
+    const confirmation = await dialog.showMessageBox(mainWindow, {
+        type:'question',
+        title:'Merge library backup',
+        message:`Merge “${path.basename(filePaths[0])}” into your library?`,
+        detail:'The backup adds and merges library records. Your existing music files stay in place.',
+        buttons:['Cancel', 'Merge backup'],
+        defaultId:0,
+        cancelId:0,
+    });
+    if (confirmation.response !== 1) return null;
+
+    const result = libraryStore.importAll(payload);
+    if (result.ok) {
+        for (const root of libraryStore.listRoots()) rootWatcher.add(root);
+        sendToRenderer('library-updated', {trackCount:libraryStore.stats().tracks, artists:library.listArtists()});
+    }
+    return result;
 });
 
 // --- Tray & shortcut settings (request #5) --------------------------------------
@@ -1928,28 +2144,30 @@ ipcMain.handle('translate-lyrics', async (_event, {songKey, lines, targetLanguag
     }
     if (!targetLanguage) return {ok: false, reason: 'no target language'};
 
+    const config = store.get('translation', {}) || {};
+    const provider = config.provider || 'google';
+    const signature = createHash('sha256')
+        .update(JSON.stringify([provider, provider === 'libre' ? config.endpoint : '', lines]))
+        .digest('hex');
     if (songKey) {
         const cached = database.getTranslation(songKey, targetLanguage);
         if (cached) {
             try {
                 const parsed = JSON.parse(cached);
-                // Only trust the cache if it still lines up with the current lyrics;
-                // a re-fetched lyric with a different line count would desynchronise.
-                if (Array.isArray(parsed) && parsed.length === lines.length) {
-                    return {ok: true, lines: parsed, cached: true,
+                if (parsed?.signature === signature && Array.isArray(parsed.lines)) {
+                    return {ok: true, lines: parsed.lines, cached: true,
                             rtl: translate.isRightToLeft(targetLanguage)};
                 }
             } catch (_) { /* corrupt cache entry; fall through and re-translate */ }
         }
     }
 
-    const config = store.get('translation', {}) || {};
-
+    if (!require('electron').net.isOnline()) return {ok:false, reason:'Connect to the internet to translate these lyrics.'};
     try {
         const translated = await translate.translateLines(lines, targetLanguage, config);
         if (songKey) {
             database.saveTranslation(
-                songKey, targetLanguage, JSON.stringify(translated), config.provider || 'google'
+                songKey, targetLanguage, JSON.stringify({signature, lines: translated}), provider
             );
         }
         return {ok: true, lines: translated, cached: false,

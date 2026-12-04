@@ -1,0 +1,82 @@
+/* The ambient backdrop lives inside Rhythm Dock, behind the glass material. */
+.dock-glass {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+.container.glass-enabled {
+    isolation: isolate;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    --panel-bg: color-mix(in srgb, var(--bg-solid) 83%, transparent);
+}
+.glass-enabled > .dock-glass { display: block; }
+
+.dock-glass,
+.glass-preview {
+    background:
+        radial-gradient(ellipse at 9% 12%, color-mix(in srgb, var(--glass-tint) 48%, transparent) 0%, transparent 64%),
+        radial-gradient(ellipse at 84% 78%, color-mix(in srgb, var(--accent) 25%, transparent) 0%, transparent 58%),
+        radial-gradient(ellipse at 85% 12%, #6865a743 0%, transparent 48%);
+}
+.dock-glass::after,
+.glass-sample {
+    background-color: color-mix(in srgb,
+        color-mix(in srgb, var(--bg-solid) 84%, var(--glass-tint)) var(--glass-strength), transparent);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #fff var(--glass-rim), transparent),
+        inset 0 0 calc(var(--glass-depth) * 2) color-mix(in srgb, #fff calc(var(--glass-rim) * .55), transparent),
+        inset 0 -12px 30px color-mix(in srgb, #000 var(--glass-shadow), transparent);
+}
+.dock-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+.dock-glass { border-radius: inherit; }
+
+.glass-editor { display: grid; gap: 12px; }
+.glass-preview {
+    display: grid;
+    place-items: center;
+    min-height: 104px;
+    padding: 18px;
+    border-radius: 12px;
+    background-color: color-mix(in srgb, var(--glass-tint) 20%, var(--bg-solid));
+    border: 1px solid var(--line);
+}
+.glass-sample {
+    width: min(100%, 220px);
+    padding: 18px 12px;
+    border: 1px solid color-mix(in srgb, #fff var(--glass-rim), transparent);
+    border-radius: 14px;
+    color: var(--text);
+    text-align: center;
+    font-weight: 650;
+}
+.glass-editor-toggle { display: flex; gap: 8px; align-items: center; }
+.glass-editor .glass-help { margin: 0; color: var(--text-2); }
+.glass-editor fieldset {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 8px 12px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.glass-editor legend { padding-inline: 5px; font-weight: 650; }
+.glass-color, .glass-range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+}
+.glass-editor .glass-color input { width: 52px; height: 32px; padding: 3px; cursor: pointer; }
+.glass-range input { grid-column: 1 / -1; margin-block: 4px; padding: 0; background: var(--track); border: 0; }
+.glass-range output { color: var(--text-2); font-variant-numeric: tabular-nums; }

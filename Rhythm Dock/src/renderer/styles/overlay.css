@@ -34,7 +34,7 @@ body {
     height: 100%;
     background: transparent;
     overflow: hidden;
-    font-family: 'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system,
+    font-family: 'Inter Variable', 'Vazirmatn Variable', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system,
     'Helvetica Neue', Arial, sans-serif;
     /* Text selection on a floating strip only ever happens by accident. */
     user-select: none;

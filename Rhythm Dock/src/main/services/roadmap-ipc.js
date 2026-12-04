@@ -7,11 +7,16 @@ const libraryTools=require('./library-tools');
 const libraryStore=require('./library-store');
 const settings=require('./settings-transfer');
 const providers=require('./connected-providers');
+const ffmpegPath=require('./ffmpeg-path');
 const tags=require('../library/tags');
 const {FileTools}=require('./file-tools');
 const paths=require('../core/paths');
 function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresence}) {
     const store=()=>getStore();
+    const currentWindowLayout = () => {
+        const window = getWindow();
+        return {...getLayout(), bounds: window.getBounds(), pinned: window.isAlwaysOnTop()};
+    };
     const credentials=()=> {
         try {const encrypted=store().get('providerCredentials','');
             return encrypted?JSON.parse(safeStorage.decryptString(Buffer.from(encrypted,'base64'))):{};} catch(_) {return {};}
@@ -66,8 +71,15 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         playlistReorder:libraryTools.reorderPlaylist,
         playlistDuplicate:({id,name})=>libraryStore.createPlaylist(name,libraryStore.playlistTracks(id).map(t=>t.filePath)),
         waveform:filePath=>{waveAbort?.abort();waveAbort=new AbortController();return require('./visual-analysis').waveform(filePath,
-            {executable:store().get('ffmpegPath','')||'ffmpeg',signal:waveAbort.signal});},
-        diagnostics:()=>getStore() && require('node:fs').readFileSync(path.join(paths.getDataRoot(),'logs','diagnostics.jsonl'),'utf8').slice(-65536),
+            {executable:ffmpegPath(store().get('ffmpegPath')),signal:waveAbort.signal});},
+        diagnostics:()=>{
+            const log = path.join(paths.getDataRoot(),'logs','diagnostics.jsonl');
+            if (!fs.existsSync(log)) return '';
+            const rows = fs.readFileSync(log,'utf8').split(/\r?\n/).flatMap(line => {
+                try { return [JSON.parse(line)]; } catch { return []; }
+            });
+            return require('./diagnostics').sanitizeEvents(rows).map(row => JSON.stringify(row)).join('\n');
+        },
         crashConfigGet:()=>store().get('crashReporting',{enabled:false,endpoint:''}),
         crashConfigSave:value=>{
             const endpoint=String(value?.endpoint||'').trim();
@@ -82,11 +94,12 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             const result=require('./appearance').validate(value);
             store().set('roadmapAppearance',result); return result;
         },
+        layoutCurrent:currentWindowLayout,
         layoutList:()=>store().get('layoutPresets',[]),
         layoutSave:name=>{
             name=String(name||'').trim().slice(0,60); if(!name) throw new Error('Name this layout.');
             const presets=store().get('layoutPresets',[]).filter(p=>p.name!==name);
-            presets.push({name,...getLayout(),bounds:getWindow().getBounds(),pinned:getWindow().isAlwaysOnTop()});
+            presets.push({name,...currentWindowLayout()});
             if(presets.length>20) throw new Error('At most 20 layouts can be saved.'); store().set('layoutPresets',presets);return presets;
         },
         layoutApply:name=>{const preset=store().get('layoutPresets',[]).find(p=>p.name===name);
@@ -105,7 +118,16 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
             const confirm=await dialog.showMessageBox(getWindow(),{type:'question',buttons:['Cancel','Import'],defaultId:0,
                 message:`Import ${Object.keys(values).length} preferences?`,detail:'Accounts, device routing and the play queue are preserved. Restart the app to apply all imported preferences.'});
             if(confirm.response!==1)return false;
-            for(const [key,value] of Object.entries(values))store().set(key,value); return true;
+            const merged = {...values};
+            for (const key of ['lyrics','translation']) {
+                if (values[key]) merged[key] = {...store().get(key,{}), ...values[key]};
+            }
+            store().set(merged);
+            if (values.lyrics?.typography) {
+                database.setAppPreference('lyricsTypography',
+                    {...database.getAppPreference('lyricsTypography'), ...values.lyrics.typography});
+            }
+            return true;
         },
         loginGet:()=>['win32','darwin'].includes(process.platform)?app.getLoginItemSettings().openAtLogin:false,
         loginSet:enabled=>{if(!['win32','darwin'].includes(process.platform))throw new Error('Launch at login currently supports Windows and macOS.');
@@ -154,15 +176,27 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         providerSave:({provider,enabled,token,apiKey,apiSecret})=>{
             if(!['listenbrainz','lastfm'].includes(provider))throw new Error('Choose a service.');
             const c=credentials(); c[provider]||={};c[provider].enabled=Boolean(enabled);
+            const oldKey = c[provider].apiKey, oldSecret = c[provider].apiSecret;
             for(const [k,v] of Object.entries({token,apiKey,apiSecret}))if(v)c[provider][k]=String(v).trim().slice(0,200);
-            saveCredentials(c); return true;},
+            const changed = provider === 'lastfm' && (oldKey !== c[provider].apiKey || oldSecret !== c[provider].apiSecret);
+            if (changed) delete c[provider].sessionKey;
+            saveCredentials(c);
+            if (changed) lastfmToken = null;
+            return true;},
         providerDisconnect:provider=>{if(!['listenbrainz','lastfm'].includes(provider))throw new Error('Choose a service.');
-            const c=credentials();delete c[provider];saveCredentials(c);database.handle().prepare('DELETE FROM delivery_jobs WHERE provider=?').run(provider);return true;},
-        lastfmStart:async()=>{const c=credentials().lastfm||{},data=await providers.lastfm('auth.getToken',{},c);lastfmToken=data.token;
+            const c=credentials();delete c[provider];saveCredentials(c);
+            if (provider === 'lastfm') lastfmToken = null;
+            database.handle().prepare('DELETE FROM delivery_jobs WHERE provider=?').run(provider);return true;},
+        lastfmStart:async()=>{const c=credentials().lastfm||{},data=await providers.lastfm('auth.getToken',{},c);
+            const latest=credentials().lastfm;
+            if(latest?.apiKey!==c.apiKey||latest?.apiSecret!==c.apiSecret)throw new Error('Last.fm credentials changed. Start approval again.');
             const url=new URL('https://www.last.fm/api/auth/');url.search=new URLSearchParams({api_key:c.apiKey,token:data.token}).toString();
+            lastfmToken=data.token;
             await shell.openExternal(url.href);return true;},
-        lastfmFinish:async()=>{if(!lastfmToken)throw new Error('Start account connection first.');const c=credentials();
-            const data=await providers.lastfm('auth.getSession',{token:lastfmToken},c.lastfm);c.lastfm.sessionKey=data.session.key;
+        lastfmFinish:async()=>{const token=lastfmToken;if(!token)throw new Error('Start account connection first.');
+            const data=await providers.lastfm('auth.getSession',{token},credentials().lastfm);
+            if(lastfmToken!==token)throw new Error('Last.fm approval changed. Start approval again.');
+            const c=credentials();c.lastfm.sessionKey=data.session.key;
             saveCredentials(c);lastfmToken=null;return true;},
         scrobbleFlush:()=>scrobbler.flush(),scrobbleClear:()=>scrobbler.clear(),
         serverCheck:async value=>{
@@ -180,6 +214,9 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
     });
     const timer=setInterval(()=>{if(database.handle()&&store())scrobbler.flush().catch(()=>{});},60000);timer.unref();
     app.on('before-quit',()=>{waveAbort?.abort();clearInterval(timer);});
-    return {scrobbler,reportCrash};
+    return {scrobbler,reportCrash, identifyForLyrics: filePath => {
+        const client = credentials().acoustid?.token;
+        return client ? handlers.acoustID(filePath) : [];
+    }};
 }
 module.exports={install};

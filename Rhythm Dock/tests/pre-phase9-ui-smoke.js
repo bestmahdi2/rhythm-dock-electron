@@ -48,6 +48,14 @@ BrowserWindow.prototype.show = function () {};
 const rendererReady = new Promise((resolve) => ipcMain.once('renderer-ready', resolve));
 // The app treats command-line file paths as songs; this test script is not one.
 process.argv.splice(1);
+const externalTraffic = [];
+const blockedUrls = {urls:['http://*/*','https://*/*']};
+const testSession = () => require('electron').session.defaultSession;
+const blockExternalTraffic = () => testSession().webRequest.onBeforeRequest(blockedUrls, (details, callback) => {
+    externalTraffic.push(new URL(details.url).hostname);
+    callback({cancel:true});
+});
+app.once('ready', blockExternalTraffic);
 require('../src/main/index');
 
 async function waitForWindow() {
@@ -67,6 +75,21 @@ app.whenReady().then(async () => {
     try {
         const window = await waitForWindow();
         window.webContents.setBackgroundThrottling(false);
+        const splash = await window.webContents.executeJavaScript(`(async () => {
+            const splash = document.getElementById('startup-splash');
+            const visible = Boolean(splash?.querySelector('svg') &&
+                splash.getBoundingClientRect().width === innerWidth &&
+                getComputedStyle(splash).opacity === '1');
+            const deadline = performance.now() + 2300;
+            while (splash?.isConnected && performance.now() < deadline) {
+                await new Promise(resolve => setTimeout(resolve, 25));
+            }
+            return {visible, removed: !splash?.isConnected, elapsed: performance.now() - startupStarted};
+        })()`);
+        assert.equal(splash.visible,true,'startup displays the branded logo across the window');
+        assert.equal(splash.removed,true,'startup reveals the player');
+        assert.ok(splash.elapsed >= 1300 && splash.elapsed <= 2200, 'splash duration was '+splash.elapsed+' ms');
+        console.log('PASS: branded startup splash appears and dismisses automatically');
         await Promise.race([rendererReady, new Promise((_, reject) =>
             setTimeout(() => reject(new Error('Renderer did not finish initialization.')), 15000))]);
         const deadline = Date.now() + 10000;
@@ -79,8 +102,131 @@ app.whenReady().then(async () => {
         await new Promise(resolve=>setTimeout(resolve,200));
         assert.equal(await window.webContents.executeJavaScript('document.getElementById("rd-heading").textContent'),'Getting started',
             'an empty first run must offer folder/server onboarding');
-        await window.webContents.executeJavaScript(`document.getElementById('roadmap-dialog').close();
-            window.api.setStoreValue('onboardingComplete',true);setActiveTab('player');`);
+        try {
+            const localAssets = await window.webContents.executeJavaScript(`(async () => {
+                const fonts = await Promise.all([
+                    document.fonts.load('600 16px "Inter Variable"', 'Rhythm Dock'),
+                    document.fonts.load('600 16px "Vazirmatn Variable"', 'سلام'),
+                ]);
+                const assets = [...document.querySelectorAll('script[src],link[rel=stylesheet]')]
+                    .map(element => element.src || element.href);
+                return {latin:fonts[0].length>0, persian:fonts[1].length>0,
+                    local:assets.every(url=>url.startsWith('file:'))};
+            })()`);
+            assert.deepEqual(localAssets,{latin:true,persian:true,local:true});
+            const localLyrics = '[00:00.10]Offline fixture';
+            const localSidecar = tonePath.replace(/\.wav$/,'.lrc');
+            fs.writeFileSync(localSidecar,localLyrics);
+            try {
+                await window.webContents.executeJavaScript('loadPlaylistAndPlay(' + JSON.stringify([tonePath]) + ',0,{startPaused:true,forcePlay:true})');
+                const deadline = Date.now()+6000;
+                let localPlayback;
+                do {
+                    localPlayback = await window.webContents.executeJavaScript(`({
+                        ready:audio.duration()>0, lyrics:rawLyricsText, title:currentSongData?.title
+                    })`);
+                    if (localPlayback.ready && localPlayback.lyrics===localLyrics) break;
+                    await new Promise(resolve=>setTimeout(resolve,30));
+                } while(Date.now()<deadline);
+                assert.ok(localPlayback.ready && localPlayback.title);
+                assert.equal(localPlayback.lyrics,localLyrics);
+                await window.webContents.executeJavaScript('audio.play()',true);
+                assert.equal(await window.webContents.executeJavaScript('audio.isPlaying()'),true);
+                await window.webContents.executeJavaScript('audio.interrupt();audio.unload();playlist=[];originalPlaylist=[];currentIndex=-1;currentSongData=null;currentSound=null');
+            } finally { fs.rmSync(localSidecar,{force:true}); }
+            const lookup = await window.webContents.executeJavaScript(`(async () => {
+                const config = await window.api.lyricsGetConfig();
+                await window.api.lyricsSetConfig({providerOrder:['lrclib']});
+                try {
+                    return await window.api.lyricsResolve({
+                        songKey:'outage-fixture',title:'Uncached fixture',artist:'Unknown',durationSeconds:1,
+                        forceRefetch:true
+                    });
+                } finally { await window.api.lyricsSetConfig(config); }
+            })()`);
+            assert.equal(lookup.ok,false);
+            assert.ok(externalTraffic.includes('lrclib.net'));
+            const discovery = await window.webContents.executeJavaScript(`window.api.onlineDiscovery({
+                genre:'jazz'
+            })`);
+            assert.equal(discovery.ok,false);
+            assert.ok(externalTraffic.includes('api.listenbrainz.org'));
+        } finally { testSession().webRequest.onBeforeRequest(null); }
+        console.log('PASS: offline cold launch, bundled fonts and assets, local playback, sidecar lyrics, and isolated online discovery failure');
+        const setupDialog = require('electron').dialog;
+        const originalSetupPick = setupDialog.showOpenDialog;
+        const originalSetupFetch = global.fetch;
+        const setupFolder = path.join(scratch,'first-run-music');
+        fs.mkdirSync(setupFolder);
+        fs.writeFileSync(path.join(setupFolder,'first-song.wav'),wav);
+        const setupServer = 'http://127.0.0.1:38123';
+        const setupClick = label => window.webContents.executeJavaScript(
+            '[...document.querySelectorAll("#roadmap-dialog button")].find(b=>b.textContent===' + JSON.stringify(label) + ').click()');
+        const setupWait = async expression => {
+            for(let attempt=0;attempt<120;attempt++){
+                if(await window.webContents.executeJavaScript(expression))return;
+                await new Promise(resolve=>setTimeout(resolve,25));
+            }
+            assert.fail('Setup did not reach ' + expression);
+        };
+        try {
+            await setupWait("!!document.querySelector('.rd-setup-sharing')");
+            const compact = await window.webContents.executeJavaScript(`(() => {
+                const modal = document.getElementById('roadmap-dialog');
+                const footer = modal.querySelector('.rd-setup-footer').getBoundingClientRect();
+                const bounds = modal.getBoundingClientRect();
+                return modal.matches(':modal') && !modal.querySelector('details').open &&
+                    modal.querySelector('.rd-nav').hidden && bounds.width <= innerWidth &&
+                    footer.bottom <= innerHeight && footer.height > 0;
+            })()`);
+            assert.equal(compact,true);
+            setupDialog.showOpenDialog = async () => ({canceled:true,filePaths:[]});
+            await setupClick('Choose music folder…');
+            await setupWait("document.querySelector('.rd-setup').textContent.includes('No folder selected.')");
+            assert.equal(Boolean(await window.webContents.executeJavaScript("window.api.getStoreValue('onboardingComplete')")),false);
+            await window.webContents.executeJavaScript("document.querySelector('.rd-setup-sharing summary').click()");
+            await setupClick('Check & save server');
+            await setupWait("document.querySelector('.rd-setup').textContent.includes('Enter your sharing server')");
+            global.fetch = (input, options) => String(input) === setupServer + '/healthz'
+                ? Promise.resolve(Response.json({ok:true,storageHealthy:true})) : originalSetupFetch(input,options);
+            await window.webContents.executeJavaScript('document.querySelector(".rd-setup input[type=url]").value=' + JSON.stringify(setupServer));
+            await setupClick('Check & save server');
+            await setupWait("document.querySelector('.rd-setup').textContent.includes('Server reached')");
+            assert.equal(await window.webContents.executeJavaScript("document.getElementById('room-server').value"),setupServer);
+            setupDialog.showOpenDialog = async () => ({canceled:false,filePaths:[setupFolder]});
+            await setupClick('Choose music folder…');
+            await setupWait("document.querySelector('.rd-setup').textContent.includes('Folder added')");
+            await setupClick('Done');
+            await setupWait("activeTab==='player' && !document.getElementById('roadmap-dialog').open");
+            assert.equal(await window.webContents.executeJavaScript("window.api.getStoreValue('onboardingComplete')"),true);
+            await window.webContents.executeJavaScript(`(async()=>{
+                const root=(await window.api.libraryRoots()).find(row=>row.rootPath===${JSON.stringify(setupFolder)} || row.path===${JSON.stringify(setupFolder)});
+                if(root) await window.api.libraryRemoveRoot(root.id);
+            })()`);
+        } finally { setupDialog.showOpenDialog = originalSetupPick;global.fetch = originalSetupFetch; }
+        console.log('PASS: compact first-run setup, cancelled folder picker, server validation and folder import');
+        const toasts = await window.webContents.executeJavaScript(`(async () => {
+            const stack=document.getElementById('toast-stack');
+            showToast('Saved fixture',400,'success');
+            showVolumeFeedback(0.35);
+            showVolumeFeedback(0.45);
+            const cards=[...stack.querySelectorAll('.app-toast')];
+            const feedback=cards.find(card=>card.textContent.includes('Volume 45%'));
+            const saved=cards.find(card=>card.textContent.includes('Saved fixture'));
+            const placement=!document.getElementById('album-art-wrapper').contains(stack) &&
+                !document.querySelector('#volume-overlay');
+            const art=document.getElementById('album-art-wrapper').getBoundingClientRect();
+            const bounds=stack.getBoundingClientRect();
+            const clearOfArt=bounds.left>=art.right || bounds.top>=art.bottom || bounds.bottom<=art.top;
+            const themed=!!saved?.querySelector('svg[data-icon=check] path');
+            const volume=!!feedback && stack.textContent.match(/Volume/g).length===1 && !stack.textContent.includes('35%');
+            feedback?.querySelector('button').click();
+            const dismissed=!feedback?.isConnected;
+            await new Promise(resolve=>setTimeout(resolve,500));
+            return {placement,clearOfArt,themed,volume,dismissed,expired:!saved?.isConnected};
+        })()`);
+        for(const [name,passed] of Object.entries(toasts)) assert.equal(passed,true,name);
+        console.log('PASS: standalone toast placement, status icon, replaceable volume feedback, dismissal and expiry');
         // Exercise renderer -> preload -> main native popup wiring without showing OS UI.
         const originalPopup = Menu.prototype.popup;
         let popupRows = 0;
@@ -159,6 +305,30 @@ app.whenReady().then(async () => {
         })()`);
         for(const [name,value] of Object.entries(menuSwitches))assert.equal(value,true,'menu switch '+name);
         console.log('PASS: themed menu bounds, stable toggle labels and visible switches');
+        const menuOrder = await window.webContents.executeJavaScript(`(() => {
+            const ids = id => [...document.querySelectorAll('#' + id + '-dropdown-menu > button')]
+                .map(item => item.id || item.dataset.viewMode || item.dataset.rate);
+            document.getElementById('file-dropdown-btn').click();
+            const fileMenu = document.getElementById('file-dropdown-menu');
+            fileMenu.dispatchEvent(new KeyboardEvent('keydown', {key:'Home', bubbles:true}));
+            const first = document.activeElement.id;
+            document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowDown', bubbles:true}));
+            document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowDown', bubbles:true}));
+            const third = document.activeElement.id;
+            document.activeElement.click();
+            const linkReady = document.activeElement.id === 'remote-audio-url' && !fileMenu.classList.contains('show');
+            setActiveTab('player');
+            return {file:ids('file'), lyrics:ids('lyrics'), app:ids('app'), speed:ids('speed'), first, third, linkReady};
+        })()`);
+        assert.deepEqual(menuOrder.file.slice(0,5), ['open-file-btn','open-folder-btn','file-open-link','toggle-playlist-btn','play-favorites-btn']);
+        assert.deepEqual(menuOrder.file.slice(-2), ['exclude-track-btn','delete-file-btn']);
+        assert.deepEqual(menuOrder.lyrics, ['toggle-lyrics-section-btn','fullscreen-lyrics-btn','lyrics-overlay-btn','toggle-lyrics-controls-btn',
+            'toggle-manual-scroll-btn','toggle-lyrics-selection-btn','edit-lyrics-btn','refetch-lyrics-btn','import-lyrics-btn','export-lyrics-btn']);
+        assert.deepEqual(menuOrder.app, ['horizontal','orientation-btn','dock','edge-dock-btn','fullscreen',
+            'settings-transparency-btn','hide-to-tray-btn','go-to-github-btn','about-me-btn']);
+        assert.deepEqual(menuOrder.speed, ['0.5','0.75','0.9','1','1.1','1.25','1.5','2']);
+        assert.deepEqual([menuOrder.first, menuOrder.third, menuOrder.linkReady], ['open-file-btn','file-open-link',true]);
+        console.log('PASS: menu ordering, keyboard navigation, and Open Link entry point');
         const checks = await window.webContents.executeJavaScript(`(() => {
             const theme = document.getElementById('light-mode-btn');
             const lock = document.getElementById('lock-btn');
@@ -393,14 +563,15 @@ app.whenReady().then(async () => {
             await new Promise(r=>setTimeout(r,300));
             const last=document.querySelectorAll('.rd-track').length;
             const scrolled=document.querySelector('.rd-track .rd-label').textContent.includes('098');
-            await window.roadmapTools.open('Appearance');
+            await window.roadmapTools.open('Visualization');
             const mode=document.querySelector('#rd-body select');mode.value='scope';
             const save=[...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Apply and save');save.click();
             await new Promise(r=>setTimeout(r,80));
             const visual=!(document.getElementById('rd-visual').hidden);
             const unsafe=await window.api.roadmap('appearanceSave',{visualizer:'scope',css:'@import url(https://example.test)'});
-            await window.roadmapTools.open('Practice');
-            [...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Read AutoEQ profile').click();
+            await window.roadmapTools.open('Parametric');
+            document.querySelector('.rd-profile-import textarea').value='Preamp: -6 dB\\nFilter 1: ON PK Fc 100 Hz Gain 3 dB Q 1';
+            [...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Load into editor').click();
             [...document.querySelectorAll('#rd-body button')].find(b=>b.textContent==='Apply parametric EQ').click();
             await new Promise(r=>setTimeout(r,50));
             const filters=audio.insertChain.length;
@@ -421,6 +592,11 @@ app.whenReady().then(async () => {
         assert.equal(toolsCheck.filters,2);assert.equal(toolsCheck.bypass,true);assert.equal(toolsCheck.full,true);assert.equal(toolsCheck.closed,true);
         assert.equal(toolsCheck.lyricRoundTrip,true,'lyrics editor must preserve repeated enhanced word timing, offsets and untimed text');
         console.log('PASS: onboarding, virtual library, custom appearance, parametric EQ and Now Playing:',toolsCheck);
+        const batchFiles = Array.from({length:20}, (_, index) => {
+            const filePath = path.join(scratch, 'queued-' + index + '.wav');
+            fs.writeFileSync(filePath, wav);
+            return filePath;
+        });
         const openBehavior=await window.webContents.executeJavaScript(`(async()=>{
             const waitReady=async()=>{for(let n=0;n<100&&audio.isBusy();n++)await new Promise(r=>setTimeout(r,20));};
             await loadPlaylistAndPlay([${JSON.stringify(largeTonePath)}],0,{startPaused:true});await waitReady();
@@ -431,12 +607,25 @@ app.whenReady().then(async () => {
             const resumed=Math.abs(audio.seek()-123)<1;
             await loadPlaylistAndPlay([${JSON.stringify(largeTonePath)}],0,{startPaused:true});await waitReady();
             const restarted=audio.seek()<1;
+            await audio.play();audio.seek(123);
+            for(let n=0;n<50&&!audio.isPlaying();n++)await new Promise(r=>setTimeout(r,20));
+            const queueBeforeReopen=[...playlist];
+            document.getElementById('queue-mode').checked=false;
+            document.getElementById('queue-mode').dispatchEvent(new Event('change'));
+            await loadPlaylistAndPlay([queueBeforeReopen[currentIndex]]);await waitReady();
+            for(let n=0;n<50&&!audio.isPlaying();n++)await new Promise(r=>setTimeout(r,20));
+            const activeRestart=audio.seek()<2&&JSON.stringify(playlist)===JSON.stringify(queueBeforeReopen);
+            if (!audio.isPlaying()) await audio.play();
+            audio.seek(123);
             const before=audio.ticket;
             document.getElementById('queue-mode').checked=true;
             document.getElementById('queue-mode').dispatchEvent(new Event('change'));
-            const files=Array.from({length:20},(_,i)=>'batch-'+i+'.mp3');
+            await loadPlaylistAndPlay([queueBeforeReopen[currentIndex]]);
+            const queuedReopen=audio.ticket===before&&audio.seek()>=122&&playlist[currentIndex+1]===queueBeforeReopen[currentIndex];
+            const files=${JSON.stringify(batchFiles)};
             await loadPlaylistAndPlay(files);
-            const queued=audio.ticket===before&&!audio.isPlaying()&&files.every((f,i)=>playlist[currentIndex+1+i]===f);
+            const queued=audio.ticket===before&&audio.isPlaying()&&files.every((f,i)=>playlist[currentIndex+1+i]===f);
+            audio.interrupt();
             document.getElementById('queue-mode').checked=false;
             document.getElementById('queue-mode').dispatchEvent(new Event('change'));
             lyricsSelectable=false;isManualScrollEnabled=false;applyLyricsInteraction();
@@ -446,19 +635,121 @@ app.whenReady().then(async () => {
             const manual=isManualScrollEnabled&&getComputedStyle(lyricsContainer).overflowY==='auto';
             document.getElementById('toggle-lyrics-selection-btn').click();
             document.getElementById('toggle-manual-scroll-btn').click();
-            return {resumed,restarted,queued,selection,manual};
+            return {resumed,restarted,activeRestart,queuedReopen,queued,selection,manual};
         })()`);
         console.log('[ui-smoke] file and lyric controls:', openBehavior);
         for(const [name,value] of Object.entries(openBehavior))assert.equal(value,true,name);
-        const originalSaveDialog=require('electron').dialog.showSaveDialog;
-        const lyricExportPath=path.join(scratch,'exported.lrc');
+        const sourceText = '[00:01.00]Hello';
+        fs.writeFileSync(largeTonePath.replace(/\.wav$/, '.lrc'), sourceText);
+        const originalSaveDialog = require('electron').dialog.showSaveDialog;
+        const lyricExportPath = path.join(scratch, 'exported.lrc');
+        const translationServer = require('node:http').createServer(async (req, res) => {
+            let body = '';
+            for await (const chunk of req) body += chunk;
+            const {q} = JSON.parse(body);
+            res.setHeader('content-type', 'application/json');
+            res.end(JSON.stringify(req.url === '/error' ? {error:'Fixture failure'} : {translatedText:q.replace('Hello', 'Bonjour')}));
+        });
+        await new Promise(resolve => translationServer.listen(0, '127.0.0.1', resolve));
+        const translationEndpoint = 'http://127.0.0.1:' + translationServer.address().port;
+        const {clipboard} = require('electron');
+        const writeClipboard = clipboard.writeText;
+        let copiedLyrics;
         try {
-            require('electron').dialog.showSaveDialog=async()=>({filePath:lyricExportPath,canceled:false});
-            const exported=await window.webContents.executeJavaScript(`window.api.exportLyrics({title:'Test',synced:true,text:'[00:01.00]Hello'})`);
-            assert.equal(exported.ok,true);
-            assert.equal(fs.readFileSync(lyricExportPath,'utf8'),'[00:01.00]Hello');
-        } finally {require('electron').dialog.showSaveDialog=originalSaveDialog;}
-        console.log('PASS: long-track resume, reopen restart, 20-file queue mode, selectable lyrics, manual scroll and LRC export');
+            require('electron').dialog.showSaveDialog = async () => ({filePath:lyricExportPath,canceled:false});
+            clipboard.writeText = text => {
+                writeClipboard.call(clipboard,text);
+                copiedLyrics = text;
+            };
+            const phase17 = await window.webContents.executeJavaScript(`(async () => {
+                const find = id => document.getElementById(id);
+                const change = (id, value) => {
+                    find(id).value = value;
+                    find(id).dispatchEvent(new Event('change'));
+                };
+                const wait = async predicate => {
+                    for (let i=0; i<120; i++) {
+                        if (await predicate()) return true;
+                        await new Promise(resolve => setTimeout(resolve,25));
+                    }
+                    return false;
+                };
+                const source = () => find('lyrics-source-value').textContent;
+                const status = () => find('settings-translation-status').textContent;
+                find('settings-refetch-lyrics').click();
+                const sidecar = await wait(() => source() === 'Lyric file' && rawLyricsText === ${JSON.stringify(sourceText)});
+                change('lyrics-preferred-source', 'embedded');
+                const preferred = await wait(() => find('lyrics-source-order').textContent.includes('File tags → Lyric file')
+                    && source() === 'Lyric file');
+                await searchAndDisplayOnlineLyrics({...currentSongData,lyrics:'Embedded fixture'}, true);
+                const embeddedFirst = source() === 'File tags' && rawLyricsText === 'Embedded fixture';
+                change('lyrics-preferred-source', '');
+                const automatic = await wait(() => source() === 'Lyric file'
+                    && find('lyrics-source-order').textContent.includes('Lyric file → File tags'));
+                find('settings-export-lyrics').click();
+                find('settings-copy-lyrics').click();
+
+                change('translate-provider', 'libre');
+                const showsEndpoint = !find('translate-endpoint-field').hidden;
+                change('translate-endpoint', ${JSON.stringify(translationEndpoint + '/translate')});
+                find('settings-translate-lyrics').click();
+                const translated = await wait(() => status() === 'Showing translated lyrics.' && lyricsContainer.textContent.includes('Bonjour'));
+                find('settings-translate-lyrics').click();
+                const original = status() === 'Showing original lyrics.' && lyricsContainer.textContent.includes('Hello');
+                find('settings-translate-lyrics').click();
+                const cached = await wait(() => status() === 'Showing cached translation.');
+                change('translate-endpoint', ${JSON.stringify(translationEndpoint + '/error')});
+                const failure = await wait(() => status().includes('Fixture failure') && !showTranslation);
+                change('translate-provider', 'google');
+                const hidesEndpoint = find('translate-endpoint-field').hidden;
+                return {sidecar,preferred,embeddedFirst,automatic,showsEndpoint,translated,original,cached,failure,hidesEndpoint};
+            })()`);
+            for (const [name,value] of Object.entries(phase17)) assert.equal(value,true,name);
+            assert.equal(fs.readFileSync(lyricExportPath,'utf8'), sourceText);
+            assert.equal(copiedLyrics, 'Hello');
+        } finally {
+            clipboard.writeText = writeClipboard;
+            require('electron').dialog.showSaveDialog = originalSaveDialog;
+            await new Promise(resolve => translationServer.close(resolve));
+        }
+        console.log('PASS: long-track resume, reopen restart, 20-file queue mode, selectable lyrics, manual scroll, source order, LRC export, clipboard extraction and translation');
+        const enrichmentExecutable = process.env.FFMPEG_TEST_BINARY || 'ffmpeg';
+        const converter = require('node:child_process');
+        if (converter.spawnSync(enrichmentExecutable,['-version'],{windowsHide:true}).status === 0) {
+            const songFile = path.join(scratch,'metadata-match.mp3');
+            converter.execFileSync(enrichmentExecutable,['-v','error','-i',tonePath,songFile],{windowsHide:true});
+            const lyricService = require('../src/main/services/lyrics');
+            const enrichment = require('../src/main/services/connected-providers');
+            const tagWriter = require('../src/main/library/tags');
+            const originalResolve = lyricService.resolve;
+            const originalTags = enrichment.recordingTags;
+            const originalWrite = tagWriter.write;
+            const foundLyrics = '[00:00.10]Fixture lyrics';
+            const request = {songKey:'Fixture Artist - Fixture Song - 1',filePath:songFile,
+                artist:'Fixture Artist',title:'Fixture Song',durationSeconds:1,forceRefetch:true};
+            const resolve = value => window.webContents.executeJavaScript('window.api.lyricsResolve(' + JSON.stringify(value) + ')');
+            try {
+                assert.equal(tagWriter.write(songFile,{comment:'Keep this comment'}).ok,true);
+                lyricService.resolve = async () => ({ok:true,text:foundLyrics,source:'lrclib',isSynced:true,
+                    metadata:{artist:'Fixture Artist',title:'Fixture Song',album:'Fixture Album'}});
+                enrichment.recordingTags = async () => ({albumArtist:'Fixture Band',genre:'Jazz',year:'2024',track:2,trackCount:10,disc:1});
+                assert.equal((await resolve(request)).fileUpdate.ok,true);
+                const written = tagWriter.read(songFile).tags;
+                assert.deepEqual(written,{title:'Fixture Song',artist:'Fixture Artist',albumArtist:'Fixture Band',
+                    album:'Fixture Album',year:'2024',track:'2',trackCount:'10',disc:'1',genre:'Jazz',comment:'Keep this comment'});
+                const reread = await window.webContents.executeJavaScript('window.api.getMetadata(' + JSON.stringify(songFile) + ')');
+                assert.equal(reread.lyrics,foundLyrics);
+                tagWriter.write = () => ({ok:false,error:'File is read-only'});
+                const second = {...request,songKey:'fixture-write-failure'};
+                assert.equal((await resolve(second)).fileUpdate.ok,false);
+                assert.equal((await resolve({...second,forceRefetch:false})).text,foundLyrics);
+            } finally {
+                lyricService.resolve = originalResolve;
+                enrichment.recordingTags = originalTags;
+                tagWriter.write = originalWrite;
+            }
+            console.log('PASS: matched MP3 tag and lyric write, existing comment, database fallback on a failed write');
+        }
         const abChecks=await window.webContents.executeJavaScript(`(()=>{
             const range=document.getElementById('ab-range');
             audio.clearLoop();pendingLoopStart=null;audio.seek(100);cycleAbRepeat();
@@ -556,17 +847,13 @@ app.whenReady().then(async () => {
             const liked=playlistResults.querySelectorAll('.playlist-row').length===1&&playlistResults.textContent.includes('Zulu Episode');
             favoritesPlaylist=favoritesPlaylist.filter(path=>path!=='source-long.mp3');
             librarySearchInput.value='';filter.value='all';sort.value='original';activeLibraryView='queue';
-            setActiveTab('player');isMagnifierEnabled=true;updateMagnifierUI();positionAlbumArtPreview();
-            const popup=document.getElementById('magnifier-popup');popup.style.display='block';
-            const rect=popup.getBoundingClientRect();
-            const preview=rect.top>=15&&rect.left>=15&&rect.right<=innerWidth-15&&rect.bottom<=innerHeight-15;
-            popup.style.display='';
+            setActiveTab('player');
             const volume=document.querySelector('.volume-control-wrapper');volume.classList.add('dragging');
             const box=volume.querySelector('.volume-slider-popup').getBoundingClientRect();
             const bridge=getComputedStyle(volume.querySelector('.volume-slider-popup'),'::after');
             const connected=parseFloat(bridge.height)>=volume.getBoundingClientRect().top-box.bottom;
             volume.classList.remove('dragging');
-            return {all,duration,search,sorted,scoped,named,liked,preview,connected};
+            return {all,duration,search,sorted,scoped,named,liked,connected};
         })()`);
         const volumeTravel = await window.webContents.executeJavaScript(`(async () => {
             setActiveTab('player');
@@ -731,6 +1018,31 @@ app.whenReady().then(async () => {
         await new Promise(r=>setTimeout(r,400));
         const launch=await window.webContents.executeJavaScript('({queue:playlist,playing:audio.isPlaying()})');
         assert.deepEqual(launch.queue,[tonePath,secondTonePath]);assert.equal(launch.playing,false);
+        await window.webContents.executeJavaScript(`
+            playlist=[];originalPlaylist=[];currentIndex=-1;
+            const mode=document.getElementById('queue-mode');
+            mode.checked=true;mode.dispatchEvent(new Event('change'));
+        `);
+        window.webContents.send('launch-files',{files:batchFiles});
+        await new Promise(resolve=>setTimeout(resolve,400));
+        const queuedLaunch=await window.webContents.executeJavaScript(`({
+            queue:playlist,playing:audio.isPlaying(),index:currentIndex
+        })`);
+        assert.deepEqual(queuedLaunch.queue,batchFiles);
+        assert.equal(queuedLaunch.playing,false);
+        assert.equal(queuedLaunch.index,-1);
+        await window.webContents.executeJavaScript(`
+            document.getElementById('queue-mode').checked=false;
+            document.getElementById('queue-mode').dispatchEvent(new Event('change'));
+        `);
+        const appendBefore = await window.webContents.executeJavaScript('audio.ticket');
+        window.webContents.send('launch-files',{files:[tonePath],enqueue:true});
+        window.webContents.send('launch-files',{files:[secondTonePath],enqueue:true});
+        await new Promise(resolve=>setTimeout(resolve,400));
+        const shellQueue = await window.webContents.executeJavaScript(`({files:playlist,ticket:audio.ticket,playing:audio.isPlaying()})`);
+        assert.deepEqual(shellQueue.files,[...batchFiles,tonePath,secondTonePath]);
+        assert.equal(shellQueue.ticket,appendBefore);
+        assert.equal(shellQueue.playing,false);
         const episodeUrl='https://audio.example.test/episode.mp3';
         assert.equal((await window.webContents.executeJavaScript(`window.api.roadmap('podcastPositionSet',{url:${JSON.stringify(episodeUrl)},seconds:12.5})`)).ok,true);
         assert.equal((await window.webContents.executeJavaScript(`window.api.roadmap('podcastPositionGet',${JSON.stringify(episodeUrl)})`)).data,12.5);
@@ -780,7 +1092,7 @@ app.whenReady().then(async () => {
         process.env.PORT = '0'; process.env.HOST = '127.0.0.1';
         process.env.CREATE_SECRET = 'local-smoke-secret'; process.env.TELEGRAM_BOT_TOKEN = '';
         process.env.ROOM_STATE_FILE='';process.env.CRASH_REPORTS_DIR=path.join(scratch,'crash-reports');
-        const {server} = require('../../server/src/index');
+        const {server,registry} = require('../../server/src/index');
         if (!server.listening) await new Promise((resolve) => server.once('listening', resolve));
         const localServerUrl=`http://127.0.0.1:${server.address().port}`;
         const health=await window.webContents.executeJavaScript(`window.api.roadmap('serverCheck',${JSON.stringify(localServerUrl)})`);
@@ -796,13 +1108,56 @@ app.whenReady().then(async () => {
         await window.webContents.executeJavaScript(`window.api.roadmap('crashConfigSave',{enabled:false,endpoint:''})`);
         const base = `http://127.0.0.1:${server.address().port}`;
         await window.webContents.executeJavaScript('playlist = []; originalPlaylist = []; currentIndex = -1; savePlaybackState();');
-        const created = await window.webContents.executeJavaScript(`window.api.roomCreate({
-            serverUrl: ${JSON.stringify(base)}, name: 'Smoke Host', secret: 'local-smoke-secret'})`);
-        assert.equal(created.ok, true, created.error);
+        const sharingState = () => window.webContents.executeJavaScript(`({
+            status:roomStatusEl.textContent, feedback:roomFeedbackEl.textContent,
+            telegram:roomTelegramCodeEl.textContent, code:room.code,
+            setupVisible:!roomSetupEl.classList.contains('hidden'),
+            members:roomMembersEl.textContent
+        })`);
+        async function waitForRoom(predicate) {
+            for (let i=0; i<160; i++) {
+                const state = await sharingState();
+                if (predicate(state)) return state;
+                await new Promise(resolve => setTimeout(resolve,25));
+            }
+            assert.fail('Unexpected sharing status: ' + JSON.stringify(await sharingState()));
+        }
+        const roomFlows = await window.webContents.executeJavaScript(`(() => {
+            setActiveTab('settings');settingsNavigation.show('sharing');
+            roomServerEl.value=${JSON.stringify(base)};
+            roomNameEl.value='Smoke Host';
+            const join=document.getElementById('room-join-flow'),host=document.getElementById('room-host-flow');
+            const distinct=join.open&&!host.open&&roomSecretEl.getBoundingClientRect().height===0;
+            host.querySelector('summary').click();
+            roomSecretEl.value='wrong-secret';roomHostBtn.click();
+            return {distinct,hostOpen: host.open,joinClosed: !join.open};
+        })()`);
+        for (const [name,value] of Object.entries(roomFlows)) assert.equal(value,true,name);
+        await waitForRoom(state => state.feedback.startsWith('Could not start room:'));
+        await window.webContents.executeJavaScript("roomSecretEl.value='local-smoke-secret';roomHostBtn.click()");
+        const created = {room: await waitForRoom(state => state.status === 'Hosting' && state.members.includes('Smoke Host'))};
         const savedHost=await window.webContents.executeJavaScript('window.api.roomSavedHost()');
-        if(created.resumeSaved){assert.equal(savedHost.code,created.room.code);assert.equal(savedHost.hostToken,undefined);
-            const settingsFile=path.join(data,'RhythmDock','config','config.json');
-            assert.ok(!fs.readFileSync(settingsFile,'utf8').includes(created.room.hostToken),'the saved host token must not be plaintext');}
+        if(savedHost){assert.equal(savedHost.code,created.room.code);assert.equal(savedHost.hostToken,undefined);}
+        let copiedInvite;
+        try {
+            clipboard.writeText = text => {
+                writeClipboard.call(clipboard,text);
+                copiedInvite = text;
+            };
+            await window.webContents.executeJavaScript("roomCopyLinkBtn.click();document.getElementById('room-telegram-pair').click()");
+            await waitForRoom(state => state.feedback === 'Invite link copied.' && state.telegram.startsWith('Telegram unavailable:'));
+            assert.equal(copiedInvite, base + '/r/' + created.room.code);
+        } finally {
+            clipboard.writeText = writeClipboard;
+        }
+        const hosted = registry.get(created.room.code);
+        if (savedHost) {
+            const settingsFile = path.join(data,'RhythmDock','config','config.json');
+            assert.ok(!fs.readFileSync(settingsFile,'utf8').includes(hosted.hostToken),'the saved host token must not be plaintext');
+        }
+        hosted.members.get(hosted.hostId).socket.terminate();
+        await waitForRoom(state => state.status === 'Reconnecting…' && !state.setupVisible);
+        await waitForRoom(state => state.status === 'Hosting' && state.feedback === 'Reconnected to the room.');
         const {RoomClient, trackIdFor} = require('../src/main/services/room-client');
         const guest = new RoomClient();
         await guest.joinRoom(base, created.room.code, {name: 'Upload Friend'});
@@ -830,8 +1185,28 @@ app.whenReady().then(async () => {
         });
         assert.equal(relayed.status, 206);
         assert.deepEqual(Buffer.from(await relayed.arrayBuffer()), wav.subarray(0, 256));
-        guest.leave(); await window.webContents.executeJavaScript('window.api.roomLeave()'); server.close();
+        guest.leave();
+        await window.webContents.executeJavaScript('roomLeaveBtn.click()');
+        await waitForRoom(state => state.feedback === 'You left the room.' && state.setupVisible);
         assert.equal(await window.webContents.executeJavaScript('window.api.roomSavedHost()'),null,'explicit Leave must forget the saved host');
+        const otherHost = new RoomClient();
+        const protectedRoom = await otherHost.createRoom(base, {
+            name:'Other Host', secret:'local-smoke-secret', password:'fixture-password',
+        });
+        await window.webContents.executeJavaScript(`
+            document.querySelector('#room-join-flow summary').click();
+            roomJoinCodeEl.value=${JSON.stringify(protectedRoom.code.toLowerCase())};
+            roomPasswordEl.value='wrong-password';roomJoinBtn.click();
+        `);
+        await waitForRoom(state => state.feedback.includes('wrong password') && state.setupVisible);
+        await window.webContents.executeJavaScript("roomPasswordEl.value='fixture-password';roomJoinBtn.click()");
+        await waitForRoom(state => state.status === 'Joined ' + protectedRoom.code && state.members.includes('Other Host'));
+        assert.equal(await window.webContents.executeJavaScript("document.getElementById('room-telegram-controls').classList.contains('hidden')"),true);
+        await window.webContents.executeJavaScript('roomLeaveBtn.click()');
+        await waitForRoom(state => state.status === 'Offline' && state.setupVisible);
+        otherHost.leave();
+        server.close();
+        console.log('PASS: distinct Join and Host flows, wrong credentials, invite copy, Telegram status, real reconnect and leave');
         console.log('PASS: guest audio imports into the actual desktop queue and relays identical playable bytes');
         await window.webContents.executeJavaScript(`(async () => {
             playlist = [${JSON.stringify(tonePath)}, ${JSON.stringify(secondTonePath)}];

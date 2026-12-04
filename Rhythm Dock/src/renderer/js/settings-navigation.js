@@ -4,17 +4,17 @@
 // asynchronous device/library updates continue to target the same elements.
 window.RhythmSettings = (() => {
     const groups = [
-        ['appearance', 'Appearance & layout', 'palette', 'Themes, opacity, window presets'],
-        ['audio', 'Audio & equalizer', 'settings', 'Outputs, processing, gain and EQ'],
-        ['playback', 'Playback & timer', 'play', 'Interruptions, queue behavior and sleep'],
-        ['library', 'Library & files', 'folder', 'Source folders, scans, backup and tags'],
-        ['lyrics', 'Lyrics & translation', 'lyrics', 'Typography, sources and translation'],
-        ['sharing', 'Listen together', 'users', 'Rooms, shared control and Telegram'],
-        ['shortcuts', 'Keyboard & mouse', 'keyboard', 'Playback, speed, lyrics and window controls'],
-        ['tools', 'Tools & support', 'wrench', 'Media tools, accounts, preferences and logs'],
+        ['appearance', 'Appearance & layout', 'palette', 'Themes, glass & window presets'],
+        ['audio', 'Audio & equalizer', 'settings', 'Output devices, gain & EQ'],
+        ['playback', 'Playback & timer', 'play', 'Queue, interruptions & sleep timer'],
+        ['library', 'Library & files', 'folder', 'Music folders, scans & backups'],
+        ['lyrics', 'Lyrics & translation', 'lyrics', 'Lyrics display, sources & language'],
+        ['sharing', 'Listen together', 'users', 'Rooms, shared playback & Telegram'],
+        ['shortcuts', 'Keyboard & mouse', 'keyboard', 'Playback & window shortcuts'],
+        ['tools', 'Tools & support', 'wrench', 'Media, proxy & diagnostics'],
     ];
 
-    function install({isLocked, openTool}) {
+    function install({isLocked, openTool, glassToggle}) {
         const panel = document.getElementById('tab-settings');
         const scroll = panel.querySelector(':scope > .settings-scroll');
         const heading = panel.querySelector(':scope > .panel-head .panel-title');
@@ -52,9 +52,13 @@ window.RhythmSettings = (() => {
             entry.setAttribute('aria-controls', page.id);
             const mark = element('span', 'settings-category-icon');
             mark.append(window.DockIcons.create(icon));
-            const copy = element('span', 'settings-category-copy');
-            copy.append(element('span', 'settings-category-name', title), element('small', null, subtitle));
-            entry.append(mark, copy, window.DockIcons.create('chevron-right'));
+            const name = element('span', 'settings-category-name', title);
+            const description = element('small', 'settings-category-description', subtitle);
+            name.id = `settings-category-name-${id}`;
+            description.id = `settings-category-description-${id}`;
+            entry.setAttribute('aria-labelledby', name.id);
+            entry.setAttribute('aria-describedby', description.id);
+            entry.append(mark, name, description);
             entry.addEventListener('click', () => show(id));
             home.append(entry);
             entries.set(id, entry);
@@ -95,47 +99,63 @@ window.RhythmSettings = (() => {
             claimed.add(block);
             return block;
         }
-        section('appearance', 'Appearance', [take('theme-grid')], true);
-        const appearanceTools = section('appearance', 'Layout & personalization', []);
-        const audio = section('audio', 'Output & processing', [take('output-device')], true);
+        section('appearance', 'Color theme', [take('theme-grid')], true);
+        const glassTools = section('appearance', 'Glass effect', [glassToggle], true);
+        section('appearance', 'Window opacity', [panel.querySelector('.appearance-opacity')], true);
+        section('appearance', 'Player progress bar', [take('progress-theme')]);
+        section('appearance', 'Display options', [
+            document.getElementById('light-mode-btn'), document.getElementById('toggle-magnifier-btn'),
+        ], true);
+        const layoutTools = section('appearance', 'Window layouts', []);
+        const appearanceTools = section('appearance', 'Advanced appearance', []);
+        section('audio', 'Main output', [panel.querySelector('.audio-main-output')], true);
+        section('audio', 'Mirror audio', [panel.querySelector('.audio-mirror-output')], true);
         section('audio', 'Equalizer', [take('eq-enabled')]);
+        section('audio', 'Track transitions', [take('crossfade-slider')], true);
+        section('audio', 'Stereo & mixing', [take('balance-slider')], true);
+        const loudness = section('audio', 'Loudness & gain', [take('replaygain-mode')], true);
         const audioAdvanced = section('audio', 'Advanced audio', []);
-        section('playback', 'Playback behavior & discovery', [take('pause-on-unplug')], true);
+        section('playback', 'Interruptions', [take('pause-on-unplug')], true);
+        section('playback', 'Queue behavior', [take('queue-mode')], true);
+        section('playback', 'Discovery', [take('song-mood')], true);
         section('playback', 'Sleep timer', [take('timer-readout')]);
+        section('playback', 'Closing the player', [take('minimize-tray-btn')]);
         section('library', 'Music source folders', [take('library-roots')], true);
-        const integration = section('library', 'File integration', []);
+        section('library', 'File manager integration', [panel.querySelector('.file-menu-settings')], true);
+        section('library', 'Library backup & restore', [take('library-export')], true);
         const libraryTools = section('library', 'Library tools', []);
-        const lyrics = section('lyrics', 'Typography & sources', [take('lyrics-font-size')], true);
+        section('lyrics', 'Sources', [take('lyrics-source-value')], true);
+        const lyrics = section('lyrics', 'Selection & scrolling', [take('settings-lyrics-selection')], true);
+        section('lyrics', 'Extract lyrics', [take('settings-export-lyrics')]);
         section('lyrics', 'Translation', [take('translate-language')]);
-        section('sharing', 'Host, join & manage rooms', [take('room-status')], true);
+        section('lyrics', 'Size & spacing', [take('lyrics-font-size')], true);
+        section('lyrics', 'Weight & alignment', [take('lyrics-font-weight')], true);
+        section('lyrics', 'Font family', [take('lyrics-font-family')], true);
+        section('sharing', 'Listen Together', [take('room-status')], true);
         section('shortcuts', 'Keyboard & mouse guide', [take('shortcuts-list')], true);
-        section('tools', 'Media tools', [take('ffmpeg-pick')], true);
-        const tools = section('tools', 'More tools', []);
-        const support = section('tools', 'Preferences & diagnostics', []);
         const network = section('tools', 'Network proxy', [], true);
         window.RhythmProxy.install(network);
+        section('tools', 'FFmpeg', [take('ffmpeg-pick')]);
+        section('tools', 'MIDI instruments', [take('midi-synth-pick')]);
+        section('tools', 'Online link tools', [take('link-tool-ytdlp')]);
+        section('tools', 'Convert & export audio', [take('export-format')]);
+        const tools = section('tools', 'More tools', []);
+        const support = section('tools', 'Preferences & diagnostics', []);
 
         // Separate these actions from the long Playback block without replacing
         // any input or handler. The relevant hints travel with their controls.
-        audio.append(document.getElementById('volume-boost-btn'));
+        loudness.append(document.getElementById('volume-boost-btn'));
         lyrics.append(document.getElementById('lyrics-controls-setting'));
-        const removeMenu = document.getElementById('remove-file-menu');
-        const menuHint = removeMenu.nextElementSibling;
-        integration.append(document.getElementById('install-file-menu'), removeMenu);
-        if (menuHint?.classList.contains('settings-hint')) integration.append(menuHint);
         support.append(document.getElementById('diagnostics-export'));
 
-        const destinations = {Library:libraryTools, Appearance:appearanceTools, Layouts:appearanceTools,
+        const destinations = {Library:libraryTools, Appearance:appearanceTools, Glass:glassTools, Layouts:layoutTools,
+            Parametric:audioAdvanced, Visualization:audioAdvanced,
             Files:libraryTools, Practice:tools, Editor:tools, Broadcasts:tools, Accounts:tools, Settings:support};
         const card = document.getElementById('roadmap-tools-card');
         for (const button of Array.from(card.querySelectorAll('[data-settings-page]'))) {
             (destinations[button.dataset.settingsPage] || tools).append(button);
         }
         card.hidden = true;
-        const advanced = element('button', 'settings-button', 'Parametric EQ & audio visualization');
-        advanced.type = 'button';
-        advanced.addEventListener('click', () => { if (!isLocked()) openTool('Appearance'); });
-        audioAdvanced.append(advanced);
         const setup = element('button', 'settings-button', 'Getting started');
         setup.type = 'button';
         setup.addEventListener('click', () => { if (!isLocked()) openTool('Setup'); });
