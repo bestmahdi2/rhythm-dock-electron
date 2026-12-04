@@ -1,5 +1,10 @@
 # Rhythm Dock — Feature Roadmap (Phase 7 onward)
 
+2026-11-04 priority: [Cloud library and shared listening](CLOUD-SHARED-LISTENING.md)
+adds the delivery plan for durable uploads, Telegram intake, VPS-owned queues and
+playback without a desktop host. Existing desktop-relay rooms are publicly verified;
+the always-on cloud mode remains planned. See [current VPS deployment](VPS-DEPLOYMENT.md).
+
 Continues from `PHASES.md`, which ends at Phase 6 (streaming & shared rooms).
 Updated 2026-10-02. Phases 7–8 and feasible pre-9 follow-ups now have local
 implementations and tests. Phase 9 fixes and feasible Phase 10-16 features are

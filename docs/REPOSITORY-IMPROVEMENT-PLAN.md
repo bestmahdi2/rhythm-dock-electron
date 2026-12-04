@@ -242,6 +242,12 @@ Acceptance: compatibility/performance claims are reproducible and optimizations 
 
 ## Recommended order and completion criteria
 
+Product priority added 2026-11-04: deliver the private cloud library and shared
+listening milestones in [CLOUD-SHARED-LISTENING.md](CLOUD-SHARED-LISTENING.md).
+The current relay service is verified, but cloud media storage and a server-owned
+queue/timeline need implementation. Coordinate runtime, security, deployment and
+recovery work here with that plan; repository presentation is not a prerequisite.
+
 1. First: README/download accuracy, Releases visibility, private security reporting and contributor templates.
 2. Treat supported-runtime work as an immediate technical priority; confirmed security exposures take precedence over presentation.
 3. Next: fork-PR checks, missing UI CI, server lockfile/container reproducibility and effective protection rules.

@@ -1,5 +1,24 @@
 # Rhythm Dock — prioritized task checklist
 
+## 2026-11-04 — Cloud sharing priority
+
+- [x] Resolve the pull in favor of the latest remote source and pull again (through `490cca2`).
+- [x] Validate that source with `npm test`, including desktop/database and server checks.
+- [x] Verify the current VPS on port 8127: public HTTPS/WSS, two-controller queue/state,
+  byte-range streaming, first/next/end uploads, roles, reconnect and real Bot API pairing.
+- [x] Refresh only the room service from remote-based revision `232a92f`, with
+  source/config/state backups, tested rollback, 49 VPS server checks and passing
+  public acceptance. Preserve Nginx, credentials and the separate offline PWA.
+- [ ] Implement durable cloud audio and a server-owned playback/queue mode so rooms
+  work while the desktop host is offline. Follow [C1–C5](docs/CLOUD-SHARED-LISTENING.md).
+- [ ] Complete actual two-friend listening, real Telegram submissions/revocation and
+  target-phone background playback acceptance. Automated protocol checks do not cover these.
+
+The dated checklist below is historical scope, not proof of current deployment or
+continued presence in the latest remote source. [VPS-DEPLOYMENT.md](docs/VPS-DEPLOYMENT.md)
+records the current installation; [the cloud plan](docs/CLOUD-SHARED-LISTENING.md)
+distinguishes desktop relay, offline PWA and future cloud behavior.
+
 Updated **2026-10-02** after the source audit and local implementation/test pass. This is the single backlog for the original requests, follow-ups, and unfinished roadmap phases.
 
 **Checkbox meaning:** `[x]` = implemented within the stated scope, or a requested investigation has a recorded decision; `[ ]` = work remains. Acceptance tasks are separate so a working feature can be checked without pretending it was deployed or heard on every device. API/server credentials and live acceptance are deliberately left for later, as requested. This pass covers Phase 9 and feasible work through Phase 16. Open implementation tasks explicitly say what still needs code. See [later-phase setup and limits](docs/LATER-PHASES.md).

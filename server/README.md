@@ -1,5 +1,10 @@
 # Rhythm Dock — Room Server
 
+For the existing `music.alibadiee.ir` installation, use the
+[verified VPS record](../docs/VPS-DEPLOYMENT.md) rather than provisioning a second
+service. For persistent cloud uploads and shared playback without a desktop host,
+follow the [cloud development plan](../docs/CLOUD-SHARED-LISTENING.md).
+
 Turn your laptop into a listening room. Your VPS is the meeting point; your laptop
 streams the music; anyone in the room listens in sync from a phone, a laptop, or the
 app on any OS.
@@ -283,6 +288,7 @@ nginx config sets it to 3600s.
 | `GET` | `/healthz` | Health and counts |
 | `POST` | `/api/rooms` | Create a room → `{code, hostToken}` |
 | `GET` | `/api/rooms/:code` | Public info (no token) |
+| `DELETE` | `/api/rooms/:code` | Close this room; requires its host Bearer token |
 | `GET` | `/api/rooms/:code/stream/:trackId` | Relayed audio, supports `Range` |
 | `WS` | `/ws` | Everything else |
 

@@ -115,6 +115,25 @@ app.get('/api/rooms/:code', (req, res) => {
     res.json(room.summary());
 });
 
+// An owner can close a durable room without touching other rooms or state files.
+app.delete('/api/rooms/:code', (req, res) => {
+    const room = registry.get(req.params.code);
+    const authorization = req.get('Authorization') || '';
+    if (!room || !authorization.startsWith('Bearer ')) return res.sendStatus(403);
+    const supplied = crypto.createHash('sha256').update(authorization.slice(7)).digest();
+    const expected = room.hostTokenHash ? Buffer.from(room.hostTokenHash, 'hex') :
+        crypto.createHash('sha256').update(room.hostToken).digest();
+    if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected))
+        return res.sendStatus(403);
+    registry.destroy(room.code);
+    for (const [id, upload] of uploads) {
+        if (upload.roomCode !== room.code) continue;
+        uploads.delete(id);
+        fs.rm(upload.filePath, {force: true}, () => {});
+    }
+    res.sendStatus(204);
+});
+
 app.post('/api/rooms/:code/telegram-pair', async (req, res) => {
     const room = registry.get(req.params.code);
     const a = crypto.createHash('sha256').update(req.get('Authorization') || '').digest();
