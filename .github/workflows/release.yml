@@ -128,9 +128,34 @@ jobs:
         shell: pwsh
         env:
           npm_config_arch: ia32
+          # b6.1.1 does not publish a Windows x86 asset. Windows ARM64 can run this x86 helper.
+          FFMPEG_BINARY_RELEASE: b6.0
         run: |
-          Remove-Item -LiteralPath 'node_modules/ffmpeg-static/ffmpeg.exe'
+          $ffmpeg = 'node_modules/ffmpeg-static/ffmpeg.exe'
+          Remove-Item -LiteralPath $ffmpeg -ErrorAction Stop
+          foreach ($metadata in @("$ffmpeg.README", "$ffmpeg.LICENSE")) {
+            if (Test-Path -LiteralPath $metadata) { Remove-Item -LiteralPath $metadata -ErrorAction Stop }
+          }
           node node_modules/ffmpeg-static/install.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $bytes = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $ffmpeg).Path)
+          $pe = [BitConverter]::ToInt32($bytes, 0x3c)
+          if ([BitConverter]::ToUInt32($bytes, $pe) -ne 0x4550 -or
+              [BitConverter]::ToUInt16($bytes, $pe + 4) -ne 0x014c) {
+            throw 'The downloaded FFmpeg executable is not a Windows x86 binary.'
+          }
+          & $ffmpeg -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # The b6.0 release has no Windows x86 README or license sidecar.
+          Invoke-WebRequest 'https://raw.githubusercontent.com/FFmpeg/FFmpeg/549430e14d/COPYING.GPLv3' -OutFile "$ffmpeg.LICENSE"
+          @(
+            'FFmpeg Windows x86 build, n6.0-22-g549430e14d-20230529'
+            'Binary distribution: https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.0'
+            'FFmpeg source: https://github.com/FFmpeg/FFmpeg/tree/549430e14d'
+            'Windows x86 build scripts: https://github.com/sudo-nautilus/FFmpeg-Builds-Win32/tree/autobuild-2023-05-29-12-33'
+          ) | Set-Content -LiteralPath "$ffmpeg.README" -Encoding utf8
         working-directory: Rhythm Dock
       - name: Generate application and file-type icons
         run: npm run icons
@@ -153,7 +178,7 @@ jobs:
   release:
     name: Publish versioned release
     needs: [prepare-release, validate, build]
-    if: needs.prepare-release.outputs.publish == 'true'
+    if: ${{ !cancelled() && needs.prepare-release.outputs.publish == 'true' && needs.validate.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -165,8 +190,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: rhythm-dock-*
-          path: release
-          merge-multiple: true
+          path: downloaded
       - name: Publish packages
         shell: bash
         env:
@@ -174,12 +198,19 @@ jobs:
           VERSION: ${{ needs.validate.outputs.version }}
         run: |
           set -euo pipefail
+          node "Rhythm Dock/scripts/release-artifacts.js" stage downloaded release
+          shopt -s nullglob
+          packages=(release/*)
+          if (( ${#packages[@]} == 0 )); then
+            echo "No verified platform packages. Skipping publication." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           tag="v$VERSION"
           git fetch origin "refs/tags/$tag:refs/tags/$tag"
           test "$(git rev-list -n 1 "$tag")" = "$GITHUB_SHA"
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --verify-tag --title "Rhythm Dock $VERSION" --notes-file "Rhythm Dock/docs/release-notes.md" --draft
           fi
-          gh release upload "$tag" release/* --clobber
+          gh release upload "$tag" "${packages[@]}" --clobber
           gh release edit "$tag" --draft=false --latest
           echo "Published [$tag](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag)" >> "$GITHUB_STEP_SUMMARY"

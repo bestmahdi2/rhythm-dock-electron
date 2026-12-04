@@ -4,6 +4,7 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..');
 const pkg=require('../package.json');
+const platforms=['windows-x64','windows-ia32','windows-arm64','macos-x64','macos-arm64','linux-x64','linux-arm64'];
 function verifyVersion(ref=process.env.GITHUB_REF||''){
     const lock=JSON.parse(fs.readFileSync(path.join(root,'package-lock.json'),'utf8'));
     const server=JSON.parse(fs.readFileSync(path.join(root,'../server/package.json'),'utf8'));
@@ -32,6 +33,11 @@ function expectedFiles(platform,version=pkg.version){
     ];
     throw new Error(`Unknown release platform: ${platform}`);
 }
+async function checksum(file){
+    const hash=crypto.createHash('sha256');
+    for await(const chunk of fs.createReadStream(file))hash.update(chunk);
+    return hash.digest('hex');
+}
 async function collect(platform,directory=path.join(root,'dist')){
     const names=expectedFiles(platform);
     for(const name of names){
@@ -43,19 +49,46 @@ async function collect(platform,directory=path.join(root,'dist')){
     const checksums=[];
     for(const name of names){
         const source=path.join(directory,name);fs.copyFileSync(source,path.join(output,name));
-        const hash=crypto.createHash('sha256');
-        for await(const chunk of fs.createReadStream(source))hash.update(chunk);
-        checksums.push(`${hash.digest('hex')}  ${name}`);
+        checksums.push(`${await checksum(source)}  ${name}`);
     }
     fs.writeFileSync(path.join(output,`SHA256SUMS-${platform}.txt`),checksums.join('\n')+'\n');
     return names;
+}
+async function stage(downloads,output){
+    const staged=[];
+    for(const platform of platforms){
+        const directory=path.join(downloads,`rhythm-dock-${platform}`);
+        const manifest=`SHA256SUMS-${platform}.txt`;
+        const names=expectedFiles(platform);
+        if(!fs.existsSync(directory))continue;
+        try{
+            const recorded=fs.readFileSync(path.join(directory,manifest),'utf8').trim().split(/\r?\n/);
+            const verified=[];
+            for(const name of names){
+                const file=path.join(directory,name);
+                const stat=fs.statSync(file);
+                if(!stat.isFile()||stat.size===0)throw new Error(`Invalid package ${name}`);
+                verified.push(`${await checksum(file)}  ${name}`);
+            }
+            if(recorded.length!==verified.length||verified.some(line=>!recorded.includes(line)))
+                throw new Error('Package checksums do not match');
+        }catch(error){
+            console.warn(`Skipping ${platform}: ${error.message}`);
+            continue;
+        }
+        fs.mkdirSync(output,{recursive:true});
+        for(const name of [...names,manifest])fs.copyFileSync(path.join(directory,name),path.join(output,name));
+        staged.push(platform);
+    }
+    return staged;
 }
 if(require.main===module){
     (async()=>{
         verifyVersion();
         if(process.argv[2]==='version')console.log(`version=${pkg.version}`);
         else if(process.argv[2]==='collect')console.log((await collect(process.argv[3])).join('\n'));
-        else throw new Error('Use version or collect <platform>.');
+        else if(process.argv[2]==='stage')console.log((await stage(process.argv[3],process.argv[4])).join('\n'));
+        else throw new Error('Use version, collect <platform>, or stage <downloads> <output>.');
     })().catch(error=>{console.error(error.message);process.exitCode=1;});
 }
-module.exports={verifyVersion,expectedFiles,collect};
+module.exports={verifyVersion,expectedFiles,collect,stage};
