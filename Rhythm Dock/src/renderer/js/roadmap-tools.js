@@ -66,6 +66,7 @@ function install(actions) {
         stopEditorPreview?.();
         stopEditorPreview = undefined;
         pageTicket++;
+        if (mountedHost) mountedHost.replaceChildren();
         mountedHost = null;
         body = dialogBody;
         status = dialogStatus;
@@ -100,7 +101,7 @@ function install(actions) {
         if (!setupPage && actions.canOpenSettings && !actions.canOpenSettings()) return;
         if (!setupPage && window.settingsNavigation?.hasInlineTool?.(page)) {
             if (!settingsPanel.classList.contains('show')) actions.tab('settings');
-            window.settingsNavigation.openToolInline(page);
+            await window.settingsNavigation.openToolInline(page);
             return;
         }
         const embedded = !setupPage;
@@ -131,15 +132,26 @@ function install(actions) {
     function paths(){const list=[...selected];return list.length?list:actions.track()?.filePath?[actions.track().filePath]:[];}
     const pages={Library:library,Appearance:appearancePage,Parametric:parametricPage,Visualization:visualizationPage,Practice:practice,Editor:editor,Broadcasts:broadcasts,Files:filePage,Accounts:accounts,Setup:setup,Layouts:layouts,Glass:()=>actions.renderGlass(body),Settings:settingsPage};
     async function library(ticket) {
-        const controls=row();const query=field('Search','search','',controls),sort=select('Sort',[['title','Title'],['artist','Artist'],['album','Album'],['rating','Rating'],['added','Added'],['played','Played'],['duration','Duration']],controls);
-        const view=select('Browse',[['tracks','Songs'],['artist','Artists'],['album','Albums'],['folders','Folders'],['history','History'],['duplicates','Possible duplicates'],['smart','Smart playlists'],['playlists','Saved playlists']],controls);
-        const desc=button('Reverse order',()=>{descending=!descending;refresh();},controls);let descending=false,rules={},folder='',total=0,ticketQuery=0;
-        const selection = el('section', null, 'rd-library-selection');
+        const page = el('div', null, 'rd-library-page');
+        const mainCol = el('div', null, 'rd-library-main');
+        const sideCol = el('aside', null, 'rd-library-side');
+        const controlsCard = el('section', null, 'rd-audio-section rd-library-controls');
+        const controls = row(controlsCard);
+        const query = field('Search', 'search', '', controls);
+        const sort = select('Sort', [['title','Title'],['artist','Artist'],['album','Album'],['rating','Rating'],['added','Added'],['played','Played'],['duration','Duration']], controls);
+        const view = select('Browse', [['tracks','Songs'],['artist','Artists'],['album','Albums'],['genre','Genres'],['folders','Folders'],['history','History'],['duplicates','Possible duplicates'],['smart','Smart playlists'],['playlists','Saved playlists']], controls);
+        const desc = button('Reverse order', () => { descending = !descending; refresh(); }, controls);
+        let descending = false, rules = {}, folder = '', total = 0, ticketQuery = 0;
+
+        const selection = el('section', null, 'rd-audio-section rd-library-selection');
+        selection.append(el('h3', 'Selection & queue'));
         const count = el('p', null, 'rd-audio-note');
         count.setAttribute('role', 'status');
-        selection.append(count);
+        const selectedPreview = el('ul', null, 'rd-selection-preview');
+        selection.append(count, selectedPreview);
         const bulk = row(selection);
         const playSelection = button('Play selection', () => actions.playPaths([...selected]), bulk);
+        playSelection.classList.add('rd-btn-primary');
         const queueSelection = button('Queue selection', async () => {
             for (const file of selected) await actions.enqueue(file);
         }, bulk);
@@ -148,20 +160,37 @@ function install(actions) {
             anchor = null;
             paintSelection();
         }, bulk);
-        const editSelection = button('Edit selected tags', () => open('Files'), bulk);
-        body.append(selection);
+        sideCol.append(selection);
+
+        const list = el('div', null, 'rd-results');
+        list.tabIndex = 0;
+        list.setAttribute('aria-label', 'Library results');
+        mainCol.append(controlsCard, list);
+        page.append(mainCol, sideCol);
+        body.append(page);
+
         function paintSelection() {
-            count.textContent = selected.size ? `${selected.size} selected` : 'Select songs to play, queue, or edit together.';
+            if (selected.size) {
+                count.textContent = `${selected.size} selected · Shared with Tags & organizer.`;
+                if (selected.size > 50) count.textContent += ' Select up to 50 for batch tag editing.';
+            } else {
+                count.textContent = 'Select songs to play, queue, or edit in Tags & organizer.';
+            }
             playSelection.disabled = queueSelection.disabled = clearSelection.disabled = !selected.size;
-            editSelection.disabled = !selected.size || selected.size > 50;
-            if (selected.size > 50) count.textContent += ' · Select up to 50 for tag editing.';
+            selectedPreview.replaceChildren();
+            const items = [...selected];
+            for (const file of items.slice(0, 6)) {
+                const li = el('li', file.split(/[\\/]/).at(-1));
+                li.title = file;
+                selectedPreview.append(li);
+            }
+            if (items.length > 6) selectedPreview.append(el('li', `+${items.length - 6} more`, 'rd-selection-more'));
             for (const item of list.querySelectorAll('.rd-track')) {
                 const checked = selected.has(item.dataset.path);
                 item.classList.toggle('selected', checked);
                 item.querySelector('input').checked = checked;
             }
         }
-        const list=el('div',null,'rd-results');list.tabIndex=0;list.setAttribute('aria-label','Library results');body.append(list);
         let timer,lastStart=-1,currentRows=[],anchor=null;
         function choose(p,index,event){if(event.shiftKey&&anchor!==null){for(const r of currentRows.filter(r=>r.index>=Math.min(index,anchor)&&r.index<=Math.max(index,anchor)))selected.add(r.filePath);}
             else if(selected.has(p))selected.delete(p);else selected.add(p);anchor=index;paintSelection();}
@@ -190,13 +219,44 @@ function install(actions) {
             try{
                 ticketQuery++;rules={};folder='';list.scrollTop=0;list.replaceChildren();
                 if(view.value==='tracks')return refresh();
-                if(['artist','album'].includes(view.value)){
+                if(['artist','album','genre'].includes(view.value)){
                     const kind=view.value,groups=await call('groups',kind);if(!isCurrent(ticket))return;
+                    if(!groups.length){
+                        list.append(el('p',`No ${kind}s found in the indexed library yet.`,'rd-audio-note'));
+                        status.textContent=`0 ${kind}s`;
+                        return;
+                    }
+                    status.textContent=`${groups.length} ${kind}${groups.length===1?'':'s'}`;
                     const grid=el('div',null,'rd-grid');list.append(grid);let index=0;
+                    const loadGroupFiles=async name=>{
+                        const files=await call('groupTracks',{kind,name});
+                        if(!files.length) status.textContent=`No playable songs found for ${name}.`;
+                        return files;
+                    };
                     // Art loading stays bounded along with the page; groups are paged in the UI.
                     const show=async()=>{for(const g of groups.slice(index,index+40)){
-                        const b=button(`${g.name} (${g.count})`,()=>{rules={[kind]:g.name};view.value='tracks';refresh();},grid);
-                        api.getMetadata(g.filePath).then(m=>{if(m.cover&&isCurrent(ticket)){const img=el('img');img.src=m.cover;img.alt='';b.prepend(img);}}).catch(()=>{});
+                        const card=el('div',null,'rd-group-card');
+                        const openBtn=button(`${g.name} (${g.count})`,()=>{rules={[kind]:g.name};view.value='tracks';refresh();},card);
+                        openBtn.classList.add('rd-group-open');
+                        const groupActions=el('div',null,'rd-group-actions');
+                        const playBtn=button('Play',async()=>{
+                            const files=await loadGroupFiles(g.name);
+                            if(files.length){await actions.playPaths(files);status.textContent=`Playing ${files.length} songs from ${g.name}.`;}
+                        },groupActions);
+                        playBtn.setAttribute('aria-label',`Play ${g.name}`);
+                        const queueBtn=button('+ Queue',async()=>{
+                            const files=await loadGroupFiles(g.name);
+                            if(files.length){for(const file of files)await actions.enqueue(file);status.textContent=`Added ${files.length} songs from ${g.name} to queue.`;}
+                        },groupActions);
+                        queueBtn.setAttribute('aria-label',`Add ${g.name} to queue`);
+                        const selectBtn=button('Select',async()=>{
+                            const files=await loadGroupFiles(g.name);
+                            if(files.length){for(const file of files)selected.add(file);paintSelection();status.textContent=`Selected ${files.length} songs from ${g.name}.`;}
+                        },groupActions);
+                        selectBtn.setAttribute('aria-label',`Select all songs from ${g.name}`);
+                        card.append(groupActions);
+                        grid.append(card);
+                        api.getMetadata(g.filePath).then(m=>{if(m.cover&&isCurrent(ticket)){const img=el('img');img.src=m.cover;img.alt='';openBtn.prepend(img);}}).catch(()=>{});
                     }index+=40;};await show();if(groups.length>40)button('More',show,list);
                 }else if(view.value==='folders'){
                     const branch=async(parent,target)=>{
@@ -253,6 +313,8 @@ function install(actions) {
         const accent = field('Accent color', 'color', appearance.theme?.accent || '#1ed760', accentCard);
         const art = field('Accent from album art', 'checkbox', '', accentCard);
         art.checked = Boolean(appearance.artAccent);
+        const displayRow = row(accentCard);
+        button('Now Playing full screen', () => nowPlaying(), displayRow);
 
         const customCard = el('section', null, 'rd-audio-section');
         customCard.append(el('h3', 'Custom overrides'));
@@ -275,19 +337,13 @@ function install(actions) {
         }, actionsRow);
         saveBtn.classList.add('rd-btn-primary');
 
-        const linksCard = el('section', null, 'rd-audio-section');
-        linksCard.append(el('h3', 'Display shortcuts'));
-        const linksRow = row(linksCard);
-        button('Audio visualization', () => open('Visualization'), linksRow);
-        button('Now Playing full screen', () => nowPlaying(), linksRow);
-
-        page.append(accentCard, customCard, linksCard);
+        page.append(accentCard, customCard);
         body.append(page);
     }
 
     function visualizationPage() {
-        const page = el('div', null, 'rd-audio-page');
-        const preview = el('section', null, 'rd-audio-section');
+        const page = el('div', null, 'rd-audio-page rd-visualization');
+        const preview = el('section', null, 'rd-audio-section rd-visual-preview-card');
         preview.append(el('h3', 'Visualizer preview'));
         const canvas = el('canvas', null, 'rd-visual-preview');
         canvas.width = 512;
@@ -296,7 +352,7 @@ function install(actions) {
         const previewLabel = el('p', null, 'rd-audio-note');
         preview.append(canvas, previewLabel);
 
-        const controls = el('section', null, 'rd-audio-section');
+        const controls = el('section', null, 'rd-audio-section rd-visual-controls-card');
         controls.append(el('h3', 'Player display'));
         const mode = select('Visualizer',
             [['none','Off'],['spectrum','Spectrum'],['scope','Oscilloscope'],['vu','VU meter'],['spectrogram','Spectrogram']], controls);
@@ -305,10 +361,11 @@ function install(actions) {
         shape.checked = Boolean(appearance.waveform);
         controls.append(el('p', 'FFmpeg generates a waveform for supported tracks.', 'rd-audio-note'));
         const controlsRow = row(controls);
-        button('Apply and save', async () => {
+        const saveVisBtn = button('Apply and save', async () => {
             applyAppearance(await call('appearanceSave', {...appearance, visualizer:mode.value, waveform:shape.checked}));
             status.textContent = 'Visualization saved.';
         }, controlsRow);
+        saveVisBtn.classList.add('rd-btn-primary');
         button('Now Playing full screen', () => nowPlaying(), controlsRow);
 
         const sample = {
@@ -676,8 +733,8 @@ function install(actions) {
 
     function parametricPage() {
         const {validate, autoEQ} = window.RhythmParametric;
-        const page = el('div', null, 'rd-audio-page');
-        const preview = el('section', null, 'rd-audio-section');
+        const page = el('div', null, 'rd-audio-page rd-parametric');
+        const preview = el('section', null, 'rd-audio-section rd-parametric-preview');
         preview.append(el('h3', 'Frequency response'));
         const response = el('canvas', null, 'rd-response');
         response.width = 600;
@@ -694,7 +751,7 @@ function install(actions) {
         chart.append(levels, response, axis);
         preview.append(chart, activeState);
 
-        const editor = el('section', null, 'rd-audio-section');
+        const editor = el('section', null, 'rd-audio-section rd-parametric-editor');
         editor.append(el('h3', 'Gain and filters'));
         const preamp = field('Preamp (dB)', 'number', '', editor);
         preamp.min = '-36';
@@ -705,12 +762,12 @@ function install(actions) {
         const empty = el('p', 'No filters yet.', 'rd-audio-note');
         let rows = [];
 
-        const toolbar = row(editor);
+        const toolbar = row(preview);
         const addButton = button('Add filter', () => {
             addFilter({type:'peaking', frequency:1000, gain:0, q:1}).focus();
             updatePreview();
         }, toolbar);
-        button('Apply parametric EQ', () => {
+        const applyButton = button('Apply parametric EQ', () => {
             parametric.apply({...readDraft(), enabled:true});
             api.setStoreValue('parametricEQ', parametric.state);
             api.setStoreValue('equalizer', actions.equalizer.toJSON());
@@ -718,13 +775,15 @@ function install(actions) {
             updatePreview();
             status.textContent = 'Parametric EQ applied and saved.';
         }, toolbar);
+        applyButton.classList.add('rd-btn-primary');
         button('Bypass parametric EQ', () => {
             parametric.apply({...parametric.state, enabled:false});
             api.setStoreValue('parametricEQ', parametric.state);
             updatePreview();
             status.textContent = 'Parametric EQ bypassed.';
         }, toolbar);
-        editor.append(el('p', 'Applying parametric EQ turns off the 10-band equalizer.', 'rd-audio-note'), filterList, empty);
+        preview.append(el('p', 'Applying parametric EQ turns off the 10-band equalizer.', 'rd-audio-note'));
+        editor.append(filterList, empty);
 
         const importPanel = el('section', null, 'rd-audio-section rd-profile-import');
         importPanel.append(el('h3', 'Import or copy a profile'));
@@ -831,7 +890,7 @@ function install(actions) {
 
         editor.addEventListener('input', updatePreview);
         editor.addEventListener('change', updatePreview);
-        page.append(preview, importPanel, editor);
+        page.append(preview, editor, importPanel);
         body.append(page);
         loadDraft(parametric.state);
     }
@@ -1183,155 +1242,269 @@ function install(actions) {
         else if (!current.disabled) await loadSource(track.filePath);
     }
     async function filePage(ticket){
-        const list = paths();
-        const section = el('section', null, 'rd-audio-section');
-        section.append(el('h3', list.length ? `${list.length} ${selected.size ? 'selected' : 'current'} ${list.length === 1 ? 'track' : 'tracks'}` : 'Choose tracks to edit'));
+        const page = el('div', null, 'rd-files-page');
+        const sidebar = el('aside', null, 'rd-files-sidebar');
+        const workspace = el('div', null, 'rd-files-workspace');
+        page.append(sidebar, workspace);
+        body.append(page);
+
+        const section = el('section', null, 'rd-audio-section rd-file-selection-card');
+        const selectionHeading = el('h3', 'Selected tracks');
         const files = el('div', null, 'rd-file-track-list');
         const names = el('ul');
-        for (const file of list) {
-            const item = el('li', file.split(/[\\/]/).at(-1));
-            item.title = file;
-            names.append(item);
-        }
         files.append(names);
-        if (list.length) section.append(files);
-        button('Browse library', () => open('Library'), section);
-        body.append(section);
-        if (!list.length || list.length > 50) {
-            status.textContent = 'Select between 1 and 50 tracks in Library.';
-            return;
-        }
-        const form = el('div', null, 'rd-audio-section');
-        form.append(el('h3', 'Changes'));
-        body.append(form);
-        const mode=select('Operation',[['tags','Edit shared tags'],['fromFilename','Tags from filename'],['organise','Organize filenames and folders']], form);
-        const inputs={};const fields=row(form);for(const key of ['artist','title','album','genre','year','track'])inputs[key]=field(key[0].toUpperCase()+key.slice(1),'text','',fields);
-        const template=field('Filename pattern','text','%artist% - %title%',form),destination=field('Destination folder','text','',form);destination.readOnly=true;
-        const chooseDestination = button('Choose destination',async()=>{
-            const picked = await call('folderPick');
-            if (picked) { destination.value = picked; invalidate(); }
-        },form);
-        function showOperation() {
-            fields.hidden = mode.value !== 'tags';
-            template.parentElement.hidden = mode.value === 'tags';
-            destination.parentElement.hidden = chooseDestination.hidden = mode.value !== 'organise';
-        }
-        mode.addEventListener('change', showOperation);
-        showOperation();
-        let releaseId='',cover=null;
-        const lookupCard = el('section', null, 'rd-audio-section');
-        lookupCard.append(el('h3', 'Online metadata lookup'));
-        const matchesHost = el('div', null, 'rd-match-list');
-        const showMatches = results => {
-            if (!isCurrent(ticket)) return;
-            matchesHost.replaceChildren();
-            for (const r of results) {
-                button(`${r.artist} — ${r.title} (${r.album}, ${r.year || ''})`, () => {
-                    for (const key of Object.keys(inputs)) if (r[key]) inputs[key].value = r[key];
-                    releaseId = r.releaseId;
-                    invalidate();
-                    status.textContent = 'Match copied into the preview fields. Review before saving.';
-                }, matchesHost);
-            }
-        };
-        const lookup = row(lookupCard);
-        button('Look up current song', async () => {
-            showMatches(await call('musicBrainz', actions.track() || {}));
-        }, lookup);
-        button('Identify by audio', async () => showMatches(await call('acoustID', list[0])), lookup);
-        button('Fetch cover for chosen match', async () => {
-            const result = await call('coverArt', releaseId);
-            if (!isCurrent(ticket)) return;
-            cover = result;
-            invalidate();
-            const image = el('img');
-            image.src = `data:${cover.mimeType};base64,${cover.data}`;
-            image.alt = 'Cover to apply';
-            image.width = 96;
-            matchesHost.append(image);
-            status.textContent = 'Cover added to the next tag preview.';
-        }, lookup);
-        lookupCard.append(matchesHost);
-        body.append(lookupCard);
+        const selectionActions = row(section);
+        const clearBtn = button('Clear selection', () => {
+            selected.clear();
+            renderSelection();
+            renderWorkspace();
+            renderPickerResults();
+        }, selectionActions);
 
-        const presets = await call('tagPresetsGet');
-        if (!isCurrent(ticket)) return;
-        const presetCard = el('section', null, 'rd-audio-section');
-        presetCard.append(el('h3', 'Tag presets'));
-        const preset = select('Saved tag preset', [['', 'Choose'], ...presets.map(p => [p.name, p.name])], presetCard);
-        preset.addEventListener('change', () => {
-            const p = presets.find(p => p.name === preset.value);
-            if (p) for (const [key, value] of Object.entries(p.values)) if (inputs[key]) inputs[key].value = value;
-            invalidate();
-        });
-        const presetName = field('Preset name', 'text', '', presetCard);
-        const values = () => Object.fromEntries(Object.entries(inputs).filter(([, v]) => v.value !== '').map(([k, v]) => [k, v.value]));
-        const presetActions = row(presetCard);
-        button('Save tag preset', async () => {
-            await call('tagPresetSave', {name: presetName.value, values: values()});
-            status.textContent = 'Preset saved.';
-        }, presetActions);
-        body.append(presetCard);
-        const review = el('section', null, 'rd-audio-section');
-        review.append(el('h3', 'Preview changes'));
-        const preview = el('div', 'Create a preview before applying changes.', 'rd-file-preview');
-        review.append(preview);
-        const controls = row(review);
-        body.append(review);
-        let journal = null;
-        let revision = 0;
-        function invalidate() {
-            revision++;
-            journal = null;
-            apply.disabled = true;
-            preview.textContent = 'Create a fresh preview to review your edits.';
+        const pickerWrap = el('div', null, 'rd-inline-picker');
+        const pickerSearch = field('Pick tracks from library', 'search', '', pickerWrap);
+        pickerSearch.placeholder = 'Search title, artist, album…';
+        const pickerList = el('div', null, 'rd-inline-picker-list');
+        pickerWrap.append(pickerList);
+        section.append(selectionHeading, files, selectionActions, pickerWrap);
+        sidebar.append(section);
+
+        let pickerTimer = null;
+        let pickerQueryTicket = 0;
+        let currentPickerRows = [];
+
+        function renderSelection() {
+            const list = paths();
+            selectionHeading.textContent = list.length
+                ? `${list.length} ${selected.size ? 'selected' : 'current'} ${list.length === 1 ? 'track' : 'tracks'}`
+                : 'Choose tracks to edit';
+            names.replaceChildren();
+            for (const file of list) {
+                const item = el('li', file.split(/[\\/]/).at(-1));
+                item.title = file;
+                names.append(item);
+            }
+            files.hidden = !list.length;
+            clearBtn.hidden = !selected.size;
+            return list;
         }
-        const create = button('Preview changes', async () => {
-            invalidate();
-            const request = revision;
-            create.disabled = true;
+
+        async function renderPickerResults() {
+            const req = ++pickerQueryTicket;
             try {
-                const result = await call('filePreview', {files:list, mode:mode.value, values:values(),
-                    template:template.value, destination:destination.value, cover});
-                if (!isCurrent(ticket) || request !== revision) return;
-                journal = result;
-                preview.replaceChildren();
-                for (const change of result.rows) {
-                    const item = el('div', null, 'rd-file-change');
-                    const name = el('strong', change.filePath.split(/[\\/]/).at(-1));
-                    name.title = change.filePath;
-                    item.append(name);
-                    if (change.target) item.append(el('p', change.target));
-                    for (const [key, value] of Object.entries(change.values || {})) {
-                        item.append(el('p', `${key}: ${value}`));
-                    }
-                    if (change.cover) item.append(el('p', 'Replace cover art'));
-                    preview.append(item);
+                const data = await call('catalog', {query: pickerSearch.value, sort: 'title', limit: 20, offset: 0});
+                if (!isCurrent(ticket) || req !== pickerQueryTicket) return;
+                currentPickerRows = data.rows || [];
+                pickerList.replaceChildren();
+                if (!currentPickerRows.length) {
+                    pickerList.append(el('p', 'No matching tracks in library.', 'rd-audio-note'));
+                    return;
                 }
-                apply.disabled = false;
-                status.textContent = `Preview ready for ${result.rows.length} tracks.`;
-            } finally { create.disabled = false; }
-        }, controls);
-        const apply = button('Apply this preview', async () => {
-            const id = journal?.id;
-            if (!id) return;
-            apply.disabled = create.disabled = true;
-            journal = null;
-            try {
-                const result = await call('fileApply', id);
-                if (!isCurrent(ticket)) return;
-                preview.replaceChildren(...result.rows.map(change => el('p',
-                    `${change.filePath.split(/[\\/]/).at(-1)} · ${change.error || change.state}`)));
-                status.textContent = result.state === 'done' ? 'Changes saved. Undo is available below.' :
-                    'Some files need attention. Review the result before continuing.';
-            } finally { create.disabled = false; }
-        }, controls);
-        apply.disabled = true;
-        form.addEventListener('input', invalidate);
-        form.addEventListener('change', invalidate);
-        for(const j of await call('fileJournals'))if(['done','partial'].includes(j.state))button(`Undo ${j.mode} · ${new Date(j.createdAt).toLocaleString()} · ${j.count} songs`,async()=>{
-            await call('fileUndo',j.id);status.textContent='Changes undone.';},body);
-        button('Refresh undo list',()=>open('Files'),body);
+                for (const r of currentPickerRows) {
+                    const item = el('label', null, 'rd-inline-picker-row');
+                    const check = el('input');
+                    check.type = 'checkbox';
+                    check.checked = selected.has(r.filePath);
+                    check.addEventListener('change', () => {
+                        if (check.checked) selected.add(r.filePath);
+                        else selected.delete(r.filePath);
+                        renderSelection();
+                        renderWorkspace();
+                    });
+                    const meta = el('span', r.title || r.basename, 'rd-inline-picker-meta');
+                    meta.title = r.filePath;
+                    if (r.artist || r.album) meta.append(el('small', [r.artist, r.album].filter(Boolean).join(' · ')));
+                    item.append(check, meta);
+                    pickerList.append(item);
+                }
+            } catch (_) {
+                pickerList.replaceChildren();
+            }
+        }
+
+        pickerSearch.addEventListener('input', () => {
+            clearTimeout(pickerTimer);
+            pickerTimer = setTimeout(() => renderPickerResults(), 160);
+        });
+
+        let workspaceTicket = 0;
+        async function renderWorkspace() {
+            const req = ++workspaceTicket;
+            workspace.replaceChildren();
+            const list = paths();
+            if (!list.length || list.length > 50) {
+                const emptyCard = el('section', null, 'rd-audio-section');
+                emptyCard.append(
+                    el('h3', 'Tag editor & organizer'),
+                    el('p', 'Select between 1 and 50 tracks using the inline picker or Library browser to edit tags or organize files.', 'rd-audio-note')
+                );
+                workspace.append(emptyCard);
+                status.textContent = 'Select between 1 and 50 tracks to edit.';
+                return;
+            }
+            const form = el('div', null, 'rd-audio-section');
+            form.append(el('h3', 'Changes'));
+            workspace.append(form);
+            const mode=select('Operation',[['tags','Edit shared tags'],['fromFilename','Tags from filename'],['organise','Organize filenames and folders']], form);
+            const inputs={};const fields=row(form);for(const key of ['artist','title','album','genre','year','track'])inputs[key]=field(key[0].toUpperCase()+key.slice(1),'text','',fields);
+            const template=field('Filename pattern','text','%artist% - %title%',form),destination=field('Destination folder','text','',form);destination.readOnly=true;
+            const chooseDestination = button('Choose destination',async()=>{
+                const picked = await call('folderPick');
+                if (picked) { destination.value = picked; invalidate(); }
+            },form);
+            function showOperation() {
+                fields.hidden = mode.value !== 'tags';
+                template.parentElement.hidden = mode.value === 'tags';
+                destination.parentElement.hidden = chooseDestination.hidden = mode.value !== 'organise';
+            }
+            mode.addEventListener('change', showOperation);
+            showOperation();
+
+            const review = el('section', null, 'rd-audio-section');
+            review.append(el('h3', 'Preview changes'));
+            const preview = el('div', 'Create a preview before applying changes.', 'rd-file-preview');
+            review.append(preview);
+            const controls = row(review);
+            workspace.append(review);
+
+            let releaseId='',cover=null;
+            const lookupCard = el('section', null, 'rd-audio-section');
+            lookupCard.append(el('h3', 'Online metadata lookup'));
+            const matchesHost = el('div', null, 'rd-match-list');
+            const showMatches = results => {
+                if (!isCurrent(ticket) || req !== workspaceTicket) return;
+                matchesHost.replaceChildren();
+                for (const r of results) {
+                    button(`${r.artist} — ${r.title} (${r.album}, ${r.year || ''})`, () => {
+                        for (const key of Object.keys(inputs)) if (r[key]) inputs[key].value = r[key];
+                        releaseId = r.releaseId;
+                        invalidate();
+                        status.textContent = 'Match copied into the preview fields. Review before saving.';
+                    }, matchesHost);
+                }
+            };
+            const lookup = row(lookupCard);
+            button('Look up current song', async () => {
+                showMatches(await call('musicBrainz', actions.track() || {}));
+            }, lookup);
+            button('Identify by audio', async () => showMatches(await call('acoustID', list[0])), lookup);
+            button('Fetch cover for chosen match', async () => {
+                const result = await call('coverArt', releaseId);
+                if (!isCurrent(ticket) || req !== workspaceTicket) return;
+                cover = result;
+                invalidate();
+                const image = el('img');
+                image.src = `data:${cover.mimeType};base64,${cover.data}`;
+                image.alt = 'Cover to apply';
+                image.width = 96;
+                matchesHost.append(image);
+                status.textContent = 'Cover added to the next tag preview.';
+            }, lookup);
+            lookupCard.append(matchesHost);
+            workspace.append(lookupCard);
+
+            const presets = await call('tagPresetsGet');
+            if (!isCurrent(ticket) || req !== workspaceTicket) return;
+            const presetCard = el('section', null, 'rd-audio-section');
+            presetCard.append(el('h3', 'Tag presets'));
+            const preset = select('Saved tag preset', [['', 'Choose'], ...presets.map(p => [p.name, p.name])], presetCard);
+            preset.addEventListener('change', () => {
+                const p = presets.find(p => p.name === preset.value);
+                if (p) for (const [key, value] of Object.entries(p.values)) if (inputs[key]) inputs[key].value = value;
+                invalidate();
+            });
+            const presetName = field('Preset name', 'text', '', presetCard);
+            const values = () => Object.fromEntries(Object.entries(inputs).filter(([, v]) => v.value !== '').map(([k, v]) => [k, v.value]));
+            const presetActions = row(presetCard);
+            button('Save tag preset', async () => {
+                await call('tagPresetSave', {name: presetName.value, values: values()});
+                status.textContent = 'Preset saved.';
+            }, presetActions);
+            workspace.append(presetCard);
+
+            let journal = null;
+            let revision = 0;
+            function invalidate() {
+                revision++;
+                journal = null;
+                apply.disabled = true;
+                preview.textContent = 'Create a fresh preview to review your edits.';
+            }
+            const create = button('Preview changes', async () => {
+                invalidate();
+                const request = revision;
+                create.disabled = true;
+                try {
+                    const result = await call('filePreview', {files:list, mode:mode.value, values:values(),
+                        template:template.value, destination:destination.value, cover});
+                    if (!isCurrent(ticket) || req !== workspaceTicket || request !== revision) return;
+                    journal = result;
+                    preview.replaceChildren();
+                    for (const change of result.rows) {
+                        const item = el('div', null, 'rd-file-change');
+                        const name = el('strong', change.filePath.split(/[\\/]/).at(-1));
+                        name.title = change.filePath;
+                        item.append(name);
+                        if (change.target) item.append(el('p', change.target));
+                        for (const [key, value] of Object.entries(change.values || {})) {
+                            item.append(el('p', `${key}: ${value}`));
+                        }
+                        if (change.cover) item.append(el('p', 'Replace cover art'));
+                        preview.append(item);
+                    }
+                    apply.disabled = false;
+                    status.textContent = `Preview ready for ${result.rows.length} tracks.`;
+                } finally { create.disabled = false; }
+            }, controls);
+            const apply = button('Apply this preview', async () => {
+                const id = journal?.id;
+                if (!id) return;
+                apply.disabled = create.disabled = true;
+                journal = null;
+                try {
+                    const result = await call('fileApply', id);
+                    if (!isCurrent(ticket) || req !== workspaceTicket) return;
+                    preview.replaceChildren(...result.rows.map(change => el('p',
+                        `${change.filePath.split(/[\\/]/).at(-1)} · ${change.error || change.state}`)));
+                    status.textContent = result.state === 'done' ? 'Changes saved. Undo is available below.' :
+                        'Some files need attention. Review the result before continuing.';
+                    await refreshUndoList();
+                } finally { create.disabled = false; }
+            }, controls);
+            apply.classList.add('rd-btn-primary');
+            apply.disabled = true;
+            form.addEventListener('input', invalidate);
+            form.addEventListener('change', invalidate);
+
+            const undoCard = el('section', null, 'rd-audio-section');
+            undoCard.append(el('h3', 'Recent changes & undo'));
+            const undoList = el('div', null, 'rd-match-list');
+            const undoActions = row(undoCard);
+            async function refreshUndoList() {
+                const journals = await call('fileJournals');
+                if (!isCurrent(ticket) || req !== workspaceTicket) return;
+                undoList.replaceChildren();
+                const undoable = journals.filter(j => ['done', 'partial'].includes(j.state));
+                if (!undoable.length) {
+                    undoList.append(el('p', 'No recent batch changes to undo.', 'rd-audio-note'));
+                    return;
+                }
+                for (const j of undoable) {
+                    button(`Undo ${j.mode} · ${new Date(j.createdAt).toLocaleString()} · ${j.count} songs`, async () => {
+                        await call('fileUndo', j.id);
+                        status.textContent = 'Changes undone.';
+                        await refreshUndoList();
+                    }, undoList);
+                }
+            }
+            button('Refresh undo list', () => refreshUndoList(), undoActions);
+            undoCard.append(undoList);
+            workspace.append(undoCard);
+            await refreshUndoList();
+        }
+
+        renderSelection();
+        await Promise.all([renderWorkspace(), renderPickerResults()]);
     }
     let activeEpisode = null, episodeSaveAt = 0, broadcastPage = 'radio';
 
@@ -1821,15 +1994,17 @@ function install(actions) {
         ]);
         if (!isCurrent(ticket)) return;
 
+        const inlineMode = Boolean(mountedHost);
         const page = el('div', null, 'rd-audio-page rd-setup');
         body.append(page);
+        let continueButton = null;
         const finish = destination => {
             api.setStoreValue('onboardingComplete', true);
-            dialog.close();
+            if (dialog.open) dialog.close();
             if (destination === 'sharing') {
                 actions.tab('settings');
                 window.settingsNavigation?.show('sharing');
-            } else {
+            } else if (!inlineMode) {
                 actions.tab('player');
             }
         };
@@ -1866,7 +2041,7 @@ function install(actions) {
             }
             api.setStoreValue('onboardingComplete', true);
             musicFeedback.textContent = 'Folder added. Find its songs in your library.';
-            continueButton.textContent = 'Done';
+            if (continueButton) continueButton.textContent = 'Done';
             musicFeedback.dataset.state = 'success';
         });
         music.append(musicFeedback);
@@ -1889,7 +2064,9 @@ function install(actions) {
             shareFeedback.dataset.state = 'success';
             document.getElementById('room-server').value = address;
         });
-        button('Open Sharing', () => finish('sharing'), shareActions);
+        if (!inlineMode) {
+            button('Open Sharing', () => finish('sharing'), shareActions);
+        }
         if (saved) {
             const resume = button('Resume room ' + saved.code, () => resumeRoom(), shareActions);
             const resumeRoom = operation(resume, shareFeedback, 'Reconnecting to your room…', async () => {
@@ -1898,10 +2075,13 @@ function install(actions) {
                 if (isCurrent(ticket)) finish('sharing');
             });
         }
+        if (inlineMode) sharing.open = true;
         sharing.append(shareFeedback);
         page.append(sharing);
 
-        const continueButton = button(complete || roots.length ? 'Done' : 'Set up later', () => finish('player'), setupFooter);
+        if (!inlineMode) {
+            continueButton = button(complete || roots.length ? 'Done' : 'Set up later', () => finish('player'), setupFooter);
+        }
     }
     function layoutDescription(preset) {
         const mode = preset.edge?.active ? 'Stick' :

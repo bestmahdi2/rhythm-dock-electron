@@ -65,7 +65,7 @@ function install({getStore,getWindow,getLayout,applyLayout,updated,discordPresen
         discordGet:()=>({...store().get('discordPresence',{enabled:false,clientId:''}),...discordPresence.status()}),
         discordSave:value=>{const result=require('./discord-presence').config(value);store().set('discordPresence',result);discordPresence.configure();return result;},
         catalog:libraryTools.catalog, smartList:libraryTools.smartList, smartSave:libraryTools.saveSmart,smartDelete:libraryTools.deleteSmart,
-        groups:libraryTools.groups,folders:libraryTools.folders,history:libraryTools.history,duplicates:libraryTools.duplicates,
+        groups:libraryTools.groups,groupTracks:libraryTools.groupTracks,folders:libraryTools.folders,history:libraryTools.history,duplicates:libraryTools.duplicates,
         folderChildren:libraryTools.folderChildren,
         bookmark:libraryTools.bookmark,bookmarks:libraryTools.bookmarks,bookmarkDelete:libraryTools.deleteBookmark,
         playlistReorder:libraryTools.reorderPlaylist,

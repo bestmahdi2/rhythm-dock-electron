@@ -38,13 +38,16 @@
     --settings-font-section: 13px;
     --settings-control-height: 32px;
     --settings-control-radius: 8px;
+    --settings-control-max-w: 380px;
+    container-type: inline-size;
+    container-name: settings-shell;
     top: 44px;
-    bottom: 18px;
+    bottom: 20px;
     padding: 8px 10px;
     border-radius: 0;
     gap: 6px;
 }
-.container.vertical-mode #tab-settings { top: 44px; bottom: 18px; padding: 8px 10px; }
+.container.vertical-mode #tab-settings { top: 44px; bottom: 20px; padding: 8px 10px; }
 #tab-settings > .panel-head { gap: var(--settings-space-2); margin: 0; min-height: 30px; -webkit-app-region: drag; }
 #tab-settings > .panel-head :is(button, a, input, select) { -webkit-app-region: no-drag; }
 #tab-settings > .panel-head .panel-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
@@ -72,8 +75,30 @@
     outline-offset: 2px;
 }
 #tab-settings #version-menu-display[hidden] { display: none; }
-#tab-settings .settings-category-back { display: inline-flex; align-items: center; gap: 2px; padding: 4px; font-size: 11px; border: 0; background: transparent; color: var(--text-3); }
-#tab-settings .settings-category-back svg { width: 14px; height: 14px; }
+#tab-settings .settings-category-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 9px 4px 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-1);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+#tab-settings .settings-category-back:hover {
+    background: var(--surface-2);
+    border-color: var(--line-strong);
+    color: var(--text);
+}
+#tab-settings .settings-category-back:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+#tab-settings .settings-category-back svg { width: 13px; height: 13px; }
 #tab-settings .settings-category-back[hidden],
 #tab-settings .settings-home[hidden],
 #tab-settings .settings-category-page[hidden],
@@ -97,29 +122,38 @@
 }
 .settings-home {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
-    gap: var(--settings-space-2);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 152px), 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 1080px;
+    margin-inline: auto;
+    align-content: start;
 }
 .settings-category-entry {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     align-items: start;
-    gap: var(--settings-space-1) var(--settings-space-2);
+    gap: 4px 9px;
     min-width: 0;
-    padding: 9px 10px;
+    padding: 11px 12px;
     text-align: start;
     color: var(--text);
     background: var(--surface-1);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 11px;
     font: inherit;
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
 }
 .settings-category-entry:hover {
     background: var(--surface-2);
-    border-color: var(--line-strong);
+    border-color: color-mix(in srgb, var(--accent) 36%, var(--line-strong));
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+.settings-category-entry:active {
+    transform: translateY(0);
 }
 .settings-category-entry:focus-visible {
     outline: 2px solid var(--accent);
@@ -128,26 +162,45 @@
 .settings-category-icon {
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
     color: var(--accent);
     background: var(--accent-soft);
 }
-.settings-category-icon svg { width: 14px; height: 14px; }
+.settings-category-icon svg { width: 15px; height: 15px; }
 .settings-category-name {
     align-self: center;
-    font-size: var(--settings-font-body);
+    font-size: 12.5px;
     font-weight: 650;
-    line-height: 1.2;
+    line-height: 1.25;
     overflow-wrap: anywhere;
 }
 .settings-category-description {
     grid-column: 1 / -1;
     font-size: var(--settings-font-caption);
-    line-height: 1.35;
+    line-height: 1.4;
     color: var(--text-2);
     overflow-wrap: anywhere;
+}
+@container settings-shell (min-width: 720px) {
+    .settings-home {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 12px;
+        padding-top: 6px;
+    }
+    .settings-category-entry {
+        padding: 14px 16px;
+        gap: 6px 12px;
+        border-radius: 12px;
+    }
+    .settings-category-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+    }
+    .settings-category-icon svg { width: 16px; height: 16px; }
+    .settings-category-name { font-size: 13.5px; }
 }
 .settings-category-page {
     display: flex;
@@ -164,14 +217,14 @@
     flex: 0 0 calc(35% - 5px);
     width: calc(35% - 5px);
     min-width: 116px;
-    max-width: 340px;
+    max-width: 236px;
     display: flex;
     flex-direction: column;
     gap: 3px;
     padding: 6px;
     background: var(--surface-1);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 11px;
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: thin;
@@ -185,7 +238,7 @@
     min-height: 32px;
     padding: 6px 10px;
     border: 1px solid transparent;
-    border-radius: 7px;
+    border-radius: 8px;
     background: transparent;
     color: var(--text-2);
     font: inherit;
@@ -225,15 +278,17 @@
     outline-offset: -2px;
 }
 .settings-pane-host {
+    container-type: inline-size;
+    container-name: settings-pane;
     flex: 1 1 calc(65% - 5px);
     min-width: 0;
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 10px 12px 14px;
+    padding: 10px 12px 16px;
     background: var(--surface-1);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 11px;
     scrollbar-width: thin;
     scrollbar-color: var(--surface-3) transparent;
     scrollbar-gutter: stable;
@@ -248,12 +303,82 @@
 }
 .settings-pane-title {
     margin: 0 0 2px;
-    padding-bottom: 6px;
+    padding-bottom: 7px;
     border-bottom: 1px solid var(--line);
     color: var(--text);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 650;
     line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+/* Reusable responsive multi-column grid & card primitives for Settings panes. */
+.settings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    min-width: 0;
+}
+.settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 11px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.settings-card-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 650;
+    line-height: 1.3;
+}
+.settings-card.span-full {
+    grid-column: 1 / -1;
+}
+
+/* Wide / maximized pane layout: flow into multiple columns and cap single-column controls. */
+@container settings-pane (min-width: 560px) {
+    .settings-pane {
+        padding: 4px 6px 8px;
+        gap: 12px;
+    }
+    .settings-pane-title {
+        font-size: 15px;
+        padding-bottom: 8px;
+    }
+    .settings-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .settings-card {
+        padding: 13px 15px;
+    }
+    /* Keep single-column inputs/selects/sliders & toggle rows from stretching across wide monitors. */
+    #tab-settings .settings-pane .settings-row:not(.eq-preamp-row) > :is(select, input:not([type="checkbox"]):not([type="color"])) {
+        max-width: var(--settings-control-max-w);
+    }
+    #tab-settings .settings-pane > .settings-action,
+    #tab-settings .settings-pane > .settings-check,
+    #tab-settings .settings-pane > .settings-block > .settings-action,
+    #tab-settings .settings-pane > .settings-block > .settings-check {
+        max-width: 460px;
+    }
+    #tab-settings .settings-pane > .proxy-settings-form {
+        max-width: 560px;
+    }
+    #tab-settings .settings-pane .playing-icon-previews {
+        max-width: 380px;
+    }
+}
+@container settings-pane (min-width: 860px) {
+    .settings-grid.cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 .settings-inline-tool-host {
     display: flex;
@@ -857,27 +982,70 @@
 #tab-settings .file-menu-formats-title { margin: 0 0 var(--settings-space-1); color: var(--text); font-size: var(--settings-font-body); font-weight: 600; }
 #tab-settings .room-settings label > small { color: var(--text-2); font-weight: 400; }
 
-/* Actions follow the inline end of each panel, including mirrored interfaces. */
+/* Actions align with their controls on wide panes instead of drifting to the far edge. */
 #tab-settings .settings-category-content :is(
     .settings-row:has(> button), .proxy-actions, .library-source-actions,
     .library-scan-progress, .discovery-reset-actions
-) { justify-content: end; }
+) { justify-content: start; }
 #tab-settings .settings-category-content > :is(button.settings-button, button[data-settings-page]) {
-    align-self: end;
+    align-self: start;
 }
 #tab-settings .settings-category-content :is(.settings-block, .room-settings-stack, .room-settings-group, .file-menu-settings) > button.settings-button {
-    display: flex;
+    display: inline-flex;
     width: fit-content;
-    justify-self: end;
-    margin-inline-start: auto;
+    justify-self: start;
+    margin-inline-start: 0;
 }
 #tab-settings .settings-category-back { order: 1; }
 #tab-settings .settings-category-back:dir(rtl) svg { transform: scaleX(-1); }
+
+/* Phase 2: Appearance & layout — theme palettes, window/display & glass cards. */
+@container settings-pane (min-width: 620px) {
+    #tab-settings .settings-pane .theme-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    #tab-settings .settings-pane .glass-editor {
+        display: grid;
+        grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+        gap: 12px 16px;
+        align-items: start;
+    }
+    #tab-settings .settings-pane .glass-preview {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+        position: sticky;
+        top: 0;
+    }
+    #tab-settings .settings-pane .glass-editor > :not(.glass-preview) {
+        grid-column: 2;
+    }
+    #tab-settings .settings-pane .glass-editor > fieldset {
+        grid-column: 1 / -1;
+    }
+}
+#tab-settings .settings-pane .appearance-opacity {
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--settings-control-radius);
+}
+#tab-settings .settings-pane #whats-new-startup-row {
+    margin-top: 2px;
+    padding: 8px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--settings-control-radius);
+}
 
 /* Playing app icon settings */
 .playing-icon-settings {
     display: grid;
     gap: var(--settings-space-3);
+    align-items: start;
+}
+.playing-icon-settings > .settings-hint {
+    margin: 0;
 }
 .playing-icon-previews {
     display: grid;
@@ -888,28 +1056,44 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--settings-space-2);
+    gap: 8px;
     margin: 0;
-    padding: var(--settings-space-3);
+    padding: 12px 10px;
     background: var(--surface-2);
     border: 1px solid var(--line);
-    border-radius: var(--settings-control-radius);
+    border-radius: 10px;
     text-align: center;
+    transition: border-color 140ms ease, background-color 140ms ease;
 }
 .playing-icon-card.is-playing {
-    border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+    border-color: color-mix(in srgb, var(--accent) 46%, var(--line));
+    background: color-mix(in srgb, var(--accent-soft) 40%, var(--surface-2));
 }
 .playing-icon-card img {
-    width: 48px;
-    height: 48px;
-    border-radius: 10px;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
     object-fit: cover;
     display: block;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 .playing-icon-card figcaption {
     font-size: var(--settings-font-caption);
     font-weight: 600;
     color: var(--text-2);
+}
+.playing-icon-card.is-playing figcaption {
+    color: var(--text);
+}
+.playing-icon-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 11px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
 }
 #tab-settings .playing-icon-settings [hidden] { display: none; }
 #tab-settings #playing-icon-color {
@@ -929,4 +1113,895 @@
 #tab-settings .playing-icon-image-row .settings-hint {
     margin: 0;
     overflow-wrap: anywhere;
+}
+
+/* Phase 3: Appearance & layout — Progress bar, App icon, Window layouts & Custom styling. */
+.progress-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+.progress-preview-card,
+.progress-controls-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 11px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.progress-preview-card .settings-hint {
+    margin: 0;
+}
+#tab-settings .rd-inline-tool .rd-audio-section,
+#tab-settings .rd-inline-tool .rd-layout-section {
+    background: var(--surface-2);
+}
+#tab-settings .rd-inline-tool :is(.rd-row, .rd-layout-actions, .rd-layout-form):has(> button) {
+    justify-content: start;
+}
+#tab-settings .rd-inline-tool :is(.rd-inline-body, .rd-audio-section, .rd-filter, .rd-layout-section) > button {
+    margin-inline-start: 0;
+}
+@container settings-pane (min-width: 600px) {
+    #tab-settings .settings-pane .progress-settings {
+        grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+        gap: 14px;
+    }
+    #tab-settings .settings-pane .progress-preview-card {
+        position: sticky;
+        top: 0;
+        padding: 14px;
+    }
+    #tab-settings .settings-pane .progress-controls-card {
+        padding: 13px 15px;
+        max-width: 480px;
+    }
+    #tab-settings .settings-pane .playing-icon-settings {
+        grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+        gap: 12px 16px;
+    }
+    #tab-settings .settings-pane .playing-icon-settings > .settings-hint {
+        grid-column: 1 / -1;
+    }
+    #tab-settings .settings-pane .playing-icon-previews {
+        position: sticky;
+        top: 0;
+        max-width: none;
+    }
+    #tab-settings .settings-pane .playing-icon-controls {
+        padding: 13px 15px;
+        max-width: 460px;
+    }
+    #tab-settings .settings-pane .rd-layouts {
+        grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+    }
+    #tab-settings .settings-pane .rd-appearance {
+        grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+    }
+    #tab-settings .settings-pane .rd-appearance textarea {
+        min-height: 112px;
+    }
+}
+
+/* Interactive Day/Night Toggle Switch (Window & display) */
+#tab-settings .settings-category-content #light-mode-btn.day-night-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    min-height: 48px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .settings-category-content #light-mode-btn.day-night-toggle-row:hover {
+    background: var(--surface-3);
+    border-color: var(--line-strong);
+}
+#tab-settings .settings-category-content #light-mode-btn.day-night-toggle-row::before,
+#tab-settings .settings-category-content #light-mode-btn.day-night-toggle-row::after {
+    content: none;
+    display: none;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-label-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: visible;
+}
+#tab-settings .settings-category-content #light-mode-btn #light-mode-label {
+    color: var(--text);
+    font-size: var(--settings-font-body);
+    font-weight: 600;
+    line-height: 1.25;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-state-text {
+    color: var(--text-2);
+    font-size: var(--settings-font-caption);
+    font-weight: 500;
+    line-height: 1.2;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-pill {
+    --dn-w: 74px;
+    --dn-h: 34px;
+    --dn-pad: 3px;
+    --dn-knob: 28px;
+    --dn-travel: calc(var(--dn-w) - var(--dn-knob) - var(--dn-pad) * 2);
+    --dn-ease: cubic-bezier(0.34, 1.32, 0.64, 1);
+    --dn-cloud-1: rgba(169, 211, 245, 0.85);
+    --dn-cloud-2: rgba(215, 236, 252, 0.92);
+    --dn-cloud-3: #ffffff;
+    position: relative;
+    flex: 0 0 auto;
+    display: block;
+    width: var(--dn-w);
+    height: var(--dn-h);
+    border-radius: 999px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #2f7ac7 0%, #56a1df 56%, #89c4f0 100%);
+    box-shadow:
+        inset 0 2px 5px rgba(10, 22, 46, 0.42),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.35),
+        0 1px 2px rgba(0, 0, 0, 0.25);
+    isolation: isolate;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-layer,
+#tab-settings .settings-category-content #light-mode-btn .dn-cloud {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-sky-night {
+    background: linear-gradient(180deg, #0d1324 0%, #19223c 58%, #243154 100%);
+    opacity: 1;
+    transition: opacity 420ms ease;
+}
+#tab-settings .settings-category-content #light-mode-btn.active .dn-sky-night {
+    opacity: 0;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-stars {
+    fill: #ffffff;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 380ms ease, transform 480ms var(--dn-ease);
+}
+#tab-settings .settings-category-content #light-mode-btn.active .dn-stars {
+    opacity: 0;
+    transform: translateY(-45%);
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-star {
+    fill: #f8fafc;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: dn-twinkle var(--t, 3s) ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 140ms);
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-shooting {
+    position: absolute;
+    top: 24%;
+    left: 22%;
+    width: 18px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95));
+    transform: rotate(24deg) translateX(-18px);
+    opacity: 0;
+    pointer-events: none;
+}
+#tab-settings .settings-category-content #light-mode-btn:not(.active) .dn-shooting {
+    animation: dn-shoot 6.5s ease-in-out 1.2s infinite;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-cloud {
+    fill: none;
+    transform: translateY(68%);
+    opacity: 0;
+    transition: transform 520ms var(--dn-ease), opacity 360ms ease;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-cloud-1 { transition-delay: 20ms; }
+#tab-settings .settings-category-content #light-mode-btn .dn-cloud-2 { transition-delay: 55ms; }
+#tab-settings .settings-category-content #light-mode-btn .dn-cloud-3 { transition-delay: 90ms; }
+#tab-settings .settings-category-content #light-mode-btn.active .dn-cloud {
+    transform: translateY(0);
+    opacity: 1;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-knob-track {
+    position: absolute;
+    top: var(--dn-pad);
+    left: var(--dn-pad);
+    width: var(--dn-knob);
+    height: var(--dn-knob);
+    transform: translateX(var(--dn-travel));
+    transition: transform 500ms var(--dn-ease);
+    z-index: 2;
+}
+#tab-settings .settings-category-content #light-mode-btn.active .dn-knob-track {
+    transform: translateX(0);
+}
+#tab-settings .settings-category-content #light-mode-btn:not(.active):hover .dn-knob-track {
+    transform: translateX(calc(var(--dn-travel) - 2px));
+}
+#tab-settings .settings-category-content #light-mode-btn.active:hover .dn-knob-track {
+    transform: translateX(2px);
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-halo {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 8px rgba(255, 255, 255, 0.10),
+        0 0 0 17px rgba(255, 255, 255, 0.06),
+        0 0 0 26px rgba(255, 255, 255, 0.035);
+    transition: box-shadow 420ms ease;
+    pointer-events: none;
+}
+#tab-settings .settings-category-content #light-mode-btn.active .dn-halo {
+    box-shadow:
+        0 0 0 8px rgba(255, 255, 255, 0.16),
+        0 0 0 17px rgba(255, 255, 255, 0.10),
+        0 0 0 26px rgba(255, 255, 255, 0.05);
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-knob {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.36);
+    transition: transform 160ms ease;
+}
+#tab-settings .settings-category-content #light-mode-btn:active .dn-knob {
+    transform: scale(0.94);
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-sun,
+#tab-settings .settings-category-content #light-mode-btn .dn-moon {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    display: block;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-sun {
+    background: radial-gradient(circle at 32% 30%, #fff3a1 0%, #ffd43b 42%, #f59f00 100%);
+    box-shadow:
+        inset -2px -2px 4px rgba(196, 108, 0, 0.45),
+        inset 2px 2px 3px rgba(255, 255, 255, 0.65);
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-moon {
+    background: radial-gradient(circle at 32% 30%, #edf1f7 0%, #cfd7e3 52%, #a6b2c4 100%);
+    box-shadow:
+        inset -2px -2px 4px rgba(72, 84, 104, 0.45),
+        inset 2px 2px 3px rgba(255, 255, 255, 0.65);
+    transform: translateX(0);
+    transition: transform 460ms var(--dn-ease);
+}
+#tab-settings .settings-category-content #light-mode-btn.active .dn-moon {
+    transform: translateX(105%);
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-crater {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(126, 138, 158, 0.62);
+    box-shadow: inset 1px 1px 2px rgba(74, 84, 102, 0.55);
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-crater.c1 {
+    width: 8px;
+    height: 8px;
+    top: 10px;
+    left: 6px;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-crater.c2 {
+    width: 5px;
+    height: 5px;
+    top: 5px;
+    left: 16px;
+}
+#tab-settings .settings-category-content #light-mode-btn .dn-crater.c3 {
+    width: 4.5px;
+    height: 4.5px;
+    top: 17px;
+    left: 16px;
+}
+@keyframes dn-twinkle {
+    0%, 100% { opacity: 0.95; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.72); }
+}
+@keyframes dn-shoot {
+    0%, 84% { opacity: 0; transform: rotate(24deg) translateX(-18px); }
+    89% { opacity: 0.95; }
+    95%, 100% { opacity: 0; transform: rotate(24deg) translateX(26px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #tab-settings .settings-category-content #light-mode-btn .dn-star,
+    #tab-settings .settings-category-content #light-mode-btn .dn-shooting {
+        animation: none;
+    }
+    #tab-settings .settings-category-content #light-mode-btn :is(.dn-sky-night, .dn-stars, .dn-cloud, .dn-knob-track, .dn-halo, .dn-moon) {
+        transition-duration: 120ms;
+    }
+}
+
+/* Phase 4: Audio & equalizer — 10-band studio console EQ & 2-column Parametric EQ. */
+.eq-top-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+.eq-top-primary,
+.eq-top-preamp {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .eq-top-controls .eq-enable {
+    margin: 0;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+}
+#tab-settings .eq-top-controls .eq-preamp-row {
+    margin-top: 0;
+}
+#tab-settings .eq-top-controls .settings-hint {
+    margin: 0;
+}
+#tab-settings .eq-band-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@container settings-pane (min-width: 580px) {
+    #tab-settings .eq-top-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        align-items: stretch;
+    }
+    #tab-settings .eq-band-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+    }
+    #tab-settings .eq-band {
+        padding: 9px 8px;
+        border: 1px solid var(--line);
+    }
+    #tab-settings .eq-band-group {
+        padding: 10px 12px 12px;
+    }
+}
+@container settings-pane (min-width: 640px) {
+    #tab-settings .settings-pane .rd-parametric {
+        grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+    }
+    #tab-settings .settings-pane .rd-parametric-preview {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        position: sticky;
+        top: 0;
+        padding: 12px 14px;
+    }
+    #tab-settings .settings-pane .rd-parametric-preview .rd-response {
+        height: 132px;
+    }
+    #tab-settings .settings-pane .rd-parametric-editor {
+        grid-column: 2;
+        grid-row: 1;
+        padding: 12px 14px;
+    }
+    #tab-settings .settings-pane .rd-parametric .rd-profile-import {
+        grid-column: 2;
+        grid-row: 2;
+        padding: 12px 14px;
+    }
+    #tab-settings .settings-pane .rd-parametric-editor > .rd-field {
+        max-width: 240px;
+    }
+    #tab-settings .settings-pane .rd-parametric .rd-filter-list {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 10px;
+    }
+}
+
+/* Phase 5: Audio & equalizer — Outputs & delay, Playback audio & gain, Visualization. */
+#tab-settings .audio-processing-grid .settings-card > .settings-block {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+#tab-settings .audio-processing-grid .settings-card > .settings-action {
+    margin-top: 2px;
+}
+#tab-settings .audio-outputs-grid .audio-output-card .settings-hint {
+    margin: 0;
+}
+@container settings-pane (min-width: 600px) {
+    #tab-settings .settings-pane .rd-visualization {
+        grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+    }
+    #tab-settings .settings-pane .rd-visual-preview-card {
+        position: sticky;
+        top: 0;
+        padding: 12px 14px;
+    }
+    #tab-settings .settings-pane .rd-visual-preview-card .rd-visual-preview {
+        height: 132px;
+    }
+    #tab-settings .settings-pane .rd-visual-controls-card {
+        padding: 12px 14px;
+        max-width: 460px;
+    }
+}
+
+/* Phase 6: Playback & timer — 2-column timer, merged behavior cards & Discovery cards. */
+#tab-settings .sleep-timer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+#tab-settings .sleep-timer .timer-setup {
+    margin-block-start: 0;
+    padding: 11px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .playback-behavior-grid .settings-card > .settings-block {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+#tab-settings .playback-behavior-grid .playback-interruptions .settings-hint {
+    margin: 6px 0 0;
+}
+#tab-settings .playback-discovery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+.discovery-mood-card,
+.discovery-reset-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 11px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.discovery-mood-card .settings-hint,
+.discovery-reset-card .settings-hint {
+    margin: 0;
+}
+#tab-settings .discovery-reset-card > button.settings-button {
+    width: fit-content;
+}
+#tab-settings .discovery-reset-panel:not([hidden]) {
+    padding: 10px 12px;
+    background: color-mix(in srgb, var(--danger, #e5484d) 8%, var(--surface-1));
+    border-color: color-mix(in srgb, var(--danger, #e5484d) 42%, var(--line-strong));
+}
+@container settings-pane (min-width: 600px) {
+    #tab-settings .settings-pane .sleep-timer {
+        grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+        gap: 14px;
+    }
+    #tab-settings .settings-pane .sleep-timer .timer-state {
+        position: sticky;
+        top: 0;
+        padding: 14px;
+    }
+    #tab-settings .settings-pane .sleep-timer .timer-setup {
+        padding: 13px 15px;
+        max-width: 520px;
+    }
+    #tab-settings .settings-pane .playback-discovery {
+        grid-template-columns: minmax(260px, 1.15fr) minmax(240px, 1fr);
+        gap: 14px;
+    }
+    #tab-settings .settings-pane .discovery-mood-card,
+    #tab-settings .settings-pane .discovery-reset-card {
+        padding: 13px 15px;
+    }
+}
+
+/* Phase 7: Library & files — Source folders & merged Files & backups cards. */
+.library-sources-summary,
+.library-sources-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 11px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .library-files-grid .settings-card > .settings-block {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+#tab-settings .library-files-grid .file-menu-formats {
+    margin-block: 4px;
+}
+.file-type-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+}
+.file-type-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 550;
+    line-height: 1.35;
+}
+@container settings-pane (min-width: 600px) {
+    #tab-settings .settings-pane .library-settings {
+        grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+    }
+    #tab-settings .settings-pane .library-sources-summary {
+        position: sticky;
+        top: 0;
+        padding: 13px 15px;
+    }
+    #tab-settings .settings-pane .library-sources-list {
+        padding: 13px 15px;
+    }
+}
+
+/* Phase 8: Library & files — 2-column Library browser & Tags/organizer with inline track picker. */
+.rd-library-page,
+.rd-files-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    min-width: 0;
+}
+.rd-library-main,
+.rd-library-side,
+.rd-files-sidebar,
+.rd-files-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.rd-library-controls .rd-row {
+    margin: 0;
+}
+.rd-selection-preview {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.rd-selection-preview:empty {
+    display: none;
+}
+.rd-selection-preview li {
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.rd-selection-preview li.rd-selection-more {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-3);
+    font-style: italic;
+}
+.rd-file-track-list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 150px;
+    overflow-y: auto;
+}
+.rd-file-track-list li {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.rd-inline-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+.rd-inline-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 190px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+.rd-inline-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 7px;
+    border-radius: 7px;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    min-width: 0;
+}
+.rd-inline-picker-row:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-3);
+}
+.rd-inline-picker-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.rd-inline-picker-meta small {
+    color: var(--text-2);
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+@container settings-pane (min-width: 640px) {
+    #tab-settings .settings-pane .rd-library-page {
+        grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+        gap: 14px;
+    }
+    #tab-settings .settings-pane .rd-library-side {
+        position: sticky;
+        top: 0;
+    }
+    #tab-settings .settings-pane .rd-library-main .rd-results {
+        height: clamp(280px, 52vh, 480px);
+    }
+    #tab-settings .settings-pane .rd-files-page {
+        grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+        gap: 14px;
+    }
+    #tab-settings .settings-pane .rd-files-sidebar {
+        position: sticky;
+        top: 0;
+    }
+    #tab-settings .settings-pane .rd-inline-picker-list {
+        max-height: 260px;
+    }
+}
+
+/* Phase 9: Lyrics & translation — Unified Typography, Display & export, Sources & Translation cards. */
+.lyrics-typography-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    min-width: 0;
+}
+.lyrics-type-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+#tab-settings .lyrics-type-controls .settings-card > .settings-block,
+#tab-settings .lyrics-display-grid .settings-card > .settings-block,
+#tab-settings .lyrics-translation-card > .settings-block {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+#tab-settings .lyrics-type-controls .lyrics-typography + .lyrics-typography {
+    margin-top: 2px;
+}
+#tab-settings .lyrics-sources-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+#tab-settings .lyrics-sources-grid .settings-card > button.settings-button {
+    width: fit-content;
+}
+#tab-settings .lyrics-sources-grid .settings-hint,
+#tab-settings .lyrics-display-grid .settings-hint,
+#tab-settings .lyrics-translation-card .settings-hint {
+    margin: 0;
+}
+#tab-settings .lyrics-display-grid .settings-card > button.settings-button {
+    width: fit-content;
+}
+@container settings-pane (min-width: 600px) {
+    #tab-settings .settings-pane .lyrics-typography-layout {
+        grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+        gap: 14px;
+    }
+    #tab-settings .settings-pane .lyrics-typography-layout > .lyrics-type-preview {
+        position: sticky;
+        top: 0;
+        padding: 14px;
+    }
+    #tab-settings .settings-pane .lyrics-sources-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    #tab-settings .settings-pane .lyrics-translation-card {
+        max-width: 520px;
+    }
+}
+
+/* Phase 10: Listen Together (Sharing) — clean banner, capped form cards & 2-column Active room. */
+#tab-settings .room-status-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin: 0 0 10px;
+    padding: 7px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface-2);
+}
+#tab-settings .room-form-card .room-settings-stack {
+    gap: 10px;
+}
+#tab-settings .room-form-card .settings-hint {
+    margin: 0;
+}
+#tab-settings .room-actions {
+    justify-content: flex-start;
+}
+#tab-settings #room-offline-note {
+    margin: 0;
+    padding: 11px 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    max-width: 520px;
+}
+#tab-settings #room-active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+#tab-settings #room-active.hidden {
+    display: none;
+}
+@container settings-pane (min-width: 600px) {
+    #tab-settings .room-status-banner {
+        margin: 4px 6px 10px;
+        padding: 8px 13px;
+    }
+    #tab-settings .room-form-card {
+        max-width: 620px;
+        padding: 14px 16px;
+    }
+    #tab-settings #room-connection-section,
+    #tab-settings #room-join-form,
+    #tab-settings #room-host-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 14px;
+        align-items: start;
+    }
+    #tab-settings #room-connection-section > .settings-hint,
+    #tab-settings #room-join-form > .settings-hint,
+    #tab-settings #room-join-form > .room-actions,
+    #tab-settings #room-host-form > .settings-hint,
+    #tab-settings #room-host-form > .settings-check,
+    #tab-settings #room-host-form > .room-actions {
+        grid-column: 1 / -1;
+    }
+    #tab-settings #room-active {
+        grid-template-columns: minmax(260px, 1fr) minmax(240px, 1fr);
+        gap: 12px 14px;
+    }
+    #tab-settings #room-active > .room-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Phase 11: Keyboard & mouse + Tools & support — responsive shortcut & tool card grids. */
+#tab-settings .shortcuts-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+#tab-settings .shortcut-card {
+    background: var(--surface-2);
+    border-radius: 10px;
+}
+#tab-settings .media-engines-grid .settings-card > .settings-block,
+#tab-settings .media-export-card > .settings-block {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+#tab-settings .media-engines-grid .settings-hint,
+#tab-settings .media-export-card .settings-hint {
+    margin: 0;
+}
+@container settings-pane (min-width: 560px) {
+    #tab-settings .shortcuts-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+@container settings-pane (min-width: 600px) {
+    #tab-settings .settings-pane .media-export-card {
+        max-width: 520px;
+    }
+    #tab-settings .settings-pane .rd-support,
+    #tab-settings .settings-pane .rd-setup,
+    #tab-settings .settings-pane .rd-accounts,
+    #tab-settings .settings-pane .rd-practice {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        align-items: start;
+    }
+}
+@container settings-pane (min-width: 880px) {
+    #tab-settings .shortcuts-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }

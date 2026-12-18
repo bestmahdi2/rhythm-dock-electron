@@ -101,13 +101,15 @@ window.RhythmSettings = (() => {
             }
             cat.contentHost.scrollTop = 0;
 
+            let mountPromise;
             if (target.toolKey && target.toolHost) {
-                mountTool?.(target.toolKey, target.toolHost);
+                mountPromise = mountTool?.(target.toolKey, target.toolHost);
             } else {
                 unmountTool?.();
             }
 
             if (focus) target.tabBtn.focus({preventScroll: true});
+            return mountPromise;
         }
 
         function show(id, {focus = true, itemId = null} = {}) {
@@ -129,17 +131,19 @@ window.RhythmSettings = (() => {
                 cat.page.hidden = key !== id;
             }
 
+            let mountPromise;
             if (id === 'home') {
                 scroll.scrollTop = scrollPositions.get('home') || 0;
             } else {
                 const cat = pages.get(id);
-                activateItem(id, itemId || cat.activeItemId || cat.items[0]?.id, {focus: false});
+                mountPromise = activateItem(id, itemId || cat.activeItemId || cat.items[0]?.id, {focus: false});
             }
 
             if (focus) {
                 const target = id === 'home' ? entries.get(previous) || home.querySelector('button') : back;
                 target?.focus({preventScroll: true});
             }
+            return mountPromise;
         }
         back.addEventListener('click', () => show('home'));
 
@@ -203,14 +207,14 @@ window.RhythmSettings = (() => {
 
         // --- Appearance & layout ---
         addItem('appearance', 'Color theme', [take('theme-grid')]);
-        addItem('appearance', 'Glass effect', [glassToggle], {toolKey: 'Glass'});
-        addItem('appearance', 'Window opacity', [panel.querySelector('.appearance-opacity')]);
-        addItem('appearance', 'Display options', [
+        addItem('appearance', 'Window & display', [
+            panel.querySelector('.appearance-opacity'),
             document.getElementById('light-mode-btn'),
             document.getElementById('toggle-magnifier-btn'),
             document.getElementById('whats-new-startup-row'),
             document.getElementById('open-whats-new-btn'),
         ]);
+        addItem('appearance', 'Glass effect', [glassToggle], {toolKey: 'Glass'});
         addItem('appearance', 'Progress bar', [take('progress-theme')]);
         addItem('appearance', 'App icon', [take('playing-icon-enabled')]);
         addItem('appearance', 'Window layouts', [], {toolKey: 'Layouts'});
@@ -218,47 +222,114 @@ window.RhythmSettings = (() => {
 
         // --- Audio & equalizer ---
         addItem('audio', 'Equalizer', [take('eq-enabled')]);
-        addItem('audio', 'Main output', [panel.querySelector('.audio-main-output')]);
-        addItem('audio', 'Mirror audio', [panel.querySelector('.audio-mirror-output')]);
-        addItem('audio', 'Track transitions', [take('crossfade-slider')]);
-        addItem('audio', 'Stereo & mixing', [take('balance-slider')]);
-        const loudness = addItem('audio', 'Loudness & gain', [take('replaygain-mode')]);
-        loudness.append(document.getElementById('volume-boost-btn'));
         addItem('audio', 'Parametric EQ', [], {toolKey: 'Parametric'});
+
+        const outputsGrid = element('div', 'settings-grid audio-outputs-grid');
+        const mainOutputCard = element('section', 'settings-card audio-output-card');
+        mainOutputCard.append(element('h4', 'settings-card-title', 'Main output'), panel.querySelector('.audio-main-output'));
+        const mirrorOutputCard = element('section', 'settings-card audio-output-card');
+        mirrorOutputCard.append(element('h4', 'settings-card-title', 'Mirror audio'), panel.querySelector('.audio-mirror-output'));
+        outputsGrid.append(mainOutputCard, mirrorOutputCard);
+        addItem('audio', 'Outputs & delay', [outputsGrid]);
+
+        const audioProcessingGrid = element('div', 'settings-grid cols-3 audio-processing-grid');
+        const transitionsBlock = take('crossfade-slider');
+        const transitionsHeader = transitionsBlock?.querySelector(':scope > .settings-header');
+        if (transitionsHeader) transitionsHeader.hidden = true;
+        const transitionsCard = element('section', 'settings-card');
+        transitionsCard.append(element('h4', 'settings-card-title', 'Track transitions'), transitionsBlock);
+        const mixingCard = element('section', 'settings-card');
+        mixingCard.append(element('h4', 'settings-card-title', 'Stereo & mixing'), take('balance-slider'));
+        const loudnessCard = element('section', 'settings-card');
+        loudnessCard.append(element('h4', 'settings-card-title', 'Loudness & gain'), take('replaygain-mode'), document.getElementById('volume-boost-btn'));
+        audioProcessingGrid.append(transitionsCard, mixingCard, loudnessCard);
+        addItem('audio', 'Playback audio & gain', [audioProcessingGrid]);
+
         addItem('audio', 'Visualization', [], {toolKey: 'Visualization'});
 
         // --- Playback & timer ---
         addItem('playback', 'Sleep & work timer', [take('timer-readout')]);
-        addItem('playback', 'Interruptions', [take('pause-on-unplug')]);
-        addItem('playback', 'Queue behavior', [take('queue-mode')]);
+
+        const playbackBehaviorGrid = element('div', 'settings-grid cols-3 playback-behavior-grid');
+        const interruptionsCard = element('section', 'settings-card');
+        interruptionsCard.append(element('h4', 'settings-card-title', 'Interruptions'), take('pause-on-unplug'));
+        const queueCard = element('section', 'settings-card');
+        queueCard.append(element('h4', 'settings-card-title', 'Queue behavior'), take('queue-mode'));
+        const closingCard = element('section', 'settings-card');
+        closingCard.append(element('h4', 'settings-card-title', 'Closing the player'), take('minimize-tray-btn'));
+        playbackBehaviorGrid.append(interruptionsCard, queueCard, closingCard);
+        addItem('playback', 'Playback & window', [playbackBehaviorGrid]);
+
         addItem('playback', 'Discovery', [take('song-mood')]);
-        addItem('playback', 'Closing the player', [take('minimize-tray-btn')]);
 
         // --- Library & files ---
         addItem('library', 'Source folders', [take('library-roots')]);
-        addItem('library', 'File manager', [panel.querySelector('.file-menu-settings')]);
-        addItem('library', 'Backup & restore', [take('library-export')]);
+
+        const libraryFilesGrid = element('div', 'settings-grid library-files-grid');
+        const fileManagerCard = element('section', 'settings-card');
+        fileManagerCard.append(element('h4', 'settings-card-title', 'File manager integration'), panel.querySelector('.file-menu-settings'));
+        const backupCard = element('section', 'settings-card');
+        backupCard.append(element('h4', 'settings-card-title', 'Backup & restore'), take('library-export'));
+        libraryFilesGrid.append(fileManagerCard, backupCard);
+        addItem('library', 'Files & backups', [libraryFilesGrid]);
+
         addItem('library', 'Library browser', [], {toolKey: 'Library'});
         addItem('library', 'Tags & organizer', [], {toolKey: 'Files'});
 
         // --- Lyrics & translation ---
+        const typoLayout = element('div', 'lyrics-typography-layout');
+        const typoSizeBlock = take('lyrics-font-size');
+        const typoWeightBlock = take('lyrics-font-weight');
+        const typoFamilyBlock = take('lyrics-font-family');
+        const typoPreview = typoSizeBlock?.querySelector('.lyrics-type-preview');
+        const typoControls = element('div', 'lyrics-type-controls');
+        const typoStyleCard = element('section', 'settings-card');
+        typoStyleCard.append(element('h4', 'settings-card-title', 'Size, spacing & alignment'), typoSizeBlock, typoWeightBlock);
+        const typoFontCard = element('section', 'settings-card');
+        typoFontCard.append(element('h4', 'settings-card-title', 'Font family'), typoFamilyBlock);
+        typoControls.append(typoStyleCard, typoFontCard);
+        typoLayout.append(typoPreview, typoControls);
+        addItem('lyrics', 'Typography', [typoLayout]);
+
+        const lyricsDisplayGrid = element('div', 'settings-grid lyrics-display-grid');
+        const readingCard = element('section', 'settings-card');
+        readingCard.append(
+            element('h4', 'settings-card-title', 'Reading & scroll'),
+            take('settings-lyrics-selection'),
+            document.getElementById('lyrics-controls-setting')
+        );
+        const exportCard = element('section', 'settings-card');
+        exportCard.append(element('h4', 'settings-card-title', 'Export & copy'), take('settings-export-lyrics'));
+        lyricsDisplayGrid.append(readingCard, exportCard);
+        addItem('lyrics', 'Display & export', [lyricsDisplayGrid]);
+
         addItem('lyrics', 'Sources', [take('lyrics-source-value')]);
-        const lyricsReading = addItem('lyrics', 'Reading & scroll', [take('settings-lyrics-selection')]);
-        lyricsReading.append(document.getElementById('lyrics-controls-setting'));
-        addItem('lyrics', 'Extract lyrics', [take('settings-export-lyrics')]);
-        addItem('lyrics', 'Translation', [take('translate-language')]);
-        addItem('lyrics', 'Size & spacing', [take('lyrics-font-size')]);
-        addItem('lyrics', 'Weight & alignment', [take('lyrics-font-weight')]);
-        addItem('lyrics', 'Font family', [take('lyrics-font-family')]);
+
+        const translationBlock = take('translate-language');
+        const translationHead = translationBlock?.querySelector(':scope > .settings-block-head');
+        if (translationHead) translationHead.hidden = true;
+        const translationCard = element('section', 'settings-card lyrics-translation-card');
+        translationCard.append(element('h4', 'settings-card-title', 'Translation provider & language'), translationBlock);
+        addItem('lyrics', 'Translation', [translationCard]);
 
         // --- Listen Together ---
         const roomBlock = take('room-status');
         const roomBanner = document.getElementById('room-status-banner');
         const sharingCat = pages.get('sharing');
         if (roomBanner && sharingCat) sharingCat.contentHost.prepend(roomBanner);
-        addItem('sharing', 'Connection', [document.getElementById('room-connection-section')]);
-        addItem('sharing', 'Join a room', [document.getElementById('room-join-flow')]);
-        addItem('sharing', 'Host a room', [document.getElementById('room-host-flow')]);
+
+        const connCard = element('section', 'settings-card room-form-card');
+        connCard.append(element('h4', 'settings-card-title', 'Server & identity'), document.getElementById('room-connection-section'));
+        addItem('sharing', 'Connection', [connCard]);
+
+        const joinCard = element('section', 'settings-card room-form-card');
+        joinCard.append(element('h4', 'settings-card-title', 'Join with invite code'), document.getElementById('room-join-flow'));
+        addItem('sharing', 'Join a room', [joinCard]);
+
+        const hostCard = element('section', 'settings-card room-form-card');
+        hostCard.append(element('h4', 'settings-card-title', 'Create & host a room'), document.getElementById('room-host-flow'));
+        addItem('sharing', 'Host a room', [hostCard]);
+
         addItem('sharing', 'Active room', [document.getElementById('room-active-wrapper')]);
         if (roomBlock) {
             roomBlock.hidden = true;
@@ -266,26 +337,36 @@ window.RhythmSettings = (() => {
         }
 
         // --- Single-pane categories ---
-        addItem('shortcuts', 'Keyboard & mouse guide', [take('shortcuts-list')]);
+        const shortcutsBlock = take('shortcuts-list');
+        const shortcutsHead = shortcutsBlock?.querySelector(':scope > .settings-block-head');
+        if (shortcutsHead) shortcutsHead.hidden = true;
+        addItem('shortcuts', 'Keyboard & mouse guide', [shortcutsBlock]);
 
         // --- Tools & support ---
-        const network = addItem('tools', 'Network proxy', []);
-        window.RhythmProxy.install(network);
-        addItem('tools', 'FFmpeg', [take('ffmpeg-pick')]);
-        addItem('tools', 'MIDI instruments', [take('midi-synth-pick')]);
-        addItem('tools', 'Online links', [take('link-tool-ytdlp')]);
-        addItem('tools', 'Convert & export', [take('export-format')]);
+        const mediaGrid = element('div', 'settings-grid cols-3 media-engines-grid');
+        const ffmpegCard = element('section', 'settings-card');
+        ffmpegCard.append(element('h4', 'settings-card-title', 'FFmpeg'), take('ffmpeg-pick'));
+        const midiCard = element('section', 'settings-card');
+        midiCard.append(element('h4', 'settings-card-title', 'MIDI instruments'), take('midi-synth-pick'));
+        const linksCard = element('section', 'settings-card');
+        linksCard.append(element('h4', 'settings-card-title', 'Online links'), take('link-tool-ytdlp'));
+        mediaGrid.append(ffmpegCard, midiCard, linksCard);
+        addItem('tools', 'Media engines & links', [mediaGrid]);
+
+        const mediaExportCard = element('section', 'settings-card media-export-card');
+        mediaExportCard.append(element('h4', 'settings-card-title', 'Convert & export audio'), take('export-format'));
+        addItem('tools', 'Convert & export', [mediaExportCard]);
+
         addItem('tools', 'Practice', [], {toolKey: 'Practice'});
         addItem('tools', 'Audio editor', [], {toolKey: 'Editor'});
         addItem('tools', 'Radio & podcasts', [], {toolKey: 'Broadcasts'});
+        const network = addItem('tools', 'Network proxy', []);
+        window.RhythmProxy.install(network);
         addItem('tools', 'Accounts', [], {toolKey: 'Accounts'});
+        addItem('tools', 'Getting started', [], {toolKey: 'Setup'});
         const support = addItem('tools', 'Preferences & logs', [], {toolKey: 'Settings'});
         const supportActions = element('div', 'settings-support-extra');
         supportActions.append(document.getElementById('diagnostics-export'));
-        const setup = element('button', 'settings-button', 'Getting started');
-        setup.type = 'button';
-        setup.addEventListener('click', () => { if (!isLocked()) openTool('Setup'); });
-        supportActions.append(setup);
         support.append(supportActions);
 
         // Keep the original roadmap card hidden so its buttons stay attached to the DOM.
@@ -332,8 +413,7 @@ window.RhythmSettings = (() => {
         function openToolInline(toolKey) {
             const target = toolIndex.get(toolKey);
             if (!target) return false;
-            show(target.categoryId, {focus: false, itemId: target.itemId});
-            return true;
+            return show(target.categoryId, {focus: false, itemId: target.itemId}) || true;
         }
 
         panel.dataset.settingsCategory = 'home';

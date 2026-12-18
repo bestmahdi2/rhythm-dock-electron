@@ -1,4 +1,13 @@
-# Rhythm Dock 1.8.3
+# Rhythm Dock 1.8.4
+
+- Upgraded all 8 Settings categories with CSS container-query responsive multi-column grids (`1` column in compact Horizontal mode → `2–3` balanced columns in wide/Maximized windows) and capped input, select, and slider widths.
+- Eliminated cross-page jump buttons across Settings: promoted **Getting started** to an inline sidebar item, added an inline track picker to **Tags & organizer** with shared selection state, and removed redundant jump buttons from **Custom styling** and **Library browser**.
+- Consolidated fragmented Settings panes into cleaner, logical workflows: **Window & display**, **Outputs & delay**, **Playback audio & gain**, **Playback & window**, **Files & backups** (with 32 wrapping format chips), unified **Lyrics Typography** with a sticky preview, **Display & export**, and **Media engines & links**.
+- Upgraded the 10-band **Equalizer** to a 5×2 console layout on wide screens and gave **Parametric EQ**, **Progress bar**, **App icon**, **Glass effect**, **Visualization**, and **Sleep & work timer** side-by-side preview + controls layouts.
+- Replaced the Light/Dark toggle in **Appearance & layout → Window & display** with an interactive animated Day/Night sky switch (twinkling stars, shooting star, parallax clouds, and sun/moon knob).
+- Added **Genres** browsing and direct **Play**, **+ Queue**, and **Select** actions on every Artist, Album, and Genre card in the Library browser, plus restored keyboard-accessible **Move up** / **Move down** actions in the queue menu.
+
+## Previous changes — 1.8.3
 
 - Reorganized Settings with a 35%/65% sidebar layout, full-width single-section pages, inline tool panes, and removed remaining section accordions.
 - Replaced Full Screen mode with standard Minimize / Maximize / Restore / Close window controls, full-width maximized Playlist & Settings panels, non-movable maximized state with drag-to-Horizontal restore, and distinct Dock vs. Horizontal sizes.

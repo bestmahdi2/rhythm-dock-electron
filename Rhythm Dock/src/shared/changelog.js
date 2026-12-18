@@ -6,8 +6,22 @@
  */
 const RELEASES = [
     {
-        version: '1.8.3',
+        version: '1.8.4',
         tag: 'Latest',
+        title: 'Responsive Multi-Column Settings, Day/Night Toggle & Library Group Queuing',
+        summary: 'A comprehensive 12-phase Settings UX overhaul with responsive multi-column grids, capped control widths, zero cross-page jump buttons, an animated Day/Night toggle, and direct play/queue/select actions by Artist, Album, or Genre.',
+        highlights: [
+            'Upgraded all 8 Settings categories with CSS container-query responsive grids (1 column compact -> 2-3 balanced columns when wide/maximized) and capped input, select, and slider widths so controls never stretch awkwardly.',
+            'Eliminated cross-page jump buttons across Settings: promoted Getting started to its own inline sidebar item, added an inline track picker inside Tags & organizer, and removed redundant jump buttons from Custom styling and Library browser.',
+            'Consolidated fragmented Settings panes into cleaner workflows: Window & display, Outputs & delay, Playback audio & gain, Playback & window, Files & backups, unified Lyrics Typography with sticky preview, Display & export, and Media engines & links.',
+            'Upgraded the 10-band Equalizer to a 5x2 studio-console layout on wide screens and gave Parametric EQ, Progress bar, App icon, Glass effect, Visualization, and Sleep & work timer side-by-side live preview layouts.',
+            'Replaced the Light/Dark button in Window & display with an interactive animated Day/Night sky toggle featuring twinkling stars, shooting star, clouds, and a sun/moon cratered knob.',
+            'Added Genres browsing and direct Play, + Queue, and Select actions on every Artist, Album, and Genre card in the Library browser, plus restored Move up / Move down queue reorder actions.',
+        ],
+    },
+    {
+        version: '1.8.3',
+        tag: 'Sidebar Settings & Playing Icon',
         title: 'Sidebar Settings, Floating Tabs, Playing Icon & Lyrics Wheel Controls',
         summary: 'A major UX update introducing sidebar Settings navigation, standard Maximize window mode, auto-hiding floating tabs, dynamic playing app icons, lyrics wheel shortcuts, What\'s Up release logs, and a custom Windows installer.',
         highlights: [

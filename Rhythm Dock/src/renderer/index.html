@@ -250,9 +250,73 @@
                     <span class="appearance-opacity-max" aria-hidden="true">100%</span>
                 </div>
 
-                <button class="settings-action" id="light-mode-btn" role="switch" aria-checked="false">
-                    <svg data-icon="sun" viewBox="0 0 24 24" aria-hidden="true"></svg>
-                    <span id="light-mode-label">Enable Light Mode</span>
+                <button type="button" class="settings-action day-night-toggle-row" id="light-mode-btn" role="switch" aria-checked="false">
+                    <span class="dn-label-group">
+                        <span id="light-mode-label">Light mode</span>
+                        <small class="dn-state-text" aria-hidden="true">Night</small>
+                    </span>
+                    <span class="dn-pill" aria-hidden="true">
+                        <span class="dn-layer dn-sky-night"></span>
+                        <svg class="dn-layer dn-stars" viewBox="0 0 530 243" aria-hidden="true">
+                            <g transform="translate(70 70) scale(7)"><g class="dn-star" style="--i:0;--t:3.2s"><path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z"/></g></g>
+                            <g transform="translate(160 92) scale(5)"><g class="dn-star" style="--i:1;--t:2.6s"><path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z"/></g></g>
+                            <g transform="translate(232 72) scale(6)"><g class="dn-star" style="--i:2;--t:3.8s"><path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z"/></g></g>
+                            <g transform="translate(250 160) scale(8)"><g class="dn-star" style="--i:3;--t:3.1s"><path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z"/></g></g>
+                            <g transform="translate(120 175) scale(5)"><g class="dn-star" style="--i:4;--t:2.9s"><path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z"/></g></g>
+                            <g transform="translate(48 130)"><g class="dn-star" style="--i:5;--t:2.2s"><circle r="2.4"/></g></g>
+                            <g transform="translate(110 40)"><g class="dn-star" style="--i:6;--t:2.7s"><circle r="1.8"/></g></g>
+                            <g transform="translate(200 130)"><g class="dn-star" style="--i:7;--t:3.4s"><circle r="2.2"/></g></g>
+                            <g transform="translate(296 108)"><g class="dn-star" style="--i:8;--t:2.4s"><circle r="1.6"/></g></g>
+                            <g transform="translate(180 205)"><g class="dn-star" style="--i:9;--t:3s"><circle r="1.8"/></g></g>
+                            <g transform="translate(82 205)"><g class="dn-star" style="--i:10;--t:2.5s"><circle r="1.6"/></g></g>
+                            <g transform="translate(288 45)"><g class="dn-star" style="--i:11;--t:3.6s"><circle r="1.4"/></g></g>
+                        </svg>
+                        <span class="dn-shooting"></span>
+                        <span class="dn-knob-track">
+                            <span class="dn-halo"></span>
+                            <span class="dn-knob">
+                                <span class="dn-sun"></span>
+                                <span class="dn-moon">
+                                    <span class="dn-crater c1"></span>
+                                    <span class="dn-crater c2"></span>
+                                    <span class="dn-crater c3"></span>
+                                </span>
+                            </span>
+                        </span>
+                        <svg class="dn-cloud dn-cloud-1" viewBox="0 0 530 243" aria-hidden="true">
+                            <g fill="var(--dn-cloud-1)">
+                                <circle cx="230" cy="232" r="42"/>
+                                <circle cx="310" cy="205" r="48"/>
+                                <circle cx="388" cy="172" r="54"/>
+                                <circle cx="462" cy="110" r="70"/>
+                                <circle cx="528" cy="48" r="72"/>
+                                <circle cx="480" cy="262" r="100"/>
+                                <circle cx="540" cy="150" r="60"/>
+                            </g>
+                        </svg>
+                        <svg class="dn-cloud dn-cloud-2" viewBox="0 0 530 243" aria-hidden="true">
+                            <g fill="var(--dn-cloud-2)">
+                                <circle cx="180" cy="248" r="40"/>
+                                <circle cx="262" cy="228" r="44"/>
+                                <circle cx="345" cy="212" r="46"/>
+                                <circle cx="428" cy="180" r="54"/>
+                                <circle cx="505" cy="118" r="66"/>
+                                <circle cx="548" cy="62" r="58"/>
+                                <circle cx="500" cy="252" r="90"/>
+                            </g>
+                        </svg>
+                        <svg class="dn-cloud dn-cloud-3" viewBox="0 0 530 243" aria-hidden="true">
+                            <g fill="var(--dn-cloud-3)">
+                                <circle cx="118" cy="268" r="42"/>
+                                <circle cx="200" cy="254" r="42"/>
+                                <circle cx="285" cy="246" r="44"/>
+                                <circle cx="370" cy="238" r="46"/>
+                                <circle cx="452" cy="208" r="52"/>
+                                <circle cx="530" cy="150" r="66"/>
+                                <circle cx="510" cy="262" r="85"/>
+                            </g>
+                        </svg>
+                    </span>
                 </button>
 
                 <button class="settings-action" id="toggle-magnifier-btn">
@@ -280,112 +344,125 @@
                         <figcaption>Playing</figcaption>
                     </figure>
                 </div>
-                <label class="settings-check">
-                    <input type="checkbox" id="playing-icon-enabled" checked/>
-                    <span>Change app icon while playing</span>
-                </label>
-                <div class="settings-row">
-                    <label for="playing-icon-style">Playing icon style</label>
-                    <select id="playing-icon-style" class="settings-select">
-                        <option value="amber">Amber Glow</option>
-                        <option value="cyan">Electric Cyan</option>
-                        <option value="purple">Neon Purple</option>
-                        <option value="crimson">Crimson Pulse</option>
-                        <option value="rose">Rose Gold</option>
-                        <option value="custom-color">Custom Color</option>
-                        <option value="custom-image">Custom Image…</option>
-                    </select>
-                </div>
-                <div id="playing-icon-color-row" class="settings-row" hidden>
-                    <label for="playing-icon-color">Custom icon color</label>
-                    <input type="color" id="playing-icon-color" value="#f59e0b"/>
-                </div>
-                <div id="playing-icon-image-row" class="playing-icon-image-row" hidden>
-                    <p id="playing-icon-image-name" class="settings-hint">No custom image selected.</p>
-                    <div class="library-source-actions">
-                        <button type="button" id="playing-icon-pick-btn" class="settings-button">Choose image…</button>
-                        <button type="button" id="playing-icon-clear-btn" class="settings-button">Clear</button>
+                <div class="playing-icon-controls">
+                    <label class="settings-check">
+                        <input type="checkbox" id="playing-icon-enabled" checked/>
+                        <span>Change app icon while playing</span>
+                    </label>
+                    <div class="settings-row">
+                        <label for="playing-icon-style">Playing icon style</label>
+                        <select id="playing-icon-style" class="settings-select">
+                            <option value="amber">Amber Glow</option>
+                            <option value="cyan">Electric Cyan</option>
+                            <option value="purple">Neon Purple</option>
+                            <option value="crimson">Crimson Pulse</option>
+                            <option value="rose">Rose Gold</option>
+                            <option value="custom-color">Custom Color</option>
+                            <option value="custom-image">Custom Image…</option>
+                        </select>
                     </div>
+                    <div id="playing-icon-color-row" class="settings-row" hidden>
+                        <label for="playing-icon-color">Custom icon color</label>
+                        <input type="color" id="playing-icon-color" value="#f59e0b"/>
+                    </div>
+                    <div id="playing-icon-image-row" class="playing-icon-image-row" hidden>
+                        <p id="playing-icon-image-name" class="settings-hint">No custom image selected.</p>
+                        <div class="library-source-actions">
+                            <button type="button" id="playing-icon-pick-btn" class="settings-button">Choose image…</button>
+                            <button type="button" id="playing-icon-clear-btn" class="settings-button">Clear</button>
+                        </div>
+                    </div>
+                    <label class="settings-check" id="playing-icon-badge-row">
+                        <input type="checkbox" id="playing-icon-badge" checked/>
+                        <span>Show play badge on playing icon</span>
+                    </label>
                 </div>
-                <label class="settings-check" id="playing-icon-badge-row">
-                    <input type="checkbox" id="playing-icon-badge" checked/>
-                    <span>Show play badge on playing icon</span>
-                </label>
             </section>
 
             <section class="settings-block progress-settings">
-                <label class="settings-check">
-                    <input type="checkbox" id="animated-progress-enabled"/>
-                    <span>Use an animated progress bar</span>
-                </label>
-                <div class="settings-row">
-                    <label for="progress-theme">Progress bar style</label>
-                    <select id="progress-theme" class="settings-select">
-                        <option value="samsung-aurora">Aurora Pulse (Samsung)</option>
-                        <option value="neon-ribbon">Silk Ribbon</option>
-                        <option value="prism-spectrum">Prism Flow</option>
-                        <option value="wave">Wave</option>
-                        <option value="liquid-chrome">Liquid Chrome</option>
-                        <option value="glowing-current">Glowing Current</option>
-                        <option value="clear-water">Clear Water</option>
-                    </select>
-                </div>
-                <div class="settings-row">
-                    <label for="progress-color-mode">Color palette</label>
-                    <select id="progress-color-mode" class="settings-select">
-                        <option value="preset">Style preset</option>
-                        <option value="theme">Match app theme</option>
-                        <option value="art">Match album art</option>
-                        <option value="custom">Custom colors</option>
-                    </select>
-                </div>
-                <div id="progress-custom-colors" class="progress-custom-colors" hidden>
-                    <label class="progress-color-field" for="progress-primary-color">
-                        <span>Primary</span>
-                        <input type="color" id="progress-primary-color" value="#d946ef"/>
-                    </label>
-                    <label class="progress-color-field" for="progress-secondary-color">
-                        <span>Glow</span>
-                        <input type="color" id="progress-secondary-color" value="#38bdf8"/>
-                    </label>
-                </div>
-                <div class="settings-row">
-                    <label for="progress-glow">Glow intensity</label>
-                    <span id="progress-glow-value" class="settings-value">75%</span>
-                    <input type="range" id="progress-glow" min="0" max="100" step="5" value="75"/>
-                </div>
-                <div class="settings-row">
-                    <label for="progress-speed">Animation speed</label>
-                    <span id="progress-speed-value" class="settings-value">1.0x</span>
-                    <input type="range" id="progress-speed" min="0.4" max="2.0" step="0.1" value="1.0"/>
-                </div>
-                <label class="settings-check">
-                    <input type="checkbox" id="progress-stick-bg" checked/>
-                    <span>Fill whole app in Stick mode with animated progress</span>
-                </label>
-                <div id="progress-theme-preview" class="progress-preview" aria-hidden="true">
-                    <div class="progress-track">
-                        <div class="progress-buffered"></div>
-                        <canvas class="progress-liquid"></canvas>
+                <div class="progress-preview-card">
+                    <h4 class="settings-card-title">Live preview</h4>
+                    <div id="progress-theme-preview" class="progress-preview" aria-hidden="true">
+                        <div class="progress-track">
+                            <div class="progress-buffered"></div>
+                            <canvas class="progress-liquid"></canvas>
+                        </div>
                     </div>
+                    <p class="settings-hint">Preview · 64% played</p>
                 </div>
-                <p class="settings-hint">Preview · 64% played</p>
+                <div class="progress-controls-card">
+                    <label class="settings-check">
+                        <input type="checkbox" id="animated-progress-enabled"/>
+                        <span>Use an animated progress bar</span>
+                    </label>
+                    <div class="settings-row">
+                        <label for="progress-theme">Progress bar style</label>
+                        <select id="progress-theme" class="settings-select">
+                            <option value="samsung-aurora">Aurora Pulse (Samsung)</option>
+                            <option value="neon-ribbon">Silk Ribbon</option>
+                            <option value="prism-spectrum">Prism Flow</option>
+                            <option value="wave">Wave</option>
+                            <option value="liquid-chrome">Liquid Chrome</option>
+                            <option value="glowing-current">Glowing Current</option>
+                            <option value="clear-water">Clear Water</option>
+                        </select>
+                    </div>
+                    <div class="settings-row">
+                        <label for="progress-color-mode">Color palette</label>
+                        <select id="progress-color-mode" class="settings-select">
+                            <option value="preset">Style preset</option>
+                            <option value="theme">Match app theme</option>
+                            <option value="art">Match album art</option>
+                            <option value="custom">Custom colors</option>
+                        </select>
+                    </div>
+                    <div id="progress-custom-colors" class="progress-custom-colors" hidden>
+                        <label class="progress-color-field" for="progress-primary-color">
+                            <span>Primary</span>
+                            <input type="color" id="progress-primary-color" value="#d946ef"/>
+                        </label>
+                        <label class="progress-color-field" for="progress-secondary-color">
+                            <span>Glow</span>
+                            <input type="color" id="progress-secondary-color" value="#38bdf8"/>
+                        </label>
+                    </div>
+                    <div class="settings-row">
+                        <label for="progress-glow">Glow intensity</label>
+                        <span id="progress-glow-value" class="settings-value">75%</span>
+                        <input type="range" id="progress-glow" min="0" max="100" step="5" value="75"/>
+                    </div>
+                    <div class="settings-row">
+                        <label for="progress-speed">Animation speed</label>
+                        <span id="progress-speed-value" class="settings-value">1.0x</span>
+                        <input type="range" id="progress-speed" min="0.4" max="2.0" step="0.1" value="1.0"/>
+                    </div>
+                    <label class="settings-check">
+                        <input type="checkbox" id="progress-stick-bg" checked/>
+                        <span>Fill whole app in Stick mode with animated progress</span>
+                    </label>
+                </div>
             </section>
 
             <!-- Library -->
             <section class="settings-block library-settings">
-                <p id="library-stats" class="settings-hint library-summary">No tracks indexed</p>
-                <div class="library-source-actions">
-                    <button id="library-add-root" class="settings-button primary">Add folder</button>
-                    <button id="library-rescan-all" class="settings-button" disabled>Rescan all</button>
-                    <button id="library-recheck" class="settings-button" disabled>Find missing</button>
+                <div class="library-sources-summary">
+                    <h4 class="settings-card-title">Library status &amp; scan</h4>
+                    <p id="library-stats" class="settings-hint library-summary">No tracks indexed</p>
+                    <div class="library-source-actions">
+                        <button id="library-add-root" class="settings-button primary">Add folder</button>
+                        <button id="library-rescan-all" class="settings-button" disabled>Rescan all</button>
+                        <button id="library-recheck" class="settings-button" disabled>Find missing</button>
+                    </div>
+                    <div id="library-scan-progress" class="library-scan-progress" hidden>
+                        <progress id="library-progress-bar" aria-label="Library scan progress"></progress>
+                        <button id="library-cancel-scan" class="settings-button" disabled>Cancel scan</button>
+                    </div>
+                    <p id="library-status" class="settings-hint" role="status"></p>
                 </div>
-                <div id="library-scan-progress" class="library-scan-progress" hidden>
-                    <progress id="library-progress-bar" aria-label="Library scan progress"></progress>
-                    <button id="library-cancel-scan" class="settings-button" disabled>Cancel scan</button>
+                <div class="library-sources-list">
+                    <h4 class="settings-card-title">Watched folders</h4>
+                    <div id="library-roots" class="library-roots"></div>
                 </div>
-                <p id="library-status" class="settings-hint" role="status"></p>
-                <div id="library-roots" class="library-roots"></div>
             </section>
 
             <section class="settings-block library-maintenance">
@@ -540,22 +617,28 @@
 
             <!-- Equalizer ------------------------------------------------- -->
             <section class="settings-block equalizer-settings">
-                <label class="settings-check eq-enable">
-                    <input type="checkbox" id="eq-enabled"/>
-                    <span>Enable equalizer</span>
-                </label>
+                <div class="eq-top-controls">
+                    <div class="eq-top-primary">
+                        <label class="settings-check eq-enable">
+                            <input type="checkbox" id="eq-enabled"/>
+                            <span>Enable equalizer</span>
+                        </label>
 
-                <div class="settings-row eq-preset-row">
-                    <label for="eq-preset">Preset</label>
-                    <select id="eq-preset" class="settings-select"></select>
-                </div>
+                        <div class="settings-row eq-preset-row">
+                            <label for="eq-preset">Preset</label>
+                            <select id="eq-preset" class="settings-select"></select>
+                        </div>
+                    </div>
 
-                <div class="settings-row eq-preamp-row">
-                    <label for="eq-preamp">Preamp</label>
-                    <input type="range" id="eq-preamp" min="-12" max="12" step="0.5" value="0" aria-describedby="eq-preamp-hint"/>
-                    <output id="eq-preamp-value" class="settings-value" for="eq-preamp" aria-hidden="true">0 dB</output>
+                    <div class="eq-top-preamp">
+                        <div class="settings-row eq-preamp-row">
+                            <label for="eq-preamp">Preamp</label>
+                            <input type="range" id="eq-preamp" min="-12" max="12" step="0.5" value="0" aria-describedby="eq-preamp-hint"/>
+                            <output id="eq-preamp-value" class="settings-value" for="eq-preamp" aria-hidden="true">0 dB</output>
+                        </div>
+                        <p id="eq-preamp-hint" class="settings-hint">Lower the preamp to leave headroom when boosting bands.</p>
+                    </div>
                 </div>
-                <p id="eq-preamp-hint" class="settings-hint">Lower the preamp to leave headroom when boosting bands.</p>
 
                 <p id="eq-band-status" class="settings-hint" role="status">Turn on the equalizer to adjust individual bands.</p>
                 <div id="eq-bands" class="eq-bands"></div>
@@ -639,33 +722,40 @@
             </section>
 
             <section class="settings-block playback-discovery">
-                <div class="settings-row">
-                    <label for="song-mood">Current track mood</label>
-                    <select id="song-mood" class="settings-select" aria-describedby="song-mood-status" disabled>
-                        <option value="">Not labelled</option><option value="calm">Calm</option>
-                        <option value="energetic">Energetic</option><option value="focus">Focus</option>
-                        <option value="happy">Happy</option><option value="melancholy">Melancholy</option>
-                    </select>
-                </div>
-                <p id="song-mood-status" class="settings-hint" role="status">Open a track to set its mood.</p>
-                <div class="settings-row">
-                    <label for="discovery-mood">Mood for suggestions</label>
-                    <select id="discovery-mood" class="settings-select">
-                        <option value="">All moods</option><option value="calm">Calm</option>
-                        <option value="energetic">Energetic</option><option value="focus">Focus</option>
-                        <option value="happy">Happy</option><option value="melancholy">Melancholy</option>
-                    </select>
-                </div>
-                <p class="settings-hint">Use More like this or Less like this in For You to tune recommendations.</p>
-                <button type="button" id="discovery-reset" class="settings-button" aria-expanded="false" aria-controls="discovery-reset-panel">Reset discovery feedback…</button>
-                <div id="discovery-reset-panel" class="discovery-reset-panel" role="group" aria-label="Confirm discovery reset" hidden>
-                    <p id="discovery-reset-description" class="settings-hint">Clear all track mood labels, recommendation feedback, and hidden suggestions.</p>
-                    <div class="discovery-reset-actions">
-                        <button type="button" id="discovery-reset-confirm" class="settings-button danger" aria-describedby="discovery-reset-description">Clear feedback</button>
-                        <button type="button" id="discovery-reset-cancel" class="settings-button">Cancel</button>
+                <div class="discovery-mood-card">
+                    <h4 class="settings-card-title">Mood &amp; recommendations</h4>
+                    <div class="settings-row">
+                        <label for="song-mood">Current track mood</label>
+                        <select id="song-mood" class="settings-select" aria-describedby="song-mood-status" disabled>
+                            <option value="">Not labelled</option><option value="calm">Calm</option>
+                            <option value="energetic">Energetic</option><option value="focus">Focus</option>
+                            <option value="happy">Happy</option><option value="melancholy">Melancholy</option>
+                        </select>
                     </div>
+                    <p id="song-mood-status" class="settings-hint" role="status">Open a track to set its mood.</p>
+                    <div class="settings-row">
+                        <label for="discovery-mood">Mood for suggestions</label>
+                        <select id="discovery-mood" class="settings-select">
+                            <option value="">All moods</option><option value="calm">Calm</option>
+                            <option value="energetic">Energetic</option><option value="focus">Focus</option>
+                            <option value="happy">Happy</option><option value="melancholy">Melancholy</option>
+                        </select>
+                    </div>
+                    <p class="settings-hint">Use More like this or Less like this in For You to tune recommendations.</p>
                 </div>
-                <p id="discovery-reset-status" class="settings-hint" role="status"></p>
+                <div class="discovery-reset-card">
+                    <h4 class="settings-card-title">Feedback data</h4>
+                    <p class="settings-hint">Resetting clears saved mood labels, thumbs feedback, and hidden suggestions so recommendations start fresh.</p>
+                    <button type="button" id="discovery-reset" class="settings-button" aria-expanded="false" aria-controls="discovery-reset-panel">Reset discovery feedback…</button>
+                    <div id="discovery-reset-panel" class="discovery-reset-panel" role="group" aria-label="Confirm discovery reset" hidden>
+                        <p id="discovery-reset-description" class="settings-hint">Clear all track mood labels, recommendation feedback, and hidden suggestions.</p>
+                        <div class="discovery-reset-actions">
+                            <button type="button" id="discovery-reset-confirm" class="settings-button danger" aria-describedby="discovery-reset-description">Clear feedback</button>
+                            <button type="button" id="discovery-reset-cancel" class="settings-button">Cancel</button>
+                        </div>
+                    </div>
+                    <p id="discovery-reset-status" class="settings-hint" role="status"></p>
+                </div>
             </section>
 
             <section class="settings-block">
@@ -756,32 +846,40 @@
                 <datalist id="lyrics-installed-fonts"></datalist>
                 <div id="lyrics-font-pins" class="settings-row"></div>
             </section>
-            <section class="settings-block">
-                <div class="settings-row">
-                    <span>Current lyric source</span>
-                    <span id="lyrics-source-value" class="settings-value" role="status">No lyrics loaded</span>
+            <section class="settings-block lyrics-sources-block">
+                <div class="lyrics-sources-grid">
+                    <div class="settings-card">
+                        <h4 class="settings-card-title">Active &amp; preferred source</h4>
+                        <div class="settings-row">
+                            <span>Current lyric source</span>
+                            <span id="lyrics-source-value" class="settings-value" role="status">No lyrics loaded</span>
+                        </div>
+                        <div class="settings-row">
+                            <label for="lyrics-preferred-source">Preferred source</label>
+                            <select id="lyrics-preferred-source" class="settings-select" aria-describedby="lyrics-source-order">
+                                <option value="">Automatic</option>
+                                <option value="sidecar">Lyric file</option>
+                                <option value="embedded">File tags</option>
+                                <option value="lrclib">LRCLIB</option>
+                                <option value="netease">NetEase</option>
+                                <option value="genius">Genius-assisted search</option>
+                            </select>
+                        </div>
+                        <p id="lyrics-source-order" class="settings-hint"></p>
+                        <button id="settings-refetch-lyrics" class="settings-button">Search again</button>
+                    </div>
+                    <div class="settings-card">
+                        <h4 class="settings-card-title">Genius API &amp; local saving</h4>
+                        <div class="settings-row">
+                            <label for="lyrics-genius-token">Genius API token (optional)</label>
+                            <input type="password" id="lyrics-genius-token" class="settings-input full"/>
+                        </div>
+                        <label class="settings-check">
+                            <input type="checkbox" id="lyrics-autosave-lrc"/>
+                            <span>Save an .lrc file beside the track when I edit lyrics</span>
+                        </label>
+                    </div>
                 </div>
-                <div class="settings-row">
-                    <label for="lyrics-preferred-source">Preferred source</label>
-                    <select id="lyrics-preferred-source" class="settings-select" aria-describedby="lyrics-source-order">
-                        <option value="">Automatic</option>
-                        <option value="sidecar">Lyric file</option>
-                        <option value="embedded">File tags</option>
-                        <option value="lrclib">LRCLIB</option>
-                        <option value="netease">NetEase</option>
-                        <option value="genius">Genius-assisted search</option>
-                    </select>
-                </div>
-                <p id="lyrics-source-order" class="settings-hint"></p>
-                <button id="settings-refetch-lyrics" class="settings-button">Search again</button>
-                <div class="settings-row">
-                    <label for="lyrics-genius-token">Genius API token (optional)</label>
-                    <input type="password" id="lyrics-genius-token" class="settings-input full"/>
-                </div>
-                <label class="settings-check">
-                    <input type="checkbox" id="lyrics-autosave-lrc"/>
-                    <span>Save an .lrc file beside the track when I edit lyrics</span>
-                </label>
             </section>
 
             <section class="settings-block">

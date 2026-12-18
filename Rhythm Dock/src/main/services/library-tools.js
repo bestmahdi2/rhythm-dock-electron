@@ -62,10 +62,17 @@ function smartList() { return db().prepare('SELECT * FROM smart_playlists ORDER 
     .map(row => ({...row, rules: JSON.parse(row.rules)})); }
 function deleteSmart(id) { db().prepare('DELETE FROM smart_playlists WHERE id=?').run(id); return true; }
 function groups(kind) {
-    if (!['artist', 'album'].includes(kind)) throw new Error('Choose albums or artists.');
+    if (!['artist', 'album', 'genre'].includes(kind)) throw new Error('Choose artists, albums, or genres.');
     return db().prepare(`SELECT ${kind} AS name, MIN(filePath) AS filePath, COUNT(*) AS count
         FROM tracks WHERE missing=0 AND ${kind} IS NOT NULL AND ${kind}<>'' GROUP BY ${kind} COLLATE NOCASE
         ORDER BY ${kind} COLLATE NOCASE LIMIT 2000`).all();
+}
+function groupTracks({kind, name} = {}) {
+    if (!['artist', 'album', 'genre'].includes(kind)) throw new Error('Choose artists, albums, or genres.');
+    const value = String(name || '').slice(0, 300);
+    if (!value) return [];
+    return db().prepare(`SELECT filePath FROM tracks WHERE missing=0 AND ${kind} = ? COLLATE NOCASE
+        ORDER BY album COLLATE NOCASE, title COLLATE NOCASE, filePath`).all(value).map(row => row.filePath);
 }
 function folders() {
     const counts = new Map();
@@ -134,5 +141,5 @@ function importExtra(data) {
                 .run(row.filePath,Math.max(0,row.listenedMs),row.outcome==='skip'?'skip':'play',row.playedAt);
     }
 }
-module.exports = {catalog, rulesWhere, saveSmart, smartList, deleteSmart, groups, folders,folderChildren, record, history,
+module.exports = {catalog, rulesWhere, saveSmart, smartList, deleteSmart, groups, groupTracks, folders,folderChildren, record, history,
     duplicates, bookmark, bookmarks, deleteBookmark, reorderPlaylist, extraBackup, importExtra};

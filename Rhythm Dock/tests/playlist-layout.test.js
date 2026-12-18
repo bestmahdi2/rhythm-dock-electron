@@ -66,8 +66,10 @@ app.whenReady().then(async () => {
                 const layout=await window.webContents.executeJavaScript(`(()=>{
                     const panel=document.getElementById('${tab==='playlist'?'playlist-panel':'tab-playlist-options'}');
                     const rect=panel.getBoundingClientRect(),nav=document.querySelector('.tab-bar').getBoundingClientRect();
+                    const handle=document.querySelector('.tab-bar-handle')?.getBoundingClientRect();
+                    const bottomLimit=handle ? handle.top + 2 : nav.top;
                     const scroller=panel.querySelector('${tab==='playlist'?'.playlist-results':'.settings-scroll'}');
-                    return {overlap:rect.bottom>nav.top,horizontal:panel.scrollWidth>panel.clientWidth+1,
+                    return {overlap:rect.bottom>bottomLimit,horizontal:panel.scrollWidth>panel.clientWidth+1,
                         innerOverflow:scroller.scrollWidth>scroller.clientWidth+1,available:scroller.clientHeight,
                         wide:[...scroller.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>scroller.getBoundingClientRect().right+1).map(e=>e.id||e.className)};
                 })()`);

@@ -98,9 +98,11 @@ app.whenReady().then(async () => {
                 const missing=ids.filter(id=>!document.getElementById(id));
                 const visibleIds=${JSON.stringify(collapsed?['edge-exit','edge-prev','edge-play','edge-next','edge-lock']:ids.filter(id=>!['volume-slider','chapter-select'].includes(id)))};
                 const footer=document.querySelector('.tab-bar').getBoundingClientRect();
+                const handle=document.querySelector('.tab-bar-handle')?.getBoundingClientRect();
+                const bottomLimit=handle ? handle.top + 2 : footer.top;
                 const outside=visibleIds.filter(id=>{const r=document.getElementById(id).getBoundingClientRect();
                     return r.width===0 || r.left<0 || r.right>innerWidth+1 || r.top<0 || r.bottom>innerHeight+1 ||
-                        (!${collapsed} && r.bottom>footer.top && !id.startsWith('edge-'));});
+                        (!${collapsed} && r.bottom>bottomLimit && !id.startsWith('edge-'));});
                 const square=${collapsed} ? visibleIds.every(id=>{const r=document.getElementById(id).getBoundingClientRect();return Math.abs(r.width-r.height)<1;}) : true;
                 return {missing,outside,square, width:innerWidth, layout: [...document.querySelectorAll('.header-bar,.content-wrapper,.side-controls,.tab-bar')].map(e=>({name:e.className,top:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom}))};
             })()`);

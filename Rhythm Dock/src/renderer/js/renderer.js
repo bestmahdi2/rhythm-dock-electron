@@ -428,6 +428,8 @@ function updateAppSettingsMenu() {
     lightModeLabel.textContent = 'Light mode';
     lightModeBtn.classList.toggle('active', isLightMode);
     lightModeBtn.setAttribute('aria-checked', String(isLightMode));
+    const dnState = lightModeBtn.querySelector('.dn-state-text');
+    if (dnState) dnState.textContent = isLightMode ? 'Day' : 'Night';
 
     // 2. Check for Vertical Orientation
     const isVertical = containerEl.classList.contains('vertical-mode');
@@ -3648,9 +3650,8 @@ function buildEqualizerUI() {
     eqPresetEl.add(custom);
 
     const groups = new Map([
-        [0, 'Low frequencies'],
-        [4, 'Mid frequencies'],
-        [8, 'High frequencies'],
+        [0, 'Low & low-mid (32 Hz – 500 Hz)'],
+        [5, 'Mid & high (1 kHz – 16 kHz)'],
     ]);
     let group;
     BANDS.forEach((frequency, index) => {
@@ -4238,6 +4239,8 @@ function renderQueue() {
             onPlay: () => playTrack(index),
             actions: [
                 ...queueActions(filePath),
+                ...(index > 0 ? [{icon: 'up', title: 'Move up', onClick: () => moveQueueItem(index, index - 1)}] : []),
+                ...(index < playlist.length - 1 ? [{icon: 'down', title: 'Move down', onClick: () => moveQueueItem(index, index + 1)}] : []),
                 {icon: 'close', title: 'Remove from queue', onClick: () => removeFromQueue(index)},
             ],
         });
@@ -6117,7 +6120,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const installShortcut = document.getElementById('install-file-menu');
     const removeShortcut = document.getElementById('remove-file-menu');
     const fileMenuStatus = document.getElementById('file-menu-status');
-    document.getElementById('file-menu-types').textContent = window.RhythmFormats.openable.join(', ');
+    const fileMenuTypesEl = document.getElementById('file-menu-types');
+    if (fileMenuTypesEl) {
+        fileMenuTypesEl.classList.add('file-type-chips');
+        fileMenuTypesEl.replaceChildren(...window.RhythmFormats.openable.map(ext => {
+            const chip = document.createElement('span');
+            chip.className = 'file-type-chip';
+            chip.textContent = ext;
+            return chip;
+        }));
+    }
     const fileManagerHint = navigator.userAgent.includes('Windows')
         ? 'In Windows 11, look under Show more options.'
         : navigator.userAgent.includes('Macintosh') ? 'In Finder, open Services or Quick Actions.'

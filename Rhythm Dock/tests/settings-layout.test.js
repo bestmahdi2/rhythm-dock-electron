@@ -345,10 +345,13 @@ app.whenReady().then(async()=>{
                 for(const group of groups){
                     await window.webContents.executeJavaScript(`settingsNavigation.show('${group}',{focus:false});`);
                     const check=await window.webContents.executeJavaScript(`(()=>{
-                        const scroller=settingsTab.querySelector(':scope > .settings-scroll'),nav=document.querySelector('.tab-bar').getBoundingClientRect();
+                        const scroller=settingsTab.querySelector(':scope > .settings-scroll'),
+                            nav=document.querySelector('.tab-bar').getBoundingClientRect(),
+                            handle=document.querySelector('.tab-bar-handle')?.getBoundingClientRect();
                         const page=scroller.querySelector('[data-settings-category="${group}"]');
                         const host=page?.querySelector('.settings-pane-host');
-                        return {overlap:settingsTab.getBoundingClientRect().bottom>nav.top,
+                        const bottomLimit = handle ? handle.top + 2 : nav.top;
+                        return {overlap:settingsTab.getBoundingClientRect().bottom>bottomLimit,
                             overflow:scroller.scrollWidth>scroller.clientWidth+1,
                             hostOverflow:host ? host.scrollWidth>host.clientWidth+1 : false,
                             buttonLabelsFit: [...scroller.querySelectorAll('.settings-pane:not([hidden]) button')]
@@ -636,15 +639,15 @@ app.whenReady().then(async()=>{
                 control.dispatchEvent(new Event('change', {bubbles:true}));
                 return section;
             };
-            const transitions = change('crossfade-slider', '2500') === 'Track transitions' &&
+            const transitions = change('crossfade-slider', '2500') === 'Playback audio & gain' &&
                 audio.crossfadeMs === 2500 && await window.api.getStoreValue('crossfadeMs') === 2500;
-            const balance = change('balance-slider', '-0.25') === 'Stereo & mixing' &&
+            const balance = change('balance-slider', '-0.25') === 'Playback audio & gain' &&
                 audio.balance === -0.25 && await window.api.getStoreValue('audioBalance') === -0.25;
-            const mono = change('mono-toggle', true) === 'Stereo & mixing' &&
+            const mono = change('mono-toggle', true) === 'Playback audio & gain' &&
                 audio.monoMix && await window.api.getStoreValue('monoMix');
-            const loudness = change('replaygain-mode', 'track') === 'Loudness & gain' &&
+            const loudness = change('replaygain-mode', 'track') === 'Playback audio & gain' &&
                 await window.api.getStoreValue('replayGainMode') === 'track' &&
-                change('replaygain-toggle', false) === 'Loudness & gain' &&
+                change('replaygain-toggle', false) === 'Playback audio & gain' &&
                 !audio.replayGainEnabled && await window.api.getStoreValue('replayGainEnabled') === false;
             return {transitions, balance, mono, loudness};
         })()`);
@@ -914,15 +917,15 @@ app.whenReady().then(async()=>{
                 return control.closest('.settings-pane').querySelector('.settings-pane-title').textContent;
             };
             const emptyMood = document.getElementById('song-mood').disabled;
-            const outputs = change('pause-on-unplug', false) === 'Interruptions' &&
+            const outputs = change('pause-on-unplug', false) === 'Playback & window' &&
                 !outputWatcher.enabled && await window.api.getStoreValue('pauseOnUnplug') === false;
-            const calls = change('pause-on-interruption', false) === 'Interruptions' &&
+            const calls = change('pause-on-interruption', false) === 'Playback & window' &&
                 !interruptionWatcher.enabled && await window.api.getStoreValue('pauseOnInterruption') === false;
-            const sleep = change('pause-on-sleep', false) === 'Interruptions' &&
+            const sleep = change('pause-on-sleep', false) === 'Playback & window' &&
                 await window.api.getStoreValue('pauseOnSleep') === false;
-            const queue = change('queue-mode', true) === 'Queue behavior' && queueMode &&
+            const queue = change('queue-mode', true) === 'Playback & window' && queueMode &&
                 await window.api.getStoreValue('queueMode') === true;
-            const recommendation = change('auto-recommend-next', true) === 'Queue behavior' &&
+            const recommendation = change('auto-recommend-next', true) === 'Playback & window' &&
                 await window.api.getStoreValue('autoRecommendNext') === true;
             const moodFilter = change('discovery-mood', 'focus') === 'Discovery' &&
                 await window.api.getStoreValue('discoveryMood') === 'focus';
@@ -952,6 +955,7 @@ app.whenReady().then(async()=>{
         await window.webContents.executeJavaScript(`loadPlaylistAndPlay([${JSON.stringify(sample)}], 0, {startPaused:true})`);
         await waitForRenderer("!document.getElementById('song-mood').disabled", 'current track mood loads when a track opens');
         const discovery = await window.webContents.executeJavaScript(`(async () => {
+            settingsNavigation.selectControl('playback', 'discovery-reset');
             const filePath = ${JSON.stringify(sample)};
             const mood = document.getElementById('song-mood');
             const trigger = document.getElementById('discovery-reset');
@@ -1111,7 +1115,7 @@ app.whenReady().then(async()=>{
         try {
             await window.webContents.executeJavaScript(`
                 setActiveTab('playlist');
-                document.getElementById('playlist-open-link').click();
+                document.getElementById('file-open-link').click();
                 const link = document.getElementById('remote-audio-url');
                 if (!document.getElementById('tab-playlist-options').classList.contains('show') || document.activeElement !== link) throw new Error('Open link did not focus the URL');
                 link.value = ${JSON.stringify(fixture)};
@@ -1221,8 +1225,8 @@ app.whenReady().then(async()=>{
                 await new Promise(resolve => setTimeout(resolve, 25));
             const row = [...body().querySelectorAll('.rd-track')].find(row => row.dataset.path === ${JSON.stringify(backedUpTrack)});
             row.querySelector('input').click();
-            const selected = row.classList.contains('selected') && !findButton('Edit selected tags').disabled;
-            findButton('Edit selected tags').click();
+            const selected = row.classList.contains('selected') && !findButton('Play selection').disabled && !findButton('Edit selected tags');
+            document.querySelector('[data-settings-tool="Files"]').click();
             for (let i = 0; i < 50 && !findButton('Apply this preview'); i++)
                 await new Promise(resolve => setTimeout(resolve, 25));
             const apply = findButton('Apply this preview');
@@ -1322,7 +1326,7 @@ app.whenReady().then(async()=>{
             return ['ffmpeg-pick','midi-font-pick','link-tool-ytdlp','export-current']
                 .map(id => document.getElementById(id).closest('.settings-pane').querySelector('.settings-pane-title').textContent);
         })()`);
-        assert.deepEqual(mediaGroups,['FFmpeg','MIDI instruments','Online links','Convert & export']);
+        assert.deepEqual(mediaGroups,['Media engines & links','Media engines & links','Media engines & links','Convert & export']);
         await window.webContents.executeJavaScript(`(async () => {
             await window.api.setStoreValue('ffmpegPath','rhythm-test-missing-ffmpeg.exe');
             document.getElementById('ffmpeg-check').click();
@@ -1692,9 +1696,9 @@ app.whenReady().then(async()=>{
         console.log('PASS: preferences export, cancelled and confirmed restore, private fields, repeatable diagnostics and reporting off');
         const directions = await window.webContents.executeJavaScript(`(async () => {
             const panel=document.getElementById('tab-settings');
-            const nearEnd=(row,button,dir)=>{
+            const nearStart=(row,button,dir)=>{
                 const outer=row.getBoundingClientRect(), inner=button.getBoundingClientRect();
-                return inner.width>0 && Math.abs(dir==='rtl' ? inner.left-outer.left : outer.right-inner.right)<2;
+                return inner.width>0 && Math.abs(dir==='rtl' ? outer.right-inner.right : inner.left-outer.left)<2;
             };
             const results=[];
             setActiveTab('settings');
@@ -1703,19 +1707,19 @@ app.whenReady().then(async()=>{
                 settingsNavigation.selectControl('tools', 'proxy-test');
                 const proxy=document.querySelector('.proxy-actions');
                 await new Promise(resolve=>requestAnimationFrame(resolve));
-                const proxyFits=nearEnd(proxy,proxy.lastElementChild,dir);
+                const proxyFits=nearStart(proxy,proxy.firstElementChild,dir);
                 settingsNavigation.selectControl('lyrics', 'settings-copy-lyrics');
                 const copy=document.getElementById('settings-copy-lyrics');
                 const copyRow=copy.parentElement;
-                const lyricsFit=nearEnd(copyRow,copy,dir);
+                const lyricsFit=nearStart(copyRow,copyRow.firstElementChild,dir);
                 const iconOnly=copy.textContent.trim()===''&&copy.getAttribute('aria-label')==='Copy plain text'&&
                     !!copy.querySelector('svg[data-icon=copy] path');
                 await window.roadmapTools.open('Settings');
                 await new Promise(resolve=>requestAnimationFrame(resolve));
                 const transfer=document.querySelector('.rd-inline-body .rd-support .rd-row');
-                const transferFits=nearEnd(transfer,transfer.lastElementChild,dir);
+                const transferFits=nearStart(transfer,transfer.firstElementChild,dir);
                 results.push({dir,proxyFits,lyricsFit,transferFits,iconOnly,
-                    details:[getComputedStyle(proxy).justifyContent,proxy.getBoundingClientRect().width,proxy.lastElementChild.getBoundingClientRect().width]});
+                    details:[getComputedStyle(proxy).justifyContent,proxy.getBoundingClientRect().width,proxy.firstElementChild.getBoundingClientRect().width]});
             }
             panel.removeAttribute('dir');
             const glyphs=[['prev-btn','previous'],['next-btn','next'],['delete-file-btn','delete'],['lyrics-editor-undo','undo']];
