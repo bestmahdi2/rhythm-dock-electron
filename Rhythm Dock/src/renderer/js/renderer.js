@@ -460,9 +460,13 @@ function defaultCoverForFile(filePath) {
 }
 
 const albumArtWrapper = document.getElementById('album-art-wrapper');
+const ALBUM_PREVIEW_DELAY_MS = 450;
 let albumArtHovered = false;
+let albumArtPreviewOpen = false;
+let albumArtPreviewTimer = null;
 function showAlbumArtPreview() {
     if (!albumArtHovered || !isMagnifierEnabled || activeTab !== 'player') return;
+    albumArtPreviewOpen = true;
     const anchor = albumArtWrapper.getBoundingClientRect().toJSON();
     const source = albumArtEl.currentSrc || albumArtEl.src;
     const formatMatch = /\/assets\/images\/formats\/([a-z0-9]{1,8})\.png$/i.exec(source);
@@ -475,14 +479,25 @@ function showAlbumArtPreview() {
 }
 albumArtWrapper.addEventListener('mouseenter', () => {
     albumArtHovered = true;
-    showAlbumArtPreview();
+    clearTimeout(albumArtPreviewTimer);
+    if (!isMagnifierEnabled || activeTab !== 'player') return;
+    albumArtPreviewTimer = setTimeout(() => {
+        albumArtPreviewTimer = null;
+        showAlbumArtPreview();
+    }, ALBUM_PREVIEW_DELAY_MS);
 });
 function hideAlbumArtPreview() {
     albumArtHovered = false;
+    albumArtPreviewOpen = false;
+    clearTimeout(albumArtPreviewTimer);
+    albumArtPreviewTimer = null;
     window.api.hideAlbumPreview();
 }
 albumArtWrapper.addEventListener('mouseleave', hideAlbumArtPreview);
-albumArtEl.addEventListener('load', showAlbumArtPreview);
+albumArtWrapper.addEventListener('pointerdown', hideAlbumArtPreview);
+albumArtEl.addEventListener('load', () => {
+    if (albumArtPreviewOpen) showAlbumArtPreview();
+});
 
 // --- Helper Functions ---
 function updateLyricsDropdownMenu() {
@@ -1621,6 +1636,11 @@ function renderRoomUI() {
 
     roomSetupEl.classList.toggle('hidden', room.connected || roomReconnecting);
     roomActiveEl.classList.toggle('hidden', !room.connected && !roomReconnecting);
+    const roomOfflineNote = document.getElementById('room-offline-note');
+    if (roomOfflineNote) roomOfflineNote.hidden = room.connected || roomReconnecting;
+    if (room.connected && window.settingsNavigation?.active === 'sharing') {
+        window.settingsNavigation.selectControl('sharing', 'room-active');
+    }
     roomCopyLinkBtn.disabled = !room.connected;
     document.querySelectorAll('.named-playlist-controls').forEach((element) =>
         element.classList.toggle('hidden', room.connected && !room.isHost));
@@ -3105,7 +3125,7 @@ const THEMES = [
     {id: 'rose',     name: 'Rose',     mode: 'light', bg: '#fcf5f7', accent: '#be123c', text: '#2b1119'}
 ];
 
-const DEFAULT_DARK_THEME = 'midnight';
+const DEFAULT_DARK_THEME = 'ocean';
 const DEFAULT_LIGHT_THEME = 'daylight';
 
 let currentThemeId = DEFAULT_DARK_THEME;
@@ -3325,6 +3345,9 @@ function serializeDropdownMenu(menu) {
 }
 
 let floatingMenuOpen = false;
+let floatingMenuToken = 0;
+let lastClosedMenuTrigger = null;
+let lastClosedMenuAt = 0;
 
 /** Opens a menu and marks its trigger, promoting to a floating sub-window if it does not fit. */
 function openMenu(menu, trigger) {
@@ -3357,6 +3380,7 @@ function openMenu(menu, trigger) {
         openMenuTrigger = trigger;
         openMenuEl = menu;
         floatingMenuOpen = true;
+        const menuToken = ++floatingMenuToken;
 
         window.api.showMenuPopup({
             anchor: triggerRect.toJSON(),
@@ -3368,7 +3392,12 @@ function openMenu(menu, trigger) {
             align: 'end',
             theme: capturePopupTheme(),
         }).then(selectedIndex => {
+            if (menuToken !== floatingMenuToken) return;
             floatingMenuOpen = false;
+            if (!Number.isInteger(selectedIndex)) {
+                lastClosedMenuTrigger = trigger;
+                lastClosedMenuAt = Date.now();
+            }
             if (openMenuTrigger === trigger) {
                 trigger.setAttribute('aria-expanded', 'false');
                 trigger.parentElement?.classList.remove('open');
@@ -3379,6 +3408,7 @@ function openMenu(menu, trigger) {
                 actions[selectedIndex].click();
             }
         }).catch(() => {
+            if (menuToken !== floatingMenuToken) return;
             floatingMenuOpen = false;
             closeAllMenus();
         });
@@ -3398,6 +3428,7 @@ function openMenu(menu, trigger) {
 
 /** Closes every open menu. */
 function closeAllMenus() {
+    floatingMenuToken++;
     if (floatingMenuOpen) {
         floatingMenuOpen = false;
         window.api?.hideMenuPopup?.();
@@ -3445,11 +3476,54 @@ window.addEventListener('resize', () => {
 
 // --- Tabs (request #14) ---------------------------------------------------------
 
+function canOpenSettingsForCurrentMode() {
+    const mode = containerEl?.classList.contains('app-fullscreen')
+        ? 'fullscreen'
+        : containerEl?.classList.contains('edge-docked')
+            ? 'stick'
+            : containerEl?.classList.contains('vertical-mode')
+                ? 'vertical'
+                : 'horizontal';
+    return mode === 'horizontal' || mode === 'dock' || mode === 'fullscreen';
+}
+
+function updateSettingsAvailabilityUI() {
+    const allowed = canOpenSettingsForCurrentMode();
+    const settingsDot = tabPager?.querySelector('.tab-dot[data-tab="settings"]');
+    if (settingsDot) {
+        settingsDot.hidden = !allowed;
+        settingsDot.disabled = !allowed;
+        settingsDot.setAttribute('aria-disabled', String(!allowed));
+    }
+    if (openTransparencyBtn) {
+        openTransparencyBtn.hidden = !allowed;
+        openTransparencyBtn.disabled = !allowed;
+    }
+    const inSettings = activeTab === 'settings';
+    document.querySelectorAll('[data-view-mode]').forEach(btn => {
+        const blocked = inSettings && !['horizontal', 'dock', 'fullscreen'].includes(btn.dataset.viewMode);
+        btn.disabled = blocked;
+        btn.setAttribute('aria-disabled', String(blocked));
+    });
+    const fullscreenBtn = document.getElementById('fullscreen-mode-btn');
+    if (fullscreenBtn) {
+        fullscreenBtn.disabled = false;
+        fullscreenBtn.setAttribute('aria-disabled', 'false');
+    }
+}
+
 /**
  * Switches tabs. The playlist tab reuses the existing slide-over panel rather than
  * duplicating the queue UI, so there is one implementation of the list.
  */
 function setActiveTab(tab, {resizeWindow = true} = {}) {
+    if (tab === 'settings' && !canOpenSettingsForCurrentMode()) {
+        showToast('Settings is only available in Horizontal, Dock, or Full screen mode.');
+        return;
+    }
+    if (activeTab !== tab) {
+        window.roadmapTools?.unmount?.();
+    }
     if (tab !== 'player' && albumArtHovered) hideAlbumArtPreview();
     activeTab = tab;
     containerEl.dataset.activeTab = tab;
@@ -3473,6 +3547,9 @@ function setActiveTab(tab, {resizeWindow = true} = {}) {
         dot.setAttribute('aria-selected', String(dot.dataset.tab === (tab === 'playlist-options' ? 'playlist' : tab === 'tags' ? (tagsReturnTab === 'playlist-options' ? 'playlist' : tagsReturnTab) : tab)));
     });
 
+    if (typeof window.__peekTabBar === 'function') window.__peekTabBar(1800);
+    updateSettingsAvailabilityUI();
+
     // The main process resizes the window: a settings panel does not fit in a 180px dock.
     if (resizeWindow) window.api.setActiveTab(tab === 'playlist-options' ? 'playlist' : tab);
 }
@@ -3485,6 +3562,78 @@ function openTagsEditor(filePath = currentSongData?.filePath) {
 }
 
 // --- Equalizer (request #25) ----------------------------------------------------
+
+/** Wires the dynamic playing app icon settings under Appearance & layout. */
+function initPlayingIconSettings() {
+    const enabledEl = document.getElementById('playing-icon-enabled');
+    const styleEl = document.getElementById('playing-icon-style');
+    const colorRow = document.getElementById('playing-icon-color-row');
+    const colorEl = document.getElementById('playing-icon-color');
+    const imageRow = document.getElementById('playing-icon-image-row');
+    const imageNameEl = document.getElementById('playing-icon-image-name');
+    const pickBtn = document.getElementById('playing-icon-pick-btn');
+    const clearBtn = document.getElementById('playing-icon-clear-btn');
+    const badgeRow = document.getElementById('playing-icon-badge-row');
+    const badgeEl = document.getElementById('playing-icon-badge');
+    const idlePreview = document.getElementById('playing-icon-preview-idle');
+    const activePreview = document.getElementById('playing-icon-preview-active');
+    if (!enabledEl || !styleEl || !window.api?.getPlayingIconConfig) return;
+
+    const paint = ({config, previews} = {}) => {
+        if (!config) return;
+        enabledEl.checked = Boolean(config.enabled);
+        styleEl.value = config.style || 'amber';
+        if (colorEl && config.customColor) colorEl.value = config.customColor;
+        if (badgeEl) badgeEl.checked = Boolean(config.showPlayBadge);
+
+        const disabled = !config.enabled;
+        styleEl.disabled = disabled;
+        if (colorEl) colorEl.disabled = disabled;
+        if (pickBtn) pickBtn.disabled = disabled;
+        if (clearBtn) clearBtn.disabled = disabled || !config.customImagePath;
+        if (badgeEl) badgeEl.disabled = disabled;
+
+        if (colorRow) colorRow.hidden = config.style !== 'custom-color';
+        if (imageRow) imageRow.hidden = config.style !== 'custom-image';
+        if (badgeRow) badgeRow.hidden = config.style === 'custom-image';
+        if (imageNameEl) {
+            const filename = config.customImagePath ? config.customImagePath.split(/[\\/]/).at(-1) : '';
+            imageNameEl.textContent = filename ? `Selected: ${filename}` : 'No custom image selected.';
+            imageNameEl.title = config.customImagePath || '';
+        }
+        if (previews) {
+            if (idlePreview && previews.idle) idlePreview.src = previews.idle;
+            if (activePreview && previews.playing) activePreview.src = config.enabled ? previews.playing : previews.idle;
+        }
+    };
+
+    const update = async patch => {
+        try {
+            paint(await window.api.setPlayingIconConfig(patch));
+        } catch (error) {
+            console.warn('Could not save playing icon settings:', error);
+        }
+    };
+
+    enabledEl.addEventListener('change', () => update({enabled: enabledEl.checked}));
+    styleEl.addEventListener('change', () => update({style: styleEl.value}));
+    colorEl?.addEventListener('input', () => update({style: 'custom-color', customColor: colorEl.value}));
+    colorEl?.addEventListener('change', () => update({style: 'custom-color', customColor: colorEl.value}));
+    badgeEl?.addEventListener('change', () => update({showPlayBadge: badgeEl.checked}));
+    pickBtn?.addEventListener('click', async () => {
+        try {
+            const result = await window.api.pickPlayingIconImage();
+            if (result?.config) paint(result);
+        } catch (error) {
+            console.warn('Could not choose playing icon image:', error);
+        }
+    });
+    clearBtn?.addEventListener('click', () => update({customImagePath: '', style: 'amber'}));
+
+    window.api.getPlayingIconConfig().then(paint).catch(error => {
+        console.warn('Could not load playing icon settings:', error);
+    });
+}
 
 /** Builds the ten band sliders once. */
 function buildEqualizerUI() {
@@ -4089,8 +4238,6 @@ function renderQueue() {
             onPlay: () => playTrack(index),
             actions: [
                 ...queueActions(filePath),
-                ...(index > 0 ? [{icon: 'up', title: 'Move up', onClick: () => moveQueueItem(index, index - 1)}] : []),
-                ...(index < playlist.length - 1 ? [{icon: 'down', title: 'Move down', onClick: () => moveQueueItem(index, index + 1)}] : []),
                 {icon: 'close', title: 'Remove from queue', onClick: () => removeFromQueue(index)},
             ],
         });
@@ -4817,11 +4964,11 @@ function initRemoteAudio() {
     const cancel = document.getElementById('remote-audio-cancel');
     const openLink = () => {
         setActiveTab('playlist-options');
-        input.closest('details').open = true;
+        input.scrollIntoView({block: 'nearest'});
         input.focus();
     };
-    document.getElementById('playlist-open-link').addEventListener('click', openLink);
-    document.getElementById('file-open-link').addEventListener('click', openLink);
+    document.getElementById('playlist-open-link')?.addEventListener('click', openLink);
+    document.getElementById('file-open-link')?.addEventListener('click', openLink);
     let lastLinkFile = null;
     let activeStream = null;
     let linkBusy = false;
@@ -5448,6 +5595,35 @@ document.addEventListener('DOMContentLoaded', () => {
         const version = await window.api.getAppVersion();
         if (versionMenuDisplay) {
             versionMenuDisplay.textContent = `v${version}`;
+            versionMenuDisplay.addEventListener('click', () => {
+                if (isLocked) return;
+                window.api.openWhatsNew?.({view: 'changelog', theme: capturePopupTheme()});
+            });
+        }
+
+        const whatsNewToggle = document.getElementById('whats-new-startup-toggle');
+        const openWhatsNewBtn = document.getElementById('open-whats-new-btn');
+        const showWhatsNewOnStart = (await window.api.getStoreValue('showWhatsNewOnStart', true)) !== false;
+        if (whatsNewToggle) {
+            whatsNewToggle.checked = showWhatsNewOnStart;
+            whatsNewToggle.addEventListener('change', () => {
+                window.api.setStoreValue('showWhatsNewOnStart', whatsNewToggle.checked);
+            });
+        }
+        window.api.onWhatsNewAutoOpenChanged?.(value => {
+            if (whatsNewToggle) whatsNewToggle.checked = Boolean(value);
+        });
+        openWhatsNewBtn?.addEventListener('click', () => {
+            if (isLocked) return;
+            window.api.openWhatsNew?.({view: 'whats-up', theme: capturePopupTheme()});
+        });
+
+        const lastSeenWhatsNew = await window.api.getStoreValue('lastSeenWhatsNewVersion', '');
+        if (showWhatsNewOnStart && lastSeenWhatsNew !== version) {
+            window.api.setStoreValue('lastSeenWhatsNewVersion', version);
+            setTimeout(() => {
+                window.api.openWhatsNew?.({view: 'whats-up', theme: capturePopupTheme()});
+            }, 350);
         }
 
         // Load audio and playback state
@@ -5832,10 +6008,53 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-view-mode]').forEach(button => {
         button.addEventListener('click', async () => {
             if (isLocked) return;
+            if (activeTab === 'settings' && !['horizontal', 'dock', 'fullscreen'].includes(button.dataset.viewMode)) return;
             paintViewModeSelection(await window.api.selectViewMode(button.dataset.viewMode));
         });
     });
     refreshViewModeSelection();
+
+    // Standard window title bar behavior: double-click toggles maximize; dragging
+    // the title bar while maximized restores the window into Horizontal mode.
+    const headerBarEl = containerEl.querySelector('.header-bar');
+    if (headerBarEl) {
+        let maxDragStart = null;
+        headerBarEl.addEventListener('dblclick', (event) => {
+            if (isLocked || event.target.closest('.window-controls')) return;
+            toggleAppFullscreen();
+        });
+        headerBarEl.addEventListener('pointerdown', (event) => {
+            if (isLocked || event.button !== 0 || event.target.closest('.window-controls')) return;
+            if (!containerEl.classList.contains('app-fullscreen')) return;
+            maxDragStart = {
+                x: event.screenX,
+                y: event.screenY,
+                relX: event.clientX / Math.max(1, window.innerWidth),
+            };
+        });
+        window.addEventListener('pointermove', async (event) => {
+            if (!maxDragStart) return;
+            if (!(event.buttons & 1)) {
+                maxDragStart = null;
+                return;
+            }
+            const dx = event.screenX - maxDragStart.x;
+            const dy = event.screenY - maxDragStart.y;
+            if (Math.hypot(dx, dy) < 6) return;
+            const {relX} = maxDragStart;
+            maxDragStart = null;
+            const nextMode = await window.api.restoreFromMaximizeDrag({
+                screenX: event.screenX,
+                screenY: event.screenY,
+                relX,
+            });
+            paintViewModeSelection(nextMode);
+        });
+        const clearMaxDrag = () => { maxDragStart = null; };
+        window.addEventListener('pointerup', clearMaxDrag);
+        window.addEventListener('pointercancel', clearMaxDrag);
+        window.addEventListener('blur', clearMaxDrag);
+    }
 
     toggleLyricsBtn.addEventListener('click', () => {
         areLyricsVisible = !areLyricsVisible;
@@ -6023,7 +6242,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         toggleBtn.addEventListener('click', (event) => {
             event.stopPropagation();
-            const isAlreadyOpen = menu.classList.contains('show');
+            const recentlyClosedSelf = lastClosedMenuTrigger === toggleBtn && (Date.now() - lastClosedMenuAt) < 350;
+            const isAlreadyOpen = menu.classList.contains('show') ||
+                (floatingMenuOpen && openMenuTrigger === toggleBtn) ||
+                recentlyClosedSelf;
+            lastClosedMenuTrigger = null;
+            lastClosedMenuAt = 0;
             closeAllMenus();
             if (!isAlreadyOpen) openMenu(menu, toggleBtn);
         });
@@ -6194,6 +6418,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // panel, and says so in the console.
     for (const [name, init] of [
         ['equalizer', buildEqualizerUI],
+        ['playing app icon', initPlayingIconSettings],
         ['tag editor', initTagEditor],
         ['library', initLibraryPanel],
         ['named playlists', initNamedPlaylists],
@@ -6219,6 +6444,118 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // Auto-hiding floating tab bar with Android-style bottom gesture handle.
+    const tabBarHandle = document.getElementById('tab-bar-handle');
+    if (tabPager && tabBarHandle) {
+        const HANDLE_HOVER_DELAY_MS = 650;
+        const TAB_LEAVE_HIDE_DELAY_MS = 950;
+        const INITIAL_HIDE_DELAY_MS = 2200;
+        let handleRevealTimer = null;
+        let tabHideTimer = null;
+        let tabBarHovered = false;
+        let tabBarFocused = false;
+
+        const clearTabTimers = () => {
+            clearTimeout(handleRevealTimer);
+            handleRevealTimer = null;
+            clearTimeout(tabHideTimer);
+            tabHideTimer = null;
+            tabBarHandle.classList.remove('hovering');
+        };
+
+        const hideTabBar = () => {
+            if (tabBarHovered || tabBarFocused) return;
+            clearTabTimers();
+            containerEl.classList.add('tab-bar-hidden');
+            tabPager.setAttribute('aria-hidden', 'true');
+            tabBarHandle.setAttribute('aria-expanded', 'false');
+        };
+
+        const scheduleTabHide = (delay = TAB_LEAVE_HIDE_DELAY_MS) => {
+            clearTimeout(tabHideTimer);
+            if (tabBarHovered || tabBarFocused) return;
+            tabHideTimer = setTimeout(hideTabBar, delay);
+        };
+
+        const showTabBar = ({autoHideMs = 0} = {}) => {
+            clearTabTimers();
+            containerEl.classList.remove('tab-bar-hidden');
+            tabPager.removeAttribute('aria-hidden');
+            tabBarHandle.setAttribute('aria-expanded', 'true');
+            if (autoHideMs > 0) scheduleTabHide(autoHideMs);
+        };
+
+        window.__peekTabBar = (delay = 1800) => {
+            showTabBar({autoHideMs: tabBarHovered || tabBarFocused ? 0 : delay});
+        };
+
+        tabBarHandle.addEventListener('mouseenter', () => {
+            if (!containerEl.classList.contains('tab-bar-hidden')) return;
+            clearTimeout(handleRevealTimer);
+            tabBarHandle.classList.add('hovering');
+            handleRevealTimer = setTimeout(() => {
+                handleRevealTimer = null;
+                tabBarHandle.classList.remove('hovering');
+                showTabBar({autoHideMs: 2600});
+            }, HANDLE_HOVER_DELAY_MS);
+        });
+
+        tabBarHandle.addEventListener('mouseleave', () => {
+            clearTimeout(handleRevealTimer);
+            handleRevealTimer = null;
+            tabBarHandle.classList.remove('hovering');
+        });
+
+        tabBarHandle.addEventListener('click', () => {
+            showTabBar({autoHideMs: 2600});
+        });
+
+        tabPager.addEventListener('mouseenter', () => {
+            tabBarHovered = true;
+            clearTimeout(tabHideTimer);
+            tabHideTimer = null;
+            if (containerEl.classList.contains('tab-bar-hidden')) {
+                showTabBar();
+            }
+        });
+
+        tabPager.addEventListener('mouseleave', () => {
+            tabBarHovered = false;
+            scheduleTabHide(TAB_LEAVE_HIDE_DELAY_MS);
+        });
+
+        tabPager.addEventListener('focusin', () => {
+            tabBarFocused = true;
+            showTabBar();
+        });
+
+        tabPager.addEventListener('focusout', (event) => {
+            if (tabPager.contains(event.relatedTarget)) return;
+            tabBarFocused = false;
+            scheduleTabHide(TAB_LEAVE_HIDE_DELAY_MS);
+        });
+
+        document.addEventListener('mouseleave', () => {
+            tabBarHovered = false;
+            clearTimeout(handleRevealTimer);
+            handleRevealTimer = null;
+            tabBarHandle.classList.remove('hovering');
+            scheduleTabHide(TAB_LEAVE_HIDE_DELAY_MS);
+        });
+
+        window.addEventListener('blur', () => {
+            tabBarHovered = false;
+            tabBarFocused = false;
+            clearTimeout(handleRevealTimer);
+            handleRevealTimer = null;
+            tabBarHandle.classList.remove('hovering');
+            scheduleTabHide(TAB_LEAVE_HIDE_DELAY_MS);
+        });
+
+        // Start visible briefly so new users see the navigation, then tuck away.
+        scheduleTabHide(INITIAL_HIDE_DELAY_MS);
+    }
 
     if (eqEnabledEl) {
         eqEnabledEl.addEventListener('change', () => {
@@ -6274,13 +6611,12 @@ document.addEventListener('DOMContentLoaded', () => {
         sleepTimer.adjust(5);
     });
     timerIndicatorBtn?.addEventListener('click', () => {
-        setActiveTab('settings');
-        window.settingsNavigation?.show('playback');
-        const details = document.getElementById('timer-form')?.closest('details');
-        if (details) {
-            details.open = true;
-            details.scrollIntoView({block: 'nearest'});
+        if (!canOpenSettingsForCurrentMode()) {
+            showToast('Settings is only available in Horizontal, Dock, or Full screen mode.');
+            return;
         }
+        setActiveTab('settings');
+        window.settingsNavigation?.selectControl('playback', 'timer-form');
     });
     document.getElementById('timer-form').addEventListener('submit', event => {
         event.preventDefault();
@@ -6560,7 +6896,10 @@ document.addEventListener('DOMContentLoaded', () => {
             roomTelegramCodeEl.textContent = '';
             roomFeedbackEl.textContent = 'You left the room.';
             renderRoomUI();
-            document.querySelector('details[name="room-flow"][open] > summary')?.focus();
+            if (window.settingsNavigation?.active === 'sharing') {
+                window.settingsNavigation.selectControl('sharing', 'room-join-code');
+            }
+            document.getElementById('room-join-code')?.focus();
         } catch (error) {
             roomFeedbackEl.textContent = 'Could not leave: ' + error.message;
         } finally { roomLeaveBtn.disabled = false; }
@@ -6757,6 +7096,50 @@ document.addEventListener('DOMContentLoaded', () => {
         setupHoldListener(lyricsOffsetMinusBtn, -0.1);
         setupHoldListener(lyricsOffsetPlusBtn, 0.1);
     }
+
+    // Lyrics area wheel shortcuts:
+    //   Ctrl + Wheel  -> zoom lyrics font size in/out
+    //   Shift + Wheel -> increase/decrease lyrics sync offset by 0.1s
+    const lyricsWheelTarget = lyricsContainer?.closest('.lyrics-section') || lyricsContainer;
+    const handleLyricsWheel = (event) => {
+        if (isLocked) return;
+        const delta = event.deltaY || event.deltaX;
+        if (!delta) return;
+
+        if (event.ctrlKey && !event.altKey && !event.metaKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            const minSize = Number(lyricsFontSizeEl?.min) || 11;
+            const maxSize = Number(lyricsFontSizeEl?.max) || 34;
+            const currentSize = Number(lyricsConfig?.typography?.fontSize ?? lyricsFontSizeEl?.value ?? 15);
+            const step = delta < 0 ? 1 : -1;
+            const fontSize = Math.max(minSize, Math.min(maxSize, currentSize + step));
+            if (fontSize !== currentSize) {
+                if (lyricsFontSizeEl) lyricsFontSizeEl.value = String(fontSize);
+                if (lyricsFontSizeValueEl) lyricsFontSizeValueEl.textContent = `${fontSize}px`;
+                updateLyricsTypography({fontSize});
+            }
+            window.RhythmToasts.show(`Lyrics size ${fontSize}px`, {
+                key: 'lyrics-zoom', icon: 'lyrics', duration: 1400, announce: false,
+            });
+            return;
+        }
+
+        if (event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            const step = delta < 0 ? 0.1 : -0.1;
+            currentLyricsOffset = parseFloat((currentLyricsOffset + step).toFixed(2));
+            updateOffsetDisplay();
+            saveLyricsOffsets();
+            const sign = currentLyricsOffset > 0 ? '+' : '';
+            window.RhythmToasts.show(`Lyrics sync ${sign}${currentLyricsOffset.toFixed(1)}s`, {
+                key: 'lyrics-offset', icon: 'lyrics', duration: 1400, announce: false,
+            });
+        }
+    };
+    lyricsWheelTarget?.addEventListener('wheel', handleLyricsWheel, {passive: false});
+    lyricsFullscreenEl?.addEventListener('wheel', handleLyricsWheel, {passive: false});
 
     // --- File Context Menu (request #13) -------------------------------------
 
@@ -6960,6 +7343,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // which is wrong for every menu anywhere. Only the genuinely non-actionable rows
 // are exempt now; choosing an item closes the menu, as it should.
 window.addEventListener('click', (event) => {
+    if (event.target.closest?.('select')) return;
     const insideMenu = event.target.closest?.('.dropdown-menu');
     if (insideMenu) {
         const inert = event.target.closest('.version-display, .menu-label');
@@ -7234,14 +7618,13 @@ window.addEventListener('keydown', (event) => {
 // --- Quick Search & Path Launcher -------------------------------------------
 
 function openSettingsSection(category, controlId) {
+    if (!canOpenSettingsForCurrentMode()) {
+        showToast('Settings is only available in Horizontal, Dock, or Full screen mode.');
+        return;
+    }
     closeQuickSearch();
     setActiveTab('settings');
-    window.settingsNavigation?.show(category);
-    const details = document.getElementById(controlId)?.closest('details');
-    if (details) {
-        details.open = true;
-        details.scrollIntoView({block: 'nearest'});
-    }
+    window.settingsNavigation?.selectControl(category, controlId);
 }
 
 const quickSearchModal = document.getElementById('quick-search-modal');
@@ -7590,15 +7973,23 @@ window.api.onSetOrientationClass((isVertical) => {
 });
 
 function paintViewModeSelection(mode) {
-    containerEl.classList.toggle('app-fullscreen', mode === 'fullscreen');
+    const maximized = mode === 'fullscreen';
+    containerEl.classList.toggle('app-fullscreen', maximized);
+    containerEl.classList.toggle('dock-mode', mode === 'dock');
     const fullscreenButton = document.getElementById('fullscreen-mode-btn');
-    fullscreenButton?.setAttribute('aria-pressed', String(mode === 'fullscreen'));
-    fullscreenButton?.setAttribute('aria-label', mode === 'fullscreen' ? 'Exit full screen' : 'Full screen');
+    if (fullscreenButton) {
+        fullscreenButton.setAttribute('aria-pressed', String(maximized));
+        fullscreenButton.setAttribute('aria-label', maximized ? 'Restore' : 'Maximize');
+        fullscreenButton.title = maximized ? 'Restore (F11)' : 'Maximize (F11)';
+        const iconSvg = fullscreenButton.querySelector('svg');
+        if (iconSvg && window.DockIcons) window.DockIcons.paint(iconSvg, maximized ? 'restore' : 'maximize');
+    }
     document.querySelectorAll('[data-view-mode]').forEach(button => {
         const selected = button.dataset.viewMode === mode;
         button.setAttribute('aria-checked', String(selected));
         button.classList.toggle('active', selected);
     });
+    updateSettingsAvailabilityUI();
 }
 async function refreshViewModeSelection() {
     paintViewModeSelection(await window.api.getViewMode());
@@ -7609,9 +8000,16 @@ async function toggleAppFullscreen() {
     if (isLyricsFullscreen) await setLyricsFullscreen(false);
     const current = await window.api.getViewMode();
     if (current !== 'fullscreen') fullscreenReturnMode = current;
-    paintViewModeSelection(await window.api.selectViewMode(current === 'fullscreen' ? fullscreenReturnMode : 'fullscreen'));
+    const targetMode = current === 'fullscreen'
+        ? (activeTab === 'settings' && !['horizontal', 'dock'].includes(fullscreenReturnMode) ? 'horizontal' : fullscreenReturnMode)
+        : 'fullscreen';
+    paintViewModeSelection(await window.api.selectViewMode(targetMode));
+    updateSettingsAvailabilityUI();
 }
-window.api.onFullscreenChanged(() => refreshViewModeSelection());
+window.api.onFullscreenChanged(() => {
+    refreshViewModeSelection();
+    updateSettingsAvailabilityUI();
+});
 
 // The narrow strip shares the player's transport; it has no second audio engine.
 let edgeHoverTimer = null;
@@ -7625,6 +8023,7 @@ function applyEdgeDockState(state) {
     if (state.active) containerEl.classList.add('vertical-mode');
     if (!state.active) clearTimeout(edgeHoverTimer);
     refreshViewModeSelection();
+    updateSettingsAvailabilityUI();
 }
 
 window.api.onEdgeDockChanged((state) => {
@@ -7706,6 +8105,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const glass = window.RhythmGlass.install(containerEl);
     window.roadmapTools = window.RhythmRoadmap.install({engine:audio,equalizer,renderEqualizer,renderGlass:glass.render,
         track:()=>currentSongData,isLocked:()=>isLocked,canControl:()=>!room.connected||room.isHost,
+        canOpenSettings:canOpenSettingsForCurrentMode,
         setRate:setPlaybackRate, markAbStart, markAbEnd, clearAbRange, pendingAbStart:()=>pendingLoopStart,
         tab:setActiveTab,editTags:openTagsEditor,playPaths:loadPlaylistAndPlay,enqueue:path=>enqueue(path,QUEUE_POSITIONS.END),
         showAppliedLayout: pinned => {
@@ -7726,7 +8126,12 @@ document.addEventListener('DOMContentLoaded',()=>{
         lyric:()=>lyricLineText(lastActiveLyricIndex),exitLyricsFullscreen:()=>isLyricsFullscreen?setLyricsFullscreen(false):Promise.resolve(),
         transport:command=>document.getElementById({'prev':'prev-btn','next':'next-btn','play-pause':'play-pause-btn'}[command])?.click()});
     window.settingsNavigation = window.RhythmSettings.install({isLocked: () => isLocked,
-        openTool: page => window.roadmapTools.open(page), glassToggle:glass.toggle});
+        openTool: page => window.roadmapTools.open(page),
+        mountTool: (page, host) => window.roadmapTools.mount(page, host),
+        unmountTool: () => window.roadmapTools.unmount(),
+        canOpenSettings: canOpenSettingsForCurrentMode,
+        glassToggle:glass.toggle});
+    updateSettingsAvailabilityUI();
 });
 window.api.onFileMoved(({oldPath,newPath})=>{
     playlist=playlist.map(p=>p===oldPath?newPath:p);originalPlaylist=originalPlaylist.map(p=>p===oldPath?newPath:p);

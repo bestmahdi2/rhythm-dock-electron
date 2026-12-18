@@ -15,7 +15,7 @@ const STORE_KEY = 'windowState';
 
 // The compact dock the app has always opened as.
 const PRESETS = {
-    horizontal: {width: 380, height: 360},
+    horizontal: {width: 540, height: 460},
     horizontalCompact: {width: 380, height: 260},
     vertical: {width: 220, height: 560},
 };

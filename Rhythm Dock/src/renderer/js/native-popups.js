@@ -29,6 +29,9 @@ window.DockPopups = (() => {
     let lastKeyAt = 0;
 
     let floatingSelect = false;
+    let floatingSelectToken = 0;
+    let lastClosedAnchor = null;
+    let lastClosedAt = 0;
 
     function captureTheme() {
         const styles = getComputedStyle(document.documentElement);
@@ -45,6 +48,7 @@ window.DockPopups = (() => {
     }
 
     function closePicker(restoreFocus = false) {
+        floatingSelectToken++;
         if (floatingSelect) {
             floatingSelect = false;
             window.api?.hideMenuPopup?.();
@@ -162,6 +166,7 @@ window.DockPopups = (() => {
         if (!fitsInside && typeof window.api?.showMenuPopup === 'function') {
             picker.hidePopover();
             floatingSelect = true;
+            const token = ++floatingSelectToken;
             window.api.showMenuPopup({
                 anchor: rect.toJSON(),
                 items: floatingItems,
@@ -172,13 +177,20 @@ window.DockPopups = (() => {
                 align: picker.dir === 'rtl' ? 'end' : 'start',
                 theme: captureTheme(),
             }).then(selectedIndex => {
+                if (token !== floatingSelectToken) return;
                 floatingSelect = false;
                 if (Number.isInteger(selectedIndex) && floatingOptions[selectedIndex]) {
                     selectOption(floatingOptions[selectedIndex]);
                 } else {
+                    lastClosedAnchor = control;
+                    lastClosedAt = Date.now();
                     closePicker(true);
                 }
-            }).catch(() => closePicker(true));
+            }).catch(() => {
+                if (token !== floatingSelectToken) return;
+                floatingSelect = false;
+                closePicker(true);
+            });
             return;
         }
 
@@ -203,6 +215,14 @@ window.DockPopups = (() => {
         }
         event.preventDefault();
         closeAllMenus();
+        if (control === lastClosedAnchor && (Date.now() - lastClosedAt) < 350) {
+            lastClosedAnchor = null;
+            lastClosedAt = 0;
+            closePicker();
+            return;
+        }
+        lastClosedAnchor = null;
+        lastClosedAt = 0;
         control.focus({preventScroll: true});
         select(control);
     }, true);
@@ -262,6 +282,10 @@ window.DockPopups = (() => {
         if (anchor && event.target.contains(anchor)) closePicker();
     }, true);
     window.addEventListener('resize', () => closePicker(true));
-    window.addEventListener('blur', () => closePicker(true));
+    window.addEventListener('blur', () => {
+        // Opening a floating select sub-window intentionally focuses that child
+        // window and blurs the main window; the child window handles its own blur.
+        if (!floatingSelect) closePicker(true);
+    });
     return {popup};
 })();

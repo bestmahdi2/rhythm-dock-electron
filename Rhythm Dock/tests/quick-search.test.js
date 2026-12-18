@@ -86,11 +86,11 @@ app.whenReady().then(async () => {
 
             press('KeyQ', {key: 'q'});
             const eqOpened = activeTab === 'settings' && window.settingsNavigation.active === 'audio' &&
-                document.getElementById('eq-enabled').closest('details').open === true;
+                !document.getElementById('eq-enabled').closest('.settings-pane').hidden;
 
             press('KeyT', {key: 't'});
             const timerOpened = activeTab === 'settings' && window.settingsNavigation.active === 'playback' &&
-                document.getElementById('timer-form').closest('details').open === true;
+                !document.getElementById('timer-form').closest('.settings-pane').hidden;
 
             press('Digit1', {key: '1'});
             return {

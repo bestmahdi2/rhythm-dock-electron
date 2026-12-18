@@ -1,16 +1,27 @@
 /* Full app mode keeps the same live lyrics and transport controls. */
 .container.app-fullscreen {
     width: 100vw; height: 100vh; border-radius: 0;
-    padding: 16px 28px 190px; gap: 16px; min-width: 0;
+    padding: 16px 28px 150px; gap: 16px; min-width: 0;
     background: var(--bg-solid);
 }
-.container.app-fullscreen[data-active-tab="player"]:not(.collapsed) { padding: 16px 28px 200px; gap: 16px; border-radius: 0; }
-.container.app-fullscreen .header-bar { min-height: 36px; padding-bottom: 10px; border-bottom: 1px solid var(--line); justify-content: space-between; }
-.container.app-fullscreen .filename { display: block; font-size: 12px; }
+.container.app-fullscreen[data-active-tab="player"]:not(.collapsed) { padding: 16px 28px 156px; gap: 16px; border-radius: 0; }
+.container.app-fullscreen .header-bar {
+    -webkit-app-region: no-drag;
+    min-height: 36px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    justify-content: space-between;
+    cursor: default;
+}
+.container.app-fullscreen .filename {
+    -webkit-app-region: no-drag;
+    display: block;
+    font-size: 12px;
+    cursor: default;
+}
 .container.app-fullscreen .window-controls { flex-wrap: nowrap; }
-.container.app-fullscreen #fullscreen-mode-btn { color: var(--accent); background: var(--accent-soft); }
 .container.app-fullscreen[data-active-tab="player"] .content-wrapper {
-    position: absolute; bottom: 60px; left: 28px; right: 28px; width: auto;
+    position: absolute; bottom: 22px; left: 28px; right: 28px; width: auto;
     display: grid; grid-template-columns: 80px minmax(160px, 1fr) minmax(300px, 1.4fr);
     align-items: center; gap: 20px; padding: 18px 0;
     border-top: 1px solid var(--line);
@@ -33,13 +44,24 @@
 .container.app-fullscreen .lyrics-line.active { font-size: clamp(24px,3.2vw,46px); }
 .container.app-fullscreen[data-active-tab="player"] .lyrics-controls { align-self: center; position: static; }
 .container.app-fullscreen[data-active-tab="player"].lyrics-hidden .lyrics-section { display: none; }
-.container.app-fullscreen .tab-bar { width: 360px; max-width: calc(100% - 32px); bottom: 12px; }
-.container.app-fullscreen .tab-bar .tab-dot { flex-direction: row; font-size: 12px; }
+.container.app-fullscreen .tab-bar { width: fit-content; min-width: 280px; max-width: calc(100% - 32px); bottom: 18px; }
+.container.app-fullscreen .tab-bar .tab-dot { flex-direction: row; font-size: 12px; padding: 0 16px; height: 32px; }
 .container.app-fullscreen #playlist-panel,
 .container.app-fullscreen #tab-settings,
 .container.app-fullscreen #tab-playlist-options,
-.container.app-fullscreen #tab-tags { top: 72px; bottom: 64px; left: max(28px, calc((100vw - 960px)/2)); right: max(28px, calc((100vw - 960px)/2)); border-radius: 12px; }
+.container.app-fullscreen #tab-tags {
+    top: 62px;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    border-radius: 0;
+    padding: 12px 24px;
+}
 @media(max-width:700px) {
+    .container.app-fullscreen #playlist-panel,
+    .container.app-fullscreen #tab-settings,
+    .container.app-fullscreen #tab-playlist-options,
+    .container.app-fullscreen #tab-tags { padding: 10px 14px; }
     .container.app-fullscreen { padding: 12px 16px 230px; }
     .container.app-fullscreen[data-active-tab="player"]:not(.collapsed) { padding: 12px 16px 260px; }
     .container.app-fullscreen[data-active-tab="player"] .content-wrapper { left: 16px; right: 16px; grid-template-columns: 56px minmax(0,1fr); gap: 10px; }

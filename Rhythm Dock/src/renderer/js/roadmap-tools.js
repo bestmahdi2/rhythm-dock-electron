@@ -17,9 +17,12 @@ function install(actions) {
     const heading=el('h2','Tools');heading.id='rd-heading';heading.tabIndex=-1;
     head.append(heading);
     const closeButton=button('Close',()=>dialog.close(),head);
-    const status=el('p',null,'rd-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-    const body=el('div');body.id='rd-body';
-    const scroll=el('div',null,'rd-scroll');scroll.append(status,body);
+    const dialogStatus=el('p',null,'rd-status');dialogStatus.setAttribute('role','status');dialogStatus.setAttribute('aria-live','polite');
+    const dialogBody=el('div');dialogBody.id='rd-body';
+    let status = dialogStatus;
+    let body = dialogBody;
+    let mountedHost = null;
+    const scroll=el('div',null,'rd-scroll');scroll.append(dialogStatus,dialogBody);
     const names={Library:'Library',Appearance:'Appearance',Parametric:'Parametric EQ',Visualization:'Audio visualization',Practice:'Practice',Editor:'Audio editor',Broadcasts:'Radio & podcasts',Files:'Tags & files',Accounts:'Accounts',Setup:'Getting started',Layouts:'Layouts',Glass:'Glass settings',Settings:'Settings & logs'};
     const navigation=el('label',null,'rd-nav');
     navigation.append(el('span','Switch tool'));
@@ -57,9 +60,49 @@ function install(actions) {
         event.stopPropagation();
         dialog.close();
     });
+    function unmount() {
+        refreshLayout = refreshVisualization = refreshPractice = refreshEditor = undefined;
+        if (clickMode === 'count') stopClick();
+        stopEditorPreview?.();
+        stopEditorPreview = undefined;
+        pageTicket++;
+        mountedHost = null;
+        body = dialogBody;
+        status = dialogStatus;
+    }
+
+    async function mount(page, hostEl) {
+        if (actions.isLocked() || !hostEl || !pages[page]) return;
+        if (dialog.open) dialog.close();
+        unmount();
+        mountedHost = hostEl;
+        hostEl.replaceChildren();
+        const wrap = el('div', null, 'rd-inline-tool');
+        const inlineStatus = el('p', null, 'rd-status');
+        inlineStatus.setAttribute('role', 'status');
+        inlineStatus.setAttribute('aria-live', 'polite');
+        const inlineBody = el('div', null, 'rd-inline-body');
+        wrap.append(inlineStatus, inlineBody);
+        hostEl.append(wrap);
+        status = inlineStatus;
+        body = inlineBody;
+        const ticket = ++pageTicket;
+        try {
+            await pages[page](ticket);
+        } catch (error) {
+            if (ticket === pageTicket) inlineStatus.textContent = error.message;
+        }
+    }
+
     async function open(page='Library') {
         if(actions.isLocked())return;
         const setupPage = page === 'Setup';
+        if (!setupPage && actions.canOpenSettings && !actions.canOpenSettings()) return;
+        if (!setupPage && window.settingsNavigation?.hasInlineTool?.(page)) {
+            if (!settingsPanel.classList.contains('show')) actions.tab('settings');
+            window.settingsNavigation.openToolInline(page);
+            return;
+        }
         const embedded = !setupPage;
         const opener=dialog.open?lastFocus:document.activeElement;
         if(!settingsPanel.classList.contains('show'))actions.tab('settings');
@@ -77,17 +120,14 @@ function install(actions) {
         setupFooter.hidden = !setupPage;
         setupFooter.replaceChildren();
         dialog.classList.toggle('rd-onboarding', setupPage);
-        refreshLayout = refreshVisualization = refreshPractice = refreshEditor = undefined;
-        if (clickMode === 'count') stopClick();
-        stopEditorPreview?.();
-        stopEditorPreview = undefined;
+        unmount();
         const ticket=++pageTicket;body.replaceChildren();status.textContent='';heading.textContent=names[page]||page;
         toolPicker.value=page;
         scroll.scrollTop=0;
         if(opening)heading.focus({preventScroll:true});
         try{await pages[page](ticket);}catch(error){if(ticket===pageTicket)status.textContent=error.message;}
     }
-    function isCurrent(ticket){return dialog.open&&ticket===pageTicket;}
+    function isCurrent(ticket){return (dialog.open || Boolean(mountedHost && mountedHost.isConnected)) && ticket===pageTicket;}
     function paths(){const list=[...selected];return list.length?list:actions.track()?.filePath?[actions.track().filePath]:[];}
     const pages={Library:library,Appearance:appearancePage,Parametric:parametricPage,Visualization:visualizationPage,Practice:practice,Editor:editor,Broadcasts:broadcasts,Files:filePage,Accounts:accounts,Setup:setup,Layouts:layouts,Glass:()=>actions.renderGlass(body),Settings:settingsPage};
     async function library(ticket) {
@@ -686,8 +726,8 @@ function install(actions) {
         }, toolbar);
         editor.append(el('p', 'Applying parametric EQ turns off the 10-band equalizer.', 'rd-audio-note'), filterList, empty);
 
-        const importPanel = el('details', null, 'rd-audio-section rd-profile-import');
-        importPanel.append(el('summary', 'Import or copy a profile'));
+        const importPanel = el('section', null, 'rd-audio-section rd-profile-import');
+        importPanel.append(el('h3', 'Import or copy a profile'));
         const format = select('Profile format', [['autoeq','AutoEQ text'], ['json','JSON']], importPanel);
         const profile = field('Profile text', 'textarea', '', importPanel);
         profile.placeholder = 'Paste a profile here';
@@ -1146,8 +1186,7 @@ function install(actions) {
         const list = paths();
         const section = el('section', null, 'rd-audio-section');
         section.append(el('h3', list.length ? `${list.length} ${selected.size ? 'selected' : 'current'} ${list.length === 1 ? 'track' : 'tracks'}` : 'Choose tracks to edit'));
-        const files = el('details');
-        files.append(el('summary', 'Review track list'));
+        const files = el('div', null, 'rd-file-track-list');
         const names = el('ul');
         for (const file of list) {
             const item = el('li', file.split(/[\\/]/).at(-1));
@@ -2080,6 +2119,7 @@ function install(actions) {
     }
     async function palette(){
         if(actions.isLocked())return;
+        if(actions.canOpenSettings && !actions.canOpenSettings())return;
         if(dialog.open)dialog.close();
         actions.tab('settings');
         const scroll=settingsPanel.querySelector('.settings-scroll');
@@ -2177,6 +2217,6 @@ function install(actions) {
     observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-app-ready']});
     if(document.documentElement.dataset.appReady==='true'){observer.disconnect();ready().catch(()=>{});}
     window.addEventListener('beforeunload',()=>{saveEpisodePosition();clearInterval(drawTimer);clearInterval(fullTimer);stopClick();observer.disconnect();});
-    return {open,palette,parametric,call,selected,nowPlaying,playRadio,saveEpisodePosition,stopPracticeClick:stopClick,
+    return {open,mount,unmount,palette,parametric,call,selected,nowPlaying,playRadio,saveEpisodePosition,stopPracticeClick:stopClick,
         stopEditorPreview: () => stopEditorPreview?.()};
 }

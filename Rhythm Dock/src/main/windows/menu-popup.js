@@ -83,6 +83,7 @@ function registerMenuPopup({ipcMain, screen = electronScreen, getWindow}) {
     let loaded = null;
     let activeResolve = null;
     let activeToken = 0;
+    let shownAt = 0;
 
     const isOwner = (event, owner) => owner && !owner.isDestroyed() &&
         event.sender === owner.webContents && event.senderFrame === owner.webContents.mainFrame;
@@ -150,7 +151,17 @@ function registerMenuPopup({ipcMain, screen = electronScreen, getWindow}) {
             loaded.catch(() => { if (!child.isDestroyed()) child.destroy(); });
 
             const dismiss = () => settle(null);
-            child.on('blur', dismiss);
+            child.on('blur', () => {
+                // Ignore transient blur fired while the triggering mouse-up or
+                // previous popup dismissal is still settling on the parent window.
+                if (Date.now() - shownAt < 180) {
+                    if (activeResolve && !child.isDestroyed() && child.isVisible()) {
+                        child.focus();
+                    }
+                    return;
+                }
+                dismiss();
+            });
             for (const name of ['hide', 'minimize', 'move', 'resize']) owner.on(name, dismiss);
             child.once('closed', () => {
                 for (const name of ['hide', 'minimize', 'move', 'resize']) owner.removeListener(name, dismiss);
@@ -181,6 +192,7 @@ function registerMenuPopup({ipcMain, screen = electronScreen, getWindow}) {
                 theme: theme && typeof theme === 'object' ? theme : {},
             });
             if (token !== activeToken || !popup || popup.isDestroyed()) return;
+            shownAt = Date.now();
             popup.show();
             popup.focus();
         });

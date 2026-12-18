@@ -1,4 +1,29 @@
 !include nsDialogs.nsh
+!include WordFunc.nsh
+
+!macro customInit
+  ; Warn when reinstalling the same version or downgrading to an older version.
+  ; Upgrading to a higher version proceeds without interruption.
+  ${IfNot} ${Silent}
+    ${IfNot} ${UAC_IsInnerInstance}
+      StrCpy $R0 ""
+      ReadRegStr $R0 HKCU "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
+      ${If} $R0 == ""
+        ReadRegStr $R0 HKLM "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
+      ${EndIf}
+      ${If} $R0 != ""
+        ${VersionCompare} "${VERSION}" "$R0" $R1
+        ${If} $R1 == 0
+          MessageBox MB_ICONEXCLAMATION|MB_YESNO|MB_DEFBUTTON2 "Rhythm Dock $R0 is already installed (the same version as this installer).$\r$\n$\r$\nDo you want to reinstall it anyway?" IDYES +2
+          Quit
+        ${ElseIf} $R1 == 2
+          MessageBox MB_ICONEXCLAMATION|MB_YESNO|MB_DEFBUTTON2 "A newer version of Rhythm Dock ($R0) is already installed, while this installer is an older version (${VERSION}).$\r$\n$\r$\nDowngrading is not recommended. Do you want to continue anyway?" IDYES +2
+          Quit
+        ${EndIf}
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+!macroend
 
 !macro customWelcomePage
   !define MUI_WELCOMEPAGE_TITLE "Welcome to Rhythm Dock Setup"

@@ -60,12 +60,6 @@
 
         <div class="window-controls">
             <div class="dropdown">
-                <button class="dropdown-toggle" id="speed-btn" title="Playback speed — scroll to nudge, [ and ]">
-                    <span id="speed-label" class="speed-label">1x</span>
-                </button>
-            </div>
-
-            <div class="dropdown">
                 <button class="dropdown-toggle" id="lyrics-dropdown-btn" title="Lyrics">
                     <svg data-icon="lyrics" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>
                 </button>
@@ -87,14 +81,15 @@
                 <svg data-icon="pin" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>
             </button>
 
-            <button id="fullscreen-mode-btn" title="Full screen (F11)" aria-label="Full screen" aria-pressed="false">
-                <svg data-icon="expand" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
-            </button>
-            <button id="minimize-btn" title="Minimize">
+            <span class="titlebar-sep" aria-hidden="true"></span>
+
+            <button id="minimize-btn" title="Minimize" aria-label="Minimize">
                 <svg data-icon="minus" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>
             </button>
-
-            <button id="close-btn" title="Close">
+            <button id="fullscreen-mode-btn" title="Maximize (F11)" aria-label="Maximize" aria-pressed="false">
+                <svg data-icon="maximize" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+            </button>
+            <button id="close-btn" title="Close" aria-label="Close">
                 <svg data-icon="close" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>
             </button>
         </div>
@@ -188,7 +183,12 @@
                 <button id="like-btn" title="Add to favourites">
                     <svg data-icon="heart" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>
                 </button>
-                <div class="dropdown">
+                <div class="dropdown speed-dropdown">
+                    <button class="dropdown-toggle" id="speed-btn" title="Playback speed — scroll to nudge, [ and ]">
+                        <span id="speed-label" class="speed-label">1x</span>
+                    </button>
+                </div>
+                <div class="dropdown files-dropdown">
                     <button class="dropdown-toggle" id="file-dropdown-btn" title="Track and file actions">
                         <svg data-icon="file" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>
                         <span class="player-action-label">Files</span>
@@ -227,7 +227,7 @@
     <div id="tab-settings" class="tab-panel">
         <div class="panel-head">
             <span class="panel-title">Settings</span>
-            <span id="version-menu-display" class="settings-value">...</span>
+            <button type="button" id="version-menu-display" class="settings-value version-pill" title="View update logs">...</button>
         </div>
 
         <div class="settings-scroll">
@@ -259,6 +259,58 @@
                     <svg data-icon="magnify" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>
                     <span id="toggle-magnifier-label">Hide Album Art Preview on Hover</span>
                 </button>
+
+                <label class="settings-check" id="whats-new-startup-row">
+                    <input type="checkbox" id="whats-new-startup-toggle" checked/>
+                    <span>Show "What's Up" on first open</span>
+                </label>
+
+                <button type="button" class="settings-button" id="open-whats-new-btn">Open What's Up</button>
+            </section>
+
+            <section class="settings-block playing-icon-settings">
+                <p class="settings-hint">Change the taskbar and tray icon while music is playing so you can tell playback status at a glance.</p>
+                <div class="playing-icon-previews" aria-label="App icon preview">
+                    <figure class="playing-icon-card">
+                        <img id="playing-icon-preview-idle" width="48" height="48" alt="Idle app icon preview"/>
+                        <figcaption>Paused / Idle</figcaption>
+                    </figure>
+                    <figure class="playing-icon-card is-playing">
+                        <img id="playing-icon-preview-active" width="48" height="48" alt="Playing app icon preview"/>
+                        <figcaption>Playing</figcaption>
+                    </figure>
+                </div>
+                <label class="settings-check">
+                    <input type="checkbox" id="playing-icon-enabled" checked/>
+                    <span>Change app icon while playing</span>
+                </label>
+                <div class="settings-row">
+                    <label for="playing-icon-style">Playing icon style</label>
+                    <select id="playing-icon-style" class="settings-select">
+                        <option value="amber">Amber Glow</option>
+                        <option value="cyan">Electric Cyan</option>
+                        <option value="purple">Neon Purple</option>
+                        <option value="crimson">Crimson Pulse</option>
+                        <option value="rose">Rose Gold</option>
+                        <option value="custom-color">Custom Color</option>
+                        <option value="custom-image">Custom Image…</option>
+                    </select>
+                </div>
+                <div id="playing-icon-color-row" class="settings-row" hidden>
+                    <label for="playing-icon-color">Custom icon color</label>
+                    <input type="color" id="playing-icon-color" value="#f59e0b"/>
+                </div>
+                <div id="playing-icon-image-row" class="playing-icon-image-row" hidden>
+                    <p id="playing-icon-image-name" class="settings-hint">No custom image selected.</p>
+                    <div class="library-source-actions">
+                        <button type="button" id="playing-icon-pick-btn" class="settings-button">Choose image…</button>
+                        <button type="button" id="playing-icon-clear-btn" class="settings-button">Clear</button>
+                    </div>
+                </div>
+                <label class="settings-check" id="playing-icon-badge-row">
+                    <input type="checkbox" id="playing-icon-badge" checked/>
+                    <span>Show play badge on playing icon</span>
+                </label>
             </section>
 
             <section class="settings-block progress-settings">
@@ -622,10 +674,10 @@
                 <div class="file-menu-settings">
                     <p class="settings-hint">Right-click a supported file and choose <strong>Add to Rhythm Dock Queue</strong> to add it at the end of the queue.</p>
                     <p id="file-menu-platform-hint" class="settings-hint"></p>
-                    <details class="file-menu-formats">
-                        <summary>Supported file types</summary>
+                    <div class="file-menu-formats">
+                        <p class="file-menu-formats-title">Supported file types</p>
                         <p id="file-menu-types" class="settings-hint"></p>
-                    </details>
+                    </div>
                     <div class="library-source-actions">
                         <button id="install-file-menu" class="settings-button">Enable right-click action</button>
                         <button id="remove-file-menu" class="settings-button">Remove action</button>
@@ -785,73 +837,103 @@
 
             <!-- Sharing --------------------------------------------------- -->
             <section class="settings-block room-settings">
-                <p id="room-status" class="room-status" role="status">Offline</p>
-                <p id="room-feedback" class="settings-hint" role="status"></p>
+                <div id="room-status-banner" class="room-status-banner">
+                    <span id="room-status" class="room-status" role="status">Offline</span>
+                    <p id="room-feedback" class="settings-hint" role="status"></p>
+                </div>
 
                 <div id="room-setup" class="room-settings-stack">
-                    <fieldset class="room-settings-group">
-                        <legend>Connection</legend>
-                        <label for="room-server">Server address</label>
-                        <input type="url" id="room-server" class="settings-input full"
-                               placeholder="https://music.example.com"/>
-                        <label for="room-name">Display name <small>(optional)</small></label>
-                        <input type="text" id="room-name" class="settings-input full"/>
-                    </fieldset>
+                    <div id="room-connection-section" class="room-settings-stack">
+                        <p class="settings-hint">Connect to a Rhythm Dock room server to listen in sync with friends.</p>
+                        <div class="room-field">
+                            <label for="room-server">Server address</label>
+                            <input type="url" id="room-server" class="settings-input full"
+                                   placeholder="https://music.example.com"/>
+                        </div>
+                        <div class="room-field">
+                            <label for="room-name">Display name <small>(optional)</small></label>
+                            <input type="text" id="room-name" class="settings-input full" placeholder="Your name in the room"/>
+                        </div>
+                    </div>
 
-                    <details class="settings-category-section" name="room-flow" id="room-join-flow" open>
-                        <summary>Join a room</summary>
-                        <form id="room-join-form" class="settings-category-content room-settings-stack">
-                            <label for="room-join-code">Six-character room code</label>
-                            <input type="text" id="room-join-code" class="settings-input full"
-                                   maxlength="6" minlength="6" required autocapitalize="characters" spellcheck="false"/>
-                            <label for="room-password">Room password <small>(if required)</small></label>
-                            <input type="password" id="room-password" class="settings-input full" autocomplete="off"/>
-                            <button id="room-join-btn" class="settings-button primary">Join room</button>
+                    <div id="room-join-flow" class="room-settings-stack">
+                        <form id="room-join-form" class="room-settings-stack">
+                            <p class="settings-hint">Enter a six-character invite code to join an existing listening room.</p>
+                            <div class="room-field">
+                                <label for="room-join-code">Room code</label>
+                                <input type="text" id="room-join-code" class="settings-input full"
+                                       maxlength="6" minlength="6" required autocapitalize="characters" spellcheck="false"
+                                       placeholder="ABC123"/>
+                            </div>
+                            <div class="room-field">
+                                <label for="room-password">Room password <small>(if required)</small></label>
+                                <input type="password" id="room-password" class="settings-input full" autocomplete="off"/>
+                            </div>
+                            <div class="room-actions">
+                                <button id="room-join-btn" class="settings-button primary" type="submit">Join room</button>
+                            </div>
                         </form>
-                    </details>
+                    </div>
 
-                    <details class="settings-category-section" name="room-flow" id="room-host-flow">
-                        <summary>Host a room</summary>
-                        <form id="room-host-form" class="settings-category-content room-settings-stack">
-                            <label for="room-secret">Server secret</label>
-                            <input type="password" id="room-secret" class="settings-input full" autocomplete="off"/>
-                            <label for="room-host-password">Room password <small>(optional)</small></label>
-                            <input type="password" id="room-host-password" class="settings-input full" autocomplete="new-password"/>
+                    <div id="room-host-flow" class="room-settings-stack">
+                        <form id="room-host-form" class="room-settings-stack">
+                            <p class="settings-hint">Create a new room on your server and share the invite link.</p>
+                            <div class="room-field">
+                                <label for="room-secret">Server secret</label>
+                                <input type="password" id="room-secret" class="settings-input full" autocomplete="off"/>
+                            </div>
+                            <div class="room-field">
+                                <label for="room-host-password">Room password <small>(optional)</small></label>
+                                <input type="password" id="room-host-password" class="settings-input full" autocomplete="new-password"/>
+                            </div>
                             <label class="settings-check">
                                 <input type="checkbox" id="room-everyone-controls" checked/>
                                 <span>Everyone can control playback</span>
                             </label>
-                            <button id="room-host-btn" class="settings-button primary">Start room</button>
+                            <div class="room-actions">
+                                <button id="room-host-btn" class="settings-button primary" type="submit">Start room</button>
+                            </div>
                         </form>
-                    </details>
+                    </div>
                 </div>
 
-                <div id="room-active" class="room-settings-stack hidden">
-                    <section class="room-settings-group" aria-labelledby="room-invite-heading">
-                        <h3 id="room-invite-heading">Invite</h3>
-                        <div class="room-code-display">
-                            <strong id="room-code-value"></strong>
-                            <button id="room-copy-link" class="settings-button">Copy invite link</button>
+                <div id="room-active-wrapper" class="room-settings-stack">
+                    <p id="room-offline-note" class="settings-hint">You are not in a room right now. Use Join a room or Host a room to start listening together.</p>
+                    <div id="room-active" class="room-settings-stack hidden">
+                        <section class="room-settings-group" aria-labelledby="room-invite-heading">
+                            <h3 id="room-invite-heading">Invite</h3>
+                            <div class="room-code-display">
+                                <strong id="room-code-value"></strong>
+                                <button id="room-copy-link" class="settings-button" type="button">Copy invite link</button>
+                            </div>
+                        </section>
+                        <section class="room-settings-group" aria-labelledby="room-members-heading">
+                            <h3 id="room-members-heading">Members</h3>
+                            <div id="room-members" class="room-members"></div>
+                        </section>
+                        <section id="room-upload-controls" class="room-settings-group hidden" aria-labelledby="room-upload-heading">
+                            <h3 id="room-upload-heading">Add a song</h3>
+                            <div class="room-field">
+                                <label for="room-upload-position">Queue position</label>
+                                <select id="room-upload-position" class="settings-select">
+                                    <option value="end">End of queue</option><option value="next">Play next</option><option value="first">Top of queue</option>
+                                </select>
+                            </div>
+                            <div class="room-actions">
+                                <button id="room-upload-song" class="settings-button" type="button">Choose audio file…</button>
+                            </div>
+                        </section>
+                        <section id="room-telegram-controls" class="room-settings-group hidden" aria-labelledby="room-telegram-heading">
+                            <h3 id="room-telegram-heading">Telegram</h3>
+                            <div class="room-actions">
+                                <button id="room-telegram-pair" class="settings-button" type="button">Get pairing code</button>
+                            </div>
+                            <p id="room-telegram-code" class="settings-hint" role="status"></p>
+                        </section>
+                        <div class="room-actions">
+                            <button id="room-leave-btn" class="settings-button danger" type="button">Leave room</button>
                         </div>
-                    </section>
-                    <section class="room-settings-group" aria-labelledby="room-members-heading">
-                        <h3 id="room-members-heading">Members</h3>
-                        <div id="room-members" class="room-members"></div>
-                    </section>
-                    <section id="room-upload-controls" class="room-settings-group hidden" aria-labelledby="room-upload-heading">
-                        <h3 id="room-upload-heading">Add a song</h3>
-                        <label for="room-upload-position">Queue position</label>
-                        <select id="room-upload-position" class="settings-select">
-                            <option value="end">End of queue</option><option value="next">Play next</option><option value="first">Top of queue</option>
-                        </select>
-                        <button id="room-upload-song" class="settings-button">Choose audio file…</button>
-                    </section>
-                    <section id="room-telegram-controls" class="room-settings-group hidden" aria-labelledby="room-telegram-heading">
-                        <h3 id="room-telegram-heading">Telegram</h3>
-                        <button id="room-telegram-pair" class="settings-button">Get pairing code</button>
-                        <p id="room-telegram-code" class="settings-hint" role="status"></p>
-                    </section>
-                    <button id="room-leave-btn" class="settings-button danger">Leave room</button>
+                    </div>
                 </div>
             </section>
         </div>
@@ -866,11 +948,7 @@
                 <span class="panel-title">Playlist</span>
                 <div id="playlist-status" class="playlist-status" role="status" aria-live="polite"></div>
             </div>
-            <button id="playlist-open-link" class="settings-button">Open link</button>
             <button id="playlist-options-open" class="settings-button">Options</button>
-            <button id="close-playlist-btn" class="close-drawer-btn" title="Back to player" aria-label="Back to player">
-                <svg data-icon="back" viewBox="0 0 24 24" aria-hidden="true"></svg>
-            </button>
         </div>
         <input id="library-search-input" class="library-search-input" type="search"
                placeholder="Search title, artist, album…" aria-label="Search songs" autocomplete="off"/>
@@ -901,56 +979,80 @@
         <div id="playlist-results" class="playlist-results"></div>
     </div>
 
-    <section id="tab-playlist-options" class="tab-panel" aria-label="Playlist options">
+    <section id="tab-playlist-options" class="tab-panel" aria-label="Playlist options" dir="ltr">
         <div class="panel-head">
-            <button id="playlist-options-back" class="settings-button">Back to songs</button>
+            <button id="playlist-options-back" class="settings-button playlist-back-btn" type="button">
+                <svg data-icon="chevron-left" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+                <span>Back to songs</span>
+            </button>
             <span id="playlist-options-title" class="panel-title">Playlist options</span>
         </div>
         <div class="settings-scroll playlist-options-content">
-            <details class="settings-block playlist-option-section" id="playlist-selected-actions" open><summary>This playlist</summary>
-        <div class="settings-row named-playlist-controls">
+            <section class="playlist-option-card" id="playlist-selected-actions">
+                <div class="playlist-card-head">
+                    <h3>This playlist</h3>
+                    <p>Manage the currently selected playlist.</p>
+                </div>
+                <div class="playlist-card-actions named-playlist-controls">
+                    <button id="named-playlist-play" class="settings-button primary" type="button">Play All</button>
+                    <button id="named-playlist-add-current" class="settings-button" type="button">Add Current Song</button>
+                    <button id="named-playlist-delete" class="settings-button danger" type="button">Delete List</button>
+                </div>
+            </section>
 
-            <button id="named-playlist-play" class="settings-button">Play All</button>
-            <button id="named-playlist-add-current" class="settings-button">Add Song</button>
-            <button id="named-playlist-delete" class="settings-button danger">Delete List</button>
-        </div>
-            </details>
-            <details class="settings-block playlist-option-section"><summary>Play music from a link</summary>
+            <section class="playlist-option-card" id="playlist-link-section">
+                <div class="playlist-card-head">
+                    <h3>Play from a link</h3>
+                    <p>YouTube, YouTube Music, Spotify, SoundCloud, Bandcamp, or direct audio URLs.</p>
+                </div>
                 <div class="remote-audio-controls link-player">
                     <label class="link-field" for="remote-audio-url">Song or playlist URL</label>
-                    <input id="remote-audio-url" class="settings-input" type="url" placeholder="Paste an HTTPS link"/>
-                    <p class="settings-hint">YouTube, YouTube Music, Spotify, SoundCloud, Bandcamp, and direct audio links. Spotify uses a public audio match.</p>
+                    <input id="remote-audio-url" class="settings-input" type="url" placeholder="https://…"/>
                     <div class="link-actions">
-                        <button id="remote-audio-play" class="settings-button primary">Play &amp; cache</button>
-                        <button id="remote-audio-stream" class="settings-button">Stream single link</button>
-                        <button id="remote-audio-cancel" class="settings-button" disabled>Cancel</button>
+                        <button id="remote-audio-play" class="settings-button primary" type="button">Play &amp; cache</button>
+                        <button id="remote-audio-stream" class="settings-button" type="button">Stream</button>
+                        <button id="remote-audio-cancel" class="settings-button" type="button" disabled>Cancel</button>
                     </div>
-                    <div class="link-actions">
+                    <div class="link-actions link-queue-row">
                         <select id="remote-audio-position" class="settings-select" aria-label="Add link to queue position">
-                            <option value="end">Queue End</option><option value="next">Play Next</option><option value="first">Queue Top</option>
+                            <option value="end">Queue End</option>
+                            <option value="next">Play Next</option>
+                            <option value="first">Queue Top</option>
                         </select>
-                        <button id="remote-audio-add" class="settings-button">Add to queue</button>
+                        <button id="remote-audio-add" class="settings-button" type="button">Add to queue</button>
                     </div>
                     <div class="link-actions">
-                        <button id="remote-audio-save" class="settings-button">Save current track</button>
-                        <button id="remote-audio-download" class="settings-button">Export MP3…</button>
+                        <button id="remote-audio-save" class="settings-button" type="button">Save current track</button>
+                        <button id="remote-audio-download" class="settings-button" type="button">Export MP3…</button>
                     </div>
                     <p class="settings-hint">Temporary audio expires after two days. Save a track to keep it in your library.</p>
                 </div>
-            </details>
-            <details class="settings-block playlist-option-section"><summary>Create a playlist</summary>
-        <div class="settings-row named-playlist-controls">
-            <input id="named-playlist-name" class="settings-input" maxlength="80" placeholder="New playlist name" aria-label="New playlist name"/>
-            <button id="named-playlist-create" class="settings-button">Create</button>
-            <button id="named-playlist-save-queue" class="settings-button">Save Queue</button>
-        </div>
-            </details>
-            <details class="settings-block playlist-option-section"><summary>Import and export</summary>
-        <div class="settings-row named-playlist-controls">
-            <button id="named-playlist-import" class="settings-button">Import List</button>
-            <button id="named-playlist-export" class="settings-button">Export List</button>
-        </div>
-            </details>
+            </section>
+
+            <section class="playlist-option-card">
+                <div class="playlist-card-head">
+                    <h3>Create a playlist</h3>
+                    <p>Start a blank list or snapshot your current queue.</p>
+                </div>
+                <div class="playlist-create-row named-playlist-controls">
+                    <input id="named-playlist-name" class="settings-input" maxlength="80" placeholder="New playlist name" aria-label="New playlist name"/>
+                    <div class="playlist-card-actions">
+                        <button id="named-playlist-create" class="settings-button primary" type="button">Create</button>
+                        <button id="named-playlist-save-queue" class="settings-button" type="button">Save Queue</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="playlist-option-card">
+                <div class="playlist-card-head">
+                    <h3>Import &amp; export</h3>
+                    <p>Load or save M3U, PLS, or JSON playlist files.</p>
+                </div>
+                <div class="playlist-card-actions named-playlist-controls">
+                    <button id="named-playlist-import" class="settings-button" type="button">Import List</button>
+                    <button id="named-playlist-export" class="settings-button" type="button">Export List</button>
+                </div>
+            </section>
         </div>
         <p id="playlist-options-status" class="playlist-status" role="status"></p>
     </section>
@@ -1063,6 +1165,9 @@
             <span class="tab-btn-label">Settings</span>
         </button>
     </nav>
+    <button id="tab-bar-handle" class="tab-bar-handle" type="button" title="Hover to show tabs" aria-label="Show navigation tabs">
+        <span class="tab-bar-handle-pill" aria-hidden="true"></span>
+    </button>
 </div>
 
 <div id="toast-stack" class="toast-stack" aria-label="Notifications"></div>
@@ -1227,7 +1332,7 @@
         <svg data-icon="pin" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>
         <span>Stick (Ctrl+Alt+D)</span>
     </button>
-    <button class="dropdown-item" data-view-mode="fullscreen" role="menuitemradio" aria-checked="false">Full screen (F11)</button>
+    <button class="dropdown-item" data-view-mode="fullscreen" role="menuitemradio" aria-checked="false">Maximize (F11)</button>
 
     <hr class="dropdown-divider">
     <span class="menu-label">Application</span>

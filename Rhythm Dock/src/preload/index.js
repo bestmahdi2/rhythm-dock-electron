@@ -73,6 +73,11 @@ contextBridge.exposeInMainWorld('api', {
     openAuthorUrl: () => ipcRenderer.send('open-author-url'),
     toggleLyricsVisibility: (isVisible) => ipcRenderer.send('toggle-lyrics-visibility', isVisible), // <-- ADD THIS LINE
     getAppVersion: () => ipcRenderer.invoke('get-app-version'),
+    openWhatsNew: (options) => ipcRenderer.invoke('whats-new-open', options),
+    onWhatsNewAutoOpenChanged: (callback) => ipcRenderer.on('whats-new-auto-open-changed', (_e, value) => callback(value)),
+    getPlayingIconConfig: () => ipcRenderer.invoke('app-icon:get-config'),
+    setPlayingIconConfig: (patch) => ipcRenderer.invoke('app-icon:set-config', patch),
+    pickPlayingIconImage: () => ipcRenderer.invoke('app-icon:pick-image'),
 
     // --- Library (#16, #17) ---
     librarySearch: (query) => ipcRenderer.invoke('library-search', query),
@@ -163,6 +168,7 @@ contextBridge.exposeInMainWorld('api', {
     // --- Window / full-screen lyrics (Phase 9) ---
     setFullscreen: (enabled) => ipcRenderer.invoke('window:set-fullscreen', enabled),
     isFullscreen: () => ipcRenderer.invoke('window:is-fullscreen'),
+    restoreFromMaximizeDrag: (coords) => ipcRenderer.invoke('window:restore-from-maximize-drag', coords),
     onFullscreenChanged: (callback) => ipcRenderer.on(
         'window:fullscreen-changed', (_e, enabled) => callback(enabled)
     ),

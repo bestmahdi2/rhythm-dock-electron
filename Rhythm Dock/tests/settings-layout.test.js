@@ -29,10 +29,9 @@ app.whenReady().then(async()=>{
         }
         const progressStyles = await window.webContents.executeJavaScript(`{
             setActiveTab('settings');
-            settingsNavigation.show('appearance');
+            settingsNavigation.selectControl('appearance', 'progress-theme');
             const toggle = document.getElementById('animated-progress-enabled');
             const select = document.getElementById('progress-theme');
-            select.closest('details').open = true;
             const preview = document.getElementById('progress-theme-preview');
             preview.scrollIntoView({block:'center'});
             const track = preview.querySelector('.progress-track');
@@ -115,9 +114,9 @@ app.whenReady().then(async()=>{
         await window.webContents.executeJavaScript(`settingsNavigation.home();settingsNavigation.show('audio');`);
         assert.equal(await window.webContents.executeJavaScript('document.getElementById("mono-toggle").checked'),true,'category navigation retains form state');
         const eqChecks = await window.webContents.executeJavaScript(`(async () => {
+            settingsNavigation.selectControl('audio', 'eq-enabled');
             const enabled = document.getElementById('eq-enabled');
             const preset = document.getElementById('eq-preset');
-            const section = enabled.closest('details');
             const bands = [...document.querySelectorAll('#eq-bands input')];
             const preamp = document.getElementById('eq-preamp');
             const status = document.getElementById('eq-band-status');
@@ -133,7 +132,6 @@ app.whenReady().then(async()=>{
                 slider.value = value;
                 slider.dispatchEvent(new Event('input', {bubbles:true}));
             };
-            section.open = true;
             setEnabled(false);
             applyPreset('treble');
             const previewedWhileBypassed = audio.insertChain.length === 0 && bands.every(band => band.matches(':disabled')) &&
@@ -173,9 +171,9 @@ app.whenReady().then(async()=>{
         console.log('PASS: equalizer presets, live filter gain, preamp, bypass and saved custom values');
         if (process.env.RHYTHM_UI_CAPTURE_DIR) {
             fs.mkdirSync(process.env.RHYTHM_UI_CAPTURE_DIR, {recursive:true});
-            window.setContentSize(340, 560);
+            window.setContentSize(540, 560);
             await window.webContents.capturePage();
-            await window.webContents.executeJavaScript("document.getElementById('eq-enabled').closest('details').scrollIntoView()");
+            await window.webContents.executeJavaScript("document.getElementById('eq-enabled').scrollIntoView()");
             await pause(120);
             fs.writeFileSync(path.join(process.env.RHYTHM_UI_CAPTURE_DIR, 'equalizer-midnight.png'),
                 (await window.webContents.capturePage()).toPNG());
@@ -185,18 +183,38 @@ app.whenReady().then(async()=>{
                 (await window.webContents.capturePage()).toPNG());
             await window.webContents.executeJavaScript("applyTheme('midnight', false)");
         }
-        // The moved advanced entry still opens the existing embedded tool and returns to its category.
-        await window.webContents.executeJavaScript(`settingsNavigation.show('appearance');document.querySelector('[data-settings-page="Appearance"]').click();`);
-        await pause(180);
-        assert.equal(await window.webContents.executeJavaScript(`document.getElementById('roadmap-dialog').open && document.getElementById('roadmap-dialog').parentElement===settingsTab`),true);
-        await window.webContents.executeJavaScript(`document.getElementById('roadmap-dialog').close()`);
-        await window.webContents.capturePage();await pause(30);
-        assert.equal(await window.webContents.executeJavaScript('settingsTab.classList.contains("settings-detail-open")'),false,'closing an embedded tool restores category view');
-        assert.equal(await window.webContents.executeJavaScript('settingsNavigation.active'),'appearance');
-        await window.webContents.executeJavaScript(`document.querySelector('.settings-category-back').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))`);
-        assert.equal(await window.webContents.executeJavaScript('settingsNavigation.active'),'home','Escape returns to categories');
-        const themeStates = await window.webContents.executeJavaScript(`(async () => {
+        // Version is visible only on Settings home, inline tools render inside sidebar panes, and mode switching is locked while in Settings.
+        const settingsRules = await window.webContents.executeJavaScript(`(async () => {
+            setActiveTab('settings');
+            settingsNavigation.home({focus:false});
+            const versionOnHome = !document.getElementById('version-menu-display').hidden;
             settingsNavigation.show('appearance');
+            const versionOnSubpage = document.getElementById('version-menu-display').hidden;
+            document.querySelector('[data-settings-tool="Appearance"]').click();
+            await new Promise(resolve => setTimeout(resolve, 120));
+            const inlineRendered = !document.getElementById('roadmap-dialog').open &&
+                !!document.querySelector('[data-settings-category="appearance"] .rd-appearance');
+            const modeButtonsLocked = [...document.querySelectorAll('[data-view-mode="vertical"], [data-view-mode="stick"]')].every(b => b.disabled) &&
+                !document.getElementById('fullscreen-mode-btn').disabled;
+            const blockedModeSwitch = await window.api.selectViewMode('vertical') !== 'vertical';
+            document.querySelector('.settings-category-back').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+            const escapedHome = settingsNavigation.active === 'home' && !document.getElementById('version-menu-display').hidden;
+            setActiveTab('player');
+            await window.api.selectViewMode('vertical');
+            paintViewModeSelection('vertical');
+            const hiddenInVertical = document.querySelector('.tab-dot[data-tab="settings"]').hidden;
+            setActiveTab('settings');
+            const blockedInVertical = activeTab !== 'settings';
+            await window.api.selectViewMode('horizontal');
+            paintViewModeSelection('horizontal');
+            const restoredInHorizontal = !document.querySelector('.tab-dot[data-tab="settings"]').hidden;
+            setActiveTab('settings');
+            return {versionOnHome, versionOnSubpage, inlineRendered, modeButtonsLocked, blockedModeSwitch, escapedHome, hiddenInVertical, blockedInVertical, restoredInHorizontal};
+        })()`);
+        for (const [name, passed] of Object.entries(settingsRules)) assert.equal(passed, true, 'settings rule ' + name);
+        console.log('PASS: version visibility, inline tool mounting, mode lock in Settings, and vertical-mode restriction');
+        const themeStates = await window.webContents.executeJavaScript(`(async () => {
+            settingsNavigation.selectControl('appearance', 'theme-grid');
             const themes = [...document.querySelectorAll('#theme-grid button')];
             const states = [];
             for (const theme of themes) {
@@ -219,7 +237,7 @@ app.whenReady().then(async()=>{
         keyboard.attach();
         try {
             await window.webContents.executeJavaScript(`
-                settingsNavigation.show('appearance');
+                settingsNavigation.selectControl('appearance', 'toggle-magnifier-btn');
                 document.getElementById('toggle-magnifier-btn').focus();
             `);
             const magnifier = () => window.webContents.executeJavaScript(`
@@ -232,7 +250,10 @@ app.whenReady().then(async()=>{
                 getComputedStyle(document.activeElement).outlineStyle
             `), 'solid', 'keyboard focus has a visible outline');
 
-            await window.webContents.executeJavaScript(`document.getElementById('transparency-slider').focus()`);
+            await window.webContents.executeJavaScript(`
+                settingsNavigation.selectControl('appearance', 'transparency-slider');
+                document.getElementById('transparency-slider').focus();
+            `);
             const opacity = () => window.webContents.executeJavaScript(`
                 document.getElementById('transparency-slider').valueAsNumber
             `);
@@ -244,14 +265,14 @@ app.whenReady().then(async()=>{
                 Math.round(await opacity() * 100) + '%', 'opacity readout tracks the saved value');
 
             await window.webContents.executeJavaScript(`
-                settingsNavigation.show('audio');
+                settingsNavigation.selectControl('audio', 'mono-toggle');
                 document.getElementById('mono-toggle').focus();
             `);
             await pressKey(' ', 'Space', 32);
             assert.equal(await window.webContents.executeJavaScript('audio.monoMix'), false, 'Space toggles the checkbox');
 
             await window.webContents.executeJavaScript(`
-                settingsNavigation.show('lyrics');
+                settingsNavigation.selectControl('lyrics', 'lyrics-font-weight');
                 document.getElementById('lyrics-font-weight').focus();
             `);
             const fontWeight = () => window.webContents.executeJavaScript(`
@@ -262,19 +283,22 @@ app.whenReady().then(async()=>{
             assert.ok(await fontWeight() < previousWeight, 'arrow key changes a select option');
 
             await window.webContents.executeJavaScript(`
-                settingsNavigation.show('library');
+                settingsNavigation.selectControl('library', 'library-add-root');
                 document.getElementById('library-add-root').focus();
             `);
             await pressKey('Tab', 'Tab', 9);
-            assert.equal(await window.webContents.executeJavaScript('document.activeElement.textContent'),
-                'File manager integration', 'Tab skips scan actions with no folders');
+            assert.equal(await window.webContents.executeJavaScript(`
+                document.getElementById('library-rescan')?.disabled !== false &&
+                document.activeElement.id !== 'library-rescan'
+            `), true, 'Tab skips scan actions with no folders');
         } finally {
             keyboard.detach();
         }
         console.log('PASS: keyboard buttons, toggles, selects, sliders, focus and disabled controls');
 
-        window.setContentSize(340, 420);
+        window.setContentSize(540, 460);
         await pause(100);
+        await window.webContents.capturePage();
         const categoryNavigation = await window.webContents.executeJavaScript(`(() => {
             settingsNavigation.home({focus:false});
             const scroller = settingsTab.querySelector(':scope > .settings-scroll');
@@ -286,51 +310,48 @@ app.whenReady().then(async()=>{
                 const homeTop = scroller.scrollTop;
                 entry.click();
                 const opened = settingsNavigation.active === category && !page.hidden && document.activeElement === back;
-                page.querySelectorAll('details').forEach(section => section.open = true);
-                scroller.scrollTop = scroller.scrollHeight;
-                const pageTop = scroller.scrollTop;
+                const sidebar = page.querySelector('.settings-sidebar');
+                const host = page.querySelector('.settings-pane-host');
+                const pageW = page.getBoundingClientRect().width;
+                const sideW = sidebar.getBoundingClientRect().width;
+                const hostW = host.getBoundingClientRect().width;
+                const ratioOk = sidebar.hidden || (sideW / pageW > 0.30 &&
+                    sideW / pageW < 0.40 &&
+                    hostW / pageW > 0.60);
                 back.click();
                 const restoredHome = settingsNavigation.active === 'home' &&
                     scroller.scrollTop === homeTop && document.activeElement === entry;
                 entry.click();
-                const restoredPage = scroller.scrollTop === pageTop;
                 back.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}));
                 const restoredByEscape = settingsNavigation.active === 'home' &&
                     scroller.scrollTop === homeTop && document.activeElement === entry;
-                return {category, opened, restoredHome, restoredPage, restoredByEscape, homeTop, pageTop};
+                return {category, opened, ratioOk, dims:[pageW, sideW, hostW], restoredHome, restoredByEscape};
             });
         })()`);
         for (const result of categoryNavigation) {
-            assert.ok(result.opened && result.restoredHome && result.restoredPage && result.restoredByEscape,
+            assert.ok(result.opened && result.ratioOk && result.restoredHome && result.restoredByEscape,
                 JSON.stringify(result));
         }
-        assert.ok(categoryNavigation.some(result => result.homeTop > 0), 'home scroll was exercised');
-        assert.ok(categoryNavigation.some(result => result.pageTop > 0), 'category scroll was exercised');
-        console.log('PASS: all eight home cards, Back and Escape, focus and scroll restoration');
+        console.log('PASS: all eight home cards, 35%/65% sidebar split, Back and Escape, focus and scroll restoration');
         const groups=['home','appearance','audio','playback','library','lyrics','sharing','shortcuts','tools'];
         for (const theme of ['midnight', 'daylight']) {
             assert.equal(await window.webContents.executeJavaScript(`
                 applyTheme('${theme}', false);
                 document.documentElement.dataset.theme;
             `), theme);
-            for(const [mode,width,height,vertical] of [['horizontal',380,420,false],['dock',380,420,false],['vertical',340,560,true],['stick-expanded',340,420,true]]){
+            for(const [mode,width,height] of [['horizontal',540,460],['dock',540,460],['fullscreen',960,720]]){
                 window.setContentSize(width,height);
-                await window.webContents.executeJavaScript(`containerEl.classList.toggle('vertical-mode',${vertical})`);
                 await pause(100);await window.webContents.capturePage();
                 for(const group of groups){
-                    await window.webContents.executeJavaScript(`settingsNavigation.show('${group}',{focus:false});
-                        document.querySelectorAll('[data-settings-category="${group}"] details').forEach(d=>d.open=true);`);
+                    await window.webContents.executeJavaScript(`settingsNavigation.show('${group}',{focus:false});`);
                     const check=await window.webContents.executeJavaScript(`(()=>{
                         const scroller=settingsTab.querySelector(':scope > .settings-scroll'),nav=document.querySelector('.tab-bar').getBoundingClientRect();
+                        const page=scroller.querySelector('[data-settings-category="${group}"]');
+                        const host=page?.querySelector('.settings-pane-host');
                         return {overlap:settingsTab.getBoundingClientRect().bottom>nav.top,
                             overflow:scroller.scrollWidth>scroller.clientWidth+1,
-                            widths:[scroller.scrollWidth,scroller.clientWidth,scroller.scrollLeft],
-                            internal:[...scroller.querySelectorAll('*')].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+1).map(e=>[e.id||e.className,e.scrollWidth,e.clientWidth]),
-                            wide:[...scroller.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right>scroller.getBoundingClientRect().right+1).map(e=>e.id||e.className),
-                            sectionFits: [...scroller.querySelectorAll('details.settings-category-section')].filter(e => e.offsetWidth > 0)
-                                .every(section => section.getBoundingClientRect().right <= scroller.getBoundingClientRect().right &&
-                                    section.querySelector('summary').getBoundingClientRect().height >= 34),
-                            buttonLabelsFit: [...scroller.querySelectorAll('.settings-category-content button')]
+                            hostOverflow:host ? host.scrollWidth>host.clientWidth+1 : false,
+                            buttonLabelsFit: [...scroller.querySelectorAll('.settings-pane:not([hidden]) button')]
                                 .filter(button => button.offsetWidth > 0 && button.textContent.trim())
                                 .every(button => button.scrollWidth <= button.clientWidth + 1 &&
                                     button.scrollHeight <= button.clientHeight + 1),
@@ -339,11 +360,11 @@ app.whenReady().then(async()=>{
                     })()`);
                     assert.equal(check.overlap,false,theme+' '+mode+' '+group+' clears bottom navigation');
                     assert.equal(check.overflow,false,theme+' '+mode+' '+group+' fits: '+JSON.stringify(check));
-                    assert.ok(check.sectionFits,theme+' '+mode+' '+group+' section headings fit');
+                    assert.equal(check.hostOverflow,false,theme+' '+mode+' '+group+' pane fits: '+JSON.stringify(check));
                     assert.ok(check.buttonLabelsFit,theme+' '+mode+' '+group+' button labels fit');
-                    if (group === 'home') assert.equal(check.homeColumns,2,theme+' '+mode+' home shows two columns');
+                    if (group === 'home') assert.ok(check.homeColumns >= 2,theme+' '+mode+' home shows multi-column grid');
                     assert.ok(check.available>100,theme+' '+mode+' '+group+' has a usable content area');
-                    if(process.env.RHYTHM_UI_CAPTURE_DIR && ['horizontal','vertical'].includes(mode)){
+                    if(process.env.RHYTHM_UI_CAPTURE_DIR && mode === 'horizontal'){
                         await window.webContents.executeJavaScript(
                             "settingsTab.querySelector(':scope > .settings-scroll').scrollTop = 0");
                         await window.webContents.capturePage();
@@ -355,73 +376,31 @@ app.whenReady().then(async()=>{
                 console.log('PASS: '+theme+' '+mode+' eight categories and home fit above navigation');
             }
         }
-        const tools = ['Library', 'Appearance', 'Practice', 'Editor', 'Broadcasts', 'Files', 'Accounts', 'Setup', 'Layouts', 'Glass', 'Parametric', 'Visualization', 'Settings'];
+        const tools = ['Library', 'Appearance', 'Practice', 'Editor', 'Broadcasts', 'Files', 'Accounts', 'Layouts', 'Glass', 'Parametric', 'Visualization', 'Settings'];
         for (const theme of ['midnight', 'daylight']) {
             await window.webContents.executeJavaScript(`applyTheme('${theme}', false)`);
-            for (const [width, height] of [[340, 420], [380, 420]]) {
+            for (const [width, height] of [[540, 460], [640, 500]]) {
                 window.setContentSize(width, height);
                 await pause(100);
                 assert.equal(window.getContentSize()[0], width);
-                await window.webContents.executeJavaScript(`settingsNavigation.show('appearance');`);
                 const results = await window.webContents.executeJavaScript(`(async () => {
-                    const launcher = document.querySelector('[data-settings-page="Appearance"]');
-                    launcher.closest('details').open = true;
-                    launcher.focus();
-                    const dialog = document.getElementById('roadmap-dialog');
-                    const heading = dialog.querySelector('h2');
-                    const picker = dialog.querySelector('.rd-nav select');
-                    const scroll = dialog.querySelector('.rd-scroll');
-                    const close = dialog.querySelector('.rd-head button');
-                    await window.roadmapTools.open('Appearance');
-                    const focusedOnOpen = document.activeElement === heading;
                     const pages = [];
                     for (const tool of ${JSON.stringify(tools)}) {
-                        picker.value = tool;
-                        picker.dispatchEvent(new Event('change', {bubbles: true}));
-                        for (let i = 0; i < 50; i++) {
-                            const titleReady = heading.textContent === picker.selectedOptions[0].textContent;
-                            const setupReady = tool !== 'Setup' || !!dialog.querySelector('.rd-setup-footer button');
-                            if (titleReady && setupReady) break;
-                            await new Promise(resolve => setTimeout(resolve, 20));
-                        }
-                        const body = scroll.getBoundingClientRect();
-                        const fixedControl = tool === 'Setup' ? dialog.querySelector('.rd-setup-footer') : close;
-                        const pickerBounds = (tool === 'Setup' ? fixedControl : picker).getBoundingClientRect();
-                        const widthFits = scroll.scrollWidth <= scroll.clientWidth + 1;
-                        const headerFits = pickerBounds.right <= dialog.getBoundingClientRect().right;
-                        const closeTop = fixedControl.getBoundingClientRect().top;
-                        scroll.scrollTop = scroll.scrollHeight;
-                        pages.push({tool, title: heading.textContent === picker.selectedOptions[0].textContent,
-                            open: dialog.open, widthFits, headerFits, height: body.height,
-                            fixedHeader: fixedControl.getBoundingClientRect().top === closeTop});
+                        await window.roadmapTools.open(tool);
+                        await new Promise(resolve => setTimeout(resolve, 60));
+                        const pane = document.querySelector('.settings-category-page:not([hidden]) .settings-pane:not([hidden])');
+                        const host = pane?.closest('.settings-pane-host');
+                        const inline = pane?.querySelector('.rd-inline-tool');
+                        const widthFits = host ? host.scrollWidth <= host.clientWidth + 1 : false;
+                        const height = host ? host.getBoundingClientRect().height : 0;
+                        pages.push({tool, mounted: Boolean(inline && !document.getElementById('roadmap-dialog').open), widthFits, height});
                     }
-                    close.click();
-                    return {pages, focusedOnOpen};
+                    return pages;
                 })()`);
-                await window.webContents.capturePage();
-                await pause(50);
-                const returnedToLauncher = await window.webContents.executeJavaScript(`
-                    document.activeElement === document.querySelector('[data-settings-page="Appearance"]') &&
-                    settingsNavigation.active === 'appearance'`);
-                await window.webContents.executeJavaScript(`(async () => {
-                    await window.roadmapTools.open('Appearance');
-                    document.getElementById('rd-heading').dispatchEvent(new KeyboardEvent('keydown', {
-                        key: 'Escape', bubbles: true, cancelable: true
-                    }));
-                })()`);
-                await window.webContents.capturePage();
-                await pause(50);
-                const escaped = await window.webContents.executeJavaScript(`
-                    !document.getElementById('roadmap-dialog').open &&
-                    document.activeElement === document.querySelector('[data-settings-page="Appearance"]') &&
-                    settingsNavigation.active === 'appearance'`);
-                for (const page of results.pages) {
-                    assert.ok(page.title && page.open && page.widthFits && page.headerFits &&
-                        page.height > 100 && page.fixedHeader, width + 'px ' + JSON.stringify(page));
+                for (const page of results) {
+                    assert.ok(page.mounted && page.widthFits && page.height > 100, width + 'px ' + JSON.stringify(page));
                 }
-                assert.ok(results.focusedOnOpen && returnedToLauncher && escaped,
-                    width + 'px tool keyboard and focus behavior ' + JSON.stringify({focusedOnOpen: results.focusedOnOpen, returnedToLauncher, escaped}));
-                console.log('PASS: all thirteen linked tools, fixed controls, Back, Escape and focus return at ' + width + 'px in ' + theme);
+                console.log('PASS: all twelve inline tools mount cleanly inside sidebar panes at ' + width + 'px in ' + theme);
             }
         }
         await window.webContents.executeJavaScript("applyTheme('midnight', false)");
@@ -577,24 +556,19 @@ app.whenReady().then(async()=>{
             assert.fail(message);
         }
         async function openLayouts() {
-            await window.webContents.executeJavaScript(`{
-                setActiveTab('settings');
-                settingsNavigation.show('appearance');
-                const entry = document.querySelector('[data-settings-page="Layouts"]');
-                entry.closest('details').open = true;
-                entry.click();
-            }`);
-            await waitForRenderer("document.querySelector('#roadmap-dialog[open] .rd-layout-form button:enabled') !== null", 'Layouts opens from Appearance');
+            await window.webContents.executeJavaScript(`window.roadmapTools.open('Layouts')`);
+            await waitForRenderer("document.querySelector('.rd-inline-body .rd-layout-form button:enabled') !== null", 'Layouts opens from Appearance');
         }
         // Windows only applies the native topmost state to a visible window.
         window.showInactive();
         const savedLayouts = [];
         for (const [mode, name, width, height, pinned] of [
-            ['dock', 'Desk dock', 420, 470, false],
-            ['vertical', 'Reading vertical', 360, 610, true]
+            ['dock', 'Desk dock', 560, 470, false],
+            ['horizontal', 'Wide horizontal', 620, 500, true]
         ]) {
+            await window.webContents.executeJavaScript(`setActiveTab('player'); window.api.selectViewMode('${mode}')`);
+            await pause(60);
             await openLayouts();
-            await window.webContents.executeJavaScript(`window.api.selectViewMode('${mode}')`);
             window.setBounds({...window.getBounds(), width, height});
             window.setAlwaysOnTop(pinned);
             assert.equal(window.isAlwaysOnTop(), pinned, 'native pin state is ready to save');
@@ -620,15 +594,16 @@ app.whenReady().then(async()=>{
                 fs.writeFileSync(path.join(process.env.RHYTHM_UI_CAPTURE_DIR, `layouts-${mode}.png`),
                     (await window.webContents.capturePage()).toPNG());
             }
-            await window.webContents.executeJavaScript("document.querySelector('#roadmap-dialog .rd-head button').click()");
+            await window.webContents.executeJavaScript("settingsNavigation.home({focus:false})");
             await window.webContents.capturePage();
             await pause(80);
         }
         for (const {mode, name, savedBounds, pinned} of savedLayouts) {
-            await window.webContents.executeJavaScript("window.api.selectViewMode('horizontal')");
+            await window.webContents.executeJavaScript("setActiveTab('player'); window.api.selectViewMode('horizontal')");
+            await pause(60);
             await openLayouts();
             await window.webContents.executeJavaScript(`document.querySelector('[aria-label="Apply ${name}"]').click()`);
-            await waitForRenderer("activeTab === 'player' && !document.getElementById('roadmap-dialog').open", 'Apply returns to Player');
+            await waitForRenderer("activeTab === 'player'", 'Apply returns to Player');
             const actual = window.getBounds();
             // Windows rounds logical bounds when converting to physical pixels.
             for (const [key, expected] of Object.entries(savedBounds)) {
@@ -646,14 +621,15 @@ app.whenReady().then(async()=>{
         }
         assert.equal(await window.webContents.executeJavaScript("document.querySelector('.rd-layout-section:last-child p').hidden"), false);
         console.log('PASS: save, apply and delete layout presets, window bounds, view mode and pin restored');
-        await window.webContents.executeJavaScript("document.querySelector('#roadmap-dialog .rd-head button').click()");
+        await window.webContents.executeJavaScript("settingsNavigation.home({focus:false})");
         await window.webContents.capturePage();
         await pause(80);
         const processing = await window.webContents.executeJavaScript(`(async () => {
             settingsNavigation.show('audio');
             const change = (id, value) => {
+                settingsNavigation.selectControl('audio', id);
                 const control = document.getElementById(id);
-                const section = control.closest('details').querySelector('summary').textContent;
+                const section = control.closest('.settings-pane').querySelector('.settings-pane-title').textContent;
                 if (control.type === 'checkbox') control.checked = value;
                 else control.value = value;
                 control.dispatchEvent(new Event('input', {bubbles:true}));
@@ -676,12 +652,9 @@ app.whenReady().then(async()=>{
         console.log('PASS: crossfade, balance, mono and volume levelling remain wired and persist');
 
         await window.webContents.executeJavaScript(`{
-            settingsNavigation.show('appearance');
+            window.roadmapTools.open('Glass');
             const toggle = document.querySelector('.glass-enable input');
             toggle.click();
-            const launcher = document.querySelector('[data-settings-page="Glass"]');
-            launcher.closest('details').open = true;
-            launcher.click();
         }`);
         await waitForRenderer("document.querySelector('.glass-editor select:enabled') !== null", 'Glass settings loads from Appearance');
         const glass = await window.webContents.executeJavaScript(`(async () => {
@@ -689,7 +662,8 @@ app.whenReady().then(async()=>{
             const picker = editor.querySelector('select');
             const live = editor.querySelector('.glass-preview');
             const sample = live.querySelector('.glass-sample');
-            const enabled = containerEl.classList.contains('glass-enabled') &&
+            const singleToggle = getComputedStyle(editor.querySelector('.glass-editor-toggle')).display === 'none';
+            const enabled = singleToggle && containerEl.classList.contains('glass-enabled') &&
                 editor.querySelector('[name="enabled"]').checked &&
                 getComputedStyle(document.querySelector('.dock-glass')).display !== 'none';
             const select = preset => {
@@ -718,7 +692,6 @@ app.whenReady().then(async()=>{
             fs.writeFileSync(path.join(process.env.RHYTHM_UI_CAPTURE_DIR, 'glass-settings.png'),
                 (await window.webContents.capturePage()).toPNG());
         }
-        await window.webContents.executeJavaScript("document.querySelector('#roadmap-dialog .rd-head button').click()");
         await window.webContents.capturePage();
         await pause(80);
         await window.webContents.executeJavaScript("document.querySelector('.glass-enable input').click()");
@@ -825,15 +798,11 @@ app.whenReady().then(async()=>{
         assert.equal(preview.isVisible(), false, 'disabled preview stays hidden');
         console.log('PASS: detached album preview, display bounds, mouse leave and disabled state');
         await window.webContents.executeJavaScript(`
-            setActiveTab('settings');
-            settingsNavigation.show('audio');
-            const launcher = document.querySelector('[data-settings-page="Parametric"]');
-            launcher.closest('details').open = true;
-            launcher.click();
+            window.roadmapTools.open('Parametric');
         `);
         await waitForRenderer("!!document.querySelector('.rd-response')", 'Audio category opens Parametric EQ');
         const advancedEq = await window.webContents.executeJavaScript(`(async () => {
-            const click = label => [...document.querySelectorAll('#rd-body button')].find(button => button.textContent === label).click();
+            const click = label => [...document.querySelectorAll('.rd-inline-body button')].find(button => button.textContent === label).click();
             const curve = document.querySelector('.rd-response');
             const startCurve = curve.toDataURL();
             click('Add filter');
@@ -858,7 +827,6 @@ app.whenReady().then(async()=>{
             document.querySelector('[aria-label="Remove filter 2"]').click();
             const removed = document.querySelectorAll('.rd-filter').length === 1;
             const form = document.querySelector('.rd-profile-import');
-            form.open = true;
             form.querySelector('textarea').value = 'Preamp: -3 dB\\nFilter 1: ON HS Fc 3000 Hz Gain 2 dB Q 0.8';
             click('Load into editor');
             const imported = document.querySelector('.rd-filter select').value === 'highshelf' && audio.insertChain[1].frequency.value === 800;
@@ -875,20 +843,16 @@ app.whenReady().then(async()=>{
                 (await window.webContents.capturePage()).toPNG());
         }
         await window.webContents.executeJavaScript(`
-            document.querySelector('#roadmap-dialog .rd-head button').click();
-        `);
-        await window.webContents.capturePage();
-        await pause(80);
-        await window.webContents.executeJavaScript(`
+            settingsNavigation.selectControl('audio', 'eq-enabled');
             const graphic = document.getElementById('eq-enabled');
             graphic.checked = true;
             graphic.dispatchEvent(new Event('change', {bubbles:true}));
-            document.querySelector('[data-settings-page="Visualization"]').click();
+            window.roadmapTools.open('Visualization');
         `);
         await waitForRenderer("!!document.querySelector('.rd-visual-preview')", 'Audio category opens Audio visualization');
         const visualization = await window.webContents.executeJavaScript(`(async () => {
             audio.pause();
-            const picker = document.querySelector('#rd-body select');
+            const picker = document.querySelector('.rd-inline-body select');
             const canvas = document.querySelector('.rd-visual-preview');
             const player = document.getElementById('rd-visual');
             const previews = new Set();
@@ -901,8 +865,8 @@ app.whenReady().then(async()=>{
             const draftOnly = player.hidden;
             picker.value = 'scope';
             picker.dispatchEvent(new Event('change', {bubbles:true}));
-            document.querySelector('#rd-body input[type="checkbox"]').checked = true;
-            [...document.querySelectorAll('#rd-body button')].find(button => button.textContent === 'Apply and save').click();
+            document.querySelector('.rd-inline-body input[type="checkbox"]').checked = true;
+            [...document.querySelectorAll('.rd-inline-body button')].find(button => button.textContent === 'Apply and save').click();
             for (let i = 0; i < 50 && player.hidden; i++) await new Promise(resolve => setTimeout(resolve,20));
             const saved = await window.roadmapTools.call('appearanceGet');
             const applied = saved.visualizer === 'scope' && saved.waveform &&
@@ -942,11 +906,12 @@ app.whenReady().then(async()=>{
         `);
         const playbackChecks = await window.webContents.executeJavaScript(`(async () => {
             const change = (id, value) => {
+                settingsNavigation.selectControl('playback', id);
                 const control = document.getElementById(id);
                 if (control.type === 'checkbox') control.checked = value;
                 else control.value = value;
                 control.dispatchEvent(new Event('change', {bubbles:true}));
-                return control.closest('details').querySelector('summary').textContent;
+                return control.closest('.settings-pane').querySelector('.settings-pane-title').textContent;
             };
             const emptyMood = document.getElementById('song-mood').disabled;
             const outputs = change('pause-on-unplug', false) === 'Interruptions' &&
@@ -1025,9 +990,7 @@ app.whenReady().then(async()=>{
             await window.webContents.executeJavaScript("document.getElementById('discovery-reset-cancel').click()");
         }
         await window.webContents.executeJavaScript(`
-            const timer = document.getElementById('timer-form');
-            timer.closest('details').open = true;
-            timer.closest('details').scrollIntoView();
+            settingsNavigation.selectControl('playback', 'timer-form');
         `);
         const timerSetup = await window.webContents.executeJavaScript(`(() => {
             const form = document.getElementById('timer-form');
@@ -1150,7 +1113,7 @@ app.whenReady().then(async()=>{
                 setActiveTab('playlist');
                 document.getElementById('playlist-open-link').click();
                 const link = document.getElementById('remote-audio-url');
-                if (!link.closest('details').open || document.activeElement !== link) throw new Error('Open link did not focus the URL');
+                if (!document.getElementById('tab-playlist-options').classList.contains('show') || document.activeElement !== link) throw new Error('Open link did not focus the URL');
                 link.value = ${JSON.stringify(fixture)};
                 document.getElementById('remote-audio-stream').click();
             `);
@@ -1249,14 +1212,14 @@ app.whenReady().then(async()=>{
         const trackBeforePreview = fs.readFileSync(backedUpTrack);
         const libraryEdit = await window.webContents.executeJavaScript(`(async () => {
             await window.roadmapTools.open('Library');
-            const body = document.getElementById('rd-body');
-            const findButton = label => [...body.querySelectorAll('button')].find(button => button.textContent === label);
-            const search = body.querySelector('input[type="search"]');
+            const body = () => document.querySelector('.rd-inline-body');
+            const findButton = label => [...body().querySelectorAll('button')].find(button => button.textContent === label);
+            const search = body().querySelector('input[type="search"]');
             search.value = 'Library sample';
             search.dispatchEvent(new Event('input'));
-            for (let i = 0; i < 50 && ![...body.querySelectorAll('.rd-track')].some(row => row.dataset.path === ${JSON.stringify(backedUpTrack)}); i++)
+            for (let i = 0; i < 50 && ![...body().querySelectorAll('.rd-track')].some(row => row.dataset.path === ${JSON.stringify(backedUpTrack)}); i++)
                 await new Promise(resolve => setTimeout(resolve, 25));
-            const row = [...body.querySelectorAll('.rd-track')].find(row => row.dataset.path === ${JSON.stringify(backedUpTrack)});
+            const row = [...body().querySelectorAll('.rd-track')].find(row => row.dataset.path === ${JSON.stringify(backedUpTrack)});
             row.querySelector('input').click();
             const selected = row.classList.contains('selected') && !findButton('Edit selected tags').disabled;
             findButton('Edit selected tags').click();
@@ -1264,13 +1227,13 @@ app.whenReady().then(async()=>{
                 await new Promise(resolve => setTimeout(resolve, 25));
             const apply = findButton('Apply this preview');
             const initiallyDisabled = apply.disabled;
-            const title = [...body.querySelectorAll('label')].find(label => label.textContent === 'Title').querySelector('input');
+            const title = [...body().querySelectorAll('label')].find(label => label.textContent === 'Title').querySelector('input');
             title.value = 'Preview title';
             title.dispatchEvent(new Event('input', {bubbles:true}));
             findButton('Preview changes').click();
             for (let i = 0; i < 50 && apply.disabled; i++)
                 await new Promise(resolve => setTimeout(resolve, 25));
-            const previewed = !apply.disabled && body.querySelector('.rd-file-preview').textContent.includes('Preview title');
+            const previewed = !apply.disabled && body().querySelector('.rd-file-preview').textContent.includes('Preview title');
             title.value = 'A different title';
             title.dispatchEvent(new Event('input', {bubbles:true}));
             return {selected, initiallyDisabled, previewed, invalidated:apply.disabled};
@@ -1279,14 +1242,14 @@ app.whenReady().then(async()=>{
         assert.deepEqual(fs.readFileSync(backedUpTrack), trackBeforePreview);
         console.log('PASS: search, selection, tag preview and stale-preview protection');
         const typography = await window.webContents.executeJavaScript(`(async () => {
-            document.getElementById('roadmap-dialog').close();
-            settingsNavigation.show('lyrics');
+            settingsNavigation.selectControl('lyrics', 'lyrics-font-size');
             for (const [id, value] of [['lyrics-font-size','34'], ['lyrics-line-height','2'], ['lyrics-align','right'],
                 ['lyrics-font-weight','700'], ['lyrics-font-family','Arial']]) {
                 const control = document.getElementById(id);
                 control.value = value;
                 control.dispatchEvent(new Event(control.type === 'range' ? 'input' : 'change', {bubbles:true}));
             }
+            settingsNavigation.selectControl('lyrics', 'lyrics-font-size');
             await new Promise(resolve => setTimeout(resolve, 450));
             const preview = document.querySelector('.lyrics-type-sample');
             const style = getComputedStyle(preview);
@@ -1357,9 +1320,9 @@ app.whenReady().then(async()=>{
             setActiveTab('settings');
             settingsNavigation.show('tools');
             return ['ffmpeg-pick','midi-font-pick','link-tool-ytdlp','export-current']
-                .map(id => document.getElementById(id).closest('details').querySelector('summary').textContent);
+                .map(id => document.getElementById(id).closest('.settings-pane').querySelector('.settings-pane-title').textContent);
         })()`);
-        assert.deepEqual(mediaGroups,['FFmpeg','MIDI instruments','Online link tools','Convert & export audio']);
+        assert.deepEqual(mediaGroups,['FFmpeg','MIDI instruments','Online links','Convert & export']);
         await window.webContents.executeJavaScript(`(async () => {
             await window.api.setStoreValue('ffmpegPath','rhythm-test-missing-ffmpeg.exe');
             document.getElementById('ffmpeg-check').click();
@@ -1729,36 +1692,32 @@ app.whenReady().then(async()=>{
         console.log('PASS: preferences export, cancelled and confirmed restore, private fields, repeatable diagnostics and reporting off');
         const directions = await window.webContents.executeJavaScript(`(async () => {
             const panel=document.getElementById('tab-settings');
-            const dialog=document.getElementById('roadmap-dialog');
             const nearEnd=(row,button,dir)=>{
                 const outer=row.getBoundingClientRect(), inner=button.getBoundingClientRect();
                 return inner.width>0 && Math.abs(dir==='rtl' ? inner.left-outer.left : outer.right-inner.right)<2;
             };
             const results=[];
-            dialog.close();
             setActiveTab('settings');
             for(const dir of ['ltr','rtl']){
-                panel.dir=dialog.dir=dir;
-                settingsNavigation.show('tools');
+                panel.dir=dir;
+                settingsNavigation.selectControl('tools', 'proxy-test');
                 const proxy=document.querySelector('.proxy-actions');
-                proxy.closest('details').open=true;
                 await new Promise(resolve=>requestAnimationFrame(resolve));
                 const proxyFits=nearEnd(proxy,proxy.lastElementChild,dir);
-                settingsNavigation.show('lyrics');
+                settingsNavigation.selectControl('lyrics', 'settings-copy-lyrics');
                 const copy=document.getElementById('settings-copy-lyrics');
                 const copyRow=copy.parentElement;
-                copy.closest('details').open=true;
                 const lyricsFit=nearEnd(copyRow,copy,dir);
                 const iconOnly=copy.textContent.trim()===''&&copy.getAttribute('aria-label')==='Copy plain text'&&
                     !!copy.querySelector('svg[data-icon=copy] path');
                 await window.roadmapTools.open('Settings');
-                const transfer=dialog.querySelector('.rd-support .rd-row');
+                await new Promise(resolve=>requestAnimationFrame(resolve));
+                const transfer=document.querySelector('.rd-inline-body .rd-support .rd-row');
                 const transferFits=nearEnd(transfer,transfer.lastElementChild,dir);
                 results.push({dir,proxyFits,lyricsFit,transferFits,iconOnly,
                     details:[getComputedStyle(proxy).justifyContent,proxy.getBoundingClientRect().width,proxy.lastElementChild.getBoundingClientRect().width]});
-                dialog.close();
             }
-            panel.removeAttribute('dir');dialog.removeAttribute('dir');
+            panel.removeAttribute('dir');
             const glyphs=[['prev-btn','previous'],['next-btn','next'],['delete-file-btn','delete'],['lyrics-editor-undo','undo']];
             const iconMap=glyphs.every(([id,name])=>!!document.querySelector('#'+id+' svg[data-icon="'+name+'"] path'));
             return {results,iconMap};

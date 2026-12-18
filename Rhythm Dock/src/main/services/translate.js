@@ -34,7 +34,11 @@ const LINE_SEPARATOR = '\n\u2063\n';
 const SEPARATOR_PATTERN = /\s*\u2063\s*/;
 
 const REQUEST_TIMEOUT_MS = 15000;
-const MAX_CHARS_PER_REQUEST = 4000;
+const MAX_CHARS_PER_REQUEST = 1800;
+// Non-ASCII scripts (Persian, Arabic, CJK) expand 6-9x under encodeURIComponent.
+// Keep GET URLs well below Google's ~7-8 KB query limit to avoid HTTP 400.
+const MAX_ENCODED_CHARS_PER_REQUEST = 3200;
+const ENCODED_SEPARATOR_LENGTH = encodeURIComponent(LINE_SEPARATOR).length;
 
 /** Promise wrapper around net.request with a timeout. */
 function httpRequest(options, body = null) {
@@ -66,7 +70,14 @@ function httpRequest(options, body = null) {
 
                 const text = Buffer.concat(chunks).toString('utf8');
                 if (response.statusCode < 200 || response.statusCode >= 300) {
-                    reject(new Error(`Translation provider returned ${response.statusCode}`));
+                    let detail = '';
+                    try {
+                        const parsed = JSON.parse(text);
+                        if (parsed && typeof parsed.error === 'string' && parsed.error.trim()) {
+                            detail = `: ${parsed.error.trim()}`;
+                        }
+                    } catch (_) { /* non-JSON error body */ }
+                    reject(new Error(`Translation provider returned ${response.statusCode}${detail}`));
                     return;
                 }
                 resolve(text);
@@ -142,21 +153,28 @@ async function libreProvider(text, targetLanguage, sourceLanguage = 'auto', conf
 
 const PROVIDERS = {google: googleProvider, libre: libreProvider};
 
-/** Splits an array of lines into batches under the per-request character budget. */
+/** Splits an array of lines into batches under both raw and URL-encoded request budgets. */
 function batchLines(lines) {
     const batches = [];
     let current = [];
     let length = 0;
+    let encodedLength = 0;
 
     for (const line of lines) {
         const cost = line.length + LINE_SEPARATOR.length;
-        if (length + cost > MAX_CHARS_PER_REQUEST && current.length > 0) {
+        const encodedCost = encodeURIComponent(line).length + ENCODED_SEPARATOR_LENGTH;
+        if (
+            current.length > 0 &&
+            (length + cost > MAX_CHARS_PER_REQUEST || encodedLength + encodedCost > MAX_ENCODED_CHARS_PER_REQUEST)
+        ) {
             batches.push(current);
             current = [];
             length = 0;
+            encodedLength = 0;
         }
         current.push(line);
         length += cost;
+        encodedLength += encodedCost;
     }
     if (current.length > 0) batches.push(current);
     return batches;

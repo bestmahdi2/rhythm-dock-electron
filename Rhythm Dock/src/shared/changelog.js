@@ -1,0 +1,77 @@
+'use strict';
+
+/**
+ * Structured release history for What's Up (3 latest) and Update Logs (all versions).
+ * Keep the newest version first.
+ */
+const RELEASES = [
+    {
+        version: '1.8.2',
+        tag: 'Latest',
+        title: 'Sidebar Settings, Floating Tabs, Playing Icon & Lyrics Controls',
+        summary: 'A major polish update introducing sidebar Settings navigation, Maximize window mode, auto-hiding floating tabs, dynamic playing app icons, Work Timer, and faster lyrics & menu interactions.',
+        highlights: [
+            'Reorganized Settings with a 35%/65% sidebar layout, full-width single-section pages, inline tool panes, and removed legacy section accordions.',
+            'Replaced Full Screen mode with standard Minimize / Maximize / Restore / Close window controls, full-width maximized Playlist & Settings panels, non-movable maximized state with drag-to-Horizontal restore, and distinct Dock vs. Horizontal sizes.',
+            'Added an auto-hiding floating tab bar with an Android-style bottom gesture handle to reclaim vertical content space across Player, Playlist, and Settings.',
+            'Added dynamic Playing App Icon support (taskbar, dock, and system tray) with color presets, custom colors, custom images, and an optional live play badge under Settings -> Appearance & layout -> App icon.',
+            'Added lyrics area mouse-wheel shortcuts: hold Ctrl + Wheel to zoom lyrics font size and Shift + Wheel to adjust lyrics sync offset in 0.1s steps.',
+            'Fixed lyrics translation HTTP 400 errors on Persian and other non-ASCII songs by batching requests within URL-encoded size limits and surfacing provider error details.',
+            'Added a 450ms hover-intent delay to album art cover previews to prevent accidental flashing, and fixed floating dropdown menus and select pickers reopening on a second click.',
+            'Added Work Timer mode alongside Sleep Timer, redesigned animated progress bars (Aurora Pulse, Silk Ribbon, Prism Flow), fixed custom playback speed persistence, and added Ctrl+Alt+Space Quick Search.',
+        ],
+    },
+    {
+        version: '1.7.5',
+        tag: 'Desktop Overlay & Typography',
+        title: 'Live Desktop Lyrics & Font Controls',
+        summary: 'Reliable desktop lyrics even when minimized to tray, plus installed-font selection and synchronized scrubbing.',
+        highlights: [
+            'Fixed desktop overlay lyric updates while the player is minimized or hidden in the tray, and synchronized its play/pause icon with playback.',
+            'Cleared stale lyrics on track changes and added previous, current, and next synchronized lines.',
+            'Made overlay click-through locking recoverable from its toolbar and added a resize handle with remembered geometry.',
+            'Added installed-font selection with pinned B Nazanin and IRANSansX shortcuts stored in SQLite.',
+            'Fixed the progress slider thumb staying at the beginning by synchronizing range and position while preserving active scrubbing.',
+        ],
+    },
+    {
+        version: '1.7.4',
+        tag: 'Full Screen & Modes',
+        title: 'Full Screen Mode & Explicit View Switching',
+        summary: 'Added a dedicated Full Screen listening view and clearer mode switching across all five window layouts.',
+        highlights: [
+            'Added Full Screen as a fifth view mode with central lyrics and playback controls along the bottom.',
+            'Added explicit mode selection and active-state indicators for Horizontal, Vertical, Dock, Stick, and Full Screen.',
+            'Brought menus over the app and added stable labels with visible switches for enabled options.',
+            'Improved screen-edge controls with square buttons and support for docking to the top edge.',
+            'Fixed dragging the window by the filename header in Playlist and Settings.',
+        ],
+    },
+    {
+        version: '1.7.3',
+        tag: 'UI Redesign',
+        title: 'Unified Player, Playlist & Settings Architecture',
+        summary: 'Rebuilt the core interface across all layouts while keeping every control and shortcut intact.',
+        highlights: [
+            'Redesigned Player, Playlist, and Settings for horizontal, vertical, compact dock, and screen-edge layouts.',
+            'Added eight Settings categories with back navigation and integrated access to advanced tools.',
+            'Improved playlist browsing, queue metadata and durations, filtering, sorting, and drag-to-reorder.',
+            'Removed obsolete artwork, PNG controls, the unused Howler bundle, and the standalone vertical page.',
+        ],
+    },
+    {
+        version: '1.7.2',
+        tag: 'Multi-Platform & Media Links',
+        title: 'Cross-Platform Packages & Online Audio Support',
+        summary: 'Expanded installer/portable builds for Windows, macOS, and Linux alongside YouTube/Spotify link caching.',
+        highlights: [
+            'Expanded architecture coverage: Windows x64/x86/ARM64, macOS Intel/Apple Silicon, and Linux x64/ARM64.',
+            'Added guided Windows setup with installation-folder selection and a getting-started guide.',
+            'Kept library databases and settings outside the installation folder with safe schema upgrade backups.',
+            'Added faster progressive playback, per-track resume, queue mode, playlist search/filter/sort, and unavailable-track warnings.',
+            'Added lyrics export, selectable text, theme-colored A-B ranges, distinct format file icons, and cached YouTube/Spotify link support.',
+        ],
+    },
+];
+
+module.exports = {RELEASES};

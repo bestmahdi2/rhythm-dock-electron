@@ -21,6 +21,7 @@ const tags = require('./library/tags');
 const {LibraryIndex} = require('./library/index');
 const libraryStore = require('./services/library-store');
 const tray = require('./windows/tray');
+const appIcon = require('./services/app-icon');
 const lyricsOverlay = require('./windows/lyrics-overlay');
 const shortcuts = require('./core/shortcuts');
 const translate = require('./services/translate');
@@ -265,12 +266,13 @@ const createWindow = () => {
         // panel planned for later phases impossible to lay out, so it is now genuinely
         // resizable between the bounds declared in window-state.js.
         resizable: true,
-        maximizable: false,
+        maximizable: true,
         // Full-screen lyrics (Phase 9) needs this. It was false because nothing used
         // to full-screen the dock, and setFullScreen() fails silently without it.
         fullscreenable: true,
         frame: false,
         transparent: true,
+        hasShadow: false,
         show: false,
         backgroundColor: '#00000000',
         alwaysOnTop: store.get('isPinned', false),
@@ -340,10 +342,28 @@ const createWindow = () => {
         }
     });
 
-    // The OS can leave full-screen without asking us (the green button on macOS, F11
-    // on Windows), so the renderer is told rather than assuming its own state holds.
+    // The OS can leave full-screen or maximize without asking us (Snap, Win+Down,
+    // macOS green button, F11), so the renderer is told rather than assuming its own state holds.
+    mainWindow.on('maximize', () => {
+        appFullscreenMode = true;
+        mainWindow.setMovable(false);
+        sendToRenderer('window:fullscreen-changed', true);
+    });
+    mainWindow.on('unmaximize', () => {
+        if (!mainWindow.isFullScreen()) {
+            appFullscreenMode = false;
+            mainWindow.setMovable(true);
+            sendToRenderer('window:fullscreen-changed', false);
+        }
+    });
     mainWindow.on('enter-full-screen', () => sendToRenderer('window:fullscreen-changed', true));
-    mainWindow.on('leave-full-screen', () => { appFullscreenMode = false; sendToRenderer('window:fullscreen-changed', false); });
+    mainWindow.on('leave-full-screen', () => {
+        if (!mainWindow.isMaximized()) {
+            appFullscreenMode = false;
+            mainWindow.setMovable(true);
+        }
+        sendToRenderer('window:fullscreen-changed', false);
+    });
 
     // Same treatment for the minimise button when the option is on.
     mainWindow.on('minimize', (event) => {
@@ -367,7 +387,10 @@ const createWindow = () => {
 
     // Windows needs a taskbar button before its thumbnail toolbar can be installed.
     mainWindow.on('show', updateThumbar);
-    mainWindow.once('ready-to-show', updateThumbar);
+    mainWindow.once('ready-to-show', () => {
+        updateThumbar();
+        appIcon.apply({store, mainWindow, tray, isPlaying});
+    });
     platformControls.update({isPlaying});
 };
 
@@ -517,7 +540,7 @@ app.whenReady().then(async () => {
                 const visible = Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized());
                 if (visible) tray.hideWindow(mainWindow); else wakeWindow();
             },
-            toggleEdgeDock: () => { if (!store.get('isLocked', false)) setEdgeDock(!edgeDock.active); },
+            toggleEdgeDock: () => { if (!store.get('isLocked', false) && currentTab !== 'settings') setEdgeDock(!edgeDock.active); },
             quickSearch: () => wakeWindow({openQuickSearch: true}),
         };
     }
@@ -646,6 +669,7 @@ app.on('window-all-closed', () => {
 // --- IPC Handlers ---
 require('./windows/album-preview').registerAlbumPreview({ipcMain, getWindow: () => mainWindow});
 require('./windows/menu-popup').registerMenuPopup({ipcMain, screen, getWindow: () => mainWindow});
+require('./windows/whats-new').registerWhatsNew({ipcMain, app, getStore: () => store, getWindow: () => mainWindow, screen});
 require('./windows/native-popup').registerNativePopup({
     ipcMain, Menu, screen, getWindow: () => mainWindow
 });
@@ -684,6 +708,7 @@ ipcMain.on('playback-state-changed', (_event, state) => {
     remoteCache.protect([state.trackId,state.nextPath]);
     isPlaying = state.isPlaying;
     updateThumbar();
+    appIcon.apply({store, mainWindow, tray, isPlaying});
     platformControls.update(state);
     discordPresence.update(state);
 
@@ -696,6 +721,37 @@ ipcMain.on('playback-state-changed', (_event, state) => {
     if (state.title) {
         tray.updateTooltip(`${state.title}${state.artist ? ' - ' + state.artist : ''}`);
     }
+});
+
+ipcMain.handle('app-icon:get-config', () => {
+    const config = appIcon.getConfig(store);
+    return {config, previews: appIcon.getPreviewDataUrls(config)};
+});
+
+ipcMain.handle('app-icon:set-config', (_event, patch) => {
+    const config = appIcon.setConfig(store, patch);
+    appIcon.apply({store, mainWindow, tray, isPlaying});
+    return {config, previews: appIcon.getPreviewDataUrls(config)};
+});
+
+ipcMain.handle('app-icon:pick-image', async () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return {canceled: true};
+    const result = await dialog.showOpenDialog(mainWindow, {
+        title: 'Choose Playing App Icon',
+        properties: ['openFile'],
+        filters: [{name: 'Images', extensions: ['png', 'ico', 'jpg', 'jpeg', 'webp']}],
+    });
+    if (result.canceled || !result.filePaths?.length) {
+        const config = appIcon.getConfig(store);
+        return {canceled: true, config, previews: appIcon.getPreviewDataUrls(config)};
+    }
+    const config = appIcon.setConfig(store, {
+        enabled: true,
+        style: 'custom-image',
+        customImagePath: result.filePaths[0],
+    });
+    appIcon.apply({store, mainWindow, tray, isPlaying});
+    return {canceled: false, config, previews: appIcon.getPreviewDataUrls(config)};
 });
 
 ipcMain.handle('get-lyrics', (_event, songKey) => database.getLyrics(songKey));
@@ -1157,39 +1213,82 @@ ipcMain.handle('process-dropped-paths', async (_event, droppedPaths) => {
     return files;
 });
 
+let playerTabSizeBeforeExpand = null;
+
+function exitMaximizeMode() {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    appFullscreenMode = false;
+    mainWindow.setMovable(true);
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    if (mainWindow.isFullScreen()) mainWindow.setFullScreen(false);
+    sendToRenderer('window:fullscreen-changed', false);
+}
+
 function getViewMode() {
-    return appFullscreenMode ? 'fullscreen' : edgeDock.active ? 'stick' : currentLayout === 'vertical' ? 'vertical'
+    return (appFullscreenMode || mainWindow?.isMaximized()) ? 'fullscreen' : edgeDock.active ? 'stick' : currentLayout === 'vertical' ? 'vertical'
         : store.get('horizontalViewMode', 'horizontal');
 }
 ipcMain.handle('get-view-mode', () => getViewMode());
 ipcMain.handle('select-view-mode', (_event, mode) => {
     if (!mainWindow || mainWindow.isDestroyed() || store.get('isLocked', false) ||
         !['horizontal', 'vertical', 'dock', 'stick', 'fullscreen'].includes(mode)) return getViewMode();
+    if (currentTab === 'settings' && !['horizontal', 'dock', 'fullscreen'].includes(mode)) return getViewMode();
     if (mode === 'fullscreen') {
         if (edgeDock.active) setEdgeDock(false);
         appFullscreenMode = true;
-        mainWindow.setFullScreen(true);
+        mainWindow.setMovable(false);
+        if (!mainWindow.isMaximized()) mainWindow.maximize();
+        sendToRenderer('window:fullscreen-changed', true);
         return 'fullscreen';
     }
-    if (appFullscreenMode) { appFullscreenMode = false; mainWindow.setFullScreen(false); }
+    if (appFullscreenMode || mainWindow.isMaximized() || mainWindow.isFullScreen()) {
+        exitMaximizeMode();
+    }
     if (mode === 'stick') { setEdgeDock(true); return getViewMode(); }
     if (edgeDock.active) setEdgeDock(false);
     currentLayout = mode === 'vertical' ? 'vertical' : 'horizontal';
+    playerTabSizeBeforeExpand = null;
     if (mode !== 'vertical') {
         store.set('horizontalViewMode', mode);
         store.set('playerTabHeight', windowState.PRESETS[mode === 'dock' ? 'horizontalCompact' : 'horizontal'].height);
     }
     windowState.applyPreset(mainWindow, mode === 'dock' ? 'horizontalCompact' : currentLayout);
-    if (currentTab !== 'player') mainWindow.setSize(mode === 'vertical' ? 340 : 380,
-        mode === 'vertical' ? windowState.PRESETS.vertical.height : 420);
+    if (currentTab === 'settings') {
+        mainWindow.setSize(windowState.PRESETS.horizontal.width, windowState.PRESETS.horizontal.height);
+    } else if (currentTab !== 'player') {
+        mainWindow.setSize(mode === 'vertical' ? 340 : 380,
+            mode === 'vertical' ? windowState.PRESETS.vertical.height : 420);
+    }
     persistWindowState();
     sendToRenderer('set-orientation-class', currentLayout === 'vertical');
     return getViewMode();
 });
+ipcMain.handle('window:restore-from-maximize-drag', (_event, {screenX, screenY, relX} = {}) => {
+    if (!mainWindow || mainWindow.isDestroyed() || store.get('isLocked', false)) return getViewMode();
+    if (edgeDock.active) setEdgeDock(false);
+    exitMaximizeMode();
+    currentLayout = 'horizontal';
+    playerTabSizeBeforeExpand = null;
+    store.set('horizontalViewMode', 'horizontal');
+    store.set('playerTabHeight', windowState.PRESETS.horizontal.height);
+    const {width, height} = windowState.PRESETS.horizontal;
+    const cursor = Number.isFinite(screenX) && Number.isFinite(screenY)
+        ? {x: screenX, y: screenY}
+        : screen.getCursorScreenPoint();
+    const display = screen.getDisplayNearestPoint(cursor);
+    const area = display.workArea;
+    const ratio = Number.isFinite(relX) ? Math.max(0.15, Math.min(0.85, relX)) : 0.5;
+    const targetX = Math.max(area.x, Math.min(area.x + area.width - width, Math.round(cursor.x - width * ratio)));
+    const targetY = Math.max(area.y, Math.min(area.y + area.height - height, Math.round(cursor.y - 18)));
+    mainWindow.setBounds({x: targetX, y: targetY, width, height}, false);
+    persistWindowState();
+    sendToRenderer('set-orientation-class', false);
+    return getViewMode();
+});
 ipcMain.handle('toggle-orientation', async (_event, isVertical) => {
-    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (!mainWindow || mainWindow.isDestroyed() || currentTab === 'settings') return;
     if (edgeDock.active) return;
-    if (appFullscreenMode) { appFullscreenMode = false; mainWindow.setFullScreen(false); }
+    if (appFullscreenMode || mainWindow.isMaximized() || mainWindow.isFullScreen()) exitMaximizeMode();
 
     currentLayout = isVertical ? 'vertical' : 'horizontal';
 
@@ -1203,7 +1302,7 @@ ipcMain.handle('toggle-orientation', async (_event, isVertical) => {
 });
 
 ipcMain.handle('edge-dock-toggle', () => {
-    if (store.get('isLocked', false)) return edgeDock.active;
+    if (store.get('isLocked', false) || currentTab === 'settings') return edgeDock.active;
     return setEdgeDock(!edgeDock.active);
 });
 ipcMain.handle('edge-dock-status', () => ({...edgeDock}));
@@ -2139,7 +2238,7 @@ ipcMain.handle('set-shortcuts', (_event, bindings) => {
                 sendToRenderer('window-woken');
             }
         },
-        toggleEdgeDock: () => { if (!store.get('isLocked', false)) setEdgeDock(!edgeDock.active); },
+        toggleEdgeDock: () => { if (!store.get('isLocked', false) && currentTab !== 'settings') setEdgeDock(!edgeDock.active); },
         quickSearch: () => {
             if (!mainWindow || mainWindow.isDestroyed()) return;
             tray.showWindow(mainWindow);
@@ -2355,35 +2454,43 @@ ipcMain.on('room-kick', (_e, {memberId}) => roomClient?.kickMember(memberId));
 ipcMain.handle('set-active-tab', (_event, tab) => {
     if (!mainWindow || mainWindow.isDestroyed()) return false;
     if (!['player', 'playlist', 'settings', 'tags'].includes(tab)) return false;
+    if (tab === 'settings' && !['horizontal', 'dock', 'fullscreen'].includes(getViewMode())) {
+        return false;
+    }
     const previousTab = currentTab;
     currentTab = tab;
-    if (appFullscreenMode) return true;
+    if (appFullscreenMode || mainWindow.isMaximized()) return true;
     if (edgeDock.active) {
         expandEdgeDock(true);
         return true;
     }
+
+    const [width, height] = mainWindow.getSize();
     if (currentLayout === 'vertical') {
-        const bounds = mainWindow.getBounds();
-        mainWindow.setBounds({...bounds, width: tab === 'player' ? windowState.PRESETS.vertical.width : 340,
-            height: Math.max(bounds.height, windowState.PRESETS.vertical.height)}, true);
+        const minHeight = windowState.PRESETS.vertical.height;
+        if (height < minHeight) mainWindow.setSize(width, minHeight);
         return true;
     }
 
-    const bounds = mainWindow.getBounds();
-    const targetHeight = tab === 'player'
-        ? store.get('playerTabHeight', windowState.PRESETS.horizontal.height) : 420;
-
-    // Remember the player height so a user who resized the dock keeps their size.
-    if (tab !== 'player' && previousTab === 'player') {
-        store.set('playerTabHeight', bounds.height);
+    if (tab === 'player') {
+        if (playerTabSizeBeforeExpand) {
+            const {width: prevW, height: prevH} = playerTabSizeBeforeExpand;
+            playerTabSizeBeforeExpand = null;
+            mainWindow.setSize(prevW, prevH);
+        }
+        return true;
     }
 
-    mainWindow.setBounds({
-        x: bounds.x,
-        y: bounds.y,
-        width: Math.max(bounds.width, tab === 'player' ? 0 : 340),
-        height: targetHeight,
-    }, true);
+    const minWidth = tab === 'settings' ? windowState.PRESETS.horizontal.width : 380;
+    const minHeight = tab === 'settings' ? windowState.PRESETS.horizontal.height : 420;
+    const nextWidth = Math.max(width, minWidth);
+    const nextHeight = Math.max(height, minHeight);
+    if (nextWidth !== width || nextHeight !== height) {
+        if (previousTab === 'player' && !playerTabSizeBeforeExpand) {
+            playerTabSizeBeforeExpand = {width, height};
+        }
+        mainWindow.setSize(nextWidth, nextHeight);
+    }
 
     return true;
 });

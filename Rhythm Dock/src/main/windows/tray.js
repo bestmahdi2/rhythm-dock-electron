@@ -21,6 +21,7 @@ const fs = require('fs');
 const {Tray, Menu, nativeImage, app} = require('electron');
 
 let tray = null;
+let defaultTrayImage = null;
 let quitting = false;
 
 /**
@@ -70,6 +71,7 @@ function create(options) {
 
     const image = loadTrayImage();
     if (!image) return null;
+    defaultTrayImage = image;
 
     try {
         tray = new Tray(image);
@@ -161,6 +163,20 @@ function updateTooltip(text) {
     }
 }
 
+function setIcon(image) {
+    if (!tray || tray.isDestroyed() || !image || image.isEmpty()) return;
+    try {
+        tray.setImage(image);
+    } catch (error) {
+        console.warn('[tray] Could not update tray icon:', error);
+    }
+}
+
+function resetIcon() {
+    const image = defaultTrayImage || loadTrayImage();
+    if (image) setIcon(image);
+}
+
 function destroy() {
     if (tray && !tray.isDestroyed()) tray.destroy();
     tray = null;
@@ -175,5 +191,7 @@ module.exports = {
     setQuitting,
     isQuitting,
     updateTooltip,
+    setIcon,
+    resetIcon,
     destroy,
 };
