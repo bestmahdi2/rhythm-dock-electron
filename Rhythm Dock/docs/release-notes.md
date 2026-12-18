@@ -1,4 +1,14 @@
-# Rhythm Dock 1.7.5
+# Rhythm Dock 1.8.2
+
+- Fixed custom playback speed resetting to 1x after reopening the app or loading new tracks by syncing `defaultPlaybackRate` across startup, `load()`, `preloadNext()`, and crossfade.
+- Added **Work Timer** mode alongside the Sleep Timer, featuring a repeating Web Audio alarm chime, mute/unmute toggle, live `-5m` / `+5m` adjustments, and a snooze dialog.
+- Redesigned animated progress bars with Samsung-inspired **Aurora Pulse**, **Silk Ribbon**, and **Prism Flow** styles, color palette theming (preset, app theme, album art, custom colors), glow/speed sliders, and full-app animated progress fill in Stick mode.
+- Fixed Stick mode glass backdrop transparency, matched the system tray icon to the main player icon, made Settings and embedded tool headers draggable, and added bundled format artwork as fallback cover art for tracks without embedded covers.
+- Compacted Settings density, consolidated single-button sections, and redesigned embedded Appearance and Tags & Files tool pages.
+- Promoted overflowing dropdown menus and `<select>` option lists to floating themed sub-windows that open over or beside the app window.
+- Added tab-switching and feature shortcuts (`1`–`3`, `Ctrl+Tab`, `S`, `R`, `L`, `B`, `Q`, `T`, `O`), global wake-up and `Ctrl+Alt+Space` Quick Search, and a blurred Quick Search / file-and-folder path launcher modal.
+
+## Previous changes — 1.7.5
 
 - Fixed desktop overlay lyric updates while the player is minimized or hidden in the tray, and synchronized its play/pause icon with playback.
 - Clear stale lyrics on track changes and show previous, current and next synchronized lines.
