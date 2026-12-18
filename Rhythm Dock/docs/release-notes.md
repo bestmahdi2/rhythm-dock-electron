@@ -1,4 +1,15 @@
-# Rhythm Dock 1.8.2
+# Rhythm Dock 1.8.3
+
+- Reorganized Settings with a 35%/65% sidebar layout, full-width single-section pages, inline tool panes, and removed remaining section accordions.
+- Replaced Full Screen mode with standard Minimize / Maximize / Restore / Close window controls, full-width maximized Playlist & Settings panels, non-movable maximized state with drag-to-Horizontal restore, and distinct Dock vs. Horizontal sizes.
+- Added an auto-hiding floating tab bar with an Android-style bottom gesture handle to reclaim vertical content space across Player, Playlist, and Settings.
+- Added dynamic **Playing App Icon** support (taskbar, dock, and system tray) with color presets, custom colors, custom images, and an optional live play badge under **Settings → Appearance & layout → App icon**.
+- Added lyrics area mouse-wheel shortcuts: hold `Ctrl + Wheel` to zoom lyrics font size and `Shift + Wheel` to adjust lyrics sync offset in 0.1s steps.
+- Fixed lyrics translation HTTP 400 errors on Persian and other non-ASCII songs by batching requests within URL-encoded size limits and surfacing provider error details.
+- Added a 450ms hover-intent delay to album art cover previews to prevent accidental flashing, and fixed floating dropdown menus and `<select>` pickers reopening on a second click.
+- Added the **What's Up** release notes dialog, update checker, and custom Windows installer UI.
+
+## Previous changes — 1.8.2
 
 - Fixed custom playback speed resetting to 1x after reopening the app or loading new tracks by syncing `defaultPlaybackRate` across startup, `load()`, `preloadNext()`, and crossfade.
 - Added **Work Timer** mode alongside the Sleep Timer, featuring a repeating Web Audio alarm chime, mute/unmute toggle, live `-5m` / `+5m` adjustments, and a snooze dialog.

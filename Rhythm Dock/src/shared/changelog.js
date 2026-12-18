@@ -6,19 +6,32 @@
  */
 const RELEASES = [
     {
-        version: '1.8.2',
+        version: '1.8.3',
         tag: 'Latest',
-        title: 'Sidebar Settings, Floating Tabs, Playing Icon & Lyrics Controls',
-        summary: 'A major polish update introducing sidebar Settings navigation, Maximize window mode, auto-hiding floating tabs, dynamic playing app icons, Work Timer, and faster lyrics & menu interactions.',
+        title: 'Sidebar Settings, Floating Tabs, Playing Icon & Lyrics Wheel Controls',
+        summary: 'A major UX update introducing sidebar Settings navigation, standard Maximize window mode, auto-hiding floating tabs, dynamic playing app icons, lyrics wheel shortcuts, What\'s Up release logs, and a custom Windows installer.',
         highlights: [
-            'Reorganized Settings with a 35%/65% sidebar layout, full-width single-section pages, inline tool panes, and removed legacy section accordions.',
+            'Reorganized Settings with a 35%/65% sidebar layout, full-width single-section pages, inline tool panes, and removed remaining section accordions.',
             'Replaced Full Screen mode with standard Minimize / Maximize / Restore / Close window controls, full-width maximized Playlist & Settings panels, non-movable maximized state with drag-to-Horizontal restore, and distinct Dock vs. Horizontal sizes.',
             'Added an auto-hiding floating tab bar with an Android-style bottom gesture handle to reclaim vertical content space across Player, Playlist, and Settings.',
             'Added dynamic Playing App Icon support (taskbar, dock, and system tray) with color presets, custom colors, custom images, and an optional live play badge under Settings -> Appearance & layout -> App icon.',
             'Added lyrics area mouse-wheel shortcuts: hold Ctrl + Wheel to zoom lyrics font size and Shift + Wheel to adjust lyrics sync offset in 0.1s steps.',
             'Fixed lyrics translation HTTP 400 errors on Persian and other non-ASCII songs by batching requests within URL-encoded size limits and surfacing provider error details.',
             'Added a 450ms hover-intent delay to album art cover previews to prevent accidental flashing, and fixed floating dropdown menus and select pickers reopening on a second click.',
-            'Added Work Timer mode alongside Sleep Timer, redesigned animated progress bars (Aurora Pulse, Silk Ribbon, Prism Flow), fixed custom playback speed persistence, and added Ctrl+Alt+Space Quick Search.',
+            'Added the What\'s Up release notes dialog, update checker, and custom Windows installer UI.',
+        ],
+    },
+    {
+        version: '1.8.2',
+        tag: 'Work Timer & Progress Themes',
+        title: 'Work Timer, Animated Progress Bars & Quick Search',
+        summary: 'Introduced Work Timer mode, redesigned animated progress bars, floating menus, and faster keyboard navigation.',
+        highlights: [
+            'Fixed custom playback speed resetting to 1x after reopening the app or loading new tracks.',
+            'Added Work Timer mode alongside Sleep Timer with repeating chime, mute toggle, live -5m/+5m adjustments, and snooze.',
+            'Redesigned animated progress bars (Aurora Pulse, Silk Ribbon, Prism Flow) with palette theming, glow/speed sliders, and full-app fill in Stick mode.',
+            'Promoted overflowing dropdown menus and select pickers to floating themed sub-windows.',
+            'Added tab/feature shortcuts (1-3, Ctrl+Tab, S, R, L, B, Q, T, O) and Ctrl+Alt+Space Quick Search.',
         ],
     },
     {
