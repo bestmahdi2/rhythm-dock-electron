@@ -78,16 +78,20 @@
 .rd-field input,.rd-field select {width:100%;}
 .rd-layouts {display:grid;gap:12px;}
 .rd-layout-section {min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-1);}
-.rd-layout-section h3 {margin:0 0 8px;}
-.rd-layout-summary {margin:0;color:var(--text-2);overflow-wrap:anywhere;}
+.rd-layout-section h3 {margin:0 0 8px;font-size:var(--settings-font-body,13px);font-weight:650;color:var(--text);}
+.rd-layout-summary {margin:0;font-size:var(--settings-font-caption,12px);line-height:1.4;color:var(--text-2);overflow-wrap:anywhere;}
 .rd-layout-form {display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-top:12px;}
 .rd-layout-form .rd-field {min-width:min(100%, 140px);}
-.rd-dialog .rd-layout-form button {font-weight:650;}
+.rd-layout-form label {font-size:var(--settings-font-caption,12px);font-weight:600;color:var(--text-2);}
+.rd-dialog .rd-layout-form button {font-size:var(--settings-font-caption,12px);font-weight:650;}
 .rd-layout-list {display:grid;gap:8px;margin:0;padding:0;list-style:none;}
 .rd-layout-preset {display:grid;gap:4px;padding-block:10px;border-top:1px solid var(--line);overflow-wrap:anywhere;}
+.rd-layout-preset:first-child {padding-top:0;border-top:none;}
 .rd-layout-preset:last-child {padding-bottom:0;}
-.rd-layout-preset small {color:var(--text-2);}
+.rd-layout-preset strong {font-size:var(--settings-font-body,13px);font-weight:650;color:var(--text);}
+.rd-layout-preset small {font-size:var(--settings-font-caption,12px);color:var(--text-2);}
 .rd-layout-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.rd-dialog .rd-layout-actions button {font-size:var(--settings-font-caption,12px);min-height:28px;padding:4px 10px;}
 .rd-status {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;}
 .rd-results {height:240px;min-height:120px;overflow:auto;position:relative;outline:none;}
 .rd-track {height:56px;box-sizing:border-box;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line-strong,#444);}
@@ -162,7 +166,9 @@
 .rd-inline-tool input[type="color"] { width: 48px; height: 30px; padding: 3px; cursor: pointer; }
 .rd-inline-tool input[type="checkbox"] { accent-color: var(--accent); min-height: auto; width: 16px; height: 16px; padding: 0; }
 .rd-inline-tool textarea { width: 100%; min-height: 76px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.45; }
-.rd-inline-tool button { cursor: pointer; font-weight: 550; }
+.rd-inline-tool { font-size: var(--settings-font-body, 12px); color: var(--text); }
+.rd-inline-tool .rd-field label { font-size: var(--settings-font-caption, 11px); font-weight: 600; color: var(--text-2); }
+.rd-inline-tool button { cursor: pointer; font-weight: 550; font-size: var(--settings-font-caption, 11px); }
 .rd-inline-tool button:hover:not(:disabled) { background: var(--surface-3); border-color: var(--accent); }
 .rd-inline-tool .rd-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #06131d); font-weight: 650; }
 .rd-inline-tool .rd-btn-primary:hover:not(:disabled) { background: var(--accent-strong, var(--accent)); border-color: var(--accent-strong, var(--accent)); }
@@ -175,21 +181,22 @@
 .rd-inline-tool .rd-editor-fields .rd-field { min-width: 0; }
 .rd-dialog[data-embedded=true] .rd-head { -webkit-app-region: drag; }
 .rd-dialog[data-embedded=true] .rd-head :is(button, a, input, select) { -webkit-app-region: no-drag; }
-.rd-audio-page { display: grid; gap: 8px; }
+.rd-audio-page { display: grid; gap: 8px; font-size: var(--settings-font-body, 12px); }
 .rd-audio-section {
     min-width: 0;
     padding: 9px 10px;
     background: var(--surface-1);
     border: 1px solid var(--line);
     border-radius: 10px;
+    font-size: var(--settings-font-body, 12px);
 }
-.rd-audio-section h3 { margin: 0 0 8px; }
+.rd-audio-section h3 { margin: 0 0 8px; font-size: var(--settings-font-section, 13px); font-weight: 650; color: var(--text); }
 .rd-audio-section > .rd-field + .rd-field { margin-top: 8px; }
 .rd-audio-section > .rd-field:has(input[type="checkbox"]) { flex-direction: row; align-items: center; }
 .rd-audio-section > .rd-field:has(input[type="color"]) { flex-direction: row; align-items: center; justify-content: space-between; }
 .rd-audio-section > .rd-field input[type="checkbox"] { width: auto; margin: 0; order: -1; }
 .rd-audio-section .rd-row { margin: 8px 0 0; }
-.rd-audio-note { margin: 8px 0 0; color: var(--text-2); overflow-wrap: anywhere; }
+.rd-audio-note { margin: 8px 0 0; font-size: var(--settings-font-caption, 11px); line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; }
 .rd-response, .rd-visual-preview {
     display: block;
     width: 100%;

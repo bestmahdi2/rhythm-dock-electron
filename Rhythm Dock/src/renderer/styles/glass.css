@@ -40,43 +40,82 @@
 }
 .dock-glass { border-radius: inherit; }
 
-.glass-editor { display: grid; gap: 12px; }
+.glass-editor {
+    display: grid;
+    gap: 10px;
+    font-size: var(--settings-font-body, 12px);
+}
 .glass-preview {
     display: grid;
     place-items: center;
-    min-height: 104px;
-    padding: 18px;
-    border-radius: 12px;
+    min-height: 82px;
+    padding: 14px;
+    border-radius: 10px;
     background-color: color-mix(in srgb, var(--glass-tint) 20%, var(--bg-solid));
     border: 1px solid var(--line);
 }
 .glass-sample {
-    width: min(100%, 220px);
-    padding: 18px 12px;
+    width: min(100%, 200px);
+    padding: 12px 10px;
     border: 1px solid color-mix(in srgb, #fff var(--glass-rim), transparent);
-    border-radius: 14px;
+    border-radius: 10px;
     color: var(--text);
     text-align: center;
-    font-weight: 650;
+    font-size: var(--settings-font-body, 12px);
+    font-weight: 600;
 }
 .glass-editor-toggle { display: flex; gap: 8px; align-items: center; }
-.glass-editor .glass-help { margin: 0; color: var(--text-2); }
-.glass-editor fieldset {
+.glass-editor .glass-help {
+    margin: 0;
+    color: var(--text-2);
+    font-size: var(--settings-font-caption, 11px);
+    line-height: 1.4;
+}
+.glass-sections {
     display: grid;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    min-width: 0;
+}
+.glass-section {
+    display: grid;
+    gap: 8px;
     min-width: 0;
     margin: 0;
-    padding: 8px 12px 12px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    padding: 10px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
 }
-.glass-editor legend { padding-inline: 5px; font-weight: 650; }
+.glass-section-title {
+    margin: 0 0 2px;
+    font-size: var(--settings-font-body, 12px);
+    font-weight: 650;
+    color: var(--text);
+}
 .glass-color, .glass-range {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 6px 12px;
+    gap: 3px 10px;
+    font-size: var(--settings-font-body, 12px);
+    color: var(--text-2);
 }
-.glass-editor .glass-color input { width: 52px; height: 32px; padding: 3px; cursor: pointer; }
-.glass-range input { grid-column: 1 / -1; margin-block: 4px; padding: 0; background: var(--track); border: 0; }
-.glass-range output { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.glass-editor .glass-color input {
+    width: 44px;
+    height: 28px;
+    padding: 2px;
+    cursor: pointer;
+}
+.glass-range input {
+    grid-column: 1 / -1;
+    height: 22px;
+    margin-block: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+.glass-range output {
+    color: var(--text-2);
+    font-size: var(--settings-font-caption, 11px);
+    font-variant-numeric: tabular-nums;
+}

@@ -6,8 +6,20 @@
  */
 const RELEASES = [
     {
-        version: '1.8.4',
+        version: '1.8.5',
         tag: 'Latest',
+        title: 'Settings Polish, Pill Switches & Right-Aligned Actions',
+        summary: 'Unified typography, spacing, pill switches, right-aligned action rows, and toast feedback across Settings and Tools & support pages.',
+        highlights: [
+            'Aligned Window layouts, Custom styling, Parametric EQ, Practice, Audio editor, Radio & podcasts, Network proxy, Accounts, Getting started, and Preferences & logs typography and card framing with the Color theme scale.',
+            'Converted checkboxes across Equalizer, Playback audio & gain, Sleep & work timer, Playback & window, Lyrics, App icon, Progress bar, Host a room, Network proxy, Accounts, and Preferences & logs into pill switches.',
+            'Right-aligned action buttons across Settings and Tools & support cards, and moved Show waveform seek bar above the Visualizer preview.',
+            'Added inline Theme JSON validation feedback and custom CSS override/fallback handling, plus toast notifications for Window layouts saves and deletions.',
+        ],
+    },
+    {
+        version: '1.8.4',
+        tag: 'Multi-Column Settings',
         title: 'Responsive Multi-Column Settings, Day/Night Toggle & Library Group Queuing',
         summary: 'A comprehensive 12-phase Settings UX overhaul with responsive multi-column grids, capped control widths, zero cross-page jump buttons, an animated Day/Night toggle, and direct play/queue/select actions by Artist, Album, or Genre.',
         highlights: [

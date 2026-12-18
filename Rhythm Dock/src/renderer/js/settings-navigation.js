@@ -212,7 +212,6 @@ window.RhythmSettings = (() => {
             document.getElementById('light-mode-btn'),
             document.getElementById('toggle-magnifier-btn'),
             document.getElementById('whats-new-startup-row'),
-            document.getElementById('open-whats-new-btn'),
         ]);
         addItem('appearance', 'Glass effect', [glassToggle], {toolKey: 'Glass'});
         addItem('appearance', 'Progress bar', [take('progress-theme')]);
@@ -237,11 +236,14 @@ window.RhythmSettings = (() => {
         const transitionsHeader = transitionsBlock?.querySelector(':scope > .settings-header');
         if (transitionsHeader) transitionsHeader.hidden = true;
         const transitionsCard = element('section', 'settings-card');
-        transitionsCard.append(element('h4', 'settings-card-title', 'Track transitions'), transitionsBlock);
+        const transitionsDesc = element('p', 'settings-hint', 'Blend between tracks with crossfade and buffer the next song ahead of time.');
+        transitionsCard.append(element('h4', 'settings-card-title', 'Track transitions'), transitionsDesc, transitionsBlock);
         const mixingCard = element('section', 'settings-card');
-        mixingCard.append(element('h4', 'settings-card-title', 'Stereo & mixing'), take('balance-slider'));
+        const mixingDesc = element('p', 'settings-hint', 'Shift left/right speaker balance to match your room or headphones.');
+        mixingCard.append(element('h4', 'settings-card-title', 'Stereo & mixing'), mixingDesc, take('balance-slider'));
         const loudnessCard = element('section', 'settings-card');
-        loudnessCard.append(element('h4', 'settings-card-title', 'Loudness & gain'), take('replaygain-mode'), document.getElementById('volume-boost-btn'));
+        const loudnessDesc = element('p', 'settings-hint', 'Match perceived volume across tracks and protect against peaks.');
+        loudnessCard.append(element('h4', 'settings-card-title', 'Loudness & gain'), loudnessDesc, take('replaygain-mode'), document.getElementById('volume-boost-btn'));
         audioProcessingGrid.append(transitionsCard, mixingCard, loudnessCard);
         addItem('audio', 'Playback audio & gain', [audioProcessingGrid]);
 

@@ -42,7 +42,13 @@ window.RhythmProxy = {
                 <label>Username<input name="username" autocomplete="off" spellcheck="false"></label>
                 <label>Password<input name="password" type="password" autocomplete="new-password"></label>
                 <p id="proxy-password-hint" class="settings-hint" hidden>A saved password will be used unless you replace or remove it.</p>
-                <label class="proxy-clear"><input name="clearPassword" type="checkbox">Remove saved password</label>
+                <label class="settings-check rd-switch-field proxy-clear">
+                    <span>Remove saved password</span>
+                    <span class="rd-switch">
+                        <input name="clearPassword" type="checkbox">
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
+                </label>
             </fieldset>
             <div class="proxy-actions">
                 <button type="submit" class="settings-button primary">Apply proxy</button>

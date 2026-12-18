@@ -5605,7 +5605,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const whatsNewToggle = document.getElementById('whats-new-startup-toggle');
-        const openWhatsNewBtn = document.getElementById('open-whats-new-btn');
         const showWhatsNewOnStart = (await window.api.getStoreValue('showWhatsNewOnStart', true)) !== false;
         if (whatsNewToggle) {
             whatsNewToggle.checked = showWhatsNewOnStart;
@@ -5615,10 +5614,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         window.api.onWhatsNewAutoOpenChanged?.(value => {
             if (whatsNewToggle) whatsNewToggle.checked = Boolean(value);
-        });
-        openWhatsNewBtn?.addEventListener('click', () => {
-            if (isLocked) return;
-            window.api.openWhatsNew?.({view: 'whats-up', theme: capturePopupTheme()});
         });
 
         const lastSeenWhatsNew = await window.api.getStoreValue('lastSeenWhatsNewVersion', '');

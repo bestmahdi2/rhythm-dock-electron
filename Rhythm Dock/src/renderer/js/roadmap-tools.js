@@ -297,7 +297,19 @@ function install(actions) {
         const tokens={accent:'accent',bg:'bg',text:'text',surface:'surface-2','text-muted':'text-3'};
         for(const key of Object.values(tokens))root.style.removeProperty('--'+key);
         for(const [key,color] of Object.entries(appearance.theme||{}))root.style.setProperty('--'+tokens[key],color);
-        let custom=document.getElementById('rd-custom-style');if(!custom){custom=el('style');custom.id='rd-custom-style';document.head.append(custom);}custom.textContent=appearance.css||'';
+        let custom = document.getElementById('rd-custom-style');
+        if (!custom) {
+            custom = el('style');
+            custom.id = 'rd-custom-style';
+            document.head.append(custom);
+        }
+        const trimmedCss = String(appearance.css || '').trim();
+        custom.textContent = trimmedCss
+            ? `${trimmedCss}\n/* custom styling override */\n#tab-settings .rd-inline-tool, #tab-settings .rd-inline-tool * { }`
+            : '';
+        if (!trimmedCss) {
+            custom.textContent = '';
+        }
         visual.hidden=!appearance.visualizer||appearance.visualizer==='none';wave.hidden=!appearance.waveform;
         if (previousWaveform !== appearance.waveform) {
             peaks = null;
@@ -311,29 +323,66 @@ function install(actions) {
         const accentCard = el('section', null, 'rd-audio-section');
         accentCard.append(el('h3', 'Accent color'));
         const accent = field('Accent color', 'color', appearance.theme?.accent || '#1ed760', accentCard);
-        const art = field('Accent from album art', 'checkbox', '', accentCard);
+
+        const artRow = el('div', null, 'rd-field rd-switch-field');
+        const artLabel = el('span', 'Accent from album art');
+        const artSwitch = el('label', null, 'rd-switch');
+        const art = document.createElement('input');
+        art.type = 'checkbox';
         art.checked = Boolean(appearance.artAccent);
-        const displayRow = row(accentCard);
+        const artSlider = el('span', null, 'rd-switch-slider');
+        artSwitch.append(art, artSlider);
+        artRow.append(artLabel, artSwitch);
+        accentCard.append(artRow);
+
+        const displayRow = el('div', null, 'rd-row rd-actions-right');
         button('Now Playing full screen', () => nowPlaying(), displayRow);
 
         const customCard = el('section', null, 'rd-audio-section');
         customCard.append(el('h3', 'Custom overrides'));
         const palette = field('Theme JSON (optional)', 'textarea', JSON.stringify(appearance.theme || {}, null, 2), customCard);
         palette.spellcheck = false;
+        const paletteError = el('p', '', 'rd-audio-note rd-support-feedback');
+        paletteError.setAttribute('role', 'alert');
+        customCard.append(paletteError);
         const css = field('Local custom CSS (optional)', 'textarea', appearance.css || '', customCard);
         css.spellcheck = false;
-        const actionsRow = row(customCard);
+        const actionsRow = el('div', null, 'rd-row rd-actions-right');
         const saveBtn = button('Apply and save', async () => {
-            const theme = JSON.parse(palette.value || '{}');
+            paletteError.textContent = '';
+            paletteError.dataset.state = '';
+            palette.removeAttribute('aria-invalid');
+            let theme;
+            try {
+                const rawPalette = palette.value.trim();
+                theme = rawPalette ? JSON.parse(rawPalette) : {};
+                if (!theme || typeof theme !== 'object' || Array.isArray(theme)) {
+                    throw new Error('Theme JSON must be a JSON object.');
+                }
+            } catch (error) {
+                const message = error?.message || 'Invalid Theme JSON.';
+                paletteError.textContent = `Invalid Theme JSON: ${message}`;
+                paletteError.dataset.state = 'error';
+                palette.setAttribute('aria-invalid', 'true');
+                status.textContent = 'Fix Theme JSON before saving.';
+                palette.focus();
+                return;
+            }
             theme.accent = accent.value;
-            applyAppearance(await call('appearanceSave', {
-                ...appearance,
-                visualizer: appearance.visualizer || 'none',
-                artAccent: art.checked,
-                theme,
-                css: css.value,
-            }));
-            status.textContent = 'Appearance saved.';
+            try {
+                applyAppearance(await call('appearanceSave', {
+                    ...appearance,
+                    visualizer: appearance.visualizer || 'none',
+                    artAccent: art.checked,
+                    theme,
+                    css: css.value.trim(),
+                }));
+                status.textContent = css.value.trim()
+                    ? 'Appearance saved with custom CSS override.'
+                    : 'Appearance saved using default styling.';
+            } catch (error) {
+                status.textContent = error?.message || 'Failed to save appearance.';
+            }
         }, actionsRow);
         saveBtn.classList.add('rd-btn-primary');
 
@@ -343,6 +392,20 @@ function install(actions) {
 
     function visualizationPage() {
         const page = el('div', null, 'rd-audio-page rd-visualization');
+
+        const waveformCard = el('section', null, 'rd-audio-section rd-visual-waveform-card');
+        waveformCard.append(el('h3', 'Waveform seek bar'));
+        const shapeRow = el('div', null, 'rd-field rd-switch-field');
+        const shapeLabel = el('span', 'Show waveform seek bar');
+        const shapeSwitch = el('label', null, 'rd-switch');
+        const shape = document.createElement('input');
+        shape.type = 'checkbox';
+        shape.checked = Boolean(appearance.waveform);
+        const shapeSlider = el('span', null, 'rd-switch-slider');
+        shapeSwitch.append(shape, shapeSlider);
+        shapeRow.append(shapeLabel, shapeSwitch);
+        waveformCard.append(shapeRow, el('p', 'FFmpeg generates a waveform for supported tracks.', 'rd-audio-note'));
+
         const preview = el('section', null, 'rd-audio-section rd-visual-preview-card');
         preview.append(el('h3', 'Visualizer preview'));
         const canvas = el('canvas', null, 'rd-visual-preview');
@@ -357,16 +420,14 @@ function install(actions) {
         const mode = select('Visualizer',
             [['none','Off'],['spectrum','Spectrum'],['scope','Oscilloscope'],['vu','VU meter'],['spectrogram','Spectrogram']], controls);
         mode.value = appearance.visualizer || 'none';
-        const shape = field('Show waveform seek bar', 'checkbox', '', controls);
-        shape.checked = Boolean(appearance.waveform);
-        controls.append(el('p', 'FFmpeg generates a waveform for supported tracks.', 'rd-audio-note'));
-        const controlsRow = row(controls);
+        const controlsRow = el('div', null, 'rd-row rd-actions-right');
         const saveVisBtn = button('Apply and save', async () => {
             applyAppearance(await call('appearanceSave', {...appearance, visualizer:mode.value, waveform:shape.checked}));
             status.textContent = 'Visualization saved.';
         }, controlsRow);
         saveVisBtn.classList.add('rd-btn-primary');
         button('Now Playing full screen', () => nowPlaying(), controlsRow);
+        controls.append(controlsRow);
 
         const sample = {
             frequencyBinCount: 128,
@@ -395,7 +456,7 @@ function install(actions) {
             canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
             refreshVisualization?.();
         });
-        page.append(preview, controls);
+        page.append(waveformCard, preview, controls);
         body.append(page);
         refreshVisualization();
     }
@@ -762,7 +823,7 @@ function install(actions) {
         const empty = el('p', 'No filters yet.', 'rd-audio-note');
         let rows = [];
 
-        const toolbar = row(preview);
+        const toolbar = el('div', null, 'rd-row rd-actions-right');
         const addButton = button('Add filter', () => {
             addFilter({type:'peaking', frequency:1000, gain:0, q:1}).focus();
             updatePreview();
@@ -782,6 +843,7 @@ function install(actions) {
             updatePreview();
             status.textContent = 'Parametric EQ bypassed.';
         }, toolbar);
+        preview.append(toolbar);
         preview.append(el('p', 'Applying parametric EQ turns off the 10-band equalizer.', 'rd-audio-note'));
         editor.append(filterList, empty);
 
@@ -790,7 +852,7 @@ function install(actions) {
         const format = select('Profile format', [['autoeq','AutoEQ text'], ['json','JSON']], importPanel);
         const profile = field('Profile text', 'textarea', '', importPanel);
         profile.placeholder = 'Paste a profile here';
-        const importActions = row(importPanel);
+        const importActions = el('div', null, 'rd-row rd-actions-right');
         button('Load into editor', () => {
             loadDraft(format.value === 'autoeq' ? autoEQ(profile.value) : validate(JSON.parse(profile.value)));
             status.textContent = 'Profile loaded into the editor.';
@@ -799,6 +861,7 @@ function install(actions) {
             await api.copyToClipboard(JSON.stringify(readDraft(), null, 2));
             status.textContent = 'Profile JSON copied.';
         }, importActions);
+        importPanel.append(importActions);
 
         function addFilter(band) {
             const card = el('fieldset', null, 'rd-filter');
@@ -1364,7 +1427,8 @@ function install(actions) {
             review.append(el('h3', 'Preview changes'));
             const preview = el('div', 'Create a preview before applying changes.', 'rd-file-preview');
             review.append(preview);
-            const controls = row(review);
+            const controls = el('div', null, 'rd-row rd-actions-right');
+            review.append(controls);
             workspace.append(review);
 
             let releaseId='',cover=null;
@@ -1383,7 +1447,7 @@ function install(actions) {
                     }, matchesHost);
                 }
             };
-            const lookup = row(lookupCard);
+            const lookup = el('div', null, 'rd-row rd-actions-right');
             button('Look up current song', async () => {
                 showMatches(await call('musicBrainz', actions.track() || {}));
             }, lookup);
@@ -1400,7 +1464,7 @@ function install(actions) {
                 matchesHost.append(image);
                 status.textContent = 'Cover added to the next tag preview.';
             }, lookup);
-            lookupCard.append(matchesHost);
+            lookupCard.append(lookup, matchesHost);
             workspace.append(lookupCard);
 
             const presets = await call('tagPresetsGet');
@@ -1415,11 +1479,12 @@ function install(actions) {
             });
             const presetName = field('Preset name', 'text', '', presetCard);
             const values = () => Object.fromEntries(Object.entries(inputs).filter(([, v]) => v.value !== '').map(([k, v]) => [k, v.value]));
-            const presetActions = row(presetCard);
+            const presetActions = el('div', null, 'rd-row rd-actions-right');
             button('Save tag preset', async () => {
                 await call('tagPresetSave', {name: presetName.value, values: values()});
                 status.textContent = 'Preset saved.';
             }, presetActions);
+            presetCard.append(presetActions);
             workspace.append(presetCard);
 
             let journal = null;
@@ -1847,6 +1912,19 @@ function install(actions) {
             return input;
         }
 
+        function switchField(labelText, parent) {
+            const wrap = el('div', null, 'rd-field rd-switch-field');
+            const label = el('span', labelText);
+            const toggle = el('label', null, 'rd-switch');
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            const slider = el('span', null, 'rd-switch-slider');
+            toggle.append(input, slider);
+            wrap.append(label, toggle);
+            parent.append(wrap);
+            return input;
+        }
+
         page.append(el('p', 'Scrobbling sends song tags and listening times to the services you enable.', 'rd-audio-note'));
         let delivery;
         for (const [provider, title] of [['listenbrainz','ListenBrainz'], ['lastfm','Last.fm']]) {
@@ -1855,8 +1933,9 @@ function install(actions) {
             const lastfm = provider === 'lastfm';
             const token = credential(lastfm ? 'API key' : 'User token', section);
             const secret = lastfm ? credential('API secret', section) : null;
-            const enabled = field('Submit listens', 'checkbox', '', section);
-            const controls = row(section);
+            const enabled = switchField('Submit listens', section);
+            const controls = el('div', null, 'rd-row rd-actions-right');
+            section.append(controls);
             let approval = false;
             let connect, finish;
             async function reload() {
@@ -1917,19 +1996,21 @@ function install(actions) {
 
         const presence = card('Discord');
         const clientId = field('Discord application ID', 'text', discord.clientId, presence.section);
-        const sharing = field('Share song title and artist on Discord', 'checkbox', '', presence.section);
+        const sharing = switchField('Share song title and artist on Discord', presence.section);
         sharing.checked = discord.enabled;
         const paintDiscord = value => {
             presence.connection.textContent = !value.enabled ? 'Sharing off' :
                 value.connected ? 'Connected' : value.error || 'Waiting for Discord desktop';
         };
         paintDiscord(discord);
-        operation(presence, row(presence.section), 'Save Discord preference', async () => {
+        const discordActions = el('div', null, 'rd-row rd-actions-right');
+        presence.section.append(discordActions);
+        operation(presence, discordActions, 'Save Discord preference', async () => {
             await call('discordSave', {enabled:sharing.checked, clientId:clientId.value});
             paintDiscord(await call('discordGet'));
             return 'Discord preference saved.';
         });
-        operation(presence, row(presence.section), 'Refresh status', async () => {
+        operation(presence, discordActions, 'Refresh status', async () => {
             paintDiscord(await call('discordGet'));
             return 'Status refreshed.';
         });
@@ -1941,7 +2022,8 @@ function install(actions) {
         };
         updateAcoustID(state.acoustid.configured);
         const acoust = credential('Application key', identification.section);
-        const acoustActions = row(identification.section);
+        const acoustActions = el('div', null, 'rd-row rd-actions-right');
+        identification.section.append(acoustActions);
         operation(identification, acoustActions, 'Save key', async () => {
             if (!acoust.value.trim()) throw new Error('Enter an AcoustID application key.');
             await call('acoustidSave', acoust.value.trim());
@@ -1954,7 +2036,8 @@ function install(actions) {
         identification.section.append(identification.feedback);
 
         delivery = card('Pending listens');
-        const deliveryActions = row(delivery.section);
+        const deliveryActions = el('div', null, 'rd-row rd-actions-right');
+        delivery.section.append(deliveryActions);
         delivery.refresh = () => {
             const pending = state.pending.reduce((total, item) => total + item.pending, 0);
             delivery.connection.textContent = pending ? pending + ' waiting · ' + state.pending.map(item =>
@@ -1976,7 +2059,9 @@ function install(actions) {
         const discovery = card('Similar artists');
         discovery.connection.textContent = 'Search Last.fm using the current artist.';
         const results = row(discovery.section);
-        operation(discovery, row(discovery.section), 'Find similar artists', async () => {
+        const discoveryActions = el('div', null, 'rd-row rd-actions-right');
+        discovery.section.append(discoveryActions);
+        operation(discovery, discoveryActions, 'Find similar artists', async () => {
             results.replaceChildren();
             const found = await call('similarArtists', actions.track()?.artist);
             for (const result of found) button(result.artist, async () => {
@@ -2028,7 +2113,8 @@ function install(actions) {
         const musicFeedback = el('p', '', 'rd-audio-note rd-setup-feedback');
         musicFeedback.setAttribute('role', 'status');
         music.append(el('h3', 'Your music'), el('p', 'Choose a folder to add its songs to your library.', 'rd-audio-note'));
-        const musicActions = row(music);
+        const musicActions = el('div', null, 'rd-row rd-actions-right');
+        music.append(musicActions);
         const choose = button('Choose music folder…', () => chooseFolder(), musicActions);
         choose.classList.add('rd-setup-primary');
         const chooseFolder = operation(choose, musicFeedback, 'Choose a folder to scan…', async () => {
@@ -2051,7 +2137,8 @@ function install(actions) {
         sharing.append(el('summary', 'Listen Together (optional)'));
         const server = field('Sharing server address', 'url', serverUrl || '', sharing);
         server.placeholder = 'https://music.example.com';
-        const shareActions = row(sharing);
+        const shareActions = el('div', null, 'rd-row rd-actions-right');
+        sharing.append(shareActions);
         const shareFeedback = el('p', '', 'rd-audio-note rd-setup-feedback');
         shareFeedback.setAttribute('role', 'status');
         const check = button('Check & save server', () => checkServer(), shareActions);
@@ -2153,7 +2240,10 @@ function install(actions) {
                     renderPresets();
                     updateSaveLabel();
                     name.focus({preventScroll: true});
-                    status.textContent = `Deleted “${preset.name}”.`;
+                    window.RhythmToasts?.show(`Deleted “${preset.name}”.`, {
+                        key: 'layout-toast',
+                        tone: 'info',
+                    });
                 }, controls);
                 remove.setAttribute('aria-label', `Delete ${preset.name}`);
                 item.append(controls);
@@ -2173,7 +2263,10 @@ function install(actions) {
                 name.value = '';
                 updateSaveLabel();
                 renderPresets();
-                status.textContent = `Saved “${requestedName}”.`;
+                window.RhythmToasts?.show(`Saved “${requestedName}”.`, {
+                    key: 'layout-toast',
+                    tone: 'success',
+                });
                 name.focus({preventScroll: true});
             } catch (error) {
                 if (isCurrent(ticket)) status.textContent = error.message;
@@ -2218,8 +2311,22 @@ function install(actions) {
             return trigger;
         }
 
+        function switchField(labelText, parent) {
+            const wrap = el('div', null, 'rd-field rd-switch-field');
+            const label = el('span', labelText);
+            const toggle = el('label', null, 'rd-switch');
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            const slider = el('span', null, 'rd-switch-slider');
+            toggle.append(input, slider);
+            wrap.append(label, toggle);
+            parent.append(wrap);
+            return input;
+        }
+
         const transfer = card('Import & export preferences', 'Move supported app preferences between devices. The file excludes credentials, local paths, and the play queue.');
-        const transferActions = row(transfer.section);
+        const transferActions = el('div', null, 'rd-row rd-actions-right');
+        transfer.section.append(transferActions);
         operation(transfer, transferActions, 'Export preferences…', async () =>
             await call('settingsExport') ? 'Preferences exported.' : 'Export cancelled.');
         operation(transfer, transferActions, 'Import preferences…', async () =>
@@ -2227,7 +2334,7 @@ function install(actions) {
         transfer.section.append(transfer.feedback);
 
         const desktop = card('Startup & notifications');
-        const login = field('Start at login', 'checkbox', '', desktop.section);
+        const login = switchField('Start at login', desktop.section);
         login.checked = launch;
         login.disabled = /Linux/i.test(navigator.platform);
         desktop.section.append(el('p', 'Available in installed Windows and macOS builds.', 'rd-audio-note'));
@@ -2244,13 +2351,14 @@ function install(actions) {
                 desktop.feedback.dataset.state = 'error';
             } finally { login.disabled = false; }
         });
-        const notifications = field('Show track-change notifications', 'checkbox', '', desktop.section);
+        const notifications = switchField('Show track-change notifications', desktop.section);
         notifications.checked = Boolean(notify);
         notifications.addEventListener('change', () => api.setStoreValue('trackNotifications', notifications.checked));
         desktop.section.append(desktop.feedback);
 
         const diagnostics = card('Local diagnostics', 'Review recent app events or save a diagnostic file.');
-        const diagnosticActions = row(diagnostics.section);
+        const diagnosticActions = el('div', null, 'rd-row rd-actions-right');
+        diagnostics.section.append(diagnosticActions);
         const log = el('pre', '', 'rd-preview rd-support-log');
         log.hidden = true;
         operation(diagnostics, diagnosticActions, 'View recent events', async () => {
@@ -2273,11 +2381,12 @@ function install(actions) {
         const reporting = card('Crash reporting', 'When enabled, reports send the app version and up to 50 recent diagnostic events to your endpoint.');
         const savedState = el('p', '', 'rd-account-state');
         reporting.section.append(savedState);
-        const enabled = field('Send crash reports', 'checkbox', '', reporting.section);
+        const enabled = switchField('Send crash reports', reporting.section);
         enabled.checked = config.enabled;
         const endpoint = field('Report endpoint', 'url', config.endpoint, reporting.section);
         endpoint.placeholder = 'https://example.com/crash-reports';
-        const reportActions = row(reporting.section);
+        const reportActions = el('div', null, 'rd-row rd-actions-right');
+        reporting.section.append(reportActions);
         let saved = config;
         operation(reporting, reportActions, 'Save reporting settings', async () => {
             saved = await call('crashConfigSave', {enabled:enabled.checked, endpoint:endpoint.value});

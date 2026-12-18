@@ -1,27 +1,29 @@
 /* Settings category navigation. Original form controls keep their IDs/handlers. */
-.proxy-settings-form { display: grid; gap: var(--settings-space-3); min-width: 0; }
+.proxy-settings-form { display: grid; gap: 12px; min-width: 0; font-size: var(--settings-font-body); color: var(--text); }
 .proxy-settings-form [hidden] { display: none; }
 .proxy-settings-form fieldset,
 .proxy-active {
     display: grid;
-    gap: var(--settings-space-3);
+    gap: 10px;
     margin: 0;
-    padding: var(--settings-space-3);
+    padding: 12px 14px;
+    background: var(--surface-2);
     border: 1px solid var(--line);
-    border-radius: var(--settings-control-radius);
+    border-radius: 10px;
     min-width: 0;
 }
-.proxy-settings-form legend { font-weight: 650; }
+.proxy-settings-form legend { font-size: var(--settings-font-caption); font-weight: 650; color: var(--text-2); padding-inline: 4px; }
 .proxy-settings-form legend small { color: var(--text-2); font-weight: 400; }
-.proxy-active { gap: var(--settings-space-1); background: var(--surface-1); }
+.proxy-active { gap: 4px; }
 .proxy-active span { color: var(--text-2); font-size: var(--settings-font-caption); }
-.proxy-active strong { overflow-wrap: anywhere; }
-.proxy-settings-form label { display: grid; gap: var(--settings-space-1); font-size: var(--settings-font-body); }
+.proxy-active strong { font-size: var(--settings-font-body); color: var(--text); overflow-wrap: anywhere; }
+.proxy-settings-form label { display: grid; gap: 4px; font-size: var(--settings-font-caption); font-weight: 600; color: var(--text-2); }
 .proxy-settings-form :is(input:not([type="checkbox"]), select) { width: 100%; min-width: 0; }
-.proxy-address-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(68px, 85px); gap: var(--settings-space-2); }
-.proxy-settings-form .proxy-clear { grid-template-columns: auto 1fr; align-items: center; gap: var(--settings-space-2); }
-.proxy-settings-form input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
-.proxy-actions { display: flex; flex-wrap: wrap; gap: var(--settings-space-2); }
+.proxy-address-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(76px, 96px); gap: 8px; }
+.proxy-settings-form .proxy-clear { grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+.proxy-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 2px; }
+.proxy-actions .settings-button { font-size: var(--settings-font-caption); min-height: 28px; padding: 4px 10px; }
+.proxy-settings-form .settings-hint { margin: 0; font-size: var(--settings-font-caption); color: var(--text-2); line-height: 1.45; }
 .proxy-settings-form #proxy-feedback[data-state="error"] { color: var(--danger, var(--text)); }
 .proxy-settings-form #proxy-feedback[data-state="success"] { color: var(--accent); }
 #tab-settings, #tab-settings * { box-sizing: border-box; }
@@ -583,21 +585,92 @@
 .appearance-opacity-max { justify-self: end; }
 #tab-settings .appearance-opacity .settings-value { color: var(--text); font-variant-numeric: tabular-nums; }
 #tab-settings .eq-enable {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     margin-top: 0;
-    padding: var(--settings-space-2);
+    padding: var(--settings-space-2) var(--settings-space-3);
     border: 1px solid var(--line);
+    border-radius: var(--settings-control-radius);
     background-color: var(--surface-2);
 }
-#tab-settings .eq-preamp-row { margin-top: var(--settings-space-4); }
+#tab-settings .eq-enable .rd-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 42px;
+    height: 24px;
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+#tab-settings .eq-enable .rd-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+#tab-settings .eq-enable .rd-switch-slider {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--surface-3);
+    border: 1px solid var(--line-strong);
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+#tab-settings .eq-enable .rd-switch-slider::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text);
+    transition: transform 140ms ease;
+}
+#tab-settings .eq-enable .rd-switch input:checked + .rd-switch-slider {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+#tab-settings .eq-enable .rd-switch input:checked + .rd-switch-slider::before {
+    transform: translateX(18px);
+    background: var(--on-accent, #09130c);
+}
+#tab-settings .eq-top-controls {
+    display: grid;
+    gap: var(--settings-space-3);
+    min-width: 0;
+}
+#tab-settings .eq-top-primary,
+#tab-settings .eq-top-preamp,
+#tab-settings .eq-preamp-row,
+#tab-settings .eq-preset-row {
+    min-width: 0;
+}
+#tab-settings .eq-preamp-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--settings-space-2);
+    margin-top: var(--settings-space-2);
+}
+#tab-settings .eq-preamp-row input[type="range"] {
+    width: 100%;
+    min-width: 0;
+}
 #tab-settings .eq-preamp-row .settings-value,
 #tab-settings .eq-band output {
     color: var(--text-2);
     font-size: var(--settings-font-caption);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 .eq-bands {
     display: grid;
     gap: var(--settings-space-3);
+    min-width: 0;
 }
 .eq-band-group {
     min-width: 0;
@@ -605,29 +678,44 @@
     padding: var(--settings-space-2);
     border: 1px solid var(--line);
     border-radius: var(--settings-control-radius);
+    overflow: hidden;
 }
 .eq-band-group legend {
     padding-inline: var(--settings-space-1);
     color: var(--text-2);
     font-size: var(--settings-font-caption);
     font-weight: 650;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 .eq-band-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr));
     gap: var(--settings-space-2);
+    min-width: 0;
 }
 .eq-band {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: var(--settings-space-1);
+    column-gap: var(--settings-space-2);
+    row-gap: 4px;
     min-width: 0;
     padding: var(--settings-space-2);
     border-radius: var(--settings-control-radius);
     background: var(--surface-2);
 }
-.eq-band label { font-size: var(--settings-font-caption); font-weight: 650; }
+.eq-band label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.eq-band input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+}
 .eq-band output { grid-area: 1 / 2; }
 #tab-settings .eq-band .eq-slider { grid-column: 1 / -1; min-width: 0; width: 100%; }
 #tab-settings .equalizer-settings input[type="range"]::-webkit-slider-runnable-track {
@@ -999,7 +1087,85 @@
 #tab-settings .settings-category-back { order: 1; }
 #tab-settings .settings-category-back:dir(rtl) svg { transform: scaleX(-1); }
 
-/* Phase 2: Appearance & layout — theme palettes, window/display & glass cards. */
+/* Phase 2: Appearance & layout — theme palettes, window/display & glass controls. */
+#tab-settings .settings-switch-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--settings-space-2);
+    width: 100%;
+    min-height: var(--settings-control-height);
+    padding: var(--settings-space-2) var(--settings-space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--settings-control-radius);
+    background: transparent;
+    color: var(--text-2);
+    font-size: var(--settings-font-body);
+    font-weight: 550;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+#tab-settings .settings-switch-row:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+#tab-settings .settings-switch-row:has(input:checked) {
+    color: var(--accent);
+}
+#tab-settings .settings-switch-row:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+#tab-settings .settings-switch-row > input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    pointer-events: none;
+}
+#tab-settings .settings-switch-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+}
+#tab-settings .settings-switch-track {
+    position: relative;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 19px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+#tab-settings .settings-switch-track::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: transform 160ms ease, background-color 160ms ease;
+}
+#tab-settings .settings-switch-row > input:checked ~ .settings-switch-track {
+    background: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+#tab-settings .settings-switch-row > input:checked ~ .settings-switch-track::before {
+    transform: translateX(15px);
+    background: var(--on-accent);
+}
+@container settings-pane (min-width: 560px) {
+    #tab-settings .settings-pane > .settings-switch-row {
+        max-width: 460px;
+    }
+}
 @container settings-pane (min-width: 620px) {
     #tab-settings .settings-pane .theme-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1007,32 +1173,34 @@
     }
     #tab-settings .settings-pane .glass-editor {
         display: grid;
-        grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-        gap: 12px 16px;
+        grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+        gap: 10px 18px;
         align-items: start;
     }
     #tab-settings .settings-pane .glass-preview {
         grid-column: 1;
-        grid-row: 1 / span 3;
+        grid-row: 1 / span 2;
         position: sticky;
         top: 0;
     }
-    #tab-settings .settings-pane .glass-editor > :not(.glass-preview) {
+    #tab-settings .settings-pane .glass-editor > :is(.rd-field, .glass-help) {
         grid-column: 2;
+        max-width: var(--settings-control-max-w);
     }
-    #tab-settings .settings-pane .glass-editor > fieldset {
+    #tab-settings .settings-pane .glass-sections {
         grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 360px));
+        gap: 12px 24px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+    }
+    #tab-settings .settings-pane .glass-sections > .glass-section {
+        border-top: 0;
+        padding-top: 0;
     }
 }
 #tab-settings .settings-pane .appearance-opacity {
     padding: 10px 12px;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: var(--settings-control-radius);
-}
-#tab-settings .settings-pane #whats-new-startup-row {
-    margin-top: 2px;
-    padding: 8px 10px;
     background: var(--surface-2);
     border: 1px solid var(--line);
     border-radius: var(--settings-control-radius);
@@ -1139,9 +1307,111 @@
 #tab-settings .rd-inline-tool .rd-audio-section,
 #tab-settings .rd-inline-tool .rd-layout-section {
     background: var(--surface-2);
+    font-size: var(--settings-font-body);
+}
+#tab-settings .rd-inline-tool :is(p, li, summary) {
+    font-size: var(--settings-font-body);
+}
+#tab-settings .rd-inline-tool :is(.rd-audio-note, .rd-layout-summary, small) {
+    font-size: var(--settings-font-caption);
+    color: var(--text-2);
 }
 #tab-settings .rd-inline-tool :is(.rd-row, .rd-layout-actions, .rd-layout-form):has(> button) {
-    justify-content: start;
+    justify-content: flex-end;
+}
+#tab-settings .rd-inline-tool .rd-actions-right {
+    justify-content: flex-end;
+}
+#tab-settings .rd-inline-tool .rd-switch-field {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+#tab-settings .rd-inline-tool .rd-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 42px;
+    height: 24px;
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+#tab-settings .rd-inline-tool .rd-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+#tab-settings .rd-inline-tool .rd-switch-slider {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--surface-3);
+    border: 1px solid var(--line-strong);
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+#tab-settings .rd-inline-tool .rd-switch-slider::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text);
+    transition: transform 140ms ease;
+}
+#tab-settings .rd-inline-tool .rd-switch input:checked + .rd-switch-slider {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+#tab-settings .rd-inline-tool .rd-switch input:checked + .rd-switch-slider::before {
+    transform: translateX(18px);
+    background: var(--on-accent, #09130c);
+}
+#tab-settings .rd-inline-tool .rd-appearance :is(label, span, h3, textarea, button) {
+    font-family: inherit;
+}
+#tab-settings .rd-inline-tool .rd-appearance h3 {
+    font-size: var(--settings-font-section);
+    font-weight: 650;
+    color: var(--text);
+}
+#tab-settings .rd-inline-tool .rd-appearance :is(label, .rd-switch-field > span) {
+    font-size: var(--settings-font-caption);
+    font-weight: 600;
+    color: var(--text-2);
+}
+#tab-settings .rd-inline-tool .rd-parametric :is(label, span, h3, legend, textarea, input, select, button) {
+    font-family: inherit;
+}
+#tab-settings .rd-inline-tool .rd-parametric h3 {
+    font-size: var(--settings-font-section);
+    font-weight: 650;
+    color: var(--text);
+}
+#tab-settings .rd-inline-tool .rd-parametric :is(label, legend) {
+    font-size: var(--settings-font-caption);
+    font-weight: 600;
+    color: var(--text-2);
+}
+#tab-settings .rd-inline-tool .rd-parametric .rd-audio-note {
+    font-size: var(--settings-font-caption);
+    color: var(--text-2);
+}
+#tab-settings .rd-inline-tool .rd-parametric .rd-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+#tab-settings .rd-inline-tool .rd-parametric button {
+    font-size: var(--settings-font-caption);
+    min-height: 28px;
+    padding: 4px 10px;
 }
 #tab-settings .rd-inline-tool :is(.rd-inline-body, .rd-audio-section, .rd-filter, .rd-layout-section) > button {
     margin-inline-start: 0;
@@ -1521,6 +1791,404 @@
 }
 
 /* Phase 5: Audio & equalizer — Outputs & delay, Playback audio & gain, Visualization. */
+#tab-settings .rd-inline-tool .rd-visualization :is(label, span, h3, select, button) {
+    font-family: inherit;
+}
+#tab-settings .rd-inline-tool .rd-visualization h3 {
+    font-size: var(--settings-font-section);
+    font-weight: 650;
+    color: var(--text);
+}
+#tab-settings .rd-inline-tool .rd-visualization :is(label, .rd-switch-field > span) {
+    font-size: var(--settings-font-caption);
+    font-weight: 600;
+    color: var(--text-2);
+}
+#tab-settings .rd-inline-tool .rd-visualization .rd-audio-note {
+    font-size: var(--settings-font-caption);
+    color: var(--text-2);
+}
+#tab-settings .rd-inline-tool .rd-visualization .rd-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+#tab-settings .rd-inline-tool .rd-visualization button {
+    font-size: var(--settings-font-caption);
+    min-height: 28px;
+    padding: 4px 10px;
+}
+#tab-settings .settings-check.rd-switch-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    margin: 0;
+}
+#tab-settings .settings-check.rd-switch-field > span:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+#tab-settings .settings-check.rd-switch-field small {
+    color: var(--text-2);
+    font-size: var(--settings-font-caption);
+    font-weight: 400;
+}
+#tab-settings .settings-check .rd-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 42px;
+    height: 24px;
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+#tab-settings .settings-check .rd-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+#tab-settings .settings-check .rd-switch-slider {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--surface-3);
+    border: 1px solid var(--line-strong);
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+#tab-settings .settings-check .rd-switch-slider::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text);
+    transition: transform 140ms ease;
+}
+#tab-settings .settings-check .rd-switch input:checked + .rd-switch-slider {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+#tab-settings .settings-check .rd-switch input:checked + .rd-switch-slider::before {
+    transform: translateX(18px);
+    background: var(--on-accent, #09130c);
+}
+#tab-settings .media-export-card .settings-row,
+#tab-settings .media-export-card .settings-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    align-items: center;
+}
+#tab-settings .media-export-card .settings-button {
+    font-size: var(--settings-font-caption);
+    min-height: 28px;
+    padding: 4px 10px;
+}
+#tab-settings .rd-inline-tool .rd-practice {
+    display: grid;
+    gap: 12px;
+    font-size: var(--settings-font-body);
+    color: var(--text);
+}
+#tab-settings .rd-inline-tool .rd-practice .rd-audio-section {
+    padding: 14px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .rd-inline-tool .rd-practice h3 {
+    font-size: var(--settings-font-section);
+    font-weight: 650;
+    color: var(--text);
+    margin: 0 0 10px;
+}
+#tab-settings .rd-inline-tool .rd-practice :is(label, .rd-audio-note) {
+    font-size: var(--settings-font-caption);
+    color: var(--text-2);
+}
+#tab-settings .rd-inline-tool .rd-practice .rd-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 10px;
+}
+#tab-settings .rd-inline-tool .rd-practice .rd-practice-playback-actions {
+    justify-content: space-between;
+}
+#tab-settings .rd-inline-tool .rd-practice button {
+    font-size: var(--settings-font-caption);
+    min-height: 28px;
+    padding: 4px 10px;
+}
+#tab-settings .rd-inline-tool :is(.rd-editor, .rd-broadcasts, .rd-accounts, .rd-setup, .rd-support) {
+    display: grid;
+    gap: 12px;
+    font-size: var(--settings-font-body);
+    color: var(--text);
+}
+#tab-settings .rd-inline-tool :is(.rd-editor, .rd-broadcasts, .rd-accounts, .rd-setup, .rd-support) .rd-audio-section {
+    padding: 14px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .rd-inline-tool :is(.rd-editor, .rd-broadcasts, .rd-accounts, .rd-setup, .rd-support) :is(h3, summary) {
+    font-size: var(--settings-font-section);
+    font-weight: 650;
+    color: var(--text);
+    margin: 0 0 6px;
+}
+#tab-settings .rd-inline-tool :is(.rd-editor, .rd-broadcasts, .rd-accounts, .rd-setup, .rd-support) :is(label, small, .rd-audio-note, .rd-editor-selection, .rd-account-state) {
+    font-size: var(--settings-font-caption);
+    color: var(--text-2);
+}
+#tab-settings .rd-inline-tool .rd-account-state {
+    margin: 0 0 10px;
+    font-weight: 600;
+}
+#tab-settings .rd-inline-tool :is(.rd-editor, .rd-broadcasts, .rd-accounts, .rd-setup, .rd-support) .rd-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 10px;
+}
+#tab-settings .rd-inline-tool :is(.rd-editor, .rd-broadcasts, .rd-accounts, .rd-setup, .rd-support) button {
+    font-size: var(--settings-font-caption);
+    min-height: 28px;
+    padding: 4px 10px;
+}
+#tab-settings .rd-inline-tool .rd-broadcast-item,
+#tab-settings .rd-inline-tool .rd-podcast-show {
+    background: var(--surface-1);
+    border-color: var(--line);
+    border-radius: 10px;
+    padding: 12px;
+}
+#tab-settings .media-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .media-settings .settings-hint {
+    margin: 0;
+    line-height: 1.45;
+    font-size: var(--settings-font-caption);
+    color: var(--text-2);
+}
+#tab-settings .media-settings .settings-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 2px;
+}
+#tab-settings .media-settings .settings-button {
+    font-size: var(--settings-font-caption);
+    min-height: 28px;
+    padding: 4px 10px;
+}
+#tab-settings .library-settings .library-source-actions,
+#tab-settings .library-maintenance > div,
+#tab-settings .file-menu-settings .library-source-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+#tab-settings .library-settings .library-source-actions,
+#tab-settings .file-menu-settings .library-source-actions {
+    justify-content: flex-end;
+}
+#tab-settings .library-maintenance > div {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .library-maintenance > div > button {
+    margin-inline-start: auto;
+}
+#tab-settings .library-settings .library-sources-summary,
+#tab-settings .library-settings .library-sources-list {
+    padding: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .rd-inline-tool .rd-library-page {
+    display: grid;
+    gap: 12px;
+    font-size: var(--settings-font-body);
+    color: var(--text);
+}
+#tab-settings .rd-inline-tool .rd-library-controls .rd-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-end;
+}
+#tab-settings .rd-inline-tool .rd-library-controls .rd-row > button {
+    margin-inline-start: auto;
+    font-size: var(--settings-font-caption);
+    min-height: 28px;
+    padding: 4px 10px;
+}
+#tab-settings .rd-inline-tool .rd-library-selection .rd-row {
+    justify-content: flex-end;
+    gap: 8px;
+}
+#tab-settings .rd-inline-tool .rd-library-selection button {
+    font-size: var(--settings-font-caption);
+    min-height: 28px;
+    padding: 4px 10px;
+}
+#tab-settings .rd-inline-tool .rd-library-page .rd-results {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 4px 8px;
+}
+#tab-settings .rd-inline-tool .rd-library-page .rd-track {
+    border-bottom-color: var(--line);
+    font-size: var(--settings-font-body);
+}
+#tab-settings .rd-inline-tool .rd-library-page .rd-track button {
+    font-size: var(--settings-font-caption);
+    min-height: 26px;
+    padding: 3px 8px;
+}
+#tab-settings .rd-inline-tool :is(.rd-audio-section, .rd-file-preview) {
+    font-size: var(--settings-font-body);
+    color: var(--text);
+}
+#tab-settings .rd-inline-tool .rd-audio-section .rd-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+#tab-settings .rd-inline-tool .rd-audio-section .rd-filter-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 8px;
+}
+#tab-settings .rd-inline-tool .rd-audio-section .rd-file-preview {
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+#tab-settings .rd-inline-tool .rd-audio-section .rd-match-list button {
+    font-size: var(--settings-font-caption);
+    text-align: left;
+    justify-content: flex-start;
+}
+#tab-settings .timer-setup #timer-start {
+    align-self: flex-end;
+    margin-inline-start: auto;
+}
+#tab-settings .discovery-reset-card > #discovery-reset,
+#tab-settings .discovery-reset-actions {
+    margin-inline-start: auto;
+    justify-content: flex-end;
+}
+#tab-settings .playback-behavior-grid .settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .audio-processing-grid .settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .audio-processing-grid .settings-card .settings-check.rd-switch-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    margin: 0;
+}
+#tab-settings .audio-processing-grid .settings-card .rd-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 42px;
+    height: 24px;
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+#tab-settings .audio-processing-grid .settings-card .rd-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+#tab-settings .audio-processing-grid .settings-card .rd-switch-slider {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--surface-3);
+    border: 1px solid var(--line-strong);
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+#tab-settings .audio-processing-grid .settings-card .rd-switch-slider::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text);
+    transition: transform 140ms ease;
+}
+#tab-settings .audio-processing-grid .settings-card .rd-switch input:checked + .rd-switch-slider {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+#tab-settings .audio-processing-grid .settings-card .rd-switch input:checked + .rd-switch-slider::before {
+    transform: translateX(18px);
+    background: var(--on-accent, #09130c);
+}
 #tab-settings .audio-processing-grid .settings-card > .settings-block {
     margin: 0;
     padding: 0;
@@ -1841,6 +2509,41 @@
     gap: 10px;
     min-width: 0;
 }
+#tab-settings .lyrics-type-controls .settings-card,
+#tab-settings .lyrics-display-grid .settings-card,
+#tab-settings .lyrics-translation-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .lyrics-type-preview {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+}
+#tab-settings .lyrics-type-sample {
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+#tab-settings .lyrics-typography #lyrics-font-family {
+    background: var(--bg-solid);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--settings-control-radius);
+    padding: 6px 10px;
+    font-size: var(--settings-font-body);
+    color: var(--text);
+}
+#tab-settings .lyrics-typography #lyrics-font-family:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
 #tab-settings .lyrics-type-controls .settings-card > .settings-block,
 #tab-settings .lyrics-display-grid .settings-card > .settings-block,
 #tab-settings .lyrics-translation-card > .settings-block {
@@ -1860,14 +2563,37 @@
 }
 #tab-settings .lyrics-sources-grid .settings-card > button.settings-button {
     width: fit-content;
+    margin-inline-start: auto;
+}
+#tab-settings .lyrics-sources-grid .settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#tab-settings .lyrics-translation-card .settings-row:has(> button.settings-button),
+#tab-settings .lyrics-display-grid .settings-card .settings-row:has(> button.settings-button) {
+    justify-content: flex-end;
+}
+#tab-settings .lyrics-translation-card > button.settings-button {
+    width: fit-content;
+    margin-inline-start: auto;
 }
 #tab-settings .lyrics-sources-grid .settings-hint,
 #tab-settings .lyrics-display-grid .settings-hint,
 #tab-settings .lyrics-translation-card .settings-hint {
     margin: 0;
 }
+#tab-settings .lyrics-display-grid .settings-card > button.settings-button,
+#tab-settings .lyrics-display-grid .settings-card .settings-row {
+    justify-content: flex-end;
+}
 #tab-settings .lyrics-display-grid .settings-card > button.settings-button {
     width: fit-content;
+    margin-inline-start: auto;
 }
 @container settings-pane (min-width: 600px) {
     #tab-settings .settings-pane .lyrics-typography-layout {

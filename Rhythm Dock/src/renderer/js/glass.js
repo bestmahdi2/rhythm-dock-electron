@@ -40,8 +40,8 @@ window.RhythmGlass = (() => {
         container.prepend(backdrop);
 
         const toggle = document.createElement('label');
-        toggle.className = 'settings-check glass-enable';
-        toggle.innerHTML = '<input type="checkbox" disabled> <span>Enable glass effect</span>';
+        toggle.className = 'settings-switch-row glass-enable';
+        toggle.innerHTML = '<input type="checkbox" role="switch" disabled><span class="settings-switch-label">Enable glass effect</span><span class="settings-switch-track" aria-hidden="true"></span>';
         const enabled = toggle.querySelector('input');
         const selected = () => state.preset === 'custom' ? state.custom : presets[state.preset];
         const persist = () => window.api.setStoreValue('glassAppearance', state);
@@ -76,19 +76,22 @@ window.RhythmGlass = (() => {
                 <label class="glass-editor-toggle"><input type="checkbox" name="enabled" disabled> Enable glass effect</label>
                 <label class="rd-field">Preset <select name="preset" disabled></select></label>
                 <p class="glass-help">Choose a preset or adjust any control to create your own. Your custom glass is saved separately.</p>
-                <fieldset disabled>
-                    <legend>Material</legend>
-                    <label class="glass-color">Tint color <input type="color" name="tint"></label>
-                </fieldset>
-                <fieldset disabled>
-                    <legend>Edge lighting</legend>
-                </fieldset>`;
+                <div class="glass-sections">
+                    <section class="glass-section" data-glass-group="material">
+                        <h4 class="glass-section-title">Material</h4>
+                        <label class="glass-color"><span>Tint color</span><input type="color" name="tint" disabled></label>
+                    </section>
+                    <section class="glass-section" data-glass-group="edge">
+                        <h4 class="glass-section-title">Edge lighting</h4>
+                    </section>
+                </div>`;
             host.append(editor);
 
             const live = editor.querySelector('.glass-preview');
             const editorToggle = editor.querySelector('[name="enabled"]');
             const picker = editor.querySelector('select');
-            const [material, edge] = editor.querySelectorAll('fieldset');
+            const material = editor.querySelector('[data-glass-group="material"]');
+            const edge = editor.querySelector('[data-glass-group="edge"]');
             const tint = editor.querySelector('input[type="color"]');
             for (const [id, preset] of Object.entries(presets)) picker.add(new Option(preset.name, id));
             picker.add(new Option('Custom', 'custom'));
@@ -113,6 +116,7 @@ window.RhythmGlass = (() => {
                 input.min = min;
                 input.max = max;
                 input.name = key;
+                input.disabled = true;
                 readout.setAttribute('aria-hidden', 'true');
                 const update = () => {
                     readout.textContent = `${input.value}${unit}`;
@@ -152,7 +156,8 @@ window.RhythmGlass = (() => {
             ready.then(() => {
                 if (!editor.isConnected) return;
                 sync();
-                picker.disabled = editorToggle.disabled = material.disabled = edge.disabled = false;
+                picker.disabled = editorToggle.disabled = tint.disabled = false;
+                for (const {input} of sliders) input.disabled = false;
             });
         }
 

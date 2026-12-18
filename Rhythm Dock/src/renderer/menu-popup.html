@@ -288,6 +288,9 @@
             initial.focus({preventScroll: true});
             initial.scrollIntoView({block: 'nearest'});
         }
+        requestAnimationFrame(() => {
+            window.menuPopupApi.ready?.(payload?.renderId);
+        });
     });
 
     window.addEventListener('keydown', event => {

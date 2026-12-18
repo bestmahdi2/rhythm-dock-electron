@@ -84,14 +84,21 @@ function registerMenuPopup({ipcMain, screen = electronScreen, getWindow}) {
     let activeResolve = null;
     let activeToken = 0;
     let shownAt = 0;
+    let pendingReveal = null;
 
     const isOwner = (event, owner) => owner && !owner.isDestroyed() &&
         event.sender === owner.webContents && event.senderFrame === owner.webContents.mainFrame;
 
     const isPopup = event => popup && !popup.isDestroyed() && event.sender === popup.webContents;
 
+    function clearPendingReveal() {
+        if (pendingReveal?.timer) clearTimeout(pendingReveal.timer);
+        pendingReveal = null;
+    }
+
     function settle(value) {
         activeToken++;
+        clearPendingReveal();
         const resolve = activeResolve;
         activeResolve = null;
         if (popup && !popup.isDestroyed() && popup.isVisible()) {
@@ -99,6 +106,13 @@ function registerMenuPopup({ipcMain, screen = electronScreen, getWindow}) {
         }
         if (resolve) resolve(value);
     }
+
+    ipcMain.on('menu-popup-ready', (event, renderId) => {
+        if (!isPopup(event) || !pendingReveal || pendingReveal.token !== renderId) return;
+        const reveal = pendingReveal.show;
+        clearPendingReveal();
+        reveal();
+    });
 
     ipcMain.on('menu-popup-hide', event => {
         if (isOwner(event, getWindow()) || isPopup(event)) settle(null);
@@ -185,16 +199,28 @@ function registerMenuPopup({ipcMain, screen = electronScreen, getWindow}) {
 
         return new Promise(resolve => {
             activeResolve = resolve;
+            const reveal = () => {
+                if (token !== activeToken || !popup || popup.isDestroyed() || owner.isDestroyed() || !owner.isVisible()) return;
+                shownAt = Date.now();
+                popup.show();
+                popup.focus();
+            };
+            pendingReveal = {
+                token,
+                show: reveal,
+                timer: setTimeout(() => {
+                    if (!pendingReveal || pendingReveal.token !== token) return;
+                    clearPendingReveal();
+                    reveal();
+                }, 120),
+            };
             popup.webContents.send('menu-popup-render', {
+                renderId: token,
                 items,
                 kind: kind === 'select' ? 'select' : 'menu',
                 dir: dir === 'rtl' ? 'rtl' : 'ltr',
                 theme: theme && typeof theme === 'object' ? theme : {},
             });
-            if (token !== activeToken || !popup || popup.isDestroyed()) return;
-            shownAt = Date.now();
-            popup.show();
-            popup.focus();
         });
     });
 }

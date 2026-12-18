@@ -246,8 +246,6 @@
                     <label for="transparency-slider">Opacity</label>
                     <input type="range" id="transparency-slider" min="0.3" max="1.0" step="0.05" value="0.85"/>
                     <output id="transparency-value" class="settings-value" for="transparency-slider">85%</output>
-                    <span class="appearance-opacity-min" aria-hidden="true">30%</span>
-                    <span class="appearance-opacity-max" aria-hidden="true">100%</span>
                 </div>
 
                 <button type="button" class="settings-action day-night-toggle-row" id="light-mode-btn" role="switch" aria-checked="false">
@@ -324,12 +322,11 @@
                     <span id="toggle-magnifier-label">Hide Album Art Preview on Hover</span>
                 </button>
 
-                <label class="settings-check" id="whats-new-startup-row">
-                    <input type="checkbox" id="whats-new-startup-toggle" checked/>
-                    <span>Show "What's Up" on first open</span>
+                <label class="settings-switch-row" id="whats-new-startup-row">
+                    <input type="checkbox" id="whats-new-startup-toggle" role="switch" checked/>
+                    <span class="settings-switch-label">Show "What's Up" on first open</span>
+                    <span class="settings-switch-track" aria-hidden="true"></span>
                 </label>
-
-                <button type="button" class="settings-button" id="open-whats-new-btn">Open What's Up</button>
             </section>
 
             <section class="settings-block playing-icon-settings">
@@ -345,9 +342,12 @@
                     </figure>
                 </div>
                 <div class="playing-icon-controls">
-                    <label class="settings-check">
-                        <input type="checkbox" id="playing-icon-enabled" checked/>
+                    <label class="settings-check rd-switch-field" for="playing-icon-enabled">
                         <span>Change app icon while playing</span>
+                        <span class="rd-switch">
+                            <input type="checkbox" id="playing-icon-enabled" checked/>
+                            <span class="rd-switch-slider" aria-hidden="true"></span>
+                        </span>
                     </label>
                     <div class="settings-row">
                         <label for="playing-icon-style">Playing icon style</label>
@@ -372,9 +372,12 @@
                             <button type="button" id="playing-icon-clear-btn" class="settings-button">Clear</button>
                         </div>
                     </div>
-                    <label class="settings-check" id="playing-icon-badge-row">
-                        <input type="checkbox" id="playing-icon-badge" checked/>
+                    <label class="settings-check rd-switch-field" id="playing-icon-badge-row" for="playing-icon-badge">
                         <span>Show play badge on playing icon</span>
+                        <span class="rd-switch">
+                            <input type="checkbox" id="playing-icon-badge" checked/>
+                            <span class="rd-switch-slider" aria-hidden="true"></span>
+                        </span>
                     </label>
                 </div>
             </section>
@@ -391,9 +394,12 @@
                     <p class="settings-hint">Preview · 64% played</p>
                 </div>
                 <div class="progress-controls-card">
-                    <label class="settings-check">
-                        <input type="checkbox" id="animated-progress-enabled"/>
+                    <label class="settings-check rd-switch-field" for="animated-progress-enabled">
                         <span>Use an animated progress bar</span>
+                        <span class="rd-switch">
+                            <input type="checkbox" id="animated-progress-enabled"/>
+                            <span class="rd-switch-slider" aria-hidden="true"></span>
+                        </span>
                     </label>
                     <div class="settings-row">
                         <label for="progress-theme">Progress bar style</label>
@@ -436,9 +442,12 @@
                         <span id="progress-speed-value" class="settings-value">1.0x</span>
                         <input type="range" id="progress-speed" min="0.4" max="2.0" step="0.1" value="1.0"/>
                     </div>
-                    <label class="settings-check">
-                        <input type="checkbox" id="progress-stick-bg" checked/>
+                    <label class="settings-check rd-switch-field" for="progress-stick-bg">
                         <span>Fill whole app in Stick mode with animated progress</span>
+                        <span class="rd-switch">
+                            <input type="checkbox" id="progress-stick-bg" checked/>
+                            <span class="rd-switch-slider" aria-hidden="true"></span>
+                        </span>
                     </label>
                 </div>
             </section>
@@ -513,17 +522,26 @@
                     <input type="range" id="crossfade-slider" min="0" max="12000" step="500" value="0"/>
                     <output id="crossfade-value" class="settings-value" for="crossfade-slider">Off</output>
                 </div>
-                <label class="settings-check">
-                    <input type="checkbox" id="gapless-toggle" checked/>
+                <label class="settings-check rd-switch-field" for="gapless-toggle">
                     <span>Buffer the next track for gapless playback</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="gapless-toggle" checked/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
-                <label class="settings-check">
-                    <input type="checkbox" id="skip-silence-toggle"/>
+                <label class="settings-check rd-switch-field" for="skip-silence-toggle">
                     <span>Skip silence at the start and end of tracks</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="skip-silence-toggle"/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
-                <label class="settings-check">
-                    <input type="checkbox" id="preserve-pitch-toggle" checked/>
+                <label class="settings-check rd-switch-field" for="preserve-pitch-toggle">
                     <span>Keep pitch when changing speed</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="preserve-pitch-toggle" checked/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
             </section>
 
@@ -535,20 +553,29 @@
                     <span class="audio-balance-left" aria-hidden="true">Left</span>
                     <span class="audio-balance-right" aria-hidden="true">Right</span>
                 </div>
-                <label class="settings-check">
-                    <input type="checkbox" id="mono-toggle"/>
+                <label class="settings-check rd-switch-field" for="mono-toggle">
                     <span>Combine left and right channels (mono)</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="mono-toggle"/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
-                <label class="settings-check">
-                    <input type="checkbox" id="swap-toggle"/>
+                <label class="settings-check rd-switch-field" for="swap-toggle">
                     <span>Swap left and right channels</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="swap-toggle"/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
             </section>
 
             <section class="settings-block">
-                <label class="settings-check">
-                    <input type="checkbox" id="limiter-toggle" checked/>
+                <label class="settings-check rd-switch-field" for="limiter-toggle">
                     <span>Prevent clipping when boosting volume</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="limiter-toggle" checked/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
                 <div class="settings-row">
                     <label for="replaygain-mode">Volume levelling</label>
@@ -557,9 +584,12 @@
                         <option value="track">Track gain (better for shuffle)</option>
                     </select>
                 </div>
-                <label class="settings-check">
-                    <input type="checkbox" id="replaygain-toggle" checked/>
+                <label class="settings-check rd-switch-field" for="replaygain-toggle">
                     <span>Apply ReplayGain tags when a file has them</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="replaygain-toggle" checked/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
                 <span class="settings-hint">Uses existing ReplayGain tags, or your saved loudness analysis for files without tags.</span>
                 <div class="settings-row">
@@ -619,9 +649,12 @@
             <section class="settings-block equalizer-settings">
                 <div class="eq-top-controls">
                     <div class="eq-top-primary">
-                        <label class="settings-check eq-enable">
-                            <input type="checkbox" id="eq-enabled"/>
+                        <label class="settings-check eq-enable rd-switch-field" for="eq-enabled">
                             <span>Enable equalizer</span>
+                            <span class="rd-switch">
+                                <input type="checkbox" id="eq-enabled"/>
+                                <span class="rd-switch-slider" aria-hidden="true"></span>
+                            </span>
                         </label>
 
                         <div class="settings-row eq-preset-row">
@@ -682,9 +715,12 @@
                                    min="1" max="600" step="1" value="25" required/>
                         </label>
                     </fieldset>
-                    <label class="settings-check timer-finish">
-                        <input type="checkbox" id="timer-finish-track"/>
+                    <label class="settings-check timer-finish rd-switch-field" for="timer-finish-track">
                         <span>Let the current track finish after time runs out</span>
+                        <span class="rd-switch">
+                            <input type="checkbox" id="timer-finish-track"/>
+                            <span class="rd-switch-slider" aria-hidden="true"></span>
+                        </span>
                     </label>
                     <button type="submit" id="timer-start" class="settings-button primary">Start timer</button>
                 </form>
@@ -692,32 +728,47 @@
 
             <!-- Playback -->
             <section class="settings-block playback-interruptions">
-                <label class="settings-check playback-option">
-                    <input type="checkbox" id="pause-on-unplug"/>
+                <label class="settings-check playback-option rd-switch-field" for="pause-on-unplug">
                     <span>Pause on headphone disconnect</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="pause-on-unplug"/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
-                <label class="settings-check playback-option">
-                    <input type="checkbox" id="pause-on-interruption" checked/>
+                <label class="settings-check playback-option rd-switch-field" for="pause-on-interruption">
                     <span>Pause for calls and audio interruptions</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="pause-on-interruption" checked/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
-                <label class="settings-check playback-option">
-                    <input type="checkbox" id="pause-on-sleep" checked/>
+                <label class="settings-check playback-option rd-switch-field" for="pause-on-sleep">
                     <span>Pause when the computer sleeps</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="pause-on-sleep" checked/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
                 <p class="settings-hint">Playback stays paused until you resume. Earbud wear detection requires a media-pause signal.</p>
                 <p id="interruption-status" class="settings-hint playback-status" role="status"></p>
             </section>
 
             <section class="settings-block playback-queue">
-                <label class="settings-check playback-option">
-                    <input type="checkbox" id="queue-mode"/>
+                <label class="settings-check playback-option rd-switch-field" for="queue-mode">
                     <span><strong>Queue mode</strong>
                         <small>Add opened files to Play Next in selection order, without starting or interrupting playback.</small></span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="queue-mode"/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
-                <label class="settings-check playback-option">
-                    <input type="checkbox" id="auto-recommend-next"/>
+                <label class="settings-check playback-option rd-switch-field" for="auto-recommend-next">
                     <span><strong>Play a suggestion when the queue ends</strong>
                         <small>Continue with a recommendation from your library.</small></span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="auto-recommend-next"/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
             </section>
 
@@ -768,7 +819,7 @@
                         <p class="file-menu-formats-title">Supported file types</p>
                         <p id="file-menu-types" class="settings-hint"></p>
                     </div>
-                    <div class="library-source-actions">
+                    <div class="library-source-actions rd-actions-right">
                         <button id="install-file-menu" class="settings-button">Enable right-click action</button>
                         <button id="remove-file-menu" class="settings-button">Remove action</button>
                     </div>
@@ -789,13 +840,19 @@
 
             <!-- Lyrics ------------------------------------------------------ -->
             <section class="settings-block">
-                <label class="settings-check">
-                    <input type="checkbox" id="settings-lyrics-selection"/>
+                <label class="settings-check rd-switch-field" for="settings-lyrics-selection">
                     <span>Allow text selection</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="settings-lyrics-selection"/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
-                <label class="settings-check">
-                    <input type="checkbox" id="settings-lyrics-autoscroll" checked/>
+                <label class="settings-check rd-switch-field" for="settings-lyrics-autoscroll">
                     <span>Auto-scroll lyrics during playback</span>
+                    <span class="rd-switch">
+                        <input type="checkbox" id="settings-lyrics-autoscroll" checked/>
+                        <span class="rd-switch-slider" aria-hidden="true"></span>
+                    </span>
                 </label>
             </section>
             <section class="settings-block lyrics-typography">
@@ -874,9 +931,12 @@
                             <label for="lyrics-genius-token">Genius API token (optional)</label>
                             <input type="password" id="lyrics-genius-token" class="settings-input full"/>
                         </div>
-                        <label class="settings-check">
-                            <input type="checkbox" id="lyrics-autosave-lrc"/>
+                        <label class="settings-check rd-switch-field" for="lyrics-autosave-lrc">
                             <span>Save an .lrc file beside the track when I edit lyrics</span>
+                            <span class="rd-switch">
+                                <input type="checkbox" id="lyrics-autosave-lrc"/>
+                                <span class="rd-switch-slider" aria-hidden="true"></span>
+                            </span>
                         </label>
                     </div>
                 </div>
@@ -984,9 +1044,12 @@
                                 <label for="room-host-password">Room password <small>(optional)</small></label>
                                 <input type="password" id="room-host-password" class="settings-input full" autocomplete="new-password"/>
                             </div>
-                            <label class="settings-check">
-                                <input type="checkbox" id="room-everyone-controls" checked/>
+                            <label class="settings-check rd-switch-field" for="room-everyone-controls">
                                 <span>Everyone can control playback</span>
+                                <span class="rd-switch">
+                                    <input type="checkbox" id="room-everyone-controls" checked/>
+                                    <span class="rd-switch-slider" aria-hidden="true"></span>
+                                </span>
                             </label>
                             <div class="room-actions">
                                 <button id="room-host-btn" class="settings-button primary" type="submit">Start room</button>
@@ -1079,14 +1142,14 @@
 
     <section id="tab-playlist-options" class="tab-panel" aria-label="Playlist options" dir="ltr">
         <div class="panel-head">
+            <span id="playlist-options-title" class="panel-title">Playlist options</span>
             <button id="playlist-options-back" class="settings-button playlist-back-btn" type="button">
                 <svg data-icon="chevron-left" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
                 <span>Back to songs</span>
             </button>
-            <span id="playlist-options-title" class="panel-title">Playlist options</span>
         </div>
         <div class="settings-scroll playlist-options-content">
-            <section class="playlist-option-card" id="playlist-selected-actions">
+            <section class="playlist-option-card playlist-card-split" id="playlist-selected-actions">
                 <div class="playlist-card-head">
                     <h3>This playlist</h3>
                     <p>Manage the currently selected playlist.</p>
@@ -1098,20 +1161,24 @@
                 </div>
             </section>
 
-            <section class="playlist-option-card" id="playlist-link-section">
+            <section class="playlist-option-card playlist-card-featured" id="playlist-link-section">
                 <div class="playlist-card-head">
                     <h3>Play from a link</h3>
                     <p>YouTube, YouTube Music, Spotify, SoundCloud, Bandcamp, or direct audio URLs.</p>
                 </div>
                 <div class="remote-audio-controls link-player">
-                    <label class="link-field" for="remote-audio-url">Song or playlist URL</label>
-                    <input id="remote-audio-url" class="settings-input" type="url" placeholder="https://…"/>
-                    <div class="link-actions">
-                        <button id="remote-audio-play" class="settings-button primary" type="button">Play &amp; cache</button>
-                        <button id="remote-audio-stream" class="settings-button" type="button">Stream</button>
-                        <button id="remote-audio-cancel" class="settings-button" type="button" disabled>Cancel</button>
+                    <div class="link-input-group">
+                        <label class="link-field" for="remote-audio-url">Song or playlist URL</label>
+                        <div class="link-url-row">
+                            <input id="remote-audio-url" class="settings-input" type="url" placeholder="https://…"/>
+                            <div class="link-actions">
+                                <button id="remote-audio-play" class="settings-button primary" type="button">Play &amp; cache</button>
+                                <button id="remote-audio-stream" class="settings-button" type="button">Stream</button>
+                                <button id="remote-audio-cancel" class="settings-button" type="button" disabled>Cancel</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="link-actions link-queue-row">
+                    <div class="link-split-row link-queue-row">
                         <select id="remote-audio-position" class="settings-select" aria-label="Add link to queue position">
                             <option value="end">Queue End</option>
                             <option value="next">Play Next</option>
@@ -1119,11 +1186,13 @@
                         </select>
                         <button id="remote-audio-add" class="settings-button" type="button">Add to queue</button>
                     </div>
-                    <div class="link-actions">
-                        <button id="remote-audio-save" class="settings-button" type="button">Save current track</button>
-                        <button id="remote-audio-download" class="settings-button" type="button">Export MP3…</button>
+                    <div class="link-split-row link-footer-row">
+                        <p class="settings-hint">Temporary audio expires after two days. Save a track to keep it in your library.</p>
+                        <div class="link-actions">
+                            <button id="remote-audio-save" class="settings-button" type="button">Save current track</button>
+                            <button id="remote-audio-download" class="settings-button" type="button">Export MP3…</button>
+                        </div>
                     </div>
-                    <p class="settings-hint">Temporary audio expires after two days. Save a track to keep it in your library.</p>
                 </div>
             </section>
 
@@ -1141,7 +1210,7 @@
                 </div>
             </section>
 
-            <section class="playlist-option-card">
+            <section class="playlist-option-card playlist-card-split">
                 <div class="playlist-card-head">
                     <h3>Import &amp; export</h3>
                     <p>Load or save M3U, PLS, or JSON playlist files.</p>

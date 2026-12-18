@@ -149,6 +149,7 @@ window.DockPopups = (() => {
         (control.closest('dialog') || document.body).append(picker);
         control.setAttribute('aria-controls', picker.id);
         control.setAttribute('aria-expanded', 'true');
+        picker.style.visibility = 'hidden';
         picker.showPopover();
 
         const rect = control.getBoundingClientRect();
@@ -165,6 +166,7 @@ window.DockPopups = (() => {
 
         if (!fitsInside && typeof window.api?.showMenuPopup === 'function') {
             picker.hidePopover();
+            picker.style.visibility = '';
             floatingSelect = true;
             const token = ++floatingSelectToken;
             window.api.showMenuPopup({
@@ -195,6 +197,7 @@ window.DockPopups = (() => {
         }
 
         positionPicker();
+        picker.style.visibility = '';
         const initial = picker.querySelector('[aria-selected="true"]:not(:disabled)') || enabled;
         initial.focus({preventScroll: true});
         const row = initial.getBoundingClientRect();
