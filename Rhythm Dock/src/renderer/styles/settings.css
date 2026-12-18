@@ -1070,11 +1070,12 @@
 #tab-settings .file-menu-formats-title { margin: 0 0 var(--settings-space-1); color: var(--text); font-size: var(--settings-font-body); font-weight: 600; }
 #tab-settings .room-settings label > small { color: var(--text-2); font-weight: 400; }
 
-/* Actions align with their controls on wide panes instead of drifting to the far edge. */
+/* Actions align to the logical end of their row (right in LTR, left in RTL). */
 #tab-settings .settings-category-content :is(
     .settings-row:has(> button), .proxy-actions, .library-source-actions,
-    .library-scan-progress, .discovery-reset-actions
-) { justify-content: start; }
+    .discovery-reset-actions
+) { justify-content: flex-end; }
+#tab-settings .settings-category-content .library-scan-progress { justify-content: start; }
 #tab-settings .settings-category-content > :is(button.settings-button, button[data-settings-page]) {
     align-self: start;
 }

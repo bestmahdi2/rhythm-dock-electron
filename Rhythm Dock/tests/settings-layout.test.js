@@ -1696,9 +1696,9 @@ app.whenReady().then(async()=>{
         console.log('PASS: preferences export, cancelled and confirmed restore, private fields, repeatable diagnostics and reporting off');
         const directions = await window.webContents.executeJavaScript(`(async () => {
             const panel=document.getElementById('tab-settings');
-            const nearStart=(row,button,dir)=>{
+            const nearEnd=(row,button,dir)=>{
                 const outer=row.getBoundingClientRect(), inner=button.getBoundingClientRect();
-                return inner.width>0 && Math.abs(dir==='rtl' ? outer.right-inner.right : inner.left-outer.left)<2;
+                return inner.width>0 && Math.abs(dir==='rtl' ? inner.left-outer.left : outer.right-inner.right)<2;
             };
             const results=[];
             setActiveTab('settings');
@@ -1707,19 +1707,19 @@ app.whenReady().then(async()=>{
                 settingsNavigation.selectControl('tools', 'proxy-test');
                 const proxy=document.querySelector('.proxy-actions');
                 await new Promise(resolve=>requestAnimationFrame(resolve));
-                const proxyFits=nearStart(proxy,proxy.firstElementChild,dir);
+                const proxyFits=nearEnd(proxy,proxy.lastElementChild,dir);
                 settingsNavigation.selectControl('lyrics', 'settings-copy-lyrics');
                 const copy=document.getElementById('settings-copy-lyrics');
                 const copyRow=copy.parentElement;
-                const lyricsFit=nearStart(copyRow,copyRow.firstElementChild,dir);
+                const lyricsFit=nearEnd(copyRow,copyRow.lastElementChild,dir);
                 const iconOnly=copy.textContent.trim()===''&&copy.getAttribute('aria-label')==='Copy plain text'&&
                     !!copy.querySelector('svg[data-icon=copy] path');
                 await window.roadmapTools.open('Settings');
                 await new Promise(resolve=>requestAnimationFrame(resolve));
                 const transfer=document.querySelector('.rd-inline-body .rd-support .rd-row');
-                const transferFits=nearStart(transfer,transfer.firstElementChild,dir);
+                const transferFits=nearEnd(transfer,transfer.lastElementChild,dir);
                 results.push({dir,proxyFits,lyricsFit,transferFits,iconOnly,
-                    details:[getComputedStyle(proxy).justifyContent,proxy.getBoundingClientRect().width,proxy.firstElementChild.getBoundingClientRect().width]});
+                    details:[getComputedStyle(proxy).justifyContent,proxy.getBoundingClientRect().width,proxy.lastElementChild.getBoundingClientRect().width]});
             }
             panel.removeAttribute('dir');
             const glyphs=[['prev-btn','previous'],['next-btn','next'],['delete-file-btn','delete'],['lyrics-editor-undo','undo']];
