@@ -496,18 +496,36 @@ app.whenReady().then(async () => {
         lyricsOverlay.create(store);
     }
 
+    function wakeWindow({openQuickSearch = false} = {}) {
+        if (!mainWindow || mainWindow.isDestroyed()) return;
+        tray.showWindow(mainWindow);
+        if (edgeDock.active && !edgeDock.expanded) expandEdgeDock(true);
+        mainWindow.moveTop?.();
+        mainWindow.focus();
+        sendToRenderer('window-woken');
+        if (openQuickSearch) sendToRenderer('open-quick-search');
+    }
+
+    function shortcutHandlers() {
+        return {
+            playPause: () => sendToRenderer('media-key-event', 'play-pause'),
+            next: () => sendToRenderer('media-key-event', 'next'),
+            previous: () => sendToRenderer('media-key-event', 'prev'),
+            showWindow: () => wakeWindow(),
+            hideWindow: () => tray.hideWindow(mainWindow),
+            toggleWindow: () => {
+                const visible = Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized());
+                if (visible) tray.hideWindow(mainWindow); else wakeWindow();
+            },
+            toggleEdgeDock: () => { if (!store.get('isLocked', false)) setEdgeDock(!edgeDock.active); },
+            quickSearch: () => wakeWindow({openQuickSearch: true}),
+        };
+    }
+
     // --- Global shortcuts (request #5) ---
     // registerAll reports conflicts instead of failing silently, which is what the old
     // three bare register() calls did whenever another app already owned a media key.
-    const shortcutResult = shortcuts.registerAll(shortcuts.resolveBindings(store), {
-        playPause: () => sendToRenderer('media-key-event', 'play-pause'),
-        next: () => sendToRenderer('media-key-event', 'next'),
-        previous: () => sendToRenderer('media-key-event', 'prev'),
-        showWindow: () => tray.showWindow(mainWindow),
-        hideWindow: () => tray.hideWindow(mainWindow),
-        toggleWindow: () => tray.toggleWindow(mainWindow),
-        toggleEdgeDock: () => { if (!store.get('isLocked', false)) setEdgeDock(!edgeDock.active); },
-    });
+    const shortcutResult = shortcuts.registerAll(shortcuts.resolveBindings(store), shortcutHandlers());
     if (shortcutResult.failed.length) {
         sendToRenderer('shortcut-conflicts', shortcutResult.failed);
     }
@@ -627,6 +645,7 @@ app.on('window-all-closed', () => {
 
 // --- IPC Handlers ---
 require('./windows/album-preview').registerAlbumPreview({ipcMain, getWindow: () => mainWindow});
+require('./windows/menu-popup').registerMenuPopup({ipcMain, screen, getWindow: () => mainWindow});
 require('./windows/native-popup').registerNativePopup({
     ipcMain, Menu, screen, getWindow: () => mainWindow
 });
@@ -2099,10 +2118,37 @@ ipcMain.handle('set-shortcuts', (_event, bindings) => {
         playPause: () => sendToRenderer('media-key-event', 'play-pause'),
         next: () => sendToRenderer('media-key-event', 'next'),
         previous: () => sendToRenderer('media-key-event', 'prev'),
-        showWindow: () => tray.showWindow(mainWindow),
+        showWindow: () => {
+            if (!mainWindow || mainWindow.isDestroyed()) return;
+            tray.showWindow(mainWindow);
+            if (edgeDock.active && !edgeDock.expanded) expandEdgeDock(true);
+            mainWindow.moveTop?.();
+            mainWindow.focus();
+            sendToRenderer('window-woken');
+        },
         hideWindow: () => tray.hideWindow(mainWindow),
-        toggleWindow: () => tray.toggleWindow(mainWindow),
+        toggleWindow: () => {
+            const visible = Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized());
+            if (visible) {
+                tray.hideWindow(mainWindow);
+            } else if (mainWindow && !mainWindow.isDestroyed()) {
+                tray.showWindow(mainWindow);
+                if (edgeDock.active && !edgeDock.expanded) expandEdgeDock(true);
+                mainWindow.moveTop?.();
+                mainWindow.focus();
+                sendToRenderer('window-woken');
+            }
+        },
         toggleEdgeDock: () => { if (!store.get('isLocked', false)) setEdgeDock(!edgeDock.active); },
+        quickSearch: () => {
+            if (!mainWindow || mainWindow.isDestroyed()) return;
+            tray.showWindow(mainWindow);
+            if (edgeDock.active && !edgeDock.expanded) expandEdgeDock(true);
+            mainWindow.moveTop?.();
+            mainWindow.focus();
+            sendToRenderer('window-woken');
+            sendToRenderer('open-quick-search');
+        },
     });
     return result;
 });

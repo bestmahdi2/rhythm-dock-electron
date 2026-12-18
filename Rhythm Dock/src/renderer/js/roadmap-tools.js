@@ -207,15 +207,42 @@ function install(actions) {
         updateArtAccent();
     }
     async function appearancePage(){
-        const accent=field('Accent color','color',appearance.theme?.accent||'#1ed760');
-        const art=field('Accent from album art','checkbox');art.checked=appearance.artAccent;
-        const palette=field('Theme JSON (optional)','textarea',JSON.stringify(appearance.theme||{},null,2));
-        const css=field('Local custom CSS (optional)','textarea',appearance.css||'');
-        button('Apply and save',async()=>{const theme=JSON.parse(palette.value||'{}');theme.accent=accent.value;
-            applyAppearance(await call('appearanceSave',{...appearance,visualizer:appearance.visualizer||'none',
-                artAccent:art.checked,theme,css:css.value}));status.textContent='Appearance saved.';},body);
-        button('Audio visualization',()=>open('Visualization'),body);
-        button('Now Playing full screen',()=>nowPlaying(),body);
+        const page = el('div', null, 'rd-audio-page rd-appearance');
+        const accentCard = el('section', null, 'rd-audio-section');
+        accentCard.append(el('h3', 'Accent color'));
+        const accent = field('Accent color', 'color', appearance.theme?.accent || '#1ed760', accentCard);
+        const art = field('Accent from album art', 'checkbox', '', accentCard);
+        art.checked = Boolean(appearance.artAccent);
+
+        const customCard = el('section', null, 'rd-audio-section');
+        customCard.append(el('h3', 'Custom overrides'));
+        const palette = field('Theme JSON (optional)', 'textarea', JSON.stringify(appearance.theme || {}, null, 2), customCard);
+        palette.spellcheck = false;
+        const css = field('Local custom CSS (optional)', 'textarea', appearance.css || '', customCard);
+        css.spellcheck = false;
+        const actionsRow = row(customCard);
+        const saveBtn = button('Apply and save', async () => {
+            const theme = JSON.parse(palette.value || '{}');
+            theme.accent = accent.value;
+            applyAppearance(await call('appearanceSave', {
+                ...appearance,
+                visualizer: appearance.visualizer || 'none',
+                artAccent: art.checked,
+                theme,
+                css: css.value,
+            }));
+            status.textContent = 'Appearance saved.';
+        }, actionsRow);
+        saveBtn.classList.add('rd-btn-primary');
+
+        const linksCard = el('section', null, 'rd-audio-section');
+        linksCard.append(el('h3', 'Display shortcuts'));
+        const linksRow = row(linksCard);
+        button('Audio visualization', () => open('Visualization'), linksRow);
+        button('Now Playing full screen', () => nowPlaying(), linksRow);
+
+        page.append(accentCard, customCard, linksCard);
+        body.append(page);
     }
 
     function visualizationPage() {
@@ -1153,23 +1180,59 @@ function install(actions) {
         mode.addEventListener('change', showOperation);
         showOperation();
         let releaseId='',cover=null;
-        const showMatches=results=>{if(!isCurrent(ticket))return;const container=el('div');body.append(container);
-            for(const r of results)button(`${r.artist} — ${r.title} (${r.album}, ${r.year||''})`,()=>{
-                for(const key of Object.keys(inputs))if(r[key])inputs[key].value=r[key];releaseId=r.releaseId;
-                invalidate();
-                status.textContent='Match copied into the preview fields. Review before saving.';},container);};
-        const lookup=row();button('Look up current song',async()=>{
-            showMatches(await call('musicBrainz',actions.track()||{}));
-        },lookup);
-        button('Identify by audio',async()=>showMatches(await call('acoustID',list[0])),lookup);
-        button('Fetch cover for chosen match',async()=>{const result=await call('coverArt',releaseId);if(!isCurrent(ticket))return;cover=result;invalidate();
-            const image=el('img');image.src=`data:${cover.mimeType};base64,${cover.data}`;image.alt='Cover to apply';image.width=120;body.append(image);
-            status.textContent='Cover added to the next tag preview.';},lookup);
-        const presets=await call('tagPresetsGet');if(!isCurrent(ticket))return;
-        const preset=select('Saved tag preset',[['','Choose'],...presets.map(p=>[p.name,p.name])]);preset.addEventListener('change',()=>{
-            const p=presets.find(p=>p.name===preset.value);if(p)for(const [key,value] of Object.entries(p.values))if(inputs[key])inputs[key].value=value;invalidate();});
-        const presetName=field('Preset name','text','');const values=()=>Object.fromEntries(Object.entries(inputs).filter(([,v])=>v.value!=='').map(([k,v])=>[k,v.value]));
-        button('Save tag preset',async()=>{await call('tagPresetSave',{name:presetName.value,values:values()});status.textContent='Preset saved.';},body);
+        const lookupCard = el('section', null, 'rd-audio-section');
+        lookupCard.append(el('h3', 'Online metadata lookup'));
+        const matchesHost = el('div', null, 'rd-match-list');
+        const showMatches = results => {
+            if (!isCurrent(ticket)) return;
+            matchesHost.replaceChildren();
+            for (const r of results) {
+                button(`${r.artist} — ${r.title} (${r.album}, ${r.year || ''})`, () => {
+                    for (const key of Object.keys(inputs)) if (r[key]) inputs[key].value = r[key];
+                    releaseId = r.releaseId;
+                    invalidate();
+                    status.textContent = 'Match copied into the preview fields. Review before saving.';
+                }, matchesHost);
+            }
+        };
+        const lookup = row(lookupCard);
+        button('Look up current song', async () => {
+            showMatches(await call('musicBrainz', actions.track() || {}));
+        }, lookup);
+        button('Identify by audio', async () => showMatches(await call('acoustID', list[0])), lookup);
+        button('Fetch cover for chosen match', async () => {
+            const result = await call('coverArt', releaseId);
+            if (!isCurrent(ticket)) return;
+            cover = result;
+            invalidate();
+            const image = el('img');
+            image.src = `data:${cover.mimeType};base64,${cover.data}`;
+            image.alt = 'Cover to apply';
+            image.width = 96;
+            matchesHost.append(image);
+            status.textContent = 'Cover added to the next tag preview.';
+        }, lookup);
+        lookupCard.append(matchesHost);
+        body.append(lookupCard);
+
+        const presets = await call('tagPresetsGet');
+        if (!isCurrent(ticket)) return;
+        const presetCard = el('section', null, 'rd-audio-section');
+        presetCard.append(el('h3', 'Tag presets'));
+        const preset = select('Saved tag preset', [['', 'Choose'], ...presets.map(p => [p.name, p.name])], presetCard);
+        preset.addEventListener('change', () => {
+            const p = presets.find(p => p.name === preset.value);
+            if (p) for (const [key, value] of Object.entries(p.values)) if (inputs[key]) inputs[key].value = value;
+            invalidate();
+        });
+        const presetName = field('Preset name', 'text', '', presetCard);
+        const values = () => Object.fromEntries(Object.entries(inputs).filter(([, v]) => v.value !== '').map(([k, v]) => [k, v.value]));
+        const presetActions = row(presetCard);
+        button('Save tag preset', async () => {
+            await call('tagPresetSave', {name: presetName.value, values: values()});
+            status.textContent = 'Preset saved.';
+        }, presetActions);
+        body.append(presetCard);
         const review = el('section', null, 'rd-audio-section');
         review.append(el('h3', 'Preview changes'));
         const preview = el('div', 'Create a preview before applying changes.', 'rd-file-preview');

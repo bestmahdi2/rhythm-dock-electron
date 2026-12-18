@@ -25,66 +25,207 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8' preserveAspectRatio='none'%3E%3Cpath d='M0 3 Q6 -2 12 3 T24 3 V8 H0Z'/%3E%3C/svg%3E") 0 0 / 24px 100% repeat-x;
 }
 
-[data-progress-theme="aurora"] {
-    --progress-paint: repeating-linear-gradient(90deg, #52e9ac, #4bc7fb 28px, #a484ff 56px, #52e9ac 84px);
-    --progress-pattern-travel: 84px;
-    --progress-pattern-size: var(--progress-pattern-travel);
+[data-progress-theme="samsung-aurora"] {
+    --progress-paint: linear-gradient(90deg, #a855f7, #f0abfc 48%, #ec4899 100%);
+    --liquid-track-height: 16px;
 }
 
-[data-progress-theme="ribbon"] {
-    --progress-paint: repeating-linear-gradient(120deg, #ffae58 0 4px, #f762a7 4px 8px);
-    --progress-pattern-travel: 9.24px;
-    --progress-pattern-size: var(--progress-pattern-travel);
+[data-progress-theme="neon-ribbon"] {
+    --progress-paint: linear-gradient(90deg, #2563eb, #38bdf8 50%, #c084fc 100%);
+    --liquid-track-height: 16px;
 }
 
-[data-progress-theme="segments"] {
-    --progress-paint: repeating-linear-gradient(90deg, #c0ef71 0 5px, #78d48a 5px 8px, transparent 8px 11px);
-    --progress-pattern-travel: 11px;
-    --progress-pattern-size: var(--progress-pattern-travel);
+[data-progress-theme="prism-spectrum"] {
+    --progress-paint: linear-gradient(90deg, #f43f5e, #f59e0b, #10b981, #38bdf8, #a855f7);
+    --liquid-track-height: 14px;
 }
 
-[data-progress-theme="neon"] {
-    --progress-paint: linear-gradient(180deg, #fb8dff, #fff1ff 50%, #be5cff);
+[data-progress-theme="liquid-chrome"] {
+    --progress-paint: linear-gradient(180deg, #5c4d9c, #f4efff 40%, #8e75d4 72%, #473369);
+}
+
+[data-progress-theme="glowing-current"] {
+    --progress-paint: linear-gradient(160deg, #4442cc, #de8bff, #302891);
+}
+
+[data-progress-theme="clear-water"] {
+    --progress-paint: linear-gradient(180deg, #99ecfa, #4db9d6 45%, #17597c);
+}
+
+.progress-liquid { display: none; }
+
+[data-progress-theme]:not([data-progress-theme="standard"], [data-progress-theme="wave"]) {
+    --liquid-track-height: 12px;
+}
+
+[data-progress-theme="samsung-aurora"],
+[data-progress-theme="neon-ribbon"] {
+    --liquid-track-height: 16px;
+}
+
+[data-progress-theme="prism-spectrum"] {
+    --liquid-track-height: 14px;
+}
+
+#progress-wrapper[data-progress-theme]:not([data-progress-theme="standard"], [data-progress-theme="wave"])
+    :is(.progress-track, #progress-bar, .ab-range) {
+    height: var(--liquid-track-height);
+}
+
+/* Samsung-inspired translucent baseline for aurora/ribbon styles so the wave swells cleanly. */
+[data-progress-theme="samsung-aurora"] > .progress-track,
+[data-progress-theme="neon-ribbon"] > .progress-track {
+    background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        transparent 62%,
+        var(--track) 62%,
+        var(--track) 88%,
+        transparent 88%
+    );
+    overflow: visible;
+}
+
+[data-progress-theme="samsung-aurora"] .progress-buffered,
+[data-progress-theme="neon-ribbon"] .progress-buffered {
+    top: 62%;
+    height: 26%;
+    border-radius: 999px;
+}
+
+#progress-wrapper[data-progress-theme]:not([data-progress-theme="standard"], [data-progress-theme="wave"]):hover
+    :is(.progress-track, .ab-range) {
+    top: var(--sp-4);
+}
+
+.vertical-mode #progress-wrapper[data-progress-theme]:not([data-progress-theme="standard"], [data-progress-theme="wave"]):hover
+    :is(.progress-track, .ab-range) {
+    top: var(--sp-3);
+}
+
+[data-progress-theme]:not([data-progress-theme="standard"], [data-progress-theme="wave"]) .progress-track {
+    isolation: isolate;
+}
+
+[data-progress-theme]:not([data-progress-theme="standard"], [data-progress-theme="wave"]) .progress-liquid {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    clip-path: inset(0 calc(100% - var(--progress-percent, 0%)) 0 0 round 4px);
+}
+
+[data-progress-theme="samsung-aurora"] .progress-liquid,
+[data-progress-theme="neon-ribbon"] .progress-liquid {
+    clip-path: inset(-6px calc(100% - var(--progress-percent, 0%)) -6px 0 round 6px);
+}
+
+[data-progress-theme]:not([data-progress-theme="standard"], [data-progress-theme="wave"])
+    > .progress-track:has(.progress-liquid.painted)::after {
+    opacity: 0;
+}
+
+/* Samsung One UI-style luminous ringed thumb when an animated theme is active. */
+#progress-wrapper[data-progress-theme]:not([data-progress-theme="standard"], [data-progress-theme="wave"])
+    #progress-bar::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--progress-thumb-fill, var(--accent));
+    border: 2.5px solid var(--progress-thumb-ring, #ffffff);
+    box-shadow: 0 0 10px var(--progress-glow-color, var(--accent-ring)), 0 1px 4px rgba(0, 0, 0, 0.45);
+    opacity: 1;
+    transform: translateY(2px);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+#progress-wrapper[data-progress-theme]:not([data-progress-theme="standard"], [data-progress-theme="wave"]):hover
+    #progress-bar::-webkit-slider-thumb {
+    transform: translateY(2px) scale(1.15);
+    box-shadow: 0 0 14px var(--progress-glow-color, var(--accent-ring)), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-height: 300px) {
+    #progress-wrapper[data-progress-theme]:not([data-progress-theme="standard"], [data-progress-theme="wave"]) {
+        --liquid-track-height: 10px;
+    }
 }
 
 .progress-preview {
     position: relative;
-    min-height: 18px;
+    min-height: 24px;
     --progress-percent: 64%;
 }
 
 .progress-preview > .progress-track {
-    top: 5px;
-    height: 8px;
+    top: 4px;
+    height: var(--liquid-track-height, 10px);
 }
 
 .progress-preview .progress-buffered {
     width: 83%;
 }
 
+.progress-custom-colors {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--settings-space-2, 8px);
+}
+.progress-custom-colors[hidden] { display: none; }
+.progress-color-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--settings-control-radius, 8px);
+    background: var(--surface-2);
+    font-size: var(--settings-font-body, 12px);
+    color: var(--text-2);
+}
+.progress-color-field input[type="color"] {
+    width: 34px;
+    height: 24px;
+    padding: 2px;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Full-app Stick mode animated progress background */
+.edge-progress-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+}
+.edge-progress-canvas[hidden] {
+    display: none;
+}
+.container.edge-docked.collapsed .edge-strip {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: inherit;
+}
+.container.edge-docked.collapsed .edge-strip > *:not(.edge-progress-canvas) {
+    position: relative;
+    z-index: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
     :is(.progress-moving, .progress-preview)[data-progress-theme="wave"] > .progress-track::after {
         animation: progress-wave 800ms linear infinite;
-    }
-
-    :is(.progress-moving, .progress-preview):is([data-progress-theme="aurora"], [data-progress-theme="ribbon"], [data-progress-theme="segments"]) > .progress-track::after {
-        animation: progress-pattern 1.6s linear infinite;
-    }
-
-    :is(.progress-moving, .progress-preview)[data-progress-theme="neon"] > .progress-track::after {
-        animation: progress-glow 1.3s ease-in-out infinite alternate;
     }
 }
 
 @keyframes progress-wave {
     to { mask-position: -24px 0; background-position: -24px 0; }
-}
-
-@keyframes progress-pattern {
-    to { background-position: var(--progress-pattern-travel) 0; }
-}
-
-@keyframes progress-glow {
-    from { opacity: 0.68; }
-    to { opacity: 1; }
 }

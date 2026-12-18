@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
+    <title>Menu</title>
+    <style>
+        :root {
+            --bg-solid: #14171f;
+            --surface-2: rgba(255, 255, 255, 0.08);
+            --surface-3: rgba(255, 255, 255, 0.14);
+            --line: rgba(255, 255, 255, 0.1);
+            --line-strong: rgba(255, 255, 255, 0.22);
+            --text: #eef2f7;
+            --text-2: #b4becb;
+            --text-3: #838e9e;
+            --accent: #1db954;
+            --accent-soft: rgba(29, 185, 84, 0.18);
+            --on-accent: #09130c;
+            --danger: #f43f5e;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: transparent;
+            color: var(--text);
+            font-family: 'Inter Variable', 'Vazirmatn Variable', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-size: 12px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .popup-shell {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 6px;
+            background: var(--bg-solid);
+            color: var(--text);
+            border: 1px solid var(--line-strong);
+            border-radius: 12px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: var(--line-strong) transparent;
+        }
+        .popup-shell::-webkit-scrollbar { width: 7px; }
+        .popup-shell::-webkit-scrollbar-track { background: transparent; }
+        .popup-shell::-webkit-scrollbar-thumb {
+            background-color: var(--surface-3);
+            border-radius: 999px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+        .popup-label {
+            padding: 7px 8px 4px;
+            font-size: 11px;
+            font-weight: 650;
+            color: var(--text-3);
+            letter-spacing: 0.02em;
+        }
+        .popup-divider {
+            height: 1px;
+            margin: 5px 4px;
+            border: 0;
+            background: var(--line);
+            flex-shrink: 0;
+        }
+        .popup-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 32px;
+            padding: 6px 8px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 550;
+            line-height: 1.35;
+            text-align: start;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .popup-item:hover:not(:disabled),
+        .popup-item:focus-visible {
+            background: var(--surface-2);
+            outline: none;
+        }
+        .popup-item:focus-visible {
+            border-color: var(--accent);
+        }
+        .popup-item:disabled {
+            color: var(--text-3);
+            opacity: 0.6;
+            cursor: default;
+        }
+        .popup-item.danger {
+            color: var(--danger);
+        }
+        .popup-item.active,
+        .popup-item[aria-selected="true"] {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 650;
+        }
+        .popup-item svg.dock-icon {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            fill: currentColor;
+            opacity: 0.9;
+        }
+        .popup-item-text {
+            flex: 1 1 auto;
+            min-width: 0;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        .popup-key {
+            margin-inline-start: auto;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-3);
+            background: var(--surface-2);
+            flex-shrink: 0;
+        }
+        .popup-note {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 8px;
+            font-size: 11px;
+            color: var(--text-3);
+            flex-shrink: 0;
+        }
+        /* Checkbox switch */
+        .popup-item[role="menuitemcheckbox"]::after {
+            content: '';
+            flex-shrink: 0;
+            margin-inline-start: auto;
+            width: 30px;
+            height: 18px;
+            border-radius: 20px;
+            background: radial-gradient(circle at 9px 9px, var(--text-3) 5px, transparent 6px), var(--surface-3);
+            box-shadow: inset 0 0 0 1px var(--line-strong);
+        }
+        .popup-item[role="menuitemcheckbox"][aria-checked="true"]::after {
+            background: radial-gradient(circle at 21px 9px, var(--on-accent) 5px, transparent 6px), var(--accent);
+        }
+        /* Radio dot */
+        .popup-item[role="menuitemradio"]::after {
+            content: '';
+            flex-shrink: 0;
+            margin-inline-start: auto;
+            width: 14px;
+            height: 14px;
+            border: 1px solid var(--text-3);
+            border-radius: 50%;
+        }
+        .popup-item[role="menuitemradio"][aria-checked="true"]::after {
+            border-color: var(--accent);
+            background: radial-gradient(circle, var(--accent) 4px, transparent 5px);
+        }
+        /* Select option checkmark */
+        .popup-item[role="option"][aria-selected="true"]::after {
+            content: '';
+            width: 8px;
+            height: 4px;
+            margin-inline-start: auto;
+            margin-inline-end: 2px;
+            flex-shrink: 0;
+            border-inline-start: 2px solid currentColor;
+            border-block-end: 2px solid currentColor;
+            rotate: -45deg;
+        }
+        .popup-item[role="option"][aria-selected="true"]:dir(rtl)::after {
+            rotate: 45deg;
+        }
+    </style>
+</head>
+<body>
+<div id="popup-shell" class="popup-shell" role="menu"></div>
+<script src="js/icons.js"></script>
+<script>
+    'use strict';
+    const shell = document.getElementById('popup-shell');
+    const ALLOWED_VARS = [
+        '--bg-solid', '--surface-2', '--surface-3', '--line', '--line-strong',
+        '--text', '--text-2', '--text-3', '--accent', '--accent-soft', '--on-accent', '--danger',
+    ];
+
+    function focusableItems() {
+        return Array.from(shell.querySelectorAll('button.popup-item:not(:disabled)'));
+    }
+
+    window.menuPopupApi.onRender(({items = [], kind = 'menu', dir = 'ltr', theme = {}}) => {
+        document.documentElement.dir = dir;
+        for (const key of ALLOWED_VARS) {
+            if (typeof theme[key] === 'string' && theme[key].trim()) {
+                document.documentElement.style.setProperty(key, theme[key].trim());
+            }
+        }
+
+        shell.setAttribute('role', kind === 'select' ? 'listbox' : 'menu');
+        shell.replaceChildren();
+        shell.scrollTop = 0;
+
+        for (const item of items) {
+            if (item.type === 'divider') {
+                const hr = document.createElement('hr');
+                hr.className = 'popup-divider';
+                shell.append(hr);
+                continue;
+            }
+            if (item.type === 'label') {
+                const label = document.createElement('div');
+                label.className = 'popup-label';
+                label.textContent = item.label || '';
+                shell.append(label);
+                continue;
+            }
+            if (item.type === 'note') {
+                const note = document.createElement('div');
+                note.className = 'popup-note';
+                const left = document.createElement('span');
+                left.textContent = item.label || '';
+                note.append(left);
+                if (item.shortcut) {
+                    const key = document.createElement('span');
+                    key.className = 'popup-key';
+                    key.textContent = item.shortcut;
+                    note.append(key);
+                }
+                shell.append(note);
+                continue;
+            }
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'popup-item';
+            if (item.danger) btn.classList.add('danger');
+            if (item.active) btn.classList.add('active');
+            btn.disabled = Boolean(item.disabled);
+            btn.setAttribute('role', item.role || (kind === 'select' ? 'option' : 'menuitem'));
+            if (typeof item.checked === 'boolean') {
+                btn.setAttribute(kind === 'select' ? 'aria-selected' : 'aria-checked', String(item.checked));
+            }
+            if (item.icon && window.DockIcons) {
+                try {
+                    btn.append(window.DockIcons.create(item.icon));
+                } catch (_) { /* ignore unknown icon names */ }
+            }
+            const text = document.createElement('span');
+            text.className = 'popup-item-text';
+            text.textContent = item.label || '';
+            btn.append(text);
+            if (item.shortcut) {
+                const key = document.createElement('span');
+                key.className = 'popup-key';
+                key.textContent = item.shortcut;
+                btn.append(key);
+            }
+            btn.addEventListener('click', () => {
+                if (!btn.disabled) window.menuPopupApi.select(item.index);
+            });
+            shell.append(btn);
+        }
+
+        const focusables = focusableItems();
+        const initial = focusables.find(el =>
+            el.getAttribute('aria-selected') === 'true' ||
+            el.getAttribute('aria-checked') === 'true' ||
+            el.classList.contains('active')
+        ) || focusables[0];
+        if (initial) {
+            initial.focus({preventScroll: true});
+            initial.scrollIntoView({block: 'nearest'});
+        }
+    });
+
+    window.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            window.menuPopupApi.close();
+            return;
+        }
+        const items = focusableItems();
+        if (!items.length) return;
+        const current = items.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            const next = items[(current + 1) % items.length];
+            next.focus({preventScroll: true});
+            next.scrollIntoView({block: 'nearest'});
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            const prev = items[(current <= 0 ? items.length : current) - 1];
+            prev.focus({preventScroll: true});
+            prev.scrollIntoView({block: 'nearest'});
+        } else if (event.key === 'Home') {
+            event.preventDefault();
+            items[0].focus({preventScroll: true});
+            items[0].scrollIntoView({block: 'nearest'});
+        } else if (event.key === 'End') {
+            event.preventDefault();
+            items[items.length - 1].focus({preventScroll: true});
+            items[items.length - 1].scrollIntoView({block: 'nearest'});
+        }
+    });
+</script>
+</body>
+</html>

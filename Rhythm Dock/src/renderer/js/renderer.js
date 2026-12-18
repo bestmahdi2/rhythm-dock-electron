@@ -149,8 +149,9 @@ const equalizer = new window.RhythmEQ.Equalizer(audio);
 const sleepTimer = new window.RhythmTimer.SleepTimer({
     engine: audio,
     onTick: (remaining) => renderTimer(remaining),
-    onFinish: (reason) => onTimerFinished(reason),
+    onFinish: (reason, meta) => onTimerFinished(reason, meta),
 });
+const workAlarm = new window.RhythmTimer.WorkAlarm();
 const outputWatcher = new window.RhythmDevices.OutputDeviceWatcher({
     isPlaying: () => audio.isPlaying() || audio.isBusy(),
     activeOutputs: () => [audio.outputDeviceId || 'default', ...audio.listOutputs().map((item) => item.deviceId)],
@@ -291,11 +292,28 @@ const timerReadoutEl = document.getElementById('timer-readout');
 const timerStatusEl = document.getElementById('timer-status');
 const timerProgressEl = document.getElementById('timer-progress');
 let timerWasWaiting = false;
+let timerMode = window.RhythmTimer.MODES.SLEEP;
+let workSnoozeMinutes = 5;
 const timerPresetsEl = document.getElementById('timer-presets');
 const timerCustomEl = document.getElementById('timer-custom');
 const timerStartBtn = document.getElementById('timer-start');
 const timerCancelBtn = document.getElementById('timer-cancel');
+const timerMinus5Btn = document.getElementById('timer-minus-5');
+const timerPlus5Btn = document.getElementById('timer-plus-5');
+const timerModeSleepBtn = document.getElementById('timer-mode-sleep');
+const timerModeWorkBtn = document.getElementById('timer-mode-work');
+const timerWorkMessageRow = document.getElementById('timer-work-message-row');
+const timerWorkMessageEl = document.getElementById('timer-work-message');
 const timerFinishTrackEl = document.getElementById('timer-finish-track');
+const timerIndicatorBtn = document.getElementById('timer-indicator');
+const workTimerModal = document.getElementById('work-timer-modal');
+const workTimerMessageEl = document.getElementById('work-timer-message');
+const workTimerSnoozeMinusBtn = document.getElementById('work-timer-snooze-minus');
+const workTimerSnoozePlusBtn = document.getElementById('work-timer-snooze-plus');
+const workTimerSnoozeValueEl = document.getElementById('work-timer-snooze-value');
+const workTimerSnoozeBtn = document.getElementById('work-timer-snooze-btn');
+const workTimerMuteBtn = document.getElementById('work-timer-mute-btn');
+const workTimerDismissBtn = document.getElementById('work-timer-dismiss-btn');
 const translateLanguageEl = document.getElementById('translate-language');
 const translateProviderEl = document.getElementById('translate-provider');
 const translateEndpointEl = document.getElementById('translate-endpoint');
@@ -430,15 +448,29 @@ function updateMagnifierUI() {
     if (!isMagnifierEnabled) window.api.hideAlbumPreview();
 }
 
+function defaultCoverForFile(filePath) {
+    const clean = String(filePath || '').split(/[?#]/)[0];
+    const match = /\.([a-z0-9]{1,8})$/i.exec(clean);
+    if (match) {
+        const ext = match[1].toLowerCase();
+        const known = window.RhythmFormats?.openable || [];
+        if (known.includes(`.${ext}`)) return `../assets/images/formats/${ext}.png`;
+    }
+    return '../assets/images/placeholder.png';
+}
+
 const albumArtWrapper = document.getElementById('album-art-wrapper');
 let albumArtHovered = false;
 function showAlbumArtPreview() {
     if (!albumArtHovered || !isMagnifierEnabled || activeTab !== 'player') return;
     const anchor = albumArtWrapper.getBoundingClientRect().toJSON();
     const source = albumArtEl.currentSrc || albumArtEl.src;
+    const formatMatch = /\/assets\/images\/formats\/([a-z0-9]{1,8})\.png$/i.exec(source);
     window.api.showAlbumPreview({
         anchor,
-        source: source.endsWith('/placeholder-video.png') ? 'video' : source,
+        source: formatMatch
+            ? `format:${formatMatch[1].toLowerCase()}`
+            : source.endsWith('/placeholder-video.png') ? 'video' : source,
     });
 }
 albumArtWrapper.addEventListener('mouseenter', () => {
@@ -659,6 +691,7 @@ function applyLyricsTypography(typography) {
     root.setProperty('--lyric-font-weight', String(typography.fontWeight || 600));
     root.setProperty('--lyric-line-height', String(typography.lineHeight || 1.4));
     root.setProperty('--lyric-align', typography.align || 'center');
+    updateLyricsFit();
 }
 
 /** Loads the persisted lyric settings once at startup. */
@@ -1288,15 +1321,39 @@ function updateOffsetDisplay() {
  * was near-invisible against the background (#24). We drive an explicit gradient stop
  * from JS so the elapsed portion is always brand green with real contrast.
  */
-const progressStyles = new Set(['wave', 'aurora', 'ribbon', 'segments', 'neon']);
+const progressStyles = new Set(['wave', ...Object.keys(window.ProgressLiquid.styles)]);
+const progressPreview = document.getElementById('progress-theme-preview');
+let lastProgressPercent = 0;
 
-function applyProgressStyle(enabled, style) {
+function applyProgressStyle(enabled, style, options = {}) {
     const theme = progressStyles.has(style) ? style : 'wave';
-    const preview = document.getElementById('progress-theme-preview');
+    const nextConfig = window.ProgressLiquid.setConfig(options || {});
     document.getElementById('animated-progress-enabled').checked = enabled;
     document.getElementById('progress-theme').value = theme;
+
+    const colorModeEl = document.getElementById('progress-color-mode');
+    const customColorsEl = document.getElementById('progress-custom-colors');
+    const primaryColorEl = document.getElementById('progress-primary-color');
+    const secondaryColorEl = document.getElementById('progress-secondary-color');
+    const glowEl = document.getElementById('progress-glow');
+    const glowValEl = document.getElementById('progress-glow-value');
+    const speedEl = document.getElementById('progress-speed');
+    const speedValEl = document.getElementById('progress-speed-value');
+    const stickBgEl = document.getElementById('progress-stick-bg');
+
+    if (colorModeEl) colorModeEl.value = nextConfig.colorMode;
+    if (customColorsEl) customColorsEl.hidden = nextConfig.colorMode !== 'custom';
+    if (primaryColorEl) primaryColorEl.value = nextConfig.primaryColor;
+    if (secondaryColorEl) secondaryColorEl.value = nextConfig.secondaryColor;
+    if (glowEl) glowEl.value = String(Math.round(nextConfig.glow * 100));
+    if (glowValEl) glowValEl.textContent = `${Math.round(nextConfig.glow * 100)}%`;
+    if (speedEl) speedEl.value = String(nextConfig.speed);
+    if (speedValEl) speedValEl.textContent = `${nextConfig.speed.toFixed(1)}x`;
+    if (stickBgEl) stickBgEl.checked = nextConfig.stickFullBg;
+
     progressWrapper.dataset.progressTheme = enabled ? theme : 'standard';
-    preview.dataset.progressTheme = theme;
+    progressPreview.dataset.progressTheme = theme;
+    containerEl.dataset.progressStyle = theme;
 }
 
 function updateProgressFill(seek, duration) {
@@ -1307,6 +1364,7 @@ function updateProgressFill(seek, duration) {
     progressBar.max = total || 1;
     if (!isSeeking) progressBar.value = position;
     const percent = total > 0 ? (position / total) * 100 : 0;
+    lastProgressPercent = percent;
     progressBar.style.setProperty('--progress-percent', `${percent}%`);
     progressWrapper.style.setProperty('--progress-percent', `${percent}%`);
 
@@ -1331,7 +1389,14 @@ function updateVolumeUI() {
     volumeSlider.value = currentVolume;
 }
 
-function updateUI() {
+function updateUI(now) {
+    window.ProgressLiquid.update(
+        containerEl.dataset.activeTab === 'settings' ? progressPreview : progressWrapper,
+        now, isPlaying, audio.analyser
+    );
+    window.ProgressLiquid.updateStick(
+        containerEl, now, isPlaying, audio.analyser, lastProgressPercent
+    );
     // `isSeeking` is set while the user drags the progress bar. Writing to
     // progressBar.value during a drag fights the pointer and makes the thumb stutter.
     if (currentSound && isPlaying && !isSeeking) {
@@ -2905,8 +2970,7 @@ async function loadTagsForCurrentTrack() {
 
     if (tagsFilename) tagsFilename.textContent = result.basename || '';
     if (tagsCover) {
-        tagsCover.src = tagsOriginalCover
-            || '../assets/images/placeholder.png';
+        tagsCover.src = tagsOriginalCover || defaultCoverForFile(filePath);
     }
 
     if (tagsFormat) {
@@ -2983,7 +3047,7 @@ function revertTags() {
     pendingCover = undefined;
     fillTagsForm(tagsOriginal);
     if (tagsCover) {
-        tagsCover.src = tagsOriginalCover || '../assets/images/placeholder.png';
+        tagsCover.src = tagsOriginalCover || defaultCoverForFile(tagsLoadedPath);
     }
     setTagsStatus('Reverted.', '');
 }
@@ -3010,7 +3074,7 @@ function initTagEditor() {
 
     tagsClearCoverBtn?.addEventListener('click', () => {
         pendingCover = null;
-        if (tagsCover) tagsCover.src = '../assets/images/placeholder.png';
+        if (tagsCover) tagsCover.src = defaultCoverForFile(tagsLoadedPath);
         refreshTagsDirtyState();
         setTagsStatus('Artwork will be removed on Save.', '');
     });
@@ -3190,18 +3254,136 @@ function positionMenu(menu, trigger) {
     menu.classList.toggle('flip-up', flip);
 }
 
-/** Opens a menu and marks its trigger. */
+/** Captures the active theme CSS variables so floating popup sub-windows match the app. */
+function capturePopupTheme() {
+    const styles = getComputedStyle(document.documentElement);
+    const keys = [
+        '--bg-solid', '--surface-2', '--surface-3', '--line', '--line-strong',
+        '--text', '--text-2', '--text-3', '--accent', '--accent-soft', '--on-accent', '--danger',
+    ];
+    const theme = {};
+    for (const key of keys) {
+        const value = styles.getPropertyValue(key).trim();
+        if (value) theme[key] = value;
+    }
+    return theme;
+}
+
+/** Serializes a DOM dropdown menu into items for the floating sub-window. */
+function serializeDropdownMenu(menu) {
+    const items = [];
+    const actions = [];
+    for (const child of Array.from(menu.children)) {
+        if (child.hidden || getComputedStyle(child).display === 'none') continue;
+        if (child.tagName === 'HR') {
+            items.push({type: 'divider'});
+            continue;
+        }
+        if (child.classList.contains('menu-label')) {
+            items.push({type: 'label', label: child.textContent.trim()});
+            continue;
+        }
+        if (child.classList.contains('version-display')) {
+            const keyEl = child.querySelector('.menu-key');
+            const shortcut = keyEl ? keyEl.textContent.trim() : '';
+            const label = child.textContent.replace(shortcut, '').trim();
+            items.push({type: 'note', label, shortcut});
+            continue;
+        }
+        if (child.classList.contains('dropdown-item')) {
+            const index = actions.length;
+            actions.push(child);
+            const keyEl = child.querySelector('.menu-key');
+            const shortcut = keyEl ? keyEl.textContent.trim() : '';
+            const textSpan = Array.from(child.querySelectorAll('span')).find(s => !s.classList.contains('menu-key'));
+            const label = textSpan
+                ? textSpan.textContent.trim()
+                : child.textContent.replace(shortcut, '').trim();
+            const icon = child.querySelector('svg[data-icon]')?.dataset.icon || '';
+            const role = child.getAttribute('role') || 'menuitem';
+            let checked;
+            if (role === 'menuitemcheckbox' || role === 'menuitemradio') {
+                const ariaChecked = child.getAttribute('aria-checked');
+                const ariaPressed = child.getAttribute('aria-pressed');
+                checked = ariaChecked === 'true' || ariaPressed === 'true';
+            }
+            items.push({
+                type: 'item',
+                index,
+                label,
+                shortcut,
+                icon,
+                role,
+                checked,
+                active: child.classList.contains('active'),
+                danger: child.classList.contains('danger'),
+                disabled: Boolean(child.disabled),
+            });
+        }
+    }
+    return {items, actions};
+}
+
+let floatingMenuOpen = false;
+
+/** Opens a menu and marks its trigger, promoting to a floating sub-window if it does not fit. */
 function openMenu(menu, trigger) {
     if (isLocked) return;
-    if (window.DockPopups && menu.id === 'speed-dropdown-menu') {
-        void window.DockPopups.menu(menu, trigger);
-        return;
-    }
     // Measured while hidden and unanimated: a rect read mid-transform reports
     // the scaled size and the menu lands a few pixels off.
     menu.style.visibility = 'hidden';
     menu.style.animation = 'none';
+    menu.style.maxHeight = '';
     menu.classList.add('show');
+
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+    const triggerRect = trigger.getBoundingClientRect();
+    const naturalRect = menu.getBoundingClientRect();
+    const roomBelow = viewportH - triggerRect.bottom - MENU_GAP - MENU_MARGIN;
+    const roomAbove = triggerRect.top - MENU_GAP - MENU_MARGIN;
+    const fitsInside = naturalRect.height <= Math.max(roomBelow, roomAbove)
+        && naturalRect.width <= (viewportW - MENU_MARGIN * 2);
+
+    if (!fitsInside && typeof window.api?.showMenuPopup === 'function') {
+        const {items, actions} = serializeDropdownMenu(menu);
+        menu.classList.remove('show');
+        menu.style.animation = '';
+        menu.style.visibility = '';
+        if (!items.length) return;
+
+        trigger.parentElement?.classList.add('open');
+        trigger.setAttribute('aria-expanded', 'true');
+        openMenuTrigger = trigger;
+        openMenuEl = menu;
+        floatingMenuOpen = true;
+
+        window.api.showMenuPopup({
+            anchor: triggerRect.toJSON(),
+            items,
+            width: Math.ceil(naturalRect.width),
+            height: Math.ceil(naturalRect.height),
+            kind: 'menu',
+            dir: getComputedStyle(menu).direction,
+            align: 'end',
+            theme: capturePopupTheme(),
+        }).then(selectedIndex => {
+            floatingMenuOpen = false;
+            if (openMenuTrigger === trigger) {
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.parentElement?.classList.remove('open');
+                openMenuTrigger = null;
+                openMenuEl = null;
+            }
+            if (Number.isInteger(selectedIndex) && actions[selectedIndex] && !actions[selectedIndex].disabled) {
+                actions[selectedIndex].click();
+            }
+        }).catch(() => {
+            floatingMenuOpen = false;
+            closeAllMenus();
+        });
+        return;
+    }
 
     positionMenu(menu, trigger);
 
@@ -3216,6 +3398,10 @@ function openMenu(menu, trigger) {
 
 /** Closes every open menu. */
 function closeAllMenus() {
+    if (floatingMenuOpen) {
+        floatingMenuOpen = false;
+        window.api?.hideMenuPopup?.();
+    }
     openMenuTrigger?.setAttribute('aria-expanded', 'false');
     document.querySelectorAll('.dropdown-menu.show').forEach((menu) => {
         menu.classList.remove('show');
@@ -3228,9 +3414,30 @@ function closeAllMenus() {
     openMenuEl = null;
 }
 
+function updateLyricsFit() {
+    if (containerEl.dataset.activeTab !== 'player' || containerEl.classList.contains('lyrics-hidden')) {
+        containerEl.classList.remove('lyrics-too-short');
+        return;
+    }
+
+    const line = lyricsContainer.querySelector('.lyrics-line');
+    const styles = getComputedStyle(line || lyricsContainer);
+    const lineHeight = line ? parseFloat(styles.lineHeight) :
+        parseFloat(styles.getPropertyValue('--lyric-font-size')) * parseFloat(styles.getPropertyValue('--lyric-line-height'));
+    // Keep at least one full line clear of both fade edges.
+    const minimumHeight = 32 + Math.ceil(lineHeight || 22);
+    const tooShort = lyricsContainer.clientHeight < minimumHeight;
+    if (tooShort && openMenuTrigger?.id === 'lyrics-dropdown-btn') closeAllMenus();
+    if (!tooShort && containerEl.classList.contains('lyrics-too-short')) lastActiveLyricIndex = -1;
+    containerEl.classList.toggle('lyrics-too-short', tooShort);
+}
+
+new ResizeObserver(updateLyricsFit).observe(lyricsContainer);
+
 // Resizing or moving the window while a menu is open would leave it detached
 // from its trigger, or hanging outside the new window rectangle.
 window.addEventListener('resize', () => {
+    updateLyricsFit();
     if (openMenuEl && openMenuTrigger && openMenuEl.classList.contains('show')) {
         positionMenu(openMenuEl, openMenuTrigger);
     }
@@ -3369,33 +3576,113 @@ function persistEqualizer() {
     window.api.setStoreValue('equalizer', equalizer.toJSON());
 }
 
-// --- Sleep timer ---------------------------------------------------------------
+// --- Sleep & Work timer --------------------------------------------------------
+
+function setTimerMode(mode) {
+    timerMode = mode === window.RhythmTimer.MODES.WORK
+        ? window.RhythmTimer.MODES.WORK
+        : window.RhythmTimer.MODES.SLEEP;
+    const isWork = timerMode === window.RhythmTimer.MODES.WORK;
+    if (timerModeSleepBtn) timerModeSleepBtn.setAttribute('aria-pressed', String(!isWork));
+    if (timerModeWorkBtn) timerModeWorkBtn.setAttribute('aria-pressed', String(isWork));
+    if (timerWorkMessageRow) timerWorkMessageRow.hidden = !isWork;
+    renderTimer(sleepTimer.remainingMs);
+}
 
 function renderTimer(remainingMs, idleStatus = 'No timer running') {
     const active = sleepTimer.active;
     const waiting = sleepTimer.waitingForTrackEnd;
-    const message = waiting ? 'Waiting for the current track to finish' : active ? 'Time remaining' : idleStatus;
+    const activeWork = active && sleepTimer.mode === window.RhythmTimer.MODES.WORK;
+    const message = waiting
+        ? 'Waiting for the current track to finish'
+        : active
+            ? (activeWork ? 'Work timer remaining' : 'Time remaining')
+            : idleStatus;
     if (timerStatusEl.textContent !== message) timerStatusEl.textContent = message;
     timerReadoutEl.hidden = !active || waiting;
     timerProgressEl.hidden = !active || waiting;
     timerCancelBtn.hidden = !active;
-    const action = active ? 'Restart timer' : 'Start timer';
+    if (timerMinus5Btn) timerMinus5Btn.hidden = !active || waiting;
+    if (timerPlus5Btn) timerPlus5Btn.hidden = !active || waiting;
+
+    const isWorkMode = timerMode === window.RhythmTimer.MODES.WORK;
+    const action = active
+        ? (isWorkMode ? 'Restart work timer' : 'Restart timer')
+        : (isWorkMode ? 'Start work timer' : 'Start timer');
     if (timerStartBtn.textContent !== action) timerStartBtn.textContent = action;
+
     if (active && !waiting) {
         const countdown = window.RhythmTimer.formatRemaining(remainingMs);
         if (timerReadoutEl.textContent !== countdown) timerReadoutEl.textContent = countdown;
         timerProgressEl.max = sleepTimer.totalMs;
         timerProgressEl.value = sleepTimer.totalMs - remainingMs;
+        if (timerIndicatorBtn) {
+            const pillText = `${activeWork ? 'Work' : 'Timer'} ${countdown}`;
+            if (timerIndicatorBtn.textContent !== pillText) timerIndicatorBtn.textContent = pillText;
+            timerIndicatorBtn.classList.toggle('is-work', activeWork);
+            timerIndicatorBtn.hidden = false;
+        }
+    } else if (timerIndicatorBtn) {
+        if (waiting) {
+            timerIndicatorBtn.textContent = 'Ending track';
+            timerIndicatorBtn.classList.toggle('is-work', activeWork);
+            timerIndicatorBtn.hidden = false;
+        } else {
+            timerIndicatorBtn.hidden = true;
+        }
     }
+
     if (timerWasWaiting !== waiting) {
         timerWasWaiting = waiting;
         updateNextTrackHint();
     }
 }
 
-function onTimerFinished() {
+function updateWorkSnoozeUI() {
+    if (workTimerSnoozeValueEl) workTimerSnoozeValueEl.textContent = `${workSnoozeMinutes} min`;
+    if (workTimerSnoozeBtn) workTimerSnoozeBtn.textContent = `Snooze ${workSnoozeMinutes} min`;
+    if (workTimerSnoozeMinusBtn) workTimerSnoozeMinusBtn.disabled = workSnoozeMinutes <= 5;
+    if (workTimerSnoozePlusBtn) workTimerSnoozePlusBtn.disabled = workSnoozeMinutes >= 60;
+}
+
+function updateWorkMuteUI() {
+    if (!workTimerMuteBtn) return;
+    workTimerMuteBtn.textContent = workAlarm.muted ? 'Unmute alarm' : 'Mute alarm';
+    workTimerMuteBtn.setAttribute('aria-pressed', String(workAlarm.muted));
+    workTimerMuteBtn.classList.toggle('active', workAlarm.muted);
+}
+
+function openWorkTimerModal(message) {
+    workSnoozeMinutes = 5;
+    if (workTimerMessageEl) {
+        workTimerMessageEl.textContent = message || window.RhythmTimer.DEFAULT_WORK_MESSAGE;
+    }
+    updateWorkSnoozeUI();
+    workAlarm.start();
+    updateWorkMuteUI();
+    if (workTimerModal) {
+        workTimerModal.classList.remove('hidden');
+        workTimerDismissBtn?.focus();
+    }
+}
+
+function closeWorkTimerModal() {
+    workAlarm.stop();
+    updateWorkMuteUI();
+    if (workTimerModal) workTimerModal.classList.add('hidden');
+}
+
+function onTimerFinished(reason, meta = {}) {
     // Invalidate automatic playback that is still being prepared.
     playRequest++;
+    if (meta.mode === window.RhythmTimer.MODES.WORK) {
+        const reminder = meta.message || window.RhythmTimer.DEFAULT_WORK_MESSAGE;
+        renderTimer(0, 'Work timer finished.');
+        window.api.notify({title: 'Time to work!', body: reminder});
+        setPlaylistStatus('Work timer finished. Playback paused.');
+        openWorkTimerModal(reminder);
+        return;
+    }
     renderTimer(0, 'Sleep timer finished.');
     window.api.notify({title: 'Sleep timer finished', body: 'Playback paused.'});
     setPlaylistStatus('Sleep timer finished. Playback paused.');
@@ -3896,8 +4183,22 @@ const SHORTCUT_GROUPS = [
         ['Previous or next track', 'Shift + ←', 'Shift + →'],
         ['Volume up or down', '↑', '↓'],
         ['Mute or unmute', 'M'],
+        ['Toggle shuffle', 'S'],
+        ['Cycle repeat mode', 'R'],
+        ['Like or unlike current track', 'L'],
+        ['A-B repeat section', 'B'],
         ['Slower or faster', '[', ']'],
         ['Normal speed', '\\'],
+    ]},
+    {title: 'Navigation & search', items: [
+        ['Quick search or play file/folder path', '/', 'Ctrl/Cmd + P'],
+        ['Player tab', '1', 'Ctrl/Cmd + 1'],
+        ['Playlist / Library tab', '2', 'Ctrl/Cmd + 2'],
+        ['Settings tab', '3', 'Ctrl/Cmd + 3'],
+        ['Next or previous tab', 'Ctrl + Tab', 'Ctrl + Shift + Tab'],
+        ['Open Equalizer', 'Q'],
+        ['Open Sleep & work timer', 'T'],
+        ['Open folder / Open file', 'O', 'Ctrl/Cmd + O'],
     ]},
     {title: 'Lyrics', items: [
         ['Toggle full-screen lyrics', 'F'],
@@ -3926,8 +4227,8 @@ const SHORTCUT_GROUPS = [
 
 const SYSTEM_SHORTCUTS = {
     playPause: 'Play or pause', next: 'Next track', previous: 'Previous track',
-    showWindow: 'Show window', hideWindow: 'Hide window', toggleWindow: 'Show or hide window',
-    toggleEdgeDock: 'Toggle edge dock',
+    showWindow: 'Wake & focus app', hideWindow: 'Hide window', toggleWindow: 'Show or hide window',
+    toggleEdgeDock: 'Toggle edge dock', quickSearch: 'Wake & open quick search',
 };
 
 function renderShortcutGroup(host, {title, items, pointer}) {
@@ -4931,9 +5232,7 @@ async function playTrack(index, options = {}) {
     titleEl.textContent = songData.title;
     artistEl.textContent = songData.artist;
 
-    const isVideo = filePath.toLowerCase().endsWith('.mp4');
-    const albumArtSrc = songData.cover
-        || (isVideo ? '../assets/images/placeholder-video.png' : '../assets/images/placeholder.png');
+    const albumArtSrc = songData.cover || defaultCoverForFile(filePath);
     albumArtEl.src = albumArtSrc;
     if (isLyricsFullscreen) renderFullscreenLyricsHeader();
 
@@ -5110,7 +5409,7 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     async function loadAppSettings() {
         const progress = await window.api.getStoreValue('playerProgressStyle', {});
-        applyProgressStyle(progress?.enabled === true, progress?.theme);
+        applyProgressStyle(progress?.enabled === true, progress?.theme || 'samsung-aurora', progress);
 
         const interfaceLanguage = await window.api.getStoreValue('interfaceLanguage');
         if (typeof interfaceLanguage === 'string' && interfaceLanguage.trim()) {
@@ -5966,15 +6265,65 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     refreshTimerPresets();
     timerCustomEl.addEventListener('input', refreshTimerPresets);
+    timerModeSleepBtn?.addEventListener('click', () => setTimerMode(window.RhythmTimer.MODES.SLEEP));
+    timerModeWorkBtn?.addEventListener('click', () => setTimerMode(window.RhythmTimer.MODES.WORK));
+    timerMinus5Btn?.addEventListener('click', () => {
+        sleepTimer.adjust(-5);
+    });
+    timerPlus5Btn?.addEventListener('click', () => {
+        sleepTimer.adjust(5);
+    });
+    timerIndicatorBtn?.addEventListener('click', () => {
+        setActiveTab('settings');
+        window.settingsNavigation?.show('playback');
+        const details = document.getElementById('timer-form')?.closest('details');
+        if (details) {
+            details.open = true;
+            details.scrollIntoView({block: 'nearest'});
+        }
+    });
     document.getElementById('timer-form').addEventListener('submit', event => {
         event.preventDefault();
         if (!timerCustomEl.reportValidity()) return;
-        sleepTimer.start(timerCustomEl.valueAsNumber, {finishTrack:timerFinishTrackEl.checked});
+        closeWorkTimerModal();
+        sleepTimer.start(timerCustomEl.valueAsNumber, {
+            finishTrack: timerFinishTrackEl.checked,
+            mode: timerMode,
+            message: timerWorkMessageEl?.value,
+        });
     });
     timerCancelBtn.addEventListener('click', () => {
+        closeWorkTimerModal();
         sleepTimer.cancel();
         renderTimer(0, 'Timer cancelled.');
         timerStartBtn.focus();
+    });
+    workTimerSnoozeMinusBtn?.addEventListener('click', () => {
+        workSnoozeMinutes = Math.max(5, workSnoozeMinutes - 5);
+        updateWorkSnoozeUI();
+    });
+    workTimerSnoozePlusBtn?.addEventListener('click', () => {
+        workSnoozeMinutes = Math.min(60, workSnoozeMinutes + 5);
+        updateWorkSnoozeUI();
+    });
+    workTimerSnoozeBtn?.addEventListener('click', () => {
+        const minutes = workSnoozeMinutes;
+        closeWorkTimerModal();
+        setTimerMode(window.RhythmTimer.MODES.WORK);
+        sleepTimer.start(minutes, {
+            finishTrack: timerFinishTrackEl.checked,
+            mode: window.RhythmTimer.MODES.WORK,
+            message: timerWorkMessageEl?.value,
+        });
+        if (currentSound) audio.play();
+        setPlaylistStatus(`Work timer snoozed for ${minutes} min.`);
+    });
+    workTimerMuteBtn?.addEventListener('click', () => {
+        workAlarm.toggleMute();
+        updateWorkMuteUI();
+    });
+    workTimerDismissBtn?.addEventListener('click', () => {
+        closeWorkTimerModal();
     });
 
     translateToggleBtn?.addEventListener('click', toggleTranslation);
@@ -6709,6 +7058,12 @@ window.addEventListener('keydown', (event) => {
     }
 
     if (event.key === 'Escape') {
+        // Quick Search sits above all tabs and panels.
+        if (isQuickSearchOpen()) {
+            closeQuickSearch();
+            event.preventDefault();
+            return;
+        }
         // Full screen is the outermost layer, so it backs out first.
         if (isLyricsFullscreen) {
             setLyricsFullscreen(false);
@@ -6740,7 +7095,52 @@ window.addEventListener('keydown', (event) => {
     // blocked the mouse would not be a lock.
     if (isLocked) return;
 
-    if (event.target.tagName === 'INPUT') return;
+    // Ctrl/Cmd + P opens Quick Search from anywhere (even inside inputs).
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.code === 'KeyP') {
+        event.preventDefault();
+        openQuickSearch();
+        return;
+    }
+
+    // Ctrl/Cmd + 1/2/3 and Ctrl+Tab switch tabs even when a control is focused.
+    if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+        if (event.code === 'Digit1') {
+            event.preventDefault();
+            closeQuickSearch();
+            setActiveTab('player');
+            return;
+        }
+        if (event.code === 'Digit2') {
+            event.preventDefault();
+            closeQuickSearch();
+            setActiveTab('playlist');
+            return;
+        }
+        if (event.code === 'Digit3') {
+            event.preventDefault();
+            closeQuickSearch();
+            setActiveTab('settings');
+            return;
+        }
+        if (event.code === 'Tab') {
+            event.preventDefault();
+            closeQuickSearch();
+            const order = ['player', 'playlist', 'settings'];
+            const idx = Math.max(0, order.indexOf(activeTab));
+            const nextIdx = (idx + (event.shiftKey ? -1 : 1) + order.length) % order.length;
+            setActiveTab(order[nextIdx]);
+            return;
+        }
+        if (event.code === 'KeyO' && !event.shiftKey) {
+            event.preventDefault();
+            openFileBtn?.click();
+            return;
+        }
+    }
+
+    if (isQuickSearchOpen()) return;
+
+    if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return;
     if (event.target.closest?.(':is(#tab-settings, #roadmap-dialog)')) {
         if (event.target.closest('select, textarea')) return;
         if (event.code === 'Space' && event.target.closest('button, summary')) return;
@@ -6756,8 +7156,8 @@ window.addEventListener('keydown', (event) => {
             prevBtn.click();
             handled = true;
         }
-    } else {
-        // --- Shortcuts without Shift ---
+    } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+        // --- Shortcuts without modifiers ---
         const seekTime = 5; // 5 seconds
         if (event.code === 'ArrowRight' && currentSound) {
             audio.seek(audio.seek() + seekTime);
@@ -6776,6 +7176,39 @@ window.addEventListener('keydown', (event) => {
             handled = true;
         } else if (event.code === 'KeyM') {
             volumeBtn.click();
+            handled = true;
+        } else if (event.code === 'KeyS') {
+            shuffleBtn?.click();
+            handled = true;
+        } else if (event.code === 'KeyR') {
+            loopBtn?.click();
+            handled = true;
+        } else if (event.code === 'KeyL') {
+            likeBtn?.click();
+            handled = true;
+        } else if (event.code === 'KeyB') {
+            document.getElementById('ab-repeat-btn')?.click();
+            handled = true;
+        } else if (event.code === 'KeyQ') {
+            openSettingsSection('audio', 'eq-enabled');
+            handled = true;
+        } else if (event.code === 'KeyT') {
+            openSettingsSection('playback', 'timer-form');
+            handled = true;
+        } else if (event.code === 'KeyO') {
+            openFolderBtn?.click();
+            handled = true;
+        } else if (event.code === 'Slash') {
+            openQuickSearch();
+            handled = true;
+        } else if (event.code === 'Digit1') {
+            setActiveTab('player');
+            handled = true;
+        } else if (event.code === 'Digit2') {
+            setActiveTab('playlist');
+            handled = true;
+        } else if (event.code === 'Digit3') {
+            setActiveTab('settings');
             handled = true;
         } else if (event.code === 'KeyF') {
             setLyricsFullscreen(!isLyricsFullscreen);
@@ -6796,6 +7229,305 @@ window.addEventListener('keydown', (event) => {
     }
 
     if (handled) event.preventDefault();
+});
+
+// --- Quick Search & Path Launcher -------------------------------------------
+
+function openSettingsSection(category, controlId) {
+    closeQuickSearch();
+    setActiveTab('settings');
+    window.settingsNavigation?.show(category);
+    const details = document.getElementById(controlId)?.closest('details');
+    if (details) {
+        details.open = true;
+        details.scrollIntoView({block: 'nearest'});
+    }
+}
+
+const quickSearchModal = document.getElementById('quick-search-modal');
+const quickSearchInput = document.getElementById('quick-search-input');
+const quickSearchResultsEl = document.getElementById('quick-search-results');
+const quickSearchStatusEl = document.getElementById('quick-search-status');
+let quickSearchItems = [];
+let quickSearchSelectedIndex = 0;
+let quickSearchTicket = 0;
+let quickSearchReturnFocus = null;
+
+function isQuickSearchOpen() {
+    return Boolean(quickSearchModal && !quickSearchModal.classList.contains('hidden'));
+}
+
+function cleanPathInput(raw) {
+    let text = String(raw || '').trim();
+    if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) {
+        text = text.slice(1, -1).trim();
+    }
+    return text;
+}
+
+function looksLikeFilePath(raw) {
+    const text = cleanPathInput(raw);
+    if (!text) return false;
+    return /^[a-zA-Z]:[\\/]/.test(text)
+        || /^\\\\[^\\]/.test(text)
+        || /^\/[^\s]/.test(text)
+        || /^~[\\/]/.test(text);
+}
+
+function renderQuickSearchList() {
+    if (!quickSearchResultsEl) return;
+    quickSearchResultsEl.replaceChildren();
+    if (!quickSearchItems.length) return;
+    quickSearchSelectedIndex = Math.max(0, Math.min(quickSearchSelectedIndex, quickSearchItems.length - 1));
+    quickSearchItems.forEach((item, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quick-search-item' + (index === quickSearchSelectedIndex ? ' selected' : '');
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', String(index === quickSearchSelectedIndex));
+        const meta = document.createElement('div');
+        meta.className = 'quick-search-item-meta';
+        const title = document.createElement('span');
+        title.className = 'quick-search-item-title';
+        title.textContent = item.title;
+        meta.append(title);
+        if (item.subtitle) {
+            const sub = document.createElement('span');
+            sub.className = 'quick-search-item-sub';
+            sub.textContent = item.subtitle;
+            meta.append(sub);
+        }
+        btn.append(meta);
+        if (item.badge) {
+            const badge = document.createElement('span');
+            badge.className = 'quick-search-item-badge';
+            badge.textContent = item.badge;
+            btn.append(badge);
+        }
+        btn.addEventListener('mouseenter', () => {
+            quickSearchSelectedIndex = index;
+            updateQuickSearchSelection();
+        });
+        btn.addEventListener('click', event => {
+            activateQuickSearchItem(index, {enqueueOnly: event.shiftKey});
+        });
+        quickSearchResultsEl.append(btn);
+    });
+}
+
+function updateQuickSearchSelection() {
+    if (!quickSearchResultsEl) return;
+    const buttons = quickSearchResultsEl.querySelectorAll('.quick-search-item');
+    buttons.forEach((btn, idx) => {
+        const active = idx === quickSearchSelectedIndex;
+        btn.classList.toggle('selected', active);
+        btn.setAttribute('aria-selected', String(active));
+        if (active) btn.scrollIntoView({block: 'nearest'});
+    });
+}
+
+async function activateQuickSearchItem(index, {enqueueOnly = false} = {}) {
+    const item = quickSearchItems[index];
+    if (!item) return;
+
+    if (item.type === 'path') {
+        if (quickSearchStatusEl) quickSearchStatusEl.textContent = 'Opening path...';
+        try {
+            const files = await window.api.processDroppedPaths([item.path]);
+            if (!files || !files.length) {
+                if (quickSearchStatusEl) quickSearchStatusEl.textContent = 'No playable audio found at that path.';
+                return;
+            }
+            closeQuickSearch();
+            if (enqueueOnly) {
+                for (const file of files) enqueue(file, QUEUE_POSITIONS.NEXT, true);
+                showToast(`Queued ${files.length} track${files.length === 1 ? '' : 's'}`);
+            } else {
+                await loadPlaylistAndPlay(files);
+            }
+        } catch (error) {
+            if (quickSearchStatusEl) quickSearchStatusEl.textContent = error.message || 'Could not open path.';
+        }
+        return;
+    }
+
+    if (item.type === 'artist') {
+        closeQuickSearch();
+        await playArtist(item.artistKey, item.title);
+        return;
+    }
+
+    if (item.type === 'track') {
+        closeQuickSearch();
+        if (enqueueOnly) {
+            enqueue(item.filePath, QUEUE_POSITIONS.NEXT, true);
+            showToast(`Queued ${item.title}`);
+            return;
+        }
+        const existingIndex = playlist.indexOf(item.filePath);
+        if (existingIndex !== -1) {
+            await playTrack(existingIndex);
+        } else {
+            await loadPlaylistAndPlay([item.filePath]);
+        }
+    }
+}
+
+async function refreshQuickSearch(rawQuery) {
+    const ticket = ++quickSearchTicket;
+    const text = String(rawQuery || '').trim();
+    const cleanedPath = cleanPathInput(text);
+    const items = [];
+
+    if (looksLikeFilePath(text)) {
+        items.push({
+            type: 'path',
+            path: cleanedPath,
+            title: cleanedPath.split(/[\\/]/).filter(Boolean).pop() || cleanedPath,
+            subtitle: cleanedPath,
+            badge: 'Path',
+        });
+    }
+
+    if (text) {
+        try {
+            const result = await window.api.librarySearch(text);
+            if (ticket !== quickSearchTicket) return;
+            for (const artist of (result?.artists || []).slice(0, 4)) {
+                items.push({
+                    type: 'artist',
+                    artistKey: artist.key,
+                    title: artist.name,
+                    subtitle: `Play all ${artist.count} track${artist.count === 1 ? '' : 's'}`,
+                    badge: 'Artist',
+                });
+            }
+            const seenPaths = new Set();
+            for (const track of (result?.tracks || []).slice(0, 14)) {
+                seenPaths.add(track.filePath);
+                items.push({
+                    type: 'track',
+                    filePath: track.filePath,
+                    title: track.title || track.basename,
+                    subtitle: [track.artist, track.album].filter(Boolean).join(' · '),
+                    badge: 'Song',
+                });
+            }
+            // Fallback: also match active queue filenames that might not be in the library index yet.
+            const needle = text.toLocaleLowerCase();
+            for (const filePath of playlist) {
+                if (items.length >= 20) break;
+                if (seenPaths.has(filePath)) continue;
+                const name = filePath.split(/[\\/]/).pop() || filePath;
+                if (name.toLocaleLowerCase().includes(needle)) {
+                    seenPaths.add(filePath);
+                    items.push({
+                        type: 'track',
+                        filePath,
+                        title: name,
+                        subtitle: 'In current queue',
+                        badge: 'Queue',
+                    });
+                }
+            }
+        } catch (_) { /* ignore search errors */ }
+    } else if (playlist.length) {
+        for (const filePath of playlist.slice(0, 8)) {
+            const name = filePath.split(/[\\/]/).pop() || filePath;
+            items.push({
+                type: 'track',
+                filePath,
+                title: name,
+                subtitle: 'In current queue',
+                badge: 'Queue',
+            });
+        }
+    }
+
+    if (ticket !== quickSearchTicket) return;
+    quickSearchItems = items;
+    quickSearchSelectedIndex = 0;
+    renderQuickSearchList();
+    if (quickSearchStatusEl) {
+        if (!text) {
+            quickSearchStatusEl.textContent = items.length
+                ? 'Recent queue tracks — type to search or paste a path'
+                : 'Type to search library or paste a file / folder path';
+        } else if (!items.length) {
+            quickSearchStatusEl.textContent = 'No matching songs. Paste a full file or folder path to play it.';
+        } else {
+            quickSearchStatusEl.textContent = `${items.length} result${items.length === 1 ? '' : 's'}`;
+        }
+    }
+}
+
+function openQuickSearch() {
+    if (isLocked || !quickSearchModal || !quickSearchInput) return;
+    closeAllMenus();
+    quickSearchReturnFocus = document.activeElement;
+    quickSearchModal.classList.remove('hidden');
+    quickSearchInput.value = '';
+    quickSearchInput.focus({preventScroll: true});
+    refreshQuickSearch('');
+}
+
+function closeQuickSearch() {
+    if (!isQuickSearchOpen()) return;
+    quickSearchTicket++;
+    quickSearchModal.classList.add('hidden');
+    if (quickSearchReturnFocus && quickSearchReturnFocus.isConnected && typeof quickSearchReturnFocus.focus === 'function') {
+        quickSearchReturnFocus.focus({preventScroll: true});
+    }
+    quickSearchReturnFocus = null;
+}
+
+quickSearchModal?.addEventListener('pointerdown', event => {
+    if (event.target === quickSearchModal) closeQuickSearch();
+});
+
+quickSearchInput?.addEventListener('input', () => {
+    refreshQuickSearch(quickSearchInput.value);
+});
+
+quickSearchInput?.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeQuickSearch();
+        return;
+    }
+    if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (quickSearchItems.length) {
+            quickSearchSelectedIndex = (quickSearchSelectedIndex + 1) % quickSearchItems.length;
+            updateQuickSearchSelection();
+        }
+        return;
+    }
+    if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (quickSearchItems.length) {
+            quickSearchSelectedIndex = (quickSearchSelectedIndex - 1 + quickSearchItems.length) % quickSearchItems.length;
+            updateQuickSearchSelection();
+        }
+        return;
+    }
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        if (quickSearchItems.length) {
+            activateQuickSearchItem(quickSearchSelectedIndex, {enqueueOnly: event.shiftKey});
+        }
+    }
+});
+
+window.api.onWindowWoken?.(() => {
+    if (!isQuickSearchOpen() && document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        document.activeElement.blur();
+    }
+});
+
+window.api.onOpenQuickSearch?.(() => {
+    openQuickSearch();
 });
 
 // Save state periodically and before closing
@@ -6853,6 +7585,7 @@ function updateSystemMediaSession() {
 
 window.api.onSetOrientationClass((isVertical) => {
     containerEl.classList.toggle('vertical-mode', isVertical);
+    updateLyricsFit();
     refreshViewModeSelection();
 });
 
@@ -6940,14 +7673,36 @@ document.addEventListener('DOMContentLoaded', async () => {
 document.addEventListener('DOMContentLoaded',()=>{
     const progressEnabled = document.getElementById('animated-progress-enabled');
     const progressTheme = document.getElementById('progress-theme');
+    const progressColorMode = document.getElementById('progress-color-mode');
+    const progressPrimaryColor = document.getElementById('progress-primary-color');
+    const progressSecondaryColor = document.getElementById('progress-secondary-color');
+    const progressGlow = document.getElementById('progress-glow');
+    const progressSpeed = document.getElementById('progress-speed');
+    const progressStickBg = document.getElementById('progress-stick-bg');
+
     const saveProgressStyle = () => {
-        const {checked: enabled} = progressEnabled;
-        const {value: theme} = progressTheme;
-        applyProgressStyle(enabled, theme);
-        window.api.setStoreValue('playerProgressStyle', {enabled, theme});
+        const enabled = progressEnabled.checked;
+        const theme = progressTheme.value;
+        const options = {
+            colorMode: progressColorMode?.value || 'preset',
+            primaryColor: progressPrimaryColor?.value || '#d946ef',
+            secondaryColor: progressSecondaryColor?.value || '#38bdf8',
+            glow: Number(progressGlow?.value ?? 75) / 100,
+            speed: Number(progressSpeed?.value ?? 1.0),
+            stickFullBg: progressStickBg ? progressStickBg.checked : true,
+        };
+        applyProgressStyle(enabled, theme, options);
+        window.api.setStoreValue('playerProgressStyle', {enabled, theme, ...options});
     };
-    progressEnabled.addEventListener('change', saveProgressStyle);
-    progressTheme.addEventListener('change', saveProgressStyle);
+    for (const control of [progressEnabled, progressTheme, progressColorMode, progressStickBg]) {
+        control?.addEventListener('change', saveProgressStyle);
+    }
+    for (const control of [progressPrimaryColor, progressSecondaryColor, progressGlow, progressSpeed]) {
+        control?.addEventListener('input', saveProgressStyle);
+        control?.addEventListener('change', saveProgressStyle);
+    }
+    albumArtEl?.addEventListener('load', () => window.ProgressLiquid.updateFromArtwork(albumArtEl));
+    if (albumArtEl?.complete) window.ProgressLiquid.updateFromArtwork(albumArtEl);
     const glass = window.RhythmGlass.install(containerEl);
     window.roadmapTools = window.RhythmRoadmap.install({engine:audio,equalizer,renderEqualizer,renderGlass:glass.render,
         track:()=>currentSongData,isLocked:()=>isLocked,canControl:()=>!room.connected||room.isHost,

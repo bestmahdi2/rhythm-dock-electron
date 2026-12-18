@@ -3,6 +3,8 @@ const {contextBridge, ipcRenderer, webUtils} = require('electron');
 contextBridge.exposeInMainWorld('api', {
     showAlbumPreview: request => ipcRenderer.send('album-preview-show', request),
     hideAlbumPreview: () => ipcRenderer.send('album-preview-hide'),
+    showMenuPopup: request => ipcRenderer.invoke('menu-popup-show', request),
+    hideMenuPopup: () => ipcRenderer.send('menu-popup-hide'),
     getProxy: () => ipcRenderer.invoke('proxy-get'),
     testProxy: value => ipcRenderer.invoke('proxy-test', value),
     setProxy: value => ipcRenderer.invoke('proxy-set', value),
@@ -198,6 +200,8 @@ contextBridge.exposeInMainWorld('api', {
     edgeDockStatus: () => ipcRenderer.invoke('edge-dock-status'),
     edgeDockExpand: (expanded) => ipcRenderer.send('edge-dock-expand', expanded),
     onEdgeDockChanged: (callback) => ipcRenderer.on('edge-dock-changed', (_e, state) => callback(state)),
+    onWindowWoken: (callback) => ipcRenderer.on('window-woken', () => callback()),
+    onOpenQuickSearch: (callback) => ipcRenderer.on('open-quick-search', () => callback()),
     roomPublishState: (state) => ipcRenderer.send('room-publish-state', state),
     roomPublishLibrary: (payload) => ipcRenderer.send('room-publish-library', payload),
     roomPublishLyrics: (payload) => ipcRenderer.send('room-publish-lyrics', payload),

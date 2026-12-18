@@ -1,11 +1,17 @@
-/* App menus render over the player with explicit, stable toggle state. Native
-   comboboxes retain their full lists independently of the compact window. */
+/* Menus and option lists share the active theme's surfaces. */
+.dropdown-menu,
+.select-picker {
+    background: var(--bg-solid);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow-3);
+}
+
 .dropdown-menu {
     width: 280px;
     min-width: min(240px, calc(100vw - 12px));
     padding: 6px;
-    border-radius: 12px;
-    background: var(--bg-solid);
     backdrop-filter: none;
 }
 .dropdown-menu .dropdown-item { min-height: 34px; height: auto; padding: 8px; gap: 8px; font-size: 12px; border-radius: 7px; }
@@ -26,3 +32,73 @@
 }
 .dropdown-menu button[role="menuitemradio"]::after { content: ''; margin-left: auto; width: 14px; height: 14px; flex-shrink: 0; border: 1px solid var(--text-3); border-radius: 50%; }
 .dropdown-menu button[role="menuitemradio"][aria-checked="true"]::after { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 4px, transparent 5px); }
+
+.select-picker {
+    position: fixed;
+    box-sizing: border-box;
+    inset: auto;
+    margin: 0;
+    padding: 5px;
+    max-height: 300px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    -webkit-app-region: no-drag;
+}
+
+.select-picker button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 32px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 5px 8px;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 1.35;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.select-picker button[aria-selected="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 650;
+}
+
+.select-picker button[aria-selected="true"]::after {
+    content: "";
+    width: 8px;
+    height: 4px;
+    margin-inline-end: 2px;
+    flex-shrink: 0;
+    border-inline-start: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    rotate: -45deg;
+}
+
+.select-picker button[aria-selected="true"]:dir(rtl)::after { rotate: 45deg; }
+.select-picker button:enabled:hover { background-color: var(--surface-2); }
+.select-picker button:focus-visible { outline: none; border-color: var(--accent); }
+.select-picker button:disabled { color: var(--text-3); opacity: 0.65; cursor: default; }
+.select-picker-label { padding: 7px 8px 4px; color: var(--text-3); font-size: 11px; font-weight: 650; }
+
+body select[aria-expanded="true"] {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.settings-select:dir(rtl) {
+    padding-inline: var(--sp-3) var(--sp-8);
+    background-position: left var(--sp-3) center;
+}

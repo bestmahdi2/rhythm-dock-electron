@@ -217,6 +217,7 @@ class AudioEngine {
             // Without this the element streams through its own output as well as
             // through the WebAudio graph, and everything plays twice.
             element.crossOrigin = 'anonymous';
+            this._applyPlaybackRate(element);
 
             const source = this.ctx.createMediaElementSource(element);
             const gain = this.ctx.createGain();
@@ -790,8 +791,7 @@ class AudioEngine {
         if (idle && this._preloadedPath === filePath && seek === 0 && idle.element.src) {
             this._swapDecks({fadeMs: 0});
             this._preloadedPath = null;
-            this._deck.element.playbackRate = this.rate;
-            this._applyPreservePitch(this._deck.element);
+            this._applyPlaybackRate(this._deck.element);
             this._setState(STATE.PAUSED);
             if (autoplay) this.play();
             return ticket;
@@ -805,9 +805,9 @@ class AudioEngine {
         const deck = this._deck;
         deck.filePath = filePath;
         deck.element.src = toFileURL(filePath);
-        deck.element.playbackRate = this.rate;
-        this._applyPreservePitch(deck.element);
+        this._applyPlaybackRate(deck.element);
         deck.element.load();
+        this._applyPlaybackRate(deck.element);
 
         // The idle deck must not keep an old file buffered behind the new one.
         this._releaseIdleDeck();
@@ -868,9 +868,9 @@ class AudioEngine {
         try {
             idle.gain.gain.value = 0;
             idle.element.src = toFileURL(filePath);
-            idle.element.playbackRate = this.rate;
-            this._applyPreservePitch(idle.element);
+            this._applyPlaybackRate(idle.element);
             idle.element.load();
+            this._applyPlaybackRate(idle.element);
             idle.filePath = filePath;
             this._preloadedPath = filePath;
         } catch (error) {
@@ -953,6 +953,7 @@ class AudioEngine {
         this.nextFilePath = null;
 
         if (idle.element.currentTime > 0.01) idle.element.currentTime = 0;
+        this._applyPlaybackRate(idle.element);
         idle.element.play().catch(() => { /* superseded */ });
 
         this._swapDecks({fadeMs: this.crossfadeMs});
@@ -1028,6 +1029,7 @@ class AudioEngine {
             // A restored media-stream element may have been blocked before the
             // first user gesture. Retry when the user actually starts playback.
             this.resumeAuxOutputs();
+            this._applyPlaybackRate(this.element);
             await this.element.play();
             if(generation!==(this._interruptionGeneration||0)||ticket!==this.ticket){
                 if(ticket===this.ticket)this.interrupt();
@@ -1185,12 +1187,18 @@ class AudioEngine {
 
         // Both decks, or the preloaded track starts at the wrong speed on handover.
         for (const deck of this.decks) {
-            deck.element.playbackRate = this.rate;
-            this._applyPreservePitch(deck.element);
+            this._applyPlaybackRate(deck.element);
         }
 
         this.emit('ratechange', {rate: this.rate});
         return this.rate;
+    }
+
+    /** Keeps defaultPlaybackRate aligned so element.load() never resets speed to 1x. */
+    _applyPlaybackRate(element) {
+        element.defaultPlaybackRate = this.rate;
+        element.playbackRate = this.rate;
+        this._applyPreservePitch(element);
     }
 
     /** Vendor-prefixed variants are still needed on older WebKit. */

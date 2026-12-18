@@ -1,5 +1,6 @@
 "use strict";
 
+const fs = require('node:fs');
 const path = require('node:path');
 const {BrowserWindow, screen} = require('electron');
 
@@ -51,10 +52,16 @@ function registerAlbumPreview({ipcMain, getWindow}) {
         const {anchor, source} = request || {};
         if (!anchor || !['left', 'top', 'width', 'height'].every(key => Number.isFinite(anchor[key])) ||
             anchor.width <= 0 || anchor.height <= 0) return;
+        const formatMatch = typeof source === 'string' && /^format:([a-z0-9]{1,8})$/i.exec(source);
+        const formatAsset = formatMatch
+            ? path.join(__dirname, '..', '..', 'assets', 'images', 'formats', `${formatMatch[1].toLowerCase()}.png`)
+            : null;
         const imageSource = typeof source === 'string' && source.length <= 20_000_000 &&
             /^data:image\/(png|jpeg|gif|webp|bmp|avif);base64,/i.test(source)
             ? source
-            : source === 'video' ? '../assets/images/placeholder-video.png' : '../assets/images/placeholder.png';
+            : formatAsset && fs.existsSync(formatAsset)
+                ? `../assets/images/formats/${formatMatch[1].toLowerCase()}.png`
+                : source === 'video' ? '../assets/images/placeholder-video.png' : '../assets/images/placeholder.png';
 
         if (!preview || preview.isDestroyed()) {
             const child = new BrowserWindow({

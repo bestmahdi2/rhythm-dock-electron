@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const {app, BrowserWindow, Menu, screen, ipcMain} = require('electron');
+const {app, BrowserWindow, screen, ipcMain} = require('electron');
 const Database = require('better-sqlite3');
 
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'rhythm-ui-smoke-'));
@@ -227,68 +227,54 @@ app.whenReady().then(async () => {
         })()`);
         for(const [name,passed] of Object.entries(toasts)) assert.equal(passed,true,name);
         console.log('PASS: standalone toast placement, status icon, replaceable volume feedback, dismissal and expiry');
-        // Exercise renderer -> preload -> main native popup wiring without showing OS UI.
-        const originalPopup = Menu.prototype.popup;
-        let popupRows = 0;
-        let popupCalls = 0;
-        let popupChoice = 81;
-        Menu.prototype.popup = function (options) {
-            popupCalls++;
-            popupRows = this.items.length;
-            setImmediate(() => {
-                if (popupChoice !== null) this.items[popupChoice].click();
-                options.callback();
-            });
-        };
-        try {
-            const selection = await window.webContents.executeJavaScript(`(async () => {
-                const select = document.createElement('select');
-                select.id = 'native-popup-fixture';
-                for (let i = 0; i < 82; i++) select.add(new Option('Option ' + i, 'duplicate'));
-                select.options[1].disabled = true;
-                document.body.append(select);
-                let changes = 0, inputs = 0;
-                select.addEventListener('change', () => changes++);
-                select.addEventListener('input', () => inputs++);
-                select.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true, cancelable:true, button:0}));
-                await new Promise(resolve => setTimeout(resolve, 120));
-                const result = {index: select.selectedIndex, changes, inputs,
-                    collapsed: select.getAttribute('aria-expanded') === 'false'};
-                return result;
-            })()`);
-            assert.equal(popupRows, 82);
-            assert.deepEqual(selection, {index: 81, changes: 1, inputs: 1, collapsed: true});
-            popupChoice = null;
-            const cancelled = await window.webContents.executeJavaScript(`(async () => {
-                const select = document.getElementById('native-popup-fixture');
-                select.dispatchEvent(new KeyboardEvent('keydown', {key:'F4', bubbles:true, cancelable:true}));
-                await new Promise(resolve => setTimeout(resolve, 120));
-                const index = select.selectedIndex; return index;
-            })()`);
-            assert.equal(cancelled, 81);
-            const beforeLocked = popupCalls;
-            await window.webContents.executeJavaScript(`(async () => {
-                setLocked(true);
-                const select = document.getElementById('native-popup-fixture');
-                select.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true, cancelable:true, button:0}));
-                select.dispatchEvent(new KeyboardEvent('keydown', {key:'F4', bubbles:true, cancelable:true}));
-                await new Promise(resolve => setTimeout(resolve, 120));
-                select.remove(); setLocked(false);
-            })()`);
-            assert.equal(popupCalls, beforeLocked);
-            popupChoice = 6; // Heading followed by playback speeds; 1.25x is row 6.
-            const speed = await window.webContents.executeJavaScript(`(async () => {
-                document.getElementById('speed-btn').click();
-                await new Promise(resolve => setTimeout(resolve, 120));
-                const label = document.getElementById('speed-label').textContent;
-                document.querySelector('[data-rate="1"]').click();
-                return label;
-            })()`);
-            assert.equal(speed, '1.25x');
-            console.log('PASS: native combobox long-list selection, duplicate values, events, cancellation and menu actions');
-        } finally {
-            Menu.prototype.popup = originalPopup;
-        }
+        const selection = await window.webContents.executeJavaScript(`(() => {
+            const dialog = document.createElement('dialog');
+            const select = document.createElement('select');
+            for (let i = 0; i < 82; i++) select.add(new Option('Option ' + i, 'duplicate'));
+            select.options[1].disabled = true;
+            dialog.append(select);
+            document.body.append(dialog);
+            dialog.showModal();
+            select.dir = 'rtl';
+            let changes = 0, inputs = 0;
+            select.addEventListener('change', () => changes++);
+            select.addEventListener('input', () => inputs++);
+            const press = (node,key) => node.dispatchEvent(new KeyboardEvent('keydown', {key,bubbles:true,cancelable:true}));
+            press(select,'F4');
+            const picker = document.getElementById('select-picker');
+            const count = picker.querySelectorAll('button').length;
+            const rect = picker.getBoundingClientRect();
+            const fits = rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight;
+            const followsTheme = getComputedStyle(picker).backgroundColor === getComputedStyle(document.getElementById('file-dropdown-menu')).backgroundColor;
+            const rtl = picker.dir === 'rtl';
+            const withinDialog = dialog.contains(picker);
+            press(document.activeElement,'ArrowDown');
+            const skipped = document.activeElement.textContent === 'Option 2';
+            press(document.activeElement,'o');
+            const typed = document.activeElement.textContent === 'Option 3';
+            press(document.activeElement,'End');
+            document.activeElement.click();
+            press(select,'F4');
+            press(document.activeElement,'Escape');
+            const restored = document.activeElement === select;
+            const collapsed = !picker.matches(':popover-open');
+            dialog.close();
+            document.body.append(picker);
+            dialog.remove();
+            return {index:select.selectedIndex,changes,inputs,count,fits,followsTheme,rtl,withinDialog,skipped,typed,restored,collapsed};
+        })()`);
+        assert.deepEqual(selection,{index:81,changes:1,inputs:1,count:82,fits:true,followsTheme:true,rtl:true,withinDialog:true,skipped:true,typed:true,restored:true,collapsed:true});
+        const speed = await window.webContents.executeJavaScript(`(() => {
+            document.getElementById('speed-btn').click();
+            const menu = document.getElementById('speed-dropdown-menu');
+            if (!menu.classList.contains('show')) return null;
+            menu.querySelector('[data-rate="1.25"]').click();
+            const label = document.getElementById('speed-label').textContent;
+            menu.querySelector('[data-rate="1"]').click();
+            return label;
+        })()`);
+        assert.equal(speed,'1.25x');
+        console.log('PASS: theme-matched dropdowns, dialog and RTL support, long-list navigation, duplicate values, events and Escape');
 
         const menuSwitches = await window.webContents.executeJavaScript(`(() => {
             document.getElementById('lyrics-dropdown-btn').click();
@@ -329,6 +315,40 @@ app.whenReady().then(async () => {
         assert.deepEqual(menuOrder.speed, ['0.5','0.75','0.9','1','1.1','1.25','1.5','2']);
         assert.deepEqual([menuOrder.first, menuOrder.third, menuOrder.linkReady], ['open-file-btn','file-open-link',true]);
         console.log('PASS: menu ordering, keyboard navigation, and Open Link entry point');
+        const playerBounds = window.getBounds();
+        try {
+            for (const [width,height,vertical] of [[475,560,false],[475,340,false],[475,260,false],
+                [475,190,false],[380,110,false],[220,180,true],[220,560,true],[475,560,false]]) {
+                window.setContentSize(width,height);
+                await window.webContents.executeJavaScript(`containerEl.classList.toggle('vertical-mode',${vertical})`);
+                for (let attempt=0; attempt<40; attempt++) {
+                    if (await window.webContents.executeJavaScript(`Math.abs(innerHeight-${height}) <= 2 && Math.abs(innerWidth-${width}) <= 2`)) break;
+                    await new Promise(resolve=>setTimeout(resolve,25));
+                }
+                await new Promise(resolve=>setTimeout(resolve,120));
+                const fit = await window.webContents.executeJavaScript(`(() => {
+                    window.dispatchEvent(new Event('resize'));
+                    const controls = document.querySelector('.content-wrapper').getBoundingClientRect();
+                    const play = document.getElementById('play-pause-btn').getBoundingClientRect();
+                    const tabs = document.querySelector('.tab-bar').getBoundingClientRect();
+                    const hidden = element => getComputedStyle(element).visibility === 'hidden' || element.getClientRects().length === 0;
+                    return {lyrics:hidden(lyricsContainer), actions:hidden(document.getElementById('lyrics-controls')),
+                        menu:hidden(document.getElementById('lyrics-dropdown-btn')), playWidth:play.width,
+                        inBounds:play.height > 0 && play.top >= controls.top && play.bottom <= controls.bottom + 1 && play.bottom <= tabs.top + 1,
+                        positions:[play.top,play.bottom,controls.top,controls.bottom,tabs.top],
+                        viewport:[innerWidth,innerHeight], classes:containerEl.className, lyricsHeight:lyricsContainer.clientHeight};
+                })()`);
+                assert.equal(fit.lyrics,height <= 340,`lyrics at ${width} × ${height}: ${JSON.stringify(fit)}`);
+                assert.equal(fit.actions,fit.lyrics,`lyrics actions at ${width} × ${height}`);
+                assert.equal(fit.menu,fit.lyrics,`lyrics menu at ${width} × ${height}: ${JSON.stringify(fit)}`);
+                assert.ok(fit.inBounds,`transport at ${width} × ${height}: ${fit.positions}`);
+                if (height <= 300) assert.ok(fit.playWidth <= 30);
+            }
+        } finally {
+            await window.webContents.executeJavaScript("containerEl.classList.remove('vertical-mode')");
+            window.setBounds(playerBounds);
+        }
+        console.log('PASS: lyrics and their controls hide and return with available space; compact transport fits');
         const checks = await window.webContents.executeJavaScript(`(() => {
             const theme = document.getElementById('light-mode-btn');
             const lock = document.getElementById('lock-btn');

@@ -77,10 +77,10 @@
 #playlist-reorder-hint { flex-shrink: 0; }
 #playlist-results { margin: 0; padding: 0; }
 #playlist-results .playlist-row {
+    --playlist-row-divider: var(--line);
     min-height: 44px;
     gap: 4px;
     padding: 0 3px;
-    border-top: 1px solid var(--line);
     border-radius: 5px;
 }
 #playlist-results .playlist-row-main { padding: 5px 3px; overflow: hidden; }
@@ -95,7 +95,7 @@
     outline-offset: -2px;
 }
 .playlist-row-duration { flex-shrink: 0; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-3); }
-.playlist-row-grip { width: 14px; flex-shrink: 0; display: flex; color: var(--text-4); cursor: grab; }
+.playlist-row-grip { width: 14px; margin-inline-start: var(--sp-3); flex-shrink: 0; display: flex; color: var(--text-4); cursor: grab; }
 .playlist-row-grip svg { width: 12px; height: 16px; }
 #playlist-results .playlist-row.unavailable .playlist-row-subtitle { display: none; }
 #playlist-results .playlist-unavailable-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }

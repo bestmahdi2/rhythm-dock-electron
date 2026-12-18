@@ -52,8 +52,16 @@
     border-radius: 8px;
     background: var(--surface-1);
 }
-.container[data-active-tab="player"] .lyrics-section { margin: 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+.container[data-active-tab="player"] .lyrics-section {
+    margin: 0;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    overflow: hidden;
+}
 .container[data-active-tab="player"].lyrics-hidden .lyrics-section { display: none; }
+.container[data-active-tab="player"].lyrics-too-short :is(.lyrics-section, #lyrics-dropdown-btn) { visibility: hidden; }
 .container[data-active-tab="player"] .lyrics-container { flex: 1; height: auto; min-height: 0; padding-bottom: 8px; }
 .container[data-active-tab="player"] .lyrics-controls {
     position: static; align-self: flex-end; flex-shrink: 0; transform: none;
@@ -93,7 +101,11 @@
 .container.edge-docked.collapsed[data-edge-side="top"] .edge-title-viewport span.scrolling { animation-name: edge-title-scroll-horizontal; }
 @keyframes edge-title-scroll-horizontal { from { transform: translateX(0); } to { transform: translateX(var(--edge-scroll-distance)); } }
 
-/* Saved compact windows remain usable; no control is removed at small sizes. */
+@media (max-height: 430px) {
+    .container[data-active-tab="player"]:not(.vertical-mode) #play-pause-btn { width: 36px; height: 36px; }
+    .container[data-active-tab="player"]:not(.vertical-mode) #play-pause-btn svg { width: 17px; height: 17px; }
+}
+
 @media (max-height: 300px) and (min-width: 280px) {
     .container[data-active-tab="player"]:not(.vertical-mode) { gap: 4px; padding: 6px 12px 48px; }
     .container[data-active-tab="player"]:not(.vertical-mode) .header-bar { padding-bottom: 3px; }
@@ -110,7 +122,8 @@
     .container[data-active-tab="player"]:not(.vertical-mode) #like-btn { grid-area: 3 / 2; }
     .container[data-active-tab="player"]:not(.vertical-mode) .utility-buttons > .dropdown { grid-area: 3 / 3; }
     .container[data-active-tab="player"]:not(.vertical-mode) .player-action-label { display: none; }
-    .container[data-active-tab="player"]:not(.vertical-mode) #play-pause-btn { width: 32px; height: 32px; }
+    .container[data-active-tab="player"]:not(.vertical-mode) #play-pause-btn { width: 28px; height: 28px; }
+    .container[data-active-tab="player"]:not(.vertical-mode) #play-pause-btn svg { width: 15px; height: 15px; }
     .container[data-active-tab="player"]:not(.vertical-mode) .side-controls button { height: 28px; }
     .container[data-active-tab="player"]:not(.vertical-mode) #title { font-size: 14px; }
     .container[data-active-tab="player"]:not(.vertical-mode) .current-playlist { margin-bottom: 0; }
@@ -119,25 +132,40 @@
     .container[data-active-tab="player"].vertical-mode { padding: 6px 10px 52px; gap: 4px; }
     .container[data-active-tab="player"].vertical-mode .content-wrapper { gap: 4px; }
     .container[data-active-tab="player"].vertical-mode #album-art-wrapper { max-width: 64px; }
-    .container[data-active-tab="player"].vertical-mode #play-pause-btn { width: 36px; height: 36px; }
+    .container[data-active-tab="player"].vertical-mode #play-pause-btn { width: 30px; height: 30px; }
+    .container[data-active-tab="player"].vertical-mode #play-pause-btn svg { width: 15px; height: 15px; }
     .container[data-active-tab="player"].vertical-mode .side-controls { gap: 2px; }
 }
 @media (max-width: 180px) {
     .container[data-active-tab="player"].vertical-mode { padding-inline: 6px; }
     .container[data-active-tab="player"].vertical-mode .side-controls { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
     .container[data-active-tab="player"].vertical-mode .side-controls button { max-width: 100%; }
-    .container[data-active-tab="player"].vertical-mode #play-pause-btn { width: 28px; height: 32px; }
+    .container[data-active-tab="player"].vertical-mode #play-pause-btn { width: 28px; height: 28px; }
     .container[data-active-tab="player"].vertical-mode .player-action-label { display: none; }
     .container[data-active-tab="player"].vertical-mode #title { font-size: 13px; }
 }
-/* A manually resized legacy window can be shorter than any preset. Keep its
-   player controls reachable by scrolling between the fixed header and footer. */
+/* Give the transport first use of the space between the title bar and tabs. */
 @media (max-height: 220px) {
+    .container[data-active-tab="player"]:not(.collapsed) { padding-block: 4px 38px; gap: 4px; }
+    .container[data-active-tab="player"]:not(.collapsed) .tab-bar { bottom: 4px; }
+    .container[data-active-tab="player"]:not(.collapsed) .tab-bar .tab-dot { height: 24px; }
     .container[data-active-tab="player"]:not(.collapsed) .content-wrapper {
-        flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+        display: flex; flex: 1 1 0; flex-direction: column; align-items: stretch;
+        min-height: 0; padding-block: 0; overflow-y: auto; overflow-x: hidden;
         -webkit-app-region: no-drag;
     }
-    .container[data-active-tab="player"]:not(.collapsed) .lyrics-section { flex: 0 0 auto; }
+    .container[data-active-tab="player"]:not(.collapsed) :is(#album-art-wrapper, .track-info) { display: none; }
+    .container[data-active-tab="player"] :is(.lyrics-section, #lyrics-dropdown-btn) { display: none; }
+    .container[data-active-tab="player"] .side-controls { order: -1; flex: 0 0 auto; }
+}
+
+@media (max-height: 220px) and (min-width: 280px) {
+    .container[data-active-tab="player"]:not(.vertical-mode) .side-controls {
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+    }
+    .container[data-active-tab="player"]:not(.vertical-mode) .side-controls
+        :is(#prev-btn, #play-pause-btn, #next-btn, #shuffle-btn, #loop-btn, #ab-repeat-btn, #like-btn, .volume-control-wrapper, .utility-buttons > .dropdown) { grid-area: auto; }
+    .container[data-active-tab="player"]:not(.vertical-mode) #ab-repeat-btn { max-width: 100%; }
 }
 /* Collapsed strips never inherit the expanded player's footer or spacing. */
 .container[data-active-tab="player"].vertical-mode.edge-docked.collapsed {

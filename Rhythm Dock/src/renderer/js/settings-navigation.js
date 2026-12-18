@@ -102,12 +102,12 @@ window.RhythmSettings = (() => {
         section('appearance', 'Color theme', [take('theme-grid')], true);
         const glassTools = section('appearance', 'Glass effect', [glassToggle], true);
         section('appearance', 'Window opacity', [panel.querySelector('.appearance-opacity')], true);
-        section('appearance', 'Player progress bar', [take('progress-theme')]);
         section('appearance', 'Display options', [
             document.getElementById('light-mode-btn'), document.getElementById('toggle-magnifier-btn'),
         ], true);
-        const layoutTools = section('appearance', 'Window layouts', []);
-        const appearanceTools = section('appearance', 'Advanced appearance', []);
+        section('appearance', 'Player progress bar', [take('progress-theme')]);
+        const appearanceTools = section('appearance', 'Layouts & custom styling', []);
+        appearanceTools.classList.add('settings-tool-links');
         section('audio', 'Main output', [panel.querySelector('.audio-main-output')], true);
         section('audio', 'Mirror audio', [panel.querySelector('.audio-mirror-output')], true);
         section('audio', 'Equalizer', [take('eq-enabled')]);
@@ -115,15 +115,17 @@ window.RhythmSettings = (() => {
         section('audio', 'Stereo & mixing', [take('balance-slider')], true);
         const loudness = section('audio', 'Loudness & gain', [take('replaygain-mode')], true);
         const audioAdvanced = section('audio', 'Advanced audio', []);
+        audioAdvanced.classList.add('settings-tool-links');
         section('playback', 'Interruptions', [take('pause-on-unplug')], true);
         section('playback', 'Queue behavior', [take('queue-mode')], true);
         section('playback', 'Discovery', [take('song-mood')], true);
-        section('playback', 'Sleep timer', [take('timer-readout')]);
+        section('playback', 'Sleep & work timer', [take('timer-readout')]);
         section('playback', 'Closing the player', [take('minimize-tray-btn')]);
         section('library', 'Music source folders', [take('library-roots')], true);
         section('library', 'File manager integration', [panel.querySelector('.file-menu-settings')], true);
         section('library', 'Library backup & restore', [take('library-export')], true);
         const libraryTools = section('library', 'Library tools', []);
+        libraryTools.classList.add('settings-tool-links');
         section('lyrics', 'Sources', [take('lyrics-source-value')], true);
         const lyrics = section('lyrics', 'Selection & scrolling', [take('settings-lyrics-selection')], true);
         section('lyrics', 'Extract lyrics', [take('settings-export-lyrics')]);
@@ -140,7 +142,9 @@ window.RhythmSettings = (() => {
         section('tools', 'Online link tools', [take('link-tool-ytdlp')]);
         section('tools', 'Convert & export audio', [take('export-format')]);
         const tools = section('tools', 'More tools', []);
+        tools.classList.add('settings-tool-links');
         const support = section('tools', 'Preferences & diagnostics', []);
+        support.classList.add('settings-tool-links');
 
         // Separate these actions from the long Playback block without replacing
         // any input or handler. The relevant hints travel with their controls.
@@ -148,7 +152,7 @@ window.RhythmSettings = (() => {
         lyrics.append(document.getElementById('lyrics-controls-setting'));
         support.append(document.getElementById('diagnostics-export'));
 
-        const destinations = {Library:libraryTools, Appearance:appearanceTools, Glass:glassTools, Layouts:layoutTools,
+        const destinations = {Library:libraryTools, Appearance:appearanceTools, Glass:glassTools, Layouts:appearanceTools,
             Parametric:audioAdvanced, Visualization:audioAdvanced,
             Files:libraryTools, Practice:tools, Editor:tools, Broadcasts:tools, Accounts:tools, Settings:support};
         const card = document.getElementById('roadmap-tools-card');

@@ -19,11 +19,12 @@ const DEFAULTS = {
     playPause: 'MediaPlayPause',
     next: 'MediaNextTrack',
     previous: 'MediaPreviousTrack',
-    // New: window visibility.
+    // Window visibility and quick wake/search.
     showWindow: 'CommandOrControl+Alt+M',
     hideWindow: 'CommandOrControl+Alt+H',
     toggleWindow: 'CommandOrControl+Alt+R',
     toggleEdgeDock: 'CommandOrControl+Alt+D',
+    quickSearch: 'CommandOrControl+Alt+Space',
 };
 
 let registered = new Map();

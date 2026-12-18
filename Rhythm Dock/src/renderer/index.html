@@ -39,6 +39,7 @@
 </div>
 <div id="container" class="container" data-active-tab="player">
     <div id="edge-strip" class="edge-strip" aria-label="Edge dock">
+        <canvas id="edge-progress-canvas" class="edge-progress-canvas" aria-hidden="true" hidden></canvas>
         <button id="edge-exit" class="edge-control" title="Exit edge dock (Ctrl+Alt+D)" aria-label="Exit edge dock"><svg data-icon="expand" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg></button>
         <div id="edge-handle" class="edge-handle" title="Drag to the left, right or top screen edge" aria-label="Drag edge dock"></div>
         <div id="edge-title-viewport" class="edge-title-viewport"><span id="edge-title">No song loaded</span></div>
@@ -119,6 +120,7 @@
                 <div id="progress-wrapper" class="progress-wrapper">
                     <div class="progress-track">
                         <div id="progress-buffered" class="progress-buffered"></div>
+                        <canvas class="progress-liquid" aria-hidden="true"></canvas>
                     </div>
                     <input id="progress-bar" type="range" min="0" value="0" step="0.1"
                            aria-label="Seek"/>
@@ -127,6 +129,7 @@
                 <div class="time-display">
                     <span id="time-current">0:00</span>
                     <span id="speed-indicator" class="speed-indicator"></span>
+                    <button type="button" id="timer-indicator" class="timer-indicator" title="Timer active — click to open timer settings" hidden></button>
                     <span id="time-remaining" title="Click to switch between remaining and total">-0:00</span>
                 </div>
                 <div id="chapter-nav" class="chapter-nav" hidden>
@@ -266,15 +269,53 @@
                 <div class="settings-row">
                     <label for="progress-theme">Progress bar style</label>
                     <select id="progress-theme" class="settings-select">
+                        <option value="samsung-aurora">Aurora Pulse (Samsung)</option>
+                        <option value="neon-ribbon">Silk Ribbon</option>
+                        <option value="prism-spectrum">Prism Flow</option>
                         <option value="wave">Wave</option>
-                        <option value="aurora">Aurora</option>
-                        <option value="ribbon">Ribbon</option>
-                        <option value="segments">Segments</option>
-                        <option value="neon">Neon</option>
+                        <option value="liquid-chrome">Liquid Chrome</option>
+                        <option value="glowing-current">Glowing Current</option>
+                        <option value="clear-water">Clear Water</option>
                     </select>
                 </div>
+                <div class="settings-row">
+                    <label for="progress-color-mode">Color palette</label>
+                    <select id="progress-color-mode" class="settings-select">
+                        <option value="preset">Style preset</option>
+                        <option value="theme">Match app theme</option>
+                        <option value="art">Match album art</option>
+                        <option value="custom">Custom colors</option>
+                    </select>
+                </div>
+                <div id="progress-custom-colors" class="progress-custom-colors" hidden>
+                    <label class="progress-color-field" for="progress-primary-color">
+                        <span>Primary</span>
+                        <input type="color" id="progress-primary-color" value="#d946ef"/>
+                    </label>
+                    <label class="progress-color-field" for="progress-secondary-color">
+                        <span>Glow</span>
+                        <input type="color" id="progress-secondary-color" value="#38bdf8"/>
+                    </label>
+                </div>
+                <div class="settings-row">
+                    <label for="progress-glow">Glow intensity</label>
+                    <span id="progress-glow-value" class="settings-value">75%</span>
+                    <input type="range" id="progress-glow" min="0" max="100" step="5" value="75"/>
+                </div>
+                <div class="settings-row">
+                    <label for="progress-speed">Animation speed</label>
+                    <span id="progress-speed-value" class="settings-value">1.0x</span>
+                    <input type="range" id="progress-speed" min="0.4" max="2.0" step="0.1" value="1.0"/>
+                </div>
+                <label class="settings-check">
+                    <input type="checkbox" id="progress-stick-bg" checked/>
+                    <span>Fill whole app in Stick mode with animated progress</span>
+                </label>
                 <div id="progress-theme-preview" class="progress-preview" aria-hidden="true">
-                    <div class="progress-track"><div class="progress-buffered"></div></div>
+                    <div class="progress-track">
+                        <div class="progress-buffered"></div>
+                        <canvas class="progress-liquid"></canvas>
+                    </div>
                 </div>
                 <p class="settings-hint">Preview · 64% played</p>
             </section>
@@ -468,18 +509,35 @@
                 <div id="eq-bands" class="eq-bands"></div>
             </section>
 
-            <!-- Sleep timer -->
+            <!-- Sleep & Work timer -->
             <section class="settings-block sleep-timer">
                 <div class="timer-state">
                     <div class="timer-state-copy">
                         <p id="timer-status" role="status">No timer running</p>
                         <span id="timer-readout" role="timer" aria-label="Time remaining" hidden>0:00</span>
                     </div>
-                    <button type="button" id="timer-cancel" class="settings-button" hidden>Cancel timer</button>
+                    <div class="timer-state-actions">
+                        <button type="button" id="timer-minus-5" class="settings-button timer-adjust-btn" title="Subtract 5 minutes" aria-label="Subtract 5 minutes" hidden>-5m</button>
+                        <button type="button" id="timer-plus-5" class="settings-button timer-adjust-btn" title="Add 5 minutes" aria-label="Add 5 minutes" hidden>+5m</button>
+                        <button type="button" id="timer-cancel" class="settings-button" hidden>Cancel timer</button>
+                    </div>
                     <progress id="timer-progress" aria-label="Sleep timer elapsed time" max="1" value="0" hidden></progress>
                 </div>
 
                 <form id="timer-form" class="timer-setup">
+                    <fieldset>
+                        <legend>Mode</legend>
+                        <div class="timer-mode-group" role="group" aria-label="Timer mode">
+                            <button type="button" id="timer-mode-sleep" class="settings-button timer-mode-btn" data-timer-mode="sleep" aria-pressed="true">Sleep</button>
+                            <button type="button" id="timer-mode-work" class="settings-button timer-mode-btn" data-timer-mode="work" aria-pressed="false">Work alert</button>
+                        </div>
+                        <label id="timer-work-message-row" class="timer-work-message" for="timer-work-message" hidden>
+                            <span>Reminder</span>
+                            <input type="text" id="timer-work-message" class="settings-input"
+                                   value="Time's up! Time to get back to work."
+                                   placeholder="Time's up! Time to get back to work."/>
+                        </label>
+                    </fieldset>
                     <fieldset>
                         <legend>Duration</legend>
                         <div id="timer-presets" aria-label="Duration presets" role="group"></div>
@@ -1286,6 +1344,55 @@
     <div id="lyrics-fullscreen-body" class="lyrics-fullscreen-body"></div>
 </div>
 
+<!-- Work Timer Alert Modal -->
+<div id="work-timer-modal" class="work-timer-modal hidden" role="alertdialog"
+     aria-modal="true" aria-labelledby="work-timer-title" aria-describedby="work-timer-message">
+    <div class="work-timer-card">
+        <div class="work-timer-head">
+            <span class="work-timer-badge" aria-hidden="true">
+                <svg data-icon="warning" class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>
+            </span>
+            <div class="work-timer-titles">
+                <h2 id="work-timer-title">Time to work!</h2>
+                <p id="work-timer-message">Time's up! Time to get back to work.</p>
+            </div>
+        </div>
+
+        <div class="work-timer-snooze">
+            <div class="work-timer-snooze-stepper" role="group" aria-label="Adjust snooze duration">
+                <button type="button" id="work-timer-snooze-minus" class="settings-button" aria-label="Decrease snooze by 5 minutes">-5m</button>
+                <span id="work-timer-snooze-value" class="work-timer-snooze-value">5 min</span>
+                <button type="button" id="work-timer-snooze-plus" class="settings-button" aria-label="Increase snooze by 5 minutes">+5m</button>
+            </div>
+            <button type="button" id="work-timer-snooze-btn" class="settings-button">Snooze 5 min</button>
+        </div>
+
+        <div class="work-timer-actions">
+            <button type="button" id="work-timer-mute-btn" class="settings-button" aria-pressed="false">Mute alarm</button>
+            <button type="button" id="work-timer-dismiss-btn" class="settings-button primary">Back to work</button>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Search & Path Launcher Modal -->
+<div id="quick-search-modal" class="quick-search-modal hidden" role="dialog"
+     aria-modal="true" aria-label="Quick search and play path">
+    <div class="quick-search-card">
+        <div class="quick-search-input-row">
+            <svg data-icon="magnify" class="dock-icon quick-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg>
+            <input type="search" id="quick-search-input" class="quick-search-input"
+                   placeholder="Search songs or paste a file / folder path..."
+                   autocomplete="off" spellcheck="false" aria-label="Search songs or enter a file or folder path"/>
+            <kbd class="quick-search-esc">Esc</kbd>
+        </div>
+        <div id="quick-search-results" class="quick-search-results" role="listbox" aria-label="Search results"></div>
+        <div class="quick-search-foot">
+            <span id="quick-search-status" class="quick-search-status" role="status">Type to search library or paste a path</span>
+            <span class="quick-search-hints"><kbd>↵</kbd> Play · <kbd>Shift+↵</kbd> Queue</span>
+        </div>
+    </div>
+</div>
+
 <script src="js/icons.js"></script>
 <script src="js/toasts.js"></script>
 <script src="js/audio/engine.js"></script>
@@ -1300,6 +1407,7 @@
 <script src="js/glass.js"></script>
 <script src="js/art-accent.js"></script>
 <script src="js/native-popups.js"></script>
+<script src="js/progress-liquid.js"></script>
 <script src="../shared/media-formats.js"></script>
 <script src="js/renderer.js"></script>
 </body>

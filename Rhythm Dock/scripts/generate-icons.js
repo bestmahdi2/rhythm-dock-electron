@@ -32,6 +32,7 @@ const OUTPUT_DIR = path.join(__dirname, '..', 'build', 'icons');
 const FILETYPE_DIR = path.join(OUTPUT_DIR, 'filetypes');
 const MEDIA_DIR = path.join(OUTPUT_DIR, 'media');
 const TRAY_DIR = path.join(OUTPUT_DIR, 'tray');
+const FORMAT_COVERS_DIR = path.join(__dirname, '..', 'src', 'assets', 'images', 'formats');
 
 const BRAND = {
     green: '#1db954',
@@ -285,17 +286,21 @@ function mediaGlyphSvg(name, tone) {
 
 /**
  * Tray icon. macOS wants a monochrome template image it can invert itself; Windows and
- * Linux want the full-colour mark.
+ * Linux use the full-colour player icon so the tray matches the app icon.
  */
-function trayIconSvg({monochrome = false} = {}) {
-    const disc = monochrome ? '#000000' : '#1db954';
-    const hole = monochrome ? 'none' : '#101010';
+function trayIconSvg({monochrome = false, size = 1024} = {}) {
+    if (!monochrome) return appIconSvg(size);
     return `
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="28" fill="${disc}"/>
-  <circle cx="32" cy="32" r="18" fill="none" stroke="#ffffff" stroke-opacity="${monochrome ? 0.0 : 0.28}" stroke-width="3"/>
-  <circle cx="32" cy="32" r="9" fill="${monochrome ? '#ffffff' : '#ffffff'}" fill-opacity="${monochrome ? 1 : 0.95}"/>
-  <circle cx="32" cy="32" r="3.5" fill="${hole === 'none' ? '#000000' : hole}"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64">
+  <defs>
+    <mask id="tray-cutout">
+      <rect width="64" height="64" fill="#ffffff"/>
+      <circle cx="32" cy="32" r="20" fill="#000000"/>
+      <circle cx="32" cy="32" r="7" fill="#ffffff"/>
+      <circle cx="32" cy="32" r="2.5" fill="#000000"/>
+    </mask>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="#000000" mask="url(#tray-cutout)"/>
 </svg>`;
 }
 
@@ -329,24 +334,25 @@ async function writeMediaIcons() {
 async function writeTrayIcons() {
     fs.mkdirSync(TRAY_DIR, {recursive: true});
 
-    // Windows / Linux: full colour.
-    fs.writeFileSync(path.join(TRAY_DIR, 'tray.png'), await svgToPng(trayIconSvg(), 32));
-    fs.writeFileSync(path.join(TRAY_DIR, 'tray@2x.png'), await svgToPng(trayIconSvg(), 64));
+    // Windows / Linux: full colour matching the main application icon.
+    fs.writeFileSync(path.join(TRAY_DIR, 'tray.png'), await svgToPng(trayIconSvg({size: 32}), 32));
+    fs.writeFileSync(path.join(TRAY_DIR, 'tray@2x.png'), await svgToPng(trayIconSvg({size: 64}), 64));
 
-    // Windows tray also accepts an .ico, which scales better in the overflow flyout.
-    const trayPng = await svgToPng(trayIconSvg(), 256);
+    // Windows tray also accepts a multi-resolution .ico for crisp taskbar and overflow rendering.
+    const trayPng = await svgToPng(trayIconSvg({size: 1024}), 1024);
     const trayIco = png2icons.createICO(trayPng, png2icons.BILINEAR, 0, true, true);
     if (trayIco) fs.writeFileSync(path.join(TRAY_DIR, 'tray.ico'), trayIco);
 
     // macOS: the name MUST end in "Template" for the OS to treat it as a template
     // image and invert it for dark menu bars.
-    const mono = trayIconSvg({monochrome: true});
+    const mono = trayIconSvg({monochrome: true, size: 64});
     fs.writeFileSync(path.join(TRAY_DIR, 'trayTemplate.png'), await svgToPng(mono, 22));
     fs.writeFileSync(path.join(TRAY_DIR, 'trayTemplate@2x.png'), await svgToPng(mono, 44));
 }
 
 async function main() {
     fs.mkdirSync(FILETYPE_DIR, {recursive: true});
+    fs.mkdirSync(FORMAT_COVERS_DIR, {recursive: true});
 
     console.log('[icons] Generating application icon...');
     await writeIconSet(appIconSvg(), OUTPUT_DIR, 'icon');
@@ -355,6 +361,11 @@ async function main() {
     console.log('[icons] Generating file-association icons...');
     for (const type of FILE_TYPES) {
         await writeIconSet(fileTypeSvg(type), FILETYPE_DIR, type.ext, type);
+        // Bundled 256px cover art fallback for tracks without embedded artwork.
+        fs.writeFileSync(
+            path.join(FORMAT_COVERS_DIR, `${type.ext}.png`),
+            await svgToPng(fileTypeSvg(type, 256), 256)
+        );
         for(const size of [16,24,32,48,64,128,256]){
             const dir=path.join(OUTPUT_DIR,'mimetypes',`${size}x${size}`);fs.mkdirSync(dir,{recursive:true});
             fs.writeFileSync(path.join(dir,`audio-x-rhythmdock-${type.ext}.png`),await svgToPng(fileTypeSvg(type,size),size));

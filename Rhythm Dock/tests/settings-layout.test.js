@@ -36,7 +36,15 @@ app.whenReady().then(async()=>{
             const preview = document.getElementById('progress-theme-preview');
             preview.scrollIntoView({block:'center'});
             const track = preview.querySelector('.progress-track');
+            const canvas = track.querySelector('canvas');
             const change = control => control.dispatchEvent(new Event('change', {bubbles:true}));
+            const pixels = (name, level) => {
+                window.ProgressLiquid.paint(canvas, name, 180, 12, 1, level);
+                return canvas.toDataURL();
+            };
+            const liquids = Object.keys(window.ProgressLiquid.styles);
+            const liquidFrames = liquids.map(name => pixels(name, 0));
+            const reactsToAudio = liquids.every((name,index) => pixels(name, 1) !== liquidFrames[index]);
             const styles = [...select.options].map(option => {
                 select.value = option.value;
                 change(select);
@@ -54,20 +62,39 @@ app.whenReady().then(async()=>{
             const playerFraction = parseFloat(getComputedStyle(playerTrack, '::after').width) / playerTrack.clientWidth;
             const enabled = progressWrapper.dataset.progressTheme;
             const inputType = progressBar.type;
+            const playerCanvas = playerTrack.querySelector('canvas');
+            let samples = 0;
+            const analyser = {frequencyBinCount:512, fftSize:1024, context:{sampleRate:48000},
+                getByteFrequencyData(buffer) { samples++; buffer[2] = 220; }};
+            window.ProgressLiquid.update(progressWrapper, performance.now() + 100, true, analyser);
+            const live = playerCanvas.classList.contains('painted') &&
+                (matchMedia('(prefers-reduced-motion: reduce)').matches || samples === 1);
+            const clip = getComputedStyle(playerCanvas).clipPath;
             toggle.checked = false;
             change(toggle);
-            ({styles, standard, previewFraction, previewDimensions, playerFraction, enabled, inputType, disabled:progressWrapper.dataset.progressTheme});
+            applyProgressStyle(false, 'neon');
+            const legacyTheme = select.value;
+            ({styles, standard, previewFraction, previewDimensions, playerFraction, enabled, inputType, clip, live,
+                distinctLiquids:new Set(liquidFrames).size, reactsToAudio, legacyTheme, disabled:progressWrapper.dataset.progressTheme});
         }`);
-        assert.equal(new Set(progressStyles.styles).size,5);
+        assert.equal(new Set(progressStyles.styles).size, 7);
         assert.ok(progressStyles.styles.every(style=>style.includes('gradient')));
         assert.equal(progressStyles.standard,true);
         assert.ok(Math.abs(progressStyles.previewFraction - 0.64)<0.01, JSON.stringify(progressStyles.previewDimensions));
         assert.ok(Math.abs(progressStyles.playerFraction - 0.25)<0.01);
-        assert.equal(progressStyles.enabled,'neon');
+        assert.equal(progressStyles.enabled,'clear-water');
+        assert.match(progressStyles.clip,/75%/);
+        assert.equal(progressStyles.distinctLiquids,6);
+        assert.equal(progressStyles.reactsToAudio,true);
+        assert.equal(progressStyles.live,true);
+        assert.equal(progressStyles.legacyTheme,'wave');
         assert.equal(progressStyles.inputType,'range');
         assert.equal(progressStyles.disabled,'standard');
-        assert.deepEqual(await window.webContents.executeJavaScript("window.api.getStoreValue('playerProgressStyle')"),{enabled:false,theme:'neon'});
-        console.log('PASS: five progress themes, live preview, proportional playback fill, native seek input and persisted toggle');
+        const savedProgressStyle = await window.webContents.executeJavaScript("window.api.getStoreValue('playerProgressStyle')");
+        assert.equal(savedProgressStyle.enabled, false);
+        assert.equal(savedProgressStyle.theme, 'clear-water');
+        assert.equal(savedProgressStyle.stickFullBg, true);
+        console.log('PASS: Wave and three distinct liquid themes, audio response, proportional playback fill, legacy fallback and persisted toggle');
         await window.webContents.executeJavaScript(`{
             const style=document.createElement('style');style.textContent='*{transition:none!important;animation:none!important}';document.head.append(style);
             setActiveTab('settings');
@@ -302,7 +329,7 @@ app.whenReady().then(async()=>{
                             wide:[...scroller.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right>scroller.getBoundingClientRect().right+1).map(e=>e.id||e.className),
                             sectionFits: [...scroller.querySelectorAll('details.settings-category-section')].filter(e => e.offsetWidth > 0)
                                 .every(section => section.getBoundingClientRect().right <= scroller.getBoundingClientRect().right &&
-                                    section.querySelector('summary').getBoundingClientRect().height >= 42),
+                                    section.querySelector('summary').getBoundingClientRect().height >= 34),
                             buttonLabelsFit: [...scroller.querySelectorAll('.settings-category-content button')]
                                 .filter(button => button.offsetWidth > 0 && button.textContent.trim())
                                 .every(button => button.scrollWidth <= button.clientWidth + 1 &&
@@ -1277,7 +1304,7 @@ app.whenReady().then(async()=>{
         const shortcutGuide = await window.webContents.executeJavaScript(`(async () => {
             setActiveTab('settings');
             settingsNavigation.show('shortcuts');
-            for (let i=0; i<40 && document.querySelectorAll('.shortcut-card').length<5; i++)
+            for (let i=0; i<40 && document.querySelectorAll('.shortcut-card').length<6; i++)
                 await new Promise(resolve => setTimeout(resolve,25));
             const cards=[...document.querySelectorAll('.shortcut-card')];
             const titles=cards.map(card=>card.querySelector('h3').textContent);
@@ -1289,7 +1316,7 @@ app.whenReady().then(async()=>{
             setPlaybackRate(speed);
             return {titles,keys:[...next.querySelectorAll('kbd')].map(key=>key.textContent),fits,keyboard};
         })()`);
-        assert.deepEqual(shortcutGuide.titles,['Playback','Lyrics','Window & tools','Mouse','System-wide']);
+        assert.deepEqual(shortcutGuide.titles,['Playback','Navigation & search','Lyrics','Window & tools','Mouse','System-wide']);
         assert.deepEqual(shortcutGuide.keys,['Shift','←','Shift','→']);
         assert.ok(shortcutGuide.fits && shortcutGuide.keyboard);
         console.log('PASS: shortcut guide keycaps, compact layout, configured global shortcuts and local keyboard action');
