@@ -160,8 +160,34 @@ jobs:
       - name: Generate application and file-type icons
         run: npm run icons
         working-directory: Rhythm Dock
+      - name: Disable Spotlight indexing on macOS to prevent hdiutil detach busy errors
+        if: runner.os == 'macOS'
+        run: |
+          sudo mdutil -a -i off || true
       - name: Build installer and portable packages
+        if: runner.os != 'macOS'
         run: npx electron-builder ${{ matrix.args }} --publish never
+        working-directory: Rhythm Dock
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Build macOS packages (with hdiutil retry)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if npx electron-builder ${{ matrix.args }} --publish never; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "macOS build attempt $attempt failed (likely hdiutil resource busy); cleaning up and retrying..."
+            for vol in /Volumes/"Rhythm Dock"*; do
+              [ -d "$vol" ] && hdiutil detach -force "$vol" || true
+            done
+            sleep 5
+          done
         working-directory: Rhythm Dock
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
