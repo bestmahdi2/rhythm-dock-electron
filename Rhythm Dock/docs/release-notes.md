@@ -1,9 +1,11 @@
-# Rhythm Dock 1.8.6
+# Rhythm Dock 1.8.7
 
 - Redesigned Windows installer and uninstaller with consistent dark styling, compact scroll-free pages, clear progress and completion states.
 - Fixed installation paths containing spaces and selected Program Files or Program Files (x86) according to the release and OS architecture for all-user installations.
 - List existing registered installations with their versions, paths and scopes, with optional automatic removal before setup.
 - Preserve databases, playlists, lyrics, backups and settings in AppData on standard uninstall and updates. Optional permanent data deletion requires an explicit confirmation, with data preservation selected by default.
+
+- Correct Windows CI validation when the temporary directory uses an 8.3 short-path alias.
 
 ## Previous changes — 1.8.5
 

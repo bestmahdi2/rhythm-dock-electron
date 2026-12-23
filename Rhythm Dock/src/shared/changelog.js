@@ -6,7 +6,7 @@
  */
 const RELEASES = [
     {
-        version: '1.8.6',
+        version: '1.8.7',
         tag: 'Windows Installation',
         title: 'Modern Installer & Safe Uninstaller',
         summary: 'Redesigned Windows setup and removal, with architecture-aware installation folders and optional cleanup of previous versions.',
@@ -16,6 +16,7 @@ const RELEASES = [
             'Keep the library database, playlists, lyrics, backups, and preferences in AppData during updates and standard uninstall.',
             'Offer a matching uninstaller with an unchecked data-deletion option and a separate confirmation before permanent deletion.',
             'Use compact, scroll-free setup and uninstall pages with clear progress and completion screens.',
+            'Correct automated Windows installer validation when temporary directories use 8.3 short-path aliases.',
         ],
     },
     {

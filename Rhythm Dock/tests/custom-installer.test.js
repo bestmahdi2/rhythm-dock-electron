@@ -31,7 +31,10 @@ if (process.platform !== 'win32') {
 }
 
 // 3. Real Windows compilation + payload wrapping + silent /S pass-through test.
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rhythm-custom-installer-test-'));
+// GitHub's Windows runner can supply an 8.3 alias (e.g. RUNNER~1) in TEMP.
+// .NET's GetFullPath expands existing directories to long names. Canonicalize
+// the fixture root before generating registry paths and command expectations.
+const tempDir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'rhythm-custom-installer-test-')));
 try {
     const fwDir = findDotNetFrameworkDir();
     const cscPath = path.join(fwDir, 'csc.exe');
@@ -189,8 +192,12 @@ public class RegistryFixture {
             IList installs = (IList)registry.GetMethod("DetectAll").Invoke(null, null);
             if (installs.Count != 1) return 1;
             object entry = installs[0];
-            if ((string)entry.GetType().GetField("Version").GetValue(entry) != "1.2.3" ||
-                (string)entry.GetType().GetField("InstallLocation").GetValue(entry) != location) return 2;
+            string detectedVersion = (string)entry.GetType().GetField("Version").GetValue(entry);
+            string detectedLocation = (string)entry.GetType().GetField("InstallLocation").GetValue(entry);
+            if (detectedVersion != "1.2.3" || !string.Equals(detectedLocation, location, StringComparison.OrdinalIgnoreCase)) {
+                Console.Error.WriteLine("Expected version 1.2.3 at {0}; detected {1} at {2}", location, detectedVersion, detectedLocation);
+                return 2;
+            }
             Window window = (Window)program.GetMethod("BuildWindow", flags).Invoke(null, null);
             Button all = (Button)window.FindName("ScopeAllBtn");
             all.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
