@@ -120,6 +120,7 @@ function compileStub({
             args.push(`/win32icon:${iconPath}`);
         }
         args.push(csPath);
+        args.push(path.join(path.dirname(SOURCE_CS), 'RhythmDockMaintenance.cs'));
 
         fs.mkdirSync(path.dirname(outputExe), {recursive: true});
         const res = spawnSync(cscPath, args, {encoding: 'utf8', windowsHide: true});

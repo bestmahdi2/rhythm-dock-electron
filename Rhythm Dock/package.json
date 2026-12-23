@@ -1,6 +1,6 @@
 {
   "name": "rhythm-dock-electron",
-  "version": "1.8.5",
+  "version": "1.8.6",
   "description": "A lightweight, feature-rich music player.",
   "main": "src/main/index.js",
   "homepage": "https://github.com/bestmahdi2/rhythm-dock-electron",
@@ -81,6 +81,7 @@
   "build": {
     "appId": "com.masterous.rhythmdock",
     "productName": "Rhythm Dock",
+    "afterPack": "scripts/build-maintenance-ui.js",
     "copyright": "Copyright Â© 2025 Masterous",
     "directories": {
       "buildResources": "build",

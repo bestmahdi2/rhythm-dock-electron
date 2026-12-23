@@ -83,75 +83,101 @@ namespace RhythmDockInstaller
     {
         public string Version;
         public string InstallLocation;
+        public string UninstallerPath;
         public bool IsPerMachine;
+        public RegistryView View;
+
+        public bool CanUninstall
+        {
+            get
+            {
+                return !string.IsNullOrEmpty(InstallLocation) && !string.IsNullOrEmpty(UninstallerPath) &&
+                    RegistryProbe.SamePath(UninstallerPath, Path.Combine(InstallLocation, "Uninstall " + BuildConfig.ExeName)) &&
+                    File.Exists(UninstallerPath);
+            }
+        }
     }
 
     internal static class RegistryProbe
     {
-        public static ExistingInstallInfo Detect()
+        public static string NormalizePath(string path)
         {
-            ExistingInstallInfo info = TryRead(RegistryHive.CurrentUser, false);
-            if (info != null) return info;
-            return TryRead(RegistryHive.LocalMachine, true);
+            if (string.IsNullOrWhiteSpace(path)) return null;
+            try
+            {
+                string expanded = Environment.ExpandEnvironmentVariables(path.Trim().Trim('"'));
+                if (!Path.IsPathRooted(expanded)) return null;
+                return Path.GetFullPath(expanded).TrimEnd('\\', '/');
+            }
+            catch { return null; }
         }
 
-        private static ExistingInstallInfo TryRead(RegistryHive hive, bool perMachine)
+        public static bool SamePath(string first, string second)
         {
+            string normalized = NormalizePath(first);
+            return normalized != null && string.Equals(normalized, NormalizePath(second), StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string GetUninstallerPath(string command)
+        {
+            if (string.IsNullOrWhiteSpace(command)) return null;
+            string value = command.Trim();
+            bool quoted = value.StartsWith("\"");
+            int end = quoted ? value.IndexOf('"', 1) : value.IndexOf(".exe", StringComparison.OrdinalIgnoreCase) + 4;
+            if (end <= 3) return null;
+            return NormalizePath(quoted ? value.Substring(1, end - 1) : value.Substring(0, end));
+        }
+
+        public static List<ExistingInstallInfo> DetectAll()
+        {
+            List<ExistingInstallInfo> installations = new List<ExistingInstallInfo>();
             RegistryView[] views = Environment.Is64BitOperatingSystem
                 ? new RegistryView[] { RegistryView.Registry64, RegistryView.Registry32 }
                 : new RegistryView[] { RegistryView.Default };
-
-            string uninstallPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + BuildConfig.UninstallKey;
-            string installPath = @"Software\" + BuildConfig.AppGuid;
-
-            for (int i = 0; i < views.Length; i++)
+            foreach (RegistryHive hive in new RegistryHive[] { RegistryHive.CurrentUser, RegistryHive.LocalMachine })
             {
-                try
+                foreach (RegistryView view in views)
                 {
-                    using (RegistryKey root = RegistryKey.OpenBaseKey(hive, views[i]))
+                    ExistingInstallInfo info = TryRead(hive, view);
+                    if (info == null) continue;
+                    // Per-user registrations can be visible in both registry views.
+                    int duplicate = installations.FindIndex(delegate(ExistingInstallInfo item)
                     {
-                        string version = null;
-                        string location = null;
-
-                        using (RegistryKey uKey = root.OpenSubKey(uninstallPath))
-                        {
-                            if (uKey != null)
-                            {
-                                object v = uKey.GetValue("DisplayVersion");
-                                if (v != null) version = v.ToString();
-                                object loc = uKey.GetValue("InstallLocation");
-                                if (loc != null) location = loc.ToString();
-                            }
-                        }
-
-                        using (RegistryKey iKey = root.OpenSubKey(installPath))
-                        {
-                            if (iKey != null)
-                            {
-                                object loc = iKey.GetValue("InstallLocation");
-                                if (loc != null && string.IsNullOrWhiteSpace(location))
-                                {
-                                    location = loc.ToString();
-                                }
-                            }
-                        }
-
-                        if (!string.IsNullOrWhiteSpace(version) || !string.IsNullOrWhiteSpace(location))
-                        {
-                            ExistingInstallInfo result = new ExistingInstallInfo();
-                            result.Version = version;
-                            result.InstallLocation = location;
-                            result.IsPerMachine = perMachine;
-                            return result;
-                        }
-                    }
-                }
-                catch
-                {
-                    // Ignore inaccessible registry hives
+                        return SamePath(item.InstallLocation, info.InstallLocation) && item.IsPerMachine == info.IsPerMachine;
+                    });
+                    if (duplicate < 0) installations.Add(info);
+                    else if (!installations[duplicate].CanUninstall && info.CanUninstall) installations[duplicate] = info;
                 }
             }
-            return null;
+            return installations;
+        }
+
+        private static ExistingInstallInfo TryRead(RegistryHive hive, RegistryView view)
+        {
+            try
+            {
+                using (RegistryKey root = RegistryKey.OpenBaseKey(hive, view))
+                using (RegistryKey uninstall = root.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + BuildConfig.UninstallKey))
+                using (RegistryKey install = root.OpenSubKey(@"Software\" + BuildConfig.AppGuid))
+                {
+                    string version = uninstall == null ? null : uninstall.GetValue("DisplayVersion") as string;
+                    string location = uninstall == null ? null : NormalizePath(uninstall.GetValue("InstallLocation") as string);
+                    string uninstaller = uninstall == null ? null : GetUninstallerPath(uninstall.GetValue("UninstallString") as string);
+                    string registeredLocation = install == null ? null : NormalizePath(install.GetValue("InstallLocation") as string);
+                    if (registeredLocation != null) location = registeredLocation;
+                    if (location == null && uninstaller != null)
+                        location = NormalizePath(Path.GetDirectoryName(uninstaller));
+                    if (location == null && version == null) return null;
+                    if (string.IsNullOrWhiteSpace(version) && location != null)
+                    {
+                        string app = Path.Combine(location, BuildConfig.ExeName);
+                        if (File.Exists(app)) version = FileVersionInfo.GetVersionInfo(app).ProductVersion;
+                    }
+                    return new ExistingInstallInfo { Version = version, InstallLocation = location, UninstallerPath = uninstaller,
+                        IsPerMachine = hive == RegistryHive.LocalMachine, View = view };
+                }
+            }
+            catch { return null; }
         }
     }
 
@@ -338,11 +364,14 @@ namespace RhythmDockInstaller
         }
     }
 
-    public class Program
+    public partial class Program
     {
         private static bool _previewMode = false;
         private static string _simulatedInstalledVersion = null;
         private static string _selfExePath;
+        private static string _previewPage = "setup";
+        private static string _uninstallLocation;
+        private static bool _uninstallAllUsers;
 
         [STAThread]
         public static int Main(string[] args)
@@ -361,6 +390,18 @@ namespace RhythmDockInstaller
                 {
                     _previewMode = true;
                 }
+                else if (a.StartsWith("--preview-page=", StringComparison.OrdinalIgnoreCase))
+                {
+                    _previewPage = a.Substring("--preview-page=".Length);
+                }
+                else if (a.StartsWith("--uninstall=", StringComparison.OrdinalIgnoreCase))
+                {
+                    _uninstallLocation = a.Substring("--uninstall=".Length);
+                }
+                else if (string.Equals(a, "--allusers", StringComparison.OrdinalIgnoreCase))
+                {
+                    _uninstallAllUsers = true;
+                }
                 else if (a.StartsWith("--simulate-installed=", StringComparison.OrdinalIgnoreCase))
                 {
                     _simulatedInstalledVersion = a.Substring("--simulate-installed=".Length).Trim();
@@ -374,7 +415,7 @@ namespace RhythmDockInstaller
 
             Application app = new Application();
             app.ShutdownMode = ShutdownMode.OnMainWindowClose;
-            Window win = BuildWindow();
+            Window win = _uninstallLocation != null ? BuildUninstallWindow() : BuildWindow();
             app.MainWindow = win;
             win.Show();
             app.Run();
@@ -384,8 +425,7 @@ namespace RhythmDockInstaller
         private static string QuoteArgIfNeeded(string arg)
         {
             if (string.IsNullOrEmpty(arg)) return "\"\"";
-            // NSIS /D= parameter must stay unquoted.
-            if (arg.StartsWith("/D=", StringComparison.OrdinalIgnoreCase)) return arg;
+            // electron-builder reads /D through StdUtils.GetParameter, which needs quoting for spaces.
             if (arg.IndexOf(' ') >= 0 || arg.IndexOf('\t') >= 0)
             {
                 return "\"" + arg.Replace("\"", "\\\"") + "\"";
@@ -408,6 +448,12 @@ namespace RhythmDockInstaller
                 for (int i = 0; i < args.Length; i++)
                 {
                     if (i > 0) argLine.Append(' ');
+                    if (args[i].StartsWith("/D=", StringComparison.OrdinalIgnoreCase))
+                    {
+                        // /D is the final NSIS argument. Recover paths passed without quotes, too.
+                        argLine.Append(QuoteArgIfNeeded(string.Join(" ", args, i, args.Length - i)));
+                        break;
+                    }
                     argLine.Append(QuoteArgIfNeeded(args[i]));
                 }
 
@@ -439,6 +485,13 @@ namespace RhythmDockInstaller
             if (allUsers)
             {
                 string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+                if (Environment.Is64BitOperatingSystem)
+                {
+                    if (BuildConfig.Arch == "ia32")
+                        pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+                    else
+                        pf = Environment.GetEnvironmentVariable("ProgramW6432") ?? pf;
+                }
                 return Path.Combine(pf, BuildConfig.ProductName);
             }
             string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -459,13 +512,16 @@ namespace RhythmDockInstaller
             try
             {
                 string full = Path.GetFullPath(clean);
-                string appDataRhythm = Path.GetFullPath(Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "RhythmDock"));
-
-                if (full.StartsWith(appDataRhythm, StringComparison.OrdinalIgnoreCase))
+                string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+                foreach (string name in new string[] { "RhythmDock", "Rhythm Dock", "rhythm-dock-electron" })
                 {
-                    return "This folder stores your Rhythm Dock library data. Choose a separate folder for program files.";
+                    string dataPath = Path.GetFullPath(Path.Combine(appData, name)).TrimEnd('\\') + "\\";
+                    string installPath = full.TrimEnd('\\') + "\\";
+                    if (installPath.StartsWith(dataPath, StringComparison.OrdinalIgnoreCase) ||
+                        dataPath.StartsWith(installPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return "This folder stores your Rhythm Dock library data. Choose a separate folder for program files.";
+                    }
                 }
                 if (File.Exists(Path.Combine(full, "lyrics.db")) ||
                     File.Exists(Path.Combine(full, "data", "lyrics.db")) ||
@@ -481,10 +537,63 @@ namespace RhythmDockInstaller
             return null;
         }
 
+        private static bool ReplacedBySetup(ExistingInstallInfo installation, bool perMachine)
+        {
+            if (!installation.IsPerMachine) return true;
+            if (!perMachine) return false;
+            RegistryView view = Environment.Is64BitOperatingSystem && BuildConfig.Arch != "ia32"
+                ? RegistryView.Registry64 : (Environment.Is64BitOperatingSystem ? RegistryView.Registry32 : RegistryView.Default);
+            return installation.View == view;
+        }
+
+        private static void RemoveExistingInstall(ExistingInstallInfo installation)
+        {
+            string location = installation.InstallLocation;
+            ExistingInstallInfo current = RegistryProbe.DetectAll().Find(delegate(ExistingInstallInfo item)
+            {
+                return item.IsPerMachine == installation.IsPerMachine && RegistryProbe.SamePath(item.InstallLocation, location);
+            });
+            if (current == null && !File.Exists(Path.Combine(location, BuildConfig.ExeName))) return;
+            if (current == null || !current.CanUninstall ||
+                !RegistryProbe.SamePath(current.UninstallerPath, installation.UninstallerPath) ||
+                !string.Equals(current.Version, installation.Version, StringComparison.Ordinal))
+                throw new InvalidOperationException("The installation at " + location + " has changed. Check its current entry before removing it.");
+            string folderError = ValidateInstallFolder(location);
+            if (folderError != null) throw new InvalidOperationException("Cannot safely uninstall " + location + ". " + folderError);
+
+            // Like electron-builder, run a temporary copy with _?= to wait for the real uninstaller.
+            string tempDir = Path.Combine(Path.GetTempPath(), "RhythmDockUninstall-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            string copy = Path.Combine(tempDir, "Uninstall Rhythm Dock.exe");
+            try
+            {
+                File.Copy(current.UninstallerPath, copy);
+                ProcessStartInfo psi = new ProcessStartInfo(copy);
+                psi.Arguments = "/S /KEEP_APP_DATA --updated " + (current.IsPerMachine ? "/allusers" : "/currentuser") + " _?=" + location;
+                psi.UseShellExecute = current.IsPerMachine;
+                if (current.IsPerMachine) psi.Verb = "runas";
+                else psi.CreateNoWindow = true;
+                using (Process proc = Process.Start(psi))
+                {
+                    if (proc == null) throw new InvalidOperationException("Could not start the uninstaller at " + location + ".");
+                    proc.WaitForExit();
+                    bool stillRegistered = RegistryProbe.DetectAll().Exists(delegate(ExistingInstallInfo item)
+                    {
+                        return item.IsPerMachine == current.IsPerMachine && RegistryProbe.SamePath(item.InstallLocation, location);
+                    });
+                    if (proc.ExitCode != 0 || stillRegistered || File.Exists(Path.Combine(location, BuildConfig.ExeName)))
+                        throw new InvalidOperationException("Could not remove Rhythm Dock from " + location + " (exit code " + proc.ExitCode + "). Close the application and try again.");
+                }
+            }
+            finally { PayloadExtractor.CleanupTemp(copy); }
+        }
+
         private static Window BuildWindow()
         {
             string xaml = GetWindowXaml();
             Window win = (Window)XamlReader.Parse(xaml);
+            win.MaxHeight = SystemParameters.WorkArea.Height;
+            win.MaxWidth = SystemParameters.WorkArea.Width;
 
             // Wire up controls
             Border dragHeader = (Border)win.FindName("DragHeader");
@@ -508,6 +617,11 @@ namespace RhythmDockInstaller
             TextBlock statusBody = (TextBlock)win.FindName("StatusBody");
             CheckBox confirmOverrideCheck = (CheckBox)win.FindName("ConfirmOverrideCheck");
 
+            Border existingInstallsCard = (Border)win.FindName("ExistingInstallsCard");
+            StackPanel existingInstallsList = (StackPanel)win.FindName("ExistingInstallsList");
+            CheckBox removeOtherInstallsCheck = (CheckBox)win.FindName("RemoveOtherInstallsCheck");
+            TextBlock existingInstallsNote = (TextBlock)win.FindName("ExistingInstallsNote");
+
             Button scopeUserBtn = (Button)win.FindName("ScopeUserBtn");
             Button scopeAllBtn = (Button)win.FindName("ScopeAllBtn");
             TextBox pathBox = (TextBox)win.FindName("PathBox");
@@ -519,8 +633,7 @@ namespace RhythmDockInstaller
             TextBlock installHeadline = (TextBlock)win.FindName("InstallHeadline");
             TextBlock installSub = (TextBlock)win.FindName("InstallSub");
             TextBlock installPercent = (TextBlock)win.FindName("InstallPercent");
-            Border progressFill = (Border)win.FindName("ProgressFill");
-            Border progressTrack = (Border)win.FindName("ProgressTrack");
+            ProgressBar installProgress = (ProgressBar)win.FindName("InstallProgress");
 
             TextBlock doneHeadline = (TextBlock)win.FindName("DoneHeadline");
             TextBlock doneLocation = (TextBlock)win.FindName("DoneLocation");
@@ -531,24 +644,26 @@ namespace RhythmDockInstaller
             doneHeadline.Text = "Rhythm Dock v" + BuildConfig.Version + " is ready";
 
             bool isInstalling = false;
+            win.Closing += delegate(object sender, CancelEventArgs e) { if (isInstalling) e.Cancel = true; };
             bool installAllUsers = false;
-            bool userEditedPath = false;
             bool requiresOverrideConfirm = false;
             bool isUpgrade = false;
 
             // Detect existing installation
-            ExistingInstallInfo existing = null;
+            List<ExistingInstallInfo> installations = new List<ExistingInstallInfo>();
             if (!string.IsNullOrWhiteSpace(_simulatedInstalledVersion))
             {
-                existing = new ExistingInstallInfo();
-                existing.Version = _simulatedInstalledVersion;
-                existing.InstallLocation = DefaultInstallDir(false);
-                existing.IsPerMachine = false;
+                ExistingInstallInfo simulated = new ExistingInstallInfo();
+                simulated.Version = _simulatedInstalledVersion;
+                simulated.InstallLocation = DefaultInstallDir(false);
+                simulated.IsPerMachine = false;
+                installations.Add(simulated);
             }
             else
             {
-                existing = RegistryProbe.Detect();
+                installations = RegistryProbe.DetectAll();
             }
+            ExistingInstallInfo existing = installations.Count > 0 ? installations[0] : null;
 
             if (existing != null)
             {
@@ -573,6 +688,11 @@ namespace RhythmDockInstaller
             Brush dangerBg = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1AF43F5E"));
             Brush dangerBorder = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#55F43F5E"));
 
+            foreach (ExistingInstallInfo item in installations)
+            {
+                if (VersionHelper.Parse(item.Version) != null && (VersionHelper.Parse(existing.Version) == null || VersionHelper.Compare(item.Version, existing.Version) > 0))
+                    existing = item;
+            }
             if (existing != null && !string.IsNullOrWhiteSpace(existing.Version))
             {
                 int cmp = VersionHelper.Compare(BuildConfig.Version, existing.Version);
@@ -583,7 +703,7 @@ namespace RhythmDockInstaller
                     statusCard.BorderBrush = accentBorder;
                     statusTitle.Foreground = accentBrush;
                     statusTitle.Text = string.Format("Upgrading from v{0}  →  v{1}", existing.Version, BuildConfig.Version);
-                    statusBody.Text = "Your library, playlists, lyrics, and settings stay untouched.";
+                    statusBody.Text = "Library data will be kept.";
                     installBtn.Content = "Upgrade Rhythm Dock";
                 }
                 else if (cmp == 0)
@@ -593,8 +713,8 @@ namespace RhythmDockInstaller
                     statusCard.BorderBrush = warnBorder;
                     statusTitle.Foreground = warnText;
                     statusTitle.Text = string.Format("Same version already installed (v{0})", existing.Version);
-                    statusBody.Text = "This installer matches the version already on your PC. Confirm below to reinstall or repair program files.";
-                    confirmOverrideCheck.Content = string.Format("I understand — reinstall v{0} anyway", BuildConfig.Version);
+                    statusBody.Text = "Confirm to reinstall or repair this version.";
+                    confirmOverrideCheck.Content = string.Format("Reinstall v{0} anyway", BuildConfig.Version);
                     confirmOverrideCheck.Visibility = Visibility.Visible;
                     installBtn.Content = "Reinstall Rhythm Dock";
                 }
@@ -605,8 +725,8 @@ namespace RhythmDockInstaller
                     statusCard.BorderBrush = dangerBorder;
                     statusTitle.Foreground = dangerText;
                     statusTitle.Text = string.Format("Downgrade warning: v{0} is already installed", existing.Version);
-                    statusBody.Text = string.Format("This installer is an older release (v{0}). Downgrading is not recommended unless you specifically need an earlier version.", BuildConfig.Version);
-                    confirmOverrideCheck.Content = string.Format("I understand — downgrade to v{0} anyway", BuildConfig.Version);
+                    statusBody.Text = string.Format("Installing older version v{0} is not recommended.", BuildConfig.Version);
+                    confirmOverrideCheck.Content = string.Format("Downgrade to v{0} anyway", BuildConfig.Version);
                     confirmOverrideCheck.Visibility = Visibility.Visible;
                     installBtn.Content = "Downgrade Rhythm Dock";
                 }
@@ -617,9 +737,54 @@ namespace RhythmDockInstaller
                 statusCard.BorderBrush = accentBorder;
                 statusTitle.Foreground = accentBrush;
                 statusTitle.Text = "Ready to install Rhythm Dock v" + BuildConfig.Version;
-                statusBody.Text = "Fast, lightweight desktop player with synced lyrics, EQ, work timer, and format icons.";
+                statusBody.Text = "Choose who can use Rhythm Dock.";
                 installBtn.Content = "Install Rhythm Dock";
             }
+
+            Action refreshExistingInstalls = delegate
+            {
+                existingInstallsCard.Visibility = installations.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                existingInstallsList.Children.Clear();
+                bool hasOther = false;
+                bool hasRemovableOther = false;
+                bool hasConflictingOther = false;
+                foreach (ExistingInstallInfo installation in installations)
+                {
+                    bool sameFolder = RegistryProbe.SamePath(installation.InstallLocation, pathBox.Text);
+                    bool removable = installation.CanUninstall && ValidateInstallFolder(installation.InstallLocation) == null;
+                    if (!sameFolder) hasOther = true;
+                    if (!sameFolder && removable) hasRemovableOther = true;
+                    if (!sameFolder && ReplacedBySetup(installation, installAllUsers)) hasConflictingOther = true;
+                    Grid row = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(166) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(94) });
+                    string version = (string.IsNullOrWhiteSpace(installation.Version) ? "Unknown" : "v" + installation.Version) +
+                        (installation.IsPerMachine ? " · All users" : " · Just for me");
+                    TextBlock versionLabel = new TextBlock { Foreground = accentBrush, FontWeight = FontWeights.SemiBold, FontSize = 12,
+                        Text = version, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = version, VerticalAlignment = VerticalAlignment.Center };
+                    row.Children.Add(versionLabel);
+                    string location = installation.InstallLocation ?? "Path unavailable";
+                    TextBlock locationLabel = new TextBlock { Text = location, ToolTip = location, Foreground = Brushes.White, FontSize = 12,
+                        TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(6, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+                    Grid.SetColumn(locationLabel, 1);
+                    row.Children.Add(locationLabel);
+                    TextBlock stateLabel = new TextBlock { Text = sameFolder ? "Selected" : !removable ? "Manual removal" : "Other install",
+                        Foreground = !sameFolder && !removable ? warnText : ColorBrush("#96AEC6"), FontSize = 11.5,
+                        TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
+                        ToolTip = !sameFolder && !removable ? "Use Windows Installed apps to remove this installation." : null };
+                    Grid.SetColumn(stateLabel, 2);
+                    row.Children.Add(stateLabel);
+                    existingInstallsList.Children.Add(row);
+                }
+                removeOtherInstallsCheck.Visibility = hasRemovableOther ? Visibility.Visible : Visibility.Collapsed;
+                existingInstallsNote.Visibility = hasOther ? Visibility.Visible : Visibility.Collapsed;
+                removeOtherInstallsCheck.IsEnabled = hasRemovableOther;
+                if (!hasRemovableOther) removeOtherInstallsCheck.IsChecked = false;
+                existingInstallsNote.Text = hasConflictingOther
+                    ? "Conflicting registrations may be replaced."
+                    : "Other installations may be kept.";
+            };
 
             Action refreshScopeButtons = delegate
             {
@@ -633,10 +798,12 @@ namespace RhythmDockInstaller
                 scopeUserBtn.Background = installAllUsers ? idleBg : activeBg;
                 scopeUserBtn.BorderBrush = installAllUsers ? idleBorder : activeBorder;
                 scopeUserBtn.Foreground = installAllUsers ? idleFg : activeFg;
+                scopeUserBtn.Content = installAllUsers ? "○  Just for me" : "●  Just for me";
 
                 scopeAllBtn.Background = installAllUsers ? activeBg : idleBg;
                 scopeAllBtn.BorderBrush = installAllUsers ? activeBorder : idleBorder;
                 scopeAllBtn.Foreground = installAllUsers ? activeFg : idleFg;
+                scopeAllBtn.Content = installAllUsers ? "●  All users (Admin)" : "○  All users (Admin)";
             };
 
             Action refreshInstallEnabled = delegate
@@ -699,8 +866,8 @@ namespace RhythmDockInstaller
             Action<double> setProgress = delegate(double fraction)
             {
                 double clamped = Math.Max(0.0, Math.Min(1.0, fraction));
-                double maxW = progressTrack.ActualWidth > 0 ? progressTrack.ActualWidth : 480.0;
-                progressFill.Width = Math.Max(6.0, maxW * clamped);
+                installProgress.IsIndeterminate = false;
+                installProgress.Value = clamped * 100.0;
                 installPercent.Text = string.Format("{0}%", (int)Math.Round(clamped * 100.0));
             };
 
@@ -726,31 +893,28 @@ namespace RhythmDockInstaller
                 if (!isInstalling) win.Close();
             };
 
+            refreshExistingInstalls();
+            win.Loaded += delegate { installBtn.Focus(); };
+
             scopeUserBtn.Click += delegate
             {
                 installAllUsers = false;
+                pathBox.Text = DefaultInstallDir(false);
                 refreshScopeButtons();
-                if (!userEditedPath)
-                {
-                    pathBox.Text = DefaultInstallDir(false);
-                }
                 refreshInstallEnabled();
             };
 
             scopeAllBtn.Click += delegate
             {
                 installAllUsers = true;
+                pathBox.Text = DefaultInstallDir(true);
                 refreshScopeButtons();
-                if (!userEditedPath)
-                {
-                    pathBox.Text = DefaultInstallDir(true);
-                }
                 refreshInstallEnabled();
             };
 
             pathBox.TextChanged += delegate
             {
-                userEditedPath = true;
+                refreshExistingInstalls();
                 refreshInstallEnabled();
             };
 
@@ -768,7 +932,6 @@ namespace RhythmDockInstaller
                     {
                         normalized = Path.Combine(normalized, BuildConfig.ProductName);
                     }
-                    userEditedPath = true;
                     pathBox.Text = normalized;
                     refreshInstallEnabled();
                 }
@@ -783,8 +946,31 @@ namespace RhythmDockInstaller
                     return;
                 }
 
-                string targetDir = Path.GetFullPath(pathBox.Text.Trim());
+                string targetDir = Path.GetFullPath(pathBox.Text.Trim()).TrimEnd('\\', '/');
                 bool perMachine = installAllUsers;
+                List<ExistingInstallInfo> toRemove = new List<ExistingInstallInfo>();
+                List<string> replacementPaths = new List<string>();
+                foreach (ExistingInstallInfo installation in installations)
+                {
+                    if (RegistryProbe.SamePath(installation.InstallLocation, targetDir)) continue;
+                    if (removeOtherInstallsCheck.IsChecked == true && installation.CanUninstall && ValidateInstallFolder(installation.InstallLocation) == null)
+                        toRemove.Add(installation);
+                    else if (ReplacedBySetup(installation, perMachine))
+                    {
+                        if (!string.IsNullOrEmpty(installation.InstallLocation) && ValidateInstallFolder(installation.InstallLocation) != null)
+                        {
+                            pathError.Text = "Setup cannot safely replace the installation at " + installation.InstallLocation + ". Its folder may contain user data.";
+                            pathError.Visibility = Visibility.Visible;
+                            return;
+                        }
+                        replacementPaths.Add(installation.InstallLocation ?? "Unknown folder");
+                    }
+                }
+                if (!_previewMode && replacementPaths.Count > 0 && MessageBox.Show(win,
+                    "The following existing registrations may be replaced by Windows setup because they conflict with the selected installation scope:\n\n" +
+                    string.Join("\n", replacementPaths.ToArray()) + "\n\nContinue with the normal installation? Your library data will be kept.",
+                    "Existing installations", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+                    return;
                 isInstalling = true;
                 closeBtn.IsEnabled = false;
                 setStep(2);
@@ -820,20 +1006,6 @@ namespace RhythmDockInstaller
                     return;
                 }
 
-                pulseTimer.Interval = TimeSpan.FromMilliseconds(120);
-                pulseTimer.Tick += delegate
-                {
-                    tickCount++;
-                    if (visualProgress < 0.92)
-                    {
-                        visualProgress += (0.92 - visualProgress) * 0.045;
-                        setProgress(visualProgress);
-                    }
-                    if (tickCount == 12) installSub.Text = "Copying Rhythm Dock program files...";
-                    else if (tickCount == 35) installSub.Text = "Registering audio file associations & shortcuts...";
-                };
-                pulseTimer.Start();
-
                 ThreadPool.QueueUserWorkItem(delegate
                 {
                     string payloadPath = null;
@@ -859,8 +1031,23 @@ namespace RhythmDockInstaller
                             throw new InvalidOperationException("Installer payload is missing or corrupted.");
                         }
 
+                        foreach (ExistingInstallInfo installation in toRemove)
+                        {
+                            win.Dispatcher.Invoke(new Action(delegate
+                            {
+                                installProgress.IsIndeterminate = true;
+                                installPercent.Text = "Working…";
+                                installHeadline.Text = "Removing existing Rhythm Dock...";
+                                installSub.Text = "Uninstalling " + installation.InstallLocation;
+                            }));
+                            RemoveExistingInstall(installation);
+                        }
+
                         win.Dispatcher.BeginInvoke(new Action(delegate
                         {
+                            installProgress.IsIndeterminate = true;
+                            installPercent.Text = "Working…";
+                            installHeadline.Text = "Installing Rhythm Dock...";
                             installSub.Text = perMachine
                                 ? "Waiting for administrator permission..."
                                 : "Installing Rhythm Dock to " + targetDir + "...";
@@ -870,9 +1057,9 @@ namespace RhythmDockInstaller
                         argsBuilder.Append("/S ");
                         argsBuilder.Append(perMachine ? "/allusers " : "/currentuser ");
                         if (isUpgrade) argsBuilder.Append("--updated ");
-                        // NSIS requires /D= to be the final unquoted parameter.
-                        argsBuilder.Append("/D=");
-                        argsBuilder.Append(targetDir);
+                        // electron-builder overrides NSIS's built-in /D handling with StdUtils.
+                        // Quote the whole argument so paths containing spaces stay intact.
+                        argsBuilder.Append(QuoteArgIfNeeded("/D=" + targetDir));
 
                         ProcessStartInfo psi = new ProcessStartInfo();
                         psi.FileName = payloadPath;
@@ -906,7 +1093,7 @@ namespace RhythmDockInstaller
                     {
                         if (ex.NativeErrorCode == 1223)
                         {
-                            failureMessage = "Administrator permission was cancelled. Switch to \"Just for me\" or click Install again to approve.";
+                            failureMessage = "Administrator permission was cancelled. Click Install again to approve it, or change the installation scope or optional removal choice.";
                         }
                         else
                         {
@@ -930,6 +1117,8 @@ namespace RhythmDockInstaller
 
                         if (!string.IsNullOrEmpty(failureMessage))
                         {
+                            installations = RegistryProbe.DetectAll();
+                            refreshExistingInstalls();
                             setStep(1);
                             pathError.Text = failureMessage;
                             pathError.Visibility = Visibility.Visible;
@@ -949,7 +1138,7 @@ namespace RhythmDockInstaller
                 {
                     try
                     {
-                        string targetDir = Path.GetFullPath(pathBox.Text.Trim());
+                        string targetDir = Path.GetFullPath(pathBox.Text.Trim()).TrimEnd('\\', '/');
                         string exe = Path.Combine(targetDir, BuildConfig.ExeName);
                         if (File.Exists(exe))
                         {
@@ -967,6 +1156,18 @@ namespace RhythmDockInstaller
                 win.Close();
             };
 
+            if (_previewMode && _previewPage == "progress")
+            {
+                setStep(2);
+                installProgress.IsIndeterminate = true;
+                installPercent.Text = "Working…";
+                installSub.Text = "Copying program files to " + pathBox.Text;
+            }
+            else if (_previewMode && _previewPage == "done")
+            {
+                doneLocation.Text = "Installed in: " + pathBox.Text;
+                setStep(3);
+            }
             return win;
         }
 
@@ -976,41 +1177,38 @@ namespace RhythmDockInstaller
 <Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
         Title='Rhythm Dock Setup'
-        Width='610' Height='600'
+        Width='790' Height='650'
         WindowStartupLocation='CenterScreen'
         WindowStyle='None'
         AllowsTransparency='True'
         Background='Transparent'
         ResizeMode='NoResize'
-        FontFamily='Segoe UI Variable Text, Segoe UI, Arial'
+        FontFamily='Segoe UI' FontSize='13' TextOptions.TextFormattingMode='Display'
         UseLayoutRounding='True'
         SnapsToDevicePixels='True'>
   <Window.Resources>
-    <Style TargetType='ScrollBar'>
-      <Setter Property='Width' Value='7'/>
-      <Setter Property='MinWidth' Value='7'/>
-      <Setter Property='Background' Value='Transparent'/>
+    <Style x:Key='ModernProgress' TargetType='ProgressBar'>
+      <Setter Property='Height' Value='10'/>
       <Setter Property='Template'>
         <Setter.Value>
-          <ControlTemplate TargetType='ScrollBar'>
-            <Grid Background='Transparent'>
-              <Track x:Name='PART_Track' IsDirectionReversed='True'>
-                <Track.Thumb>
-                  <Thumb>
-                    <Thumb.Template>
-                      <ControlTemplate TargetType='Thumb'>
-                        <Border x:Name='thumbBd' Background='#338CBEFF' CornerRadius='4' Margin='1,2'/>
-                        <ControlTemplate.Triggers>
-                          <Trigger Property='IsMouseOver' Value='True'>
-                            <Setter TargetName='thumbBd' Property='Background' Value='#6638BDF8'/>
-                          </Trigger>
-                        </ControlTemplate.Triggers>
-                      </ControlTemplate>
-                    </Thumb.Template>
-                  </Thumb>
-                </Track.Thumb>
-              </Track>
+          <ControlTemplate TargetType='ProgressBar'>
+            <Grid ClipToBounds='True'>
+              <Border Name='PART_Track' Background='#21364B' CornerRadius='5'/>
+              <Border Name='PART_Indicator' HorizontalAlignment='Left' Background='#38BDF8' CornerRadius='5'/>
+              <Border Name='Pulse' Visibility='Collapsed' Width='136' HorizontalAlignment='Left' Background='#38BDF8' CornerRadius='5'>
+                <Border.RenderTransform><TranslateTransform x:Name='Slide' X='0'/></Border.RenderTransform>
+              </Border>
             </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property='IsIndeterminate' Value='True'>
+                <Setter TargetName='PART_Indicator' Property='Visibility' Value='Collapsed'/>
+                <Setter TargetName='Pulse' Property='Visibility' Value='Visible'/>
+                <Trigger.EnterActions><BeginStoryboard Name='PulseAnimation'><Storyboard RepeatBehavior='Forever' AutoReverse='True'>
+                  <DoubleAnimation Storyboard.TargetName='Slide' Storyboard.TargetProperty='X' From='0' To='460' Duration='0:0:1.6'/>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><StopStoryboard BeginStoryboardName='PulseAnimation'/></Trigger.ExitActions>
+              </Trigger>
+            </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
@@ -1068,8 +1266,8 @@ namespace RhythmDockInstaller
       <Setter Property='Background' Value='#38BDF8'/>
       <Setter Property='Foreground' Value='#06131D'/>
       <Setter Property='FontWeight' Value='SemiBold'/>
-      <Setter Property='FontSize' Value='13'/>
-      <Setter Property='Padding' Value='18,9'/>
+      <Setter Property='FontSize' Value='14'/>
+      <Setter Property='Padding' Value='20,9'/>
       <Setter Property='Cursor' Value='Hand'/>
       <Setter Property='BorderThickness' Value='0'/>
       <Setter Property='Template'>
@@ -1102,7 +1300,7 @@ namespace RhythmDockInstaller
       <Setter Property='BorderThickness' Value='1'/>
       <Setter Property='FontWeight' Value='Medium'/>
       <Setter Property='FontSize' Value='12.5'/>
-      <Setter Property='Padding' Value='14,8'/>
+      <Setter Property='Padding' Value='15,9'/>
       <Setter Property='Cursor' Value='Hand'/>
       <Setter Property='Template'>
         <Setter.Value>
@@ -1199,7 +1397,7 @@ namespace RhythmDockInstaller
         </Border.Background>
       </Border>
 
-      <Grid Margin='22,16,22,18'>
+      <Grid Margin='30,18,30,19'>
         <Grid.RowDefinitions>
           <RowDefinition Height='Auto'/>
           <RowDefinition Height='Auto'/>
@@ -1215,7 +1413,7 @@ namespace RhythmDockInstaller
             </Grid.ColumnDefinitions>
             <StackPanel Orientation='Horizontal' VerticalAlignment='Center'>
               <!-- Vector Rhythm Dock Vinyl Logo -->
-              <Border Width='34' Height='34' CornerRadius='9' Margin='0,0,11,0'>
+              <Border Width='42' Height='42' CornerRadius='11' Margin='0,0,11,0'>
                 <Border.Background>
                   <LinearGradientBrush StartPoint='0,0' EndPoint='0,1'>
                     <GradientStop Color='#1DB954' Offset='0'/>
@@ -1231,12 +1429,12 @@ namespace RhythmDockInstaller
               </Border>
               <StackPanel VerticalAlignment='Center'>
                 <StackPanel Orientation='Horizontal' VerticalAlignment='Center'>
-                  <TextBlock Text='Rhythm Dock' Foreground='#EAF2FB' FontSize='15.5' FontWeight='Bold'/>
+                  <TextBlock Text='Rhythm Dock' Foreground='#EAF2FB' FontSize='19' FontWeight='Bold'/>
                   <Border Background='#17273A' BorderBrush='#28415C' BorderThickness='1' CornerRadius='10' Padding='7,2' Margin='8,0,0,0' VerticalAlignment='Center'>
-                    <TextBlock Name='VersionBadge' Text='v1.8.2' Foreground='#7DD3FC' FontSize='10.5' FontWeight='SemiBold'/>
+                    <TextBlock Name='VersionBadge' Text='Version' Foreground='#7DD3FC' FontSize='10.5' FontWeight='SemiBold'/>
                   </Border>
                 </StackPanel>
-                <TextBlock Text='Desktop Music Player Setup' Foreground='#7B8DA3' FontSize='11'/>
+                <TextBlock Text='Desktop music player · Windows setup' Foreground='#AABDD2' FontSize='13'/>
               </StackPanel>
             </StackPanel>
 
@@ -1248,16 +1446,16 @@ namespace RhythmDockInstaller
         </Border>
 
         <!-- Step Indicator Pills -->
-        <Border Grid.Row='1' BorderBrush='#1C2E43' BorderThickness='0,1,0,1' Padding='0,8' Margin='0,0,0,14'>
+        <Border Grid.Row='1' BorderBrush='#1C2E43' BorderThickness='0,1,0,1' Padding='0,7' Margin='0,0,0,14'>
           <StackPanel Orientation='Horizontal'>
-            <Border Name='Step1Pill' CornerRadius='12' Padding='10,4' Margin='0,0,8,0'>
-              <TextBlock Name='Step1Text' Text='1. Setup' FontSize='11.5' FontWeight='SemiBold'/>
+            <Border Name='Step1Pill' CornerRadius='8' Padding='12,4' Margin='0,0,8,0'>
+              <TextBlock Name='Step1Text' Text='1. Setup' FontSize='13' FontWeight='SemiBold'/>
             </Border>
-            <Border Name='Step2Pill' CornerRadius='12' Padding='10,4' Margin='0,0,8,0'>
-              <TextBlock Name='Step2Text' Text='2. Installing' FontSize='11.5' FontWeight='SemiBold'/>
+            <Border Name='Step2Pill' CornerRadius='8' Padding='12,4' Margin='0,0,8,0'>
+              <TextBlock Name='Step2Text' Text='2. Installing' FontSize='13' FontWeight='SemiBold'/>
             </Border>
-            <Border Name='Step3Pill' CornerRadius='12' Padding='10,4'>
-              <TextBlock Name='Step3Text' Text='3. Ready' FontSize='11.5' FontWeight='SemiBold'/>
+            <Border Name='Step3Pill' CornerRadius='8' Padding='12,4'>
+              <TextBlock Name='Step3Text' Text='3. Ready' FontSize='13' FontWeight='SemiBold'/>
             </Border>
           </StackPanel>
         </Border>
@@ -1269,20 +1467,21 @@ namespace RhythmDockInstaller
             <RowDefinition Height='Auto'/>
           </Grid.RowDefinitions>
 
-          <ScrollViewer Grid.Row='0' VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled' Padding='0,0,4,4'>
-            <StackPanel>
+          <Viewbox Name='SetupFit' Grid.Row='0' Stretch='Uniform' StretchDirection='DownOnly' HorizontalAlignment='Left' VerticalAlignment='Top'>
+            <StackPanel Width='700' Name='SetupContent'>
+              <TextBlock Text='Install Rhythm Dock' Foreground='#F1F6FC' FontSize='22' FontWeight='SemiBold' Margin='0,0,0,9'/>
               <!-- Version Status / Warning Banner -->
-              <Border Name='StatusCard' CornerRadius='10' BorderThickness='1' Padding='13,11' Margin='0,0,0,16'>
+              <Border Name='StatusCard' CornerRadius='10' BorderThickness='1' Padding='11,8' Margin='0,0,0,11'>
                 <StackPanel>
                   <TextBlock Name='StatusTitle' FontSize='13' FontWeight='SemiBold' TextWrapping='Wrap'/>
-                  <TextBlock Name='StatusBody' Foreground='#C7D8EB' FontSize='11.5' Margin='0,4,0,0' TextWrapping='Wrap'/>
-                  <CheckBox Name='ConfirmOverrideCheck' Style='{StaticResource ModernCheckBox}' Margin='0,10,0,0' Visibility='Collapsed'/>
+                  <TextBlock Name='StatusBody' Foreground='#C7D8EB' FontSize='13' Margin='0,4,0,0' TextWrapping='Wrap'/>
+                  <CheckBox Name='ConfirmOverrideCheck' Style='{StaticResource ModernCheckBox}' Margin='0,5,0,0' Visibility='Collapsed'/>
                 </StackPanel>
               </Border>
 
               <!-- Install Scope -->
-              <TextBlock Text='Install for' Foreground='#AABDD2' FontSize='11.5' FontWeight='SemiBold' Margin='0,0,0,7'/>
-              <Grid Margin='0,0,0,16'>
+              <TextBlock Text='Install for' Foreground='#AABDD2' FontSize='13' FontWeight='SemiBold' Margin='0,0,0,5'/>
+              <Grid Margin='0,0,0,10'>
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width='*'/>
                   <ColumnDefinition Width='10'/>
@@ -1293,33 +1492,43 @@ namespace RhythmDockInstaller
               </Grid>
 
               <!-- Install Location -->
-              <TextBlock Text='Installation folder' Foreground='#AABDD2' FontSize='11.5' FontWeight='SemiBold' Margin='0,0,0,7'/>
+              <TextBlock Text='Installation folder' Foreground='#AABDD2' FontSize='13' FontWeight='SemiBold' Margin='0,0,0,5'/>
               <Grid>
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width='*'/>
                   <ColumnDefinition Width='8'/>
                   <ColumnDefinition Width='Auto'/>
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column='0' Background='#0A111B' BorderBrush='#253A52' BorderThickness='1' CornerRadius='8' Padding='10,8'>
-                  <TextBox Name='PathBox' Background='Transparent' Foreground='#EAF2FB' CaretBrush='#38BDF8' BorderThickness='0' FontSize='12' VerticalContentAlignment='Center'/>
+                <Border Grid.Column='0' Background='#0A111B' BorderBrush='#253A52' BorderThickness='1' CornerRadius='8' Padding='10,5'>
+                  <TextBox Name='PathBox' Background='Transparent' Foreground='#EAF2FB' CaretBrush='#38BDF8' BorderThickness='0' FontSize='13' VerticalContentAlignment='Center'/>
                 </Border>
                 <Button Name='BrowseBtn' Grid.Column='2' Style='{StaticResource SecondaryButton}' Content='Browse...'/>
               </Grid>
-              <TextBlock Name='PathError' Foreground='#FB7185' FontSize='11.5' Margin='0,7,0,0' TextWrapping='Wrap' Visibility='Collapsed'/>
+              <TextBlock Name='PathError' Foreground='#FB7185' FontSize='13' Margin='0,7,0,0' TextWrapping='Wrap' Visibility='Collapsed'/>
 
-              <!-- Data Safety Note -->
-              <Border Background='#111E2D' BorderBrush='#1D3045' BorderThickness='1' CornerRadius='9' Padding='11,9' Margin='0,16,0,4'>
-                <TextBlock Text='Your library, playlists, lyrics, and preferences are stored separately in AppData and preserved across updates or uninstalls.'
-                           Foreground='#96AEC6' FontSize='11.5' TextWrapping='Wrap' LineHeight='17'/>
+              <Border Name='ExistingInstallsCard' Background='#111E2D' BorderBrush='#34516E' BorderThickness='1' CornerRadius='9' Padding='10,8' Margin='0,10,0,0' Visibility='Collapsed'>
+                <StackPanel>
+                  <TextBlock Text='Existing installations' Foreground='#EAF2FB' FontSize='13' FontWeight='SemiBold' Margin='0,0,0,5'/>
+                  <StackPanel Name='ExistingInstallsList'/>
+                  <CheckBox Name='RemoveOtherInstallsCheck' Style='{StaticResource ModernCheckBox}' Margin='0,3,0,3'>
+                    <TextBlock Text='Remove other installations first (recommended)' TextWrapping='Wrap'/>
+                  </CheckBox>
+                  <TextBlock Name='ExistingInstallsNote' Foreground='#96AEC6' FontSize='12' TextWrapping='Wrap'/>
+                </StackPanel>
               </Border>
+
             </StackPanel>
-          </ScrollViewer>
+          </Viewbox>
 
           <Border Grid.Row='1' BorderBrush='#1B2C40' BorderThickness='0,1,0,0' Padding='0,12,0,0' Margin='0,8,0,0'>
-            <StackPanel Orientation='Horizontal' HorizontalAlignment='Right'>
-              <Button Name='CancelBtn' Style='{StaticResource SecondaryButton}' Content='Cancel' Margin='0,0,10,0'/>
-              <Button Name='InstallBtn' Style='{StaticResource PrimaryButton}' Content='Install Rhythm Dock'/>
-            </StackPanel>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+              <TextBlock Text='Library data stays in AppData.' Foreground='#9FB4CA' TextWrapping='Wrap' FontSize='13' VerticalAlignment='Center' Margin='0,0,12,0'/>
+              <StackPanel Grid.Column='1' Orientation='Horizontal'>
+                <Button Name='CancelBtn' Style='{StaticResource SecondaryButton}' Content='Cancel' Margin='0,0,10,0'/>
+                <Button Name='InstallBtn' Style='{StaticResource PrimaryButton}' Content='Install Rhythm Dock'/>
+              </StackPanel>
+            </Grid>
           </Border>
         </Grid>
 
@@ -1345,23 +1554,14 @@ namespace RhythmDockInstaller
               </Grid>
             </Border>
 
-            <TextBlock Name='InstallHeadline' Text='Installing Rhythm Dock...' Foreground='#EAF2FB' FontSize='17.5' FontWeight='Bold' HorizontalAlignment='Center'/>
-            <TextBlock Name='InstallSub' Text='Preparing setup files...' Foreground='#AABDD2' FontSize='12' HorizontalAlignment='Center' Margin='0,6,0,24' TextWrapping='Wrap' TextAlignment='Center'/>
+            <TextBlock Name='InstallHeadline' Text='Installing Rhythm Dock...' Foreground='#EAF2FB' FontSize='27' FontWeight='Bold' HorizontalAlignment='Center'/>
+            <TextBlock Name='InstallSub' Text='Preparing setup files...' Foreground='#AABDD2' FontSize='14' HorizontalAlignment='Center' Margin='0,6,0,24' TextWrapping='Wrap' TextAlignment='Center'/>
 
-            <Grid Margin='0,0,0,8'>
-              <Border Name='ProgressTrack' Height='10' CornerRadius='5' Background='#17273A' ClipToBounds='True'>
-                <Border Name='ProgressFill' Width='24' Height='10' CornerRadius='5' HorizontalAlignment='Left'>
-                  <Border.Background>
-                    <LinearGradientBrush StartPoint='0,0' EndPoint='1,0'>
-                      <GradientStop Color='#0284C7' Offset='0'/>
-                      <GradientStop Color='#38BDF8' Offset='0.55'/>
-                      <GradientStop Color='#7DD3FC' Offset='1'/>
-                    </LinearGradientBrush>
-                  </Border.Background>
-                </Border>
-              </Border>
+            <Grid Name='InstallProgressGrid' Margin='0,0,0,8'>
+              <ProgressBar Name='InstallProgress' Style='{StaticResource ModernProgress}' Value='5'/>
             </Grid>
-            <TextBlock Name='InstallPercent' Text='5%' Foreground='#7DD3FC' FontSize='12' FontWeight='SemiBold' HorizontalAlignment='Right'/>
+            <ProgressBar Name='MaintenanceActivity' Style='{StaticResource ModernProgress}' IsIndeterminate='True' Visibility='Collapsed' Margin='0,12,0,0'/>
+            <TextBlock Name='InstallPercent' Text='5%' Foreground='#7DD3FC' FontSize='14' FontWeight='SemiBold' HorizontalAlignment='Right'/>
           </StackPanel>
         </Grid>
 
@@ -1372,27 +1572,33 @@ namespace RhythmDockInstaller
             <RowDefinition Height='Auto'/>
           </Grid.RowDefinitions>
 
-          <ScrollViewer Grid.Row='0' VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled' Padding='0,0,4,4'>
-            <StackPanel VerticalAlignment='Center'>
+          <Viewbox Name='DoneFit' Grid.Row='0' Stretch='Uniform' StretchDirection='DownOnly' VerticalAlignment='Center'>
+            <StackPanel Width='700' VerticalAlignment='Center'>
               <Border Width='60' Height='60' CornerRadius='30' Background='#2238BDF8' BorderBrush='#6638BDF8' BorderThickness='1.5' HorizontalAlignment='Center' Margin='0,8,0,16'>
                 <Path Data='M 18,31 L 26,39 L 42,21' Stroke='#7DD3FC' StrokeThickness='3.2' StrokeStartLineCap='Round' StrokeEndLineCap='Round' StrokeLineJoin='Round'/>
               </Border>
 
-              <TextBlock Name='DoneHeadline' Text='Rhythm Dock is ready' Foreground='#EAF2FB' FontSize='18.5' FontWeight='Bold' HorizontalAlignment='Center'/>
-              <TextBlock Name='DoneLocation' Text='' Foreground='#9FB4CA' FontSize='11.5' HorizontalAlignment='Center' Margin='0,5,0,20' TextWrapping='Wrap' TextAlignment='Center'/>
+              <TextBlock Name='DoneHeadline' Text='Rhythm Dock is ready' Foreground='#EAF2FB' FontSize='27' FontWeight='Bold' HorizontalAlignment='Center'/>
+              <TextBlock Name='DoneLocation' Text='' Foreground='#9FB4CA' FontSize='13' HorizontalAlignment='Center' Margin='0,5,0,20' TextWrapping='Wrap' TextAlignment='Center'/>
 
-              <Border Background='#122031' BorderBrush='#22374E' BorderThickness='1' CornerRadius='10' Padding='15,13' Margin='0,0,0,18'>
+              <Border Name='QuickTipsCard' Background='#122031' BorderBrush='#22374E' BorderThickness='1' CornerRadius='10' Padding='15,13' Margin='0,0,0,18'>
                 <StackPanel>
-                  <TextBlock Text='Quick tips' Foreground='#EAF2FB' FontSize='12.5' FontWeight='SemiBold' Margin='0,0,0,7'/>
-                  <TextBlock Text='• Add your music folders in Settings → Library' Foreground='#C7D8EB' FontSize='12' Margin='0,3' TextWrapping='Wrap'/>
-                  <TextBlock Text='• Press Ctrl+Alt+Space anytime to wake &amp; search songs or paths' Foreground='#C7D8EB' FontSize='12' Margin='0,3' TextWrapping='Wrap'/>
-                  <TextBlock Text='• Enable Minimize to Tray to keep music playing in the background' Foreground='#C7D8EB' FontSize='12' Margin='0,3' TextWrapping='Wrap'/>
+                  <TextBlock Text='Get started' Foreground='#EAF2FB' FontSize='14' FontWeight='SemiBold' Margin='0,0,0,5'/>
+                  <TextBlock Text='• Add music in Settings → Library' Foreground='#C7D8EB' FontSize='14' Margin='0,3' TextWrapping='Wrap'/>
+                  <TextBlock Text='• Ctrl+Alt+Space opens quick search' Foreground='#C7D8EB' FontSize='14' Margin='0,3' TextWrapping='Wrap'/>
+                  <TextBlock Text='• Minimize to tray for background playback' Foreground='#C7D8EB' FontSize='14' Margin='0,3' TextWrapping='Wrap'/>
                 </StackPanel>
               </Border>
 
+              <Border Name='MaintenanceSummary' Background='#142D29' BorderBrush='#305747' BorderThickness='1' CornerRadius='12' Padding='18' Margin='0,0,0,18' Visibility='Collapsed'>
+                <StackPanel>
+                  <TextBlock Name='MaintenanceSummaryTitle' Foreground='#D6F5E0' FontSize='16' FontWeight='SemiBold'/>
+                  <TextBlock Name='MaintenanceSummaryDetail' Foreground='#B9D5C9' FontSize='14' TextWrapping='Wrap' Margin='0,6,0,0'/>
+                </StackPanel>
+              </Border>
               <CheckBox Name='LaunchCheck' Style='{StaticResource ModernCheckBox}' Content='Launch Rhythm Dock now' IsChecked='True' HorizontalAlignment='Left' Margin='2,0,0,6'/>
             </StackPanel>
-          </ScrollViewer>
+          </Viewbox>
 
           <Border Grid.Row='1' BorderBrush='#1B2C40' BorderThickness='0,1,0,0' Padding='0,12,0,0' Margin='0,8,0,0'>
             <Button Name='FinishBtn' Style='{StaticResource PrimaryButton}' Content='Finish' HorizontalAlignment='Right' MinWidth='116'/>

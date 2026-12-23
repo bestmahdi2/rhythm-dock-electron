@@ -6,8 +6,21 @@
  */
 const RELEASES = [
     {
+        version: '1.8.6',
+        tag: 'Windows Installation',
+        title: 'Modern Installer & Safe Uninstaller',
+        summary: 'Redesigned Windows setup and removal, with architecture-aware installation folders and optional cleanup of previous versions.',
+        highlights: [
+            'Install for all users in the correct Program Files directory for the release architecture; paths containing spaces work correctly.',
+            'Detect registered Rhythm Dock installations, display their versions and paths, and optionally remove other installations before setup.',
+            'Keep the library database, playlists, lyrics, backups, and preferences in AppData during updates and standard uninstall.',
+            'Offer a matching uninstaller with an unchecked data-deletion option and a separate confirmation before permanent deletion.',
+            'Use compact, scroll-free setup and uninstall pages with clear progress and completion screens.',
+        ],
+    },
+    {
         version: '1.8.5',
-        tag: 'Latest',
+        tag: 'Settings Polish',
         title: 'Settings Polish, Pill Switches & Right-Aligned Actions',
         summary: 'Unified typography, spacing, pill switches, right-aligned action rows, and toast feedback across Settings and Tools & support pages.',
         highlights: [

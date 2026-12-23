@@ -10,6 +10,19 @@ assert.equal(pkg.build.nsis.deleteAppDataOnUninstall,false);
 assert.equal(pkg.build.appId,'com.masterous.rhythmdock');
 const include=fs.readFileSync(path.join(__dirname,'..',pkg.build.nsis.include),'utf8');
 for(const marker of ['MUI_PAGE_WELCOME','RhythmSetupGuide','lyrics.db','RhythmDockData'])assert.ok(include.includes(marker));
+const {dataRoot}=require('../src/main/core/launch-options');
+const appData=path.join('profile','AppData','Roaming');
+const installedExe=path.join('Program Files','Rhythm Dock','Rhythm Dock.exe');
+assert.deepEqual(dataRoot({packaged:true,exePath:installedExe,appData,exists:()=>false}),{
+    root:path.join(appData,'RhythmDock'),portable:false,
+});
+assert.match(include,/!macro customUnWelcomePage[\s\S]*NSD_CreateCheckBox/);
+assert.ok(include.includes('${NSD_SetState} $RhythmDeleteDataCheckbox ${BST_UNCHECKED}'));
+assert.ok(include.includes('${NSD_OnClick} $RhythmDeleteDataCheckbox un.RhythmConfirmDeleteData'));
+const confirmation=include.slice(include.indexOf('Function un.RhythmConfirmDeleteData'),include.indexOf('Function un.RhythmDataOptionsLeave'));
+assert.match(confirmation,/MB_YESNO\|MB_DEFBUTTON2[\s\S]*\/SD IDNO IDYES confirmDataDeletion/);
+assert.match(confirmation,/\$\{NSD_SetState\} \$RhythmDeleteDataCheckbox \$\{BST_UNCHECKED\}[\s\S]*Return[\s\S]*confirmDataDeletion:[\s\S]*StrCpy \$RhythmDeleteData \$\{BST_CHECKED\}/);
+assert.match(include,/!macro customUnInstall[\s\S]*\$\{IfNot\} \$\{isUpdated\}[\s\S]*\$RhythmDeleteData == \$\{BST_CHECKED\}[\s\S]*RMDir \/r "\$APPDATA\\RhythmDock"/);
 const source=fs.readFileSync(path.join(__dirname,'../src/main/services/database.js'),'utf8').replace(/\r\n/g,'\n');
 const migration=source.slice(source.indexOf('function runMigrations('),source.indexOf('/**\n * Opens (never recreates)'));
 let writes=0,backups=0;

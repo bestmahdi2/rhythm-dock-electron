@@ -1,4 +1,15 @@
-# Rhythm Dock 1.8.4
+# Rhythm Dock 1.8.6
+
+- Redesigned Windows installer and uninstaller with consistent dark styling, compact scroll-free pages, clear progress and completion states.
+- Fixed installation paths containing spaces and selected Program Files or Program Files (x86) according to the release and OS architecture for all-user installations.
+- List existing registered installations with their versions, paths and scopes, with optional automatic removal before setup.
+- Preserve databases, playlists, lyrics, backups and settings in AppData on standard uninstall and updates. Optional permanent data deletion requires an explicit confirmation, with data preservation selected by default.
+
+## Previous changes — 1.8.5
+
+- Unified Settings typography, pill switches, right-aligned actions, validation feedback and save/delete notifications.
+
+## Previous changes — 1.8.4
 
 - Upgraded all 8 Settings categories with CSS container-query responsive multi-column grids (`1` column in compact Horizontal mode → `2–3` balanced columns in wide/Maximized windows) and capped input, select, and slider widths.
 - Eliminated cross-page jump buttons across Settings: promoted **Getting started** to an inline sidebar item, added an inline track picker to **Tags & organizer** with shared selection state, and removed redundant jump buttons from **Custom styling** and **Library browser**.
